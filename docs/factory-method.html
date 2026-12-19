@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Factory Method — Design Patterns cho Unity Dev</title>
+<meta name="description" content="Định nghĩa một method để tạo object, nhưng để class con quyết định tạo class cụ thể nào.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧩</text></svg>">
+<script>try{var t=localStorage.getItem('dp-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.dataset.theme=t;}catch(e){}</script>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body class="has-toc">
+<a class="skip" href="#main">Bỏ qua tới nội dung</a>
+<header class="topbar">
+  <button class="menu-btn" type="button" aria-label="Mở menu" aria-expanded="false">☰</button>
+  <a class="brand" href="index.html"><span class="logo">🧩</span><span>Design Patterns cho Unity Dev</span></a>
+  <div class="search">
+    <input id="search-input" type="search" placeholder="Tìm pattern, khái niệm…  ( / )" autocomplete="off" aria-label="Tìm kiếm">
+    <div id="search-results" class="search-results" hidden></div>
+  </div>
+  <button class="theme-btn" type="button" aria-label="Đổi giao diện sáng/tối">🌓</button>
+</header>
+<div class="layout">
+  <aside class="sidebar"><nav class="sidebar-nav" aria-label="Danh sách bài học"><div class="nav-group"><div class="nav-group-title">Bắt đầu</div><ul><li><a href="index.html" class="">🏠 Trang chủ</a></li><li><a href="cach-hoc.html" class="">📖 Cách học &amp; kiến thức nền</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Chặng 1 — Gameplay hằng ngày</div><ul><li><a href="strategy.html" class=""><span class="num">01</span>Strategy</a></li><li><a href="state.html" class=""><span class="num">02</span>State</a></li><li><a href="observer.html" class=""><span class="num">03</span>Observer</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Chặng 2 — Xương sống của game</div><ul><li><a href="command.html" class=""><span class="num">04</span>Command</a></li><li><a href="object-pool.html" class=""><span class="num">05</span>Object Pool</a></li><li><a href="singleton.html" class=""><span class="num">06</span>Singleton</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Chặng 3 — Tạo và bọc object</div><ul><li><a href="factory-method.html" class="active"><span class="num">07</span>Factory Method</a></li><li><a href="abstract-factory.html" class=""><span class="num">08</span>Abstract Factory</a></li><li><a href="decorator.html" class=""><span class="num">09</span>Decorator</a></li><li><a href="adapter.html" class=""><span class="num">10</span>Adapter</a></li><li><a href="facade.html" class=""><span class="num">11</span>Facade</a></li></ul></div></nav></aside>
+  <main id="main" class="content"><article class="prose"><div class="page-meta">
+    <span class="lesson-no">Bài 07 / 11</span>
+    <span class="badge cat-creational" title="Creational">Khởi tạo</span>
+    <span class="difficulty" title="Độ khó">●●○○○</span>
+    <span class="freq">Tần suất dùng trong Unity: <b>Cao</b></span>
+  </div><h1 id="factory-method-pattern">Factory Method Pattern</h1>
+<blockquote><p><strong>Intent:</strong> Định nghĩa một <strong>interface (method) để tạo object</strong>, nhưng để <strong>class con quyết định</strong> class cụ thể nào sẽ được khởi tạo. Factory Method cho phép một class <strong>hoãn việc khởi tạo</strong> sang class con.</p>
+</blockquote>
+<div class="key-box">
+
+<p><strong>Một câu để nhớ:</strong> <em>&quot;Đừng <code>new</code> trực tiếp ở nơi dùng. Gọi một method &#39;tạo cho tôi một cái&#39;, và để người khác quyết định cái đó là gì.&quot;</em></p>
+<p><strong>Ẩn dụ đời thường:</strong> Bạn gọi &quot;một ly cà phê&quot; ở quầy. Chi nhánh Hà Nội pha cà phê phin, chi nhánh Sài Gòn pha cà phê sữa đá. Quy trình phục vụ giống hệt nhau (nhận order, pha, đưa khách, tính tiền), chỉ có <strong>bước pha</strong> là mỗi chi nhánh tự quyết.</p>
+</div>
+
+<div class="callout callout-note"><div class="callout-title">ℹ️ Ghi chú</div><p>Người ta hay dùng chữ &quot;factory&quot; một cách rất rộng. Bài này phân biệt rõ 3 thứ: <strong>Simple Factory</strong> (một hàm hoặc class có <code>switch</code> tạo object, <em>không phải</em> GoF pattern nhưng rất phổ biến), <strong>Factory Method</strong> (GoF: class con override method tạo object), và <strong>Abstract Factory</strong> (GoF: tạo cả <em>họ</em> object liên quan, bài 08).</p>
+</div>
+<hr>
+<h2 id="giai-doan-1-why-what"><a class="anchor" href="#giai-doan-1-why-what" aria-hidden="true">#</a>Giai đoạn 1 — Why &amp; What</h2>
+<h3 id="1-problem-van-de-dat-ra"><a class="anchor" href="#1-problem-van-de-dat-ra" aria-hidden="true">#</a>1. Problem: vấn đề đặt ra</h3>
+<p><code>WaveSpawner</code> sinh enemy theo từng đợt:</p>
+<div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title">WaveSpawner</span> : <span class="hljs-title">MonoBehaviour</span>
+{
+    <span class="hljs-keyword">public</span> GameObject goblinPrefab, orcPrefab, dragonPrefab;
+
+    <span class="hljs-function"><span class="hljs-keyword">void</span> <span class="hljs-title">SpawnWave</span>(<span class="hljs-params"><span class="hljs-built_in">int</span> wave</span>)</span>
+    {
+        <span class="hljs-keyword">for</span> (<span class="hljs-built_in">int</span> i = <span class="hljs-number">0</span>; i &lt; wave * <span class="hljs-number">3</span>; i++)
+        {
+            GameObject enemy;
+            <span class="hljs-keyword">if</span> (wave &lt; <span class="hljs-number">5</span>)        enemy = Instantiate(goblinPrefab, RandomPoint(), Quaternion.identity);
+            <span class="hljs-keyword">else</span> <span class="hljs-keyword">if</span> (wave &lt; <span class="hljs-number">10</span>)  enemy = Instantiate(orcPrefab, RandomPoint(), Quaternion.identity);
+            <span class="hljs-keyword">else</span>                 enemy = Instantiate(dragonPrefab, RandomPoint(), Quaternion.identity);
+
+            <span class="hljs-keyword">var</span> e = enemy.GetComponent&lt;Enemy&gt;();
+            e.hp = e.baseHp * (<span class="hljs-number">1</span> + wave * <span class="hljs-number">0.1f</span>);   <span class="hljs-comment">// scale theo wave</span>
+            e.Init(player);
+            <span class="hljs-keyword">if</span> (e <span class="hljs-keyword">is</span> Dragon d) d.SetFlyHeight(<span class="hljs-number">5f</span>);   <span class="hljs-comment">// xử lý riêng từng loại</span>
+        }
+    }
+}</code></pre></div>
+<p>Rồi yêu cầu tăng dần:</p>
+<ul>
+<li>Game có <strong>chế độ Halloween</strong>: cùng logic wave nhưng enemy là bí ngô, ma, dơi.</li>
+<li>Có <strong>chế độ Endless</strong> dùng công thức chọn enemy hoàn toàn khác.</li>
+<li>Logic <strong>&quot;tạo xong phải setup gì&quot;</strong> (Init, scale HP, gắn health bar) được copy sang <code>BossRoom</code>, <code>TrapSpawner</code>, <code>SummonerEnemy</code>.</li>
+</ul>
+<p><strong>Code thông thường gãy ở đâu?</strong></p>
+<div class="table-wrap"><table><thead><tr><th>Vấn đề</th><th>Hậu quả thực tế</th></tr></thead><tbody><tr><td><strong>Nơi dùng biết mọi class cụ thể</strong></td><td><code>WaveSpawner</code> phụ thuộc Goblin, Orc, Dragon. Thêm Halloween thì phải biết thêm Pumpkin, Ghost, Bat…</td></tr><tr><td><strong>Logic tạo trộn với logic nghiệp vụ</strong></td><td>&quot;Spawn theo wave&quot; (nghiệp vụ) và &quot;cái gì được tạo, setup ra sao&quot; (khởi tạo) nằm chung một hàm</td></tr><tr><td><strong>Muốn đổi loại sản phẩm phải sửa class gốc</strong></td><td>Chế độ Halloween phải sửa <code>WaveSpawner</code> hoặc copy cả class thành <code>HalloweenWaveSpawner</code></td></tr><tr><td><strong>Setup sau khi tạo bị lặp</strong></td><td>Mọi nơi tạo enemy đều copy đoạn <code>Init</code>, scale HP…</td></tr></tbody></table></div>
+<div class="callout callout-note"><div class="callout-title">ℹ️ Ghi chú</div><p>Mùi code cần nhận ra: <strong><code>new</code> hoặc <code>Instantiate</code> kèm <code>if/switch</code> chọn loại</strong> nằm ngay trong logic nghiệp vụ, và <strong>cùng một khung nghiệp vụ</strong> cần tạo ra <strong>những loại object khác nhau</strong> tùy ngữ cảnh.</p>
+</div>
+<h3 id="2-solution-intent-y-tuong-giai-quyet"><a class="anchor" href="#2-solution-intent-y-tuong-giai-quyet" aria-hidden="true">#</a>2. Solution &amp; Intent: ý tưởng giải quyết</h3>
+<ol>
+<li>Tách <strong>&quot;tạo enemy&quot;</strong> ra thành <strong>một method riêng</strong>: <code>CreateEnemy(int wave)</code>.</li>
+<li>Khai báo nó là <strong>abstract / virtual</strong> trong class cha <code>WaveSpawner</code>. Class cha vẫn giữ toàn bộ <strong>khung nghiệp vụ</strong> (bao nhiêu con, khi nào, ở đâu, setup chung).</li>
+<li><strong>Class con</strong> (<code>ClassicWaveSpawner</code>, <code>HalloweenWaveSpawner</code>) <strong>override</strong> <code>CreateEnemy</code> để quyết định tạo con gì.</li>
+<li>Mọi sản phẩm (Goblin, Pumpkin…) cùng implement một <strong>interface chung</strong> (<code>IEnemy</code>), để class cha làm việc với chúng mà không cần biết loại cụ thể.</li>
+</ol>
+<div class="diagram"><pre class="mermaid" data-src="flowchart TB
+    subgraph Creator[&quot;WaveSpawner (khung nghiệp vụ chung)&quot;]
+        S[&quot;SpawnWave(wave)&lt;br/&gt;for i… enemy = &lt;b&gt;CreateEnemy(wave)&lt;/b&gt;&lt;br/&gt;enemy.Init(); place…&quot;]
+    end
+    Creator --&gt; C1[&quot;ClassicWaveSpawner&lt;br/&gt;CreateEnemy → Goblin/Orc/Dragon&quot;]
+    Creator --&gt; C2[&quot;HalloweenWaveSpawner&lt;br/&gt;CreateEnemy → Pumpkin/Ghost/Bat&quot;]
+    Creator --&gt; C3[&quot;EndlessWaveSpawner&lt;br/&gt;CreateEnemy → random có trọng số&quot;]">flowchart TB
+    subgraph Creator[&quot;WaveSpawner (khung nghiệp vụ chung)&quot;]
+        S[&quot;SpawnWave(wave)&lt;br/&gt;for i… enemy = &lt;b&gt;CreateEnemy(wave)&lt;/b&gt;&lt;br/&gt;enemy.Init(); place…&quot;]
+    end
+    Creator --&gt; C1[&quot;ClassicWaveSpawner&lt;br/&gt;CreateEnemy → Goblin/Orc/Dragon&quot;]
+    Creator --&gt; C2[&quot;HalloweenWaveSpawner&lt;br/&gt;CreateEnemy → Pumpkin/Ghost/Bat&quot;]
+    Creator --&gt; C3[&quot;EndlessWaveSpawner&lt;br/&gt;CreateEnemy → random có trọng số&quot;]</pre></div>
+<p><strong>Bản chất:</strong> Factory Method là <strong>Template Method áp dụng cho việc khởi tạo</strong>. Class cha nói &quot;ở bước này tôi cần một object&quot;, class con nói &quot;đây là object đó&quot;. Nơi dùng chỉ phụ thuộc vào <strong>interface của sản phẩm</strong>, không phụ thuộc class cụ thể.</p>
+<h3 id="3-applicability-khi-nao-nen-va-khong-nen-dung"><a class="anchor" href="#3-applicability-khi-nao-nen-va-khong-nen-dung" aria-hidden="true">#</a>3. Applicability: khi nào nên và không nên dùng</h3>
+<p><strong>✅ Nên dùng khi:</strong></p>
+<ul>
+<li>Có một <strong>khung quy trình chung</strong> nhưng <strong>loại object được tạo khác nhau</strong> tùy biến thể (chế độ chơi, nền tảng, theme).</li>
+<li>Bạn viết <strong>framework hoặc thư viện</strong> và muốn <strong>người dùng mở rộng</strong> bằng cách tạo class con với sản phẩm riêng.</li>
+<li>Muốn <strong>gom logic khởi tạo</strong> (chọn loại + setup sau tạo) về một chỗ để không lặp lại.</li>
+<li>Muốn nơi dùng <strong>không phụ thuộc vào class cụ thể</strong> (Dependency Inversion).</li>
+</ul>
+<p><strong>❌ Không nên dùng khi:</strong></p>
+<ul>
+<li>Chỉ có <strong>một loại sản phẩm</strong> và không có kế hoạch thêm. <code>Instantiate(prefab)</code> là đủ.</li>
+<li>Bạn chỉ cần &quot;<strong>chọn prefab theo id</strong>&quot; một cách đơn giản: một <strong>Simple Factory</strong> (một hàm có dictionary hoặc <code>switch</code>) hoặc kéo prefab vào Inspector là đủ, không cần cả cây class con.</li>
+<li>Tạo class con <em>chỉ để</em> override một method tạo object, trong khi ngoài ra class con chẳng khác gì. Lúc đó truyền <strong>delegate <code>Func&lt;T&gt;</code></strong> hoặc <strong>prefab</strong> vào là gọn hơn (xem mục 11).</li>
+</ul>
+<div class="callout callout-tip"><div class="callout-title">💡 Mẹo từ senior</div><p><strong>&quot;Chỉ có Goblin và Orc thì có cần Factory Method không?&quot;</strong> <strong>Không.</strong> Hai prefab kéo vào Inspector, chọn bằng một <code>if</code>, là xong. Factory Method có giá trị khi <strong>khung nghiệp vụ được tái sử dụng</strong> cho nhiều &quot;họ sản phẩm&quot; (Classic/Halloween/Endless), hoặc khi bạn làm <strong>thư viện cho người khác mở rộng</strong>. Trong Unity, phần lớn trường hợp &quot;tạo theo loại&quot; được giải quyết gọn hơn bằng <strong>prefab + ScriptableObject</strong> (xem mục 11c).</p>
+</div>
+<hr>
+<h2 id="giai-doan-2-how"><a class="anchor" href="#giai-doan-2-how" aria-hidden="true">#</a>Giai đoạn 2 — How</h2>
+<h3 id="4-structure-cau-truc-tong-quat"><a class="anchor" href="#4-structure-cau-truc-tong-quat" aria-hidden="true">#</a>4. Structure: cấu trúc tổng quát</h3>
+<div class="diagram"><pre class="mermaid" data-src="classDiagram
+    class Creator {
+        &lt;&lt;abstract&gt;&gt;
+        +SomeOperation()
+        #CreateProduct()* IProduct
+    }
+    class ConcreteCreatorA {
+        #CreateProduct() IProduct
+    }
+    class ConcreteCreatorB {
+        #CreateProduct() IProduct
+    }
+    class IProduct {
+        &lt;&lt;interface&gt;&gt;
+        +DoStuff()
+    }
+    class ConcreteProductA
+    class ConcreteProductB
+    Creator &lt;|-- ConcreteCreatorA
+    Creator &lt;|-- ConcreteCreatorB
+    IProduct &lt;|.. ConcreteProductA
+    IProduct &lt;|.. ConcreteProductB
+    Creator ..&gt; IProduct : uses
+    ConcreteCreatorA ..&gt; ConcreteProductA : creates
+    ConcreteCreatorB ..&gt; ConcreteProductB : creates">classDiagram
+    class Creator {
+        &lt;&lt;abstract&gt;&gt;
+        +SomeOperation()
+        #CreateProduct()* IProduct
+    }
+    class ConcreteCreatorA {
+        #CreateProduct() IProduct
+    }
+    class ConcreteCreatorB {
+        #CreateProduct() IProduct
+    }
+    class IProduct {
+        &lt;&lt;interface&gt;&gt;
+        +DoStuff()
+    }
+    class ConcreteProductA
+    class ConcreteProductB
+    Creator &lt;|-- ConcreteCreatorA
+    Creator &lt;|-- ConcreteCreatorB
+    IProduct &lt;|.. ConcreteProductA
+    IProduct &lt;|.. ConcreteProductB
+    Creator ..&gt; IProduct : uses
+    ConcreteCreatorA ..&gt; ConcreteProductA : creates
+    ConcreteCreatorB ..&gt; ConcreteProductB : creates</pre></div>
+<div class="table-wrap"><table><thead><tr><th>Vai trò</th><th>Trách nhiệm</th><th>Trong ví dụ</th></tr></thead><tbody><tr><td><strong>Product</strong> (interface)</td><td>Interface chung cho mọi object được tạo</td><td><code>IEnemy</code></td></tr><tr><td><strong>Concrete Product</strong></td><td>Các class cụ thể</td><td><code>Goblin</code>, <code>Pumpkin</code>…</td></tr><tr><td><strong>Creator</strong></td><td>Khai báo factory method (abstract/virtual). <strong>Chứa logic nghiệp vụ dùng product</strong></td><td><code>WaveSpawner</code></td></tr><tr><td><strong>Concrete Creator</strong></td><td>Override factory method để trả về product cụ thể</td><td><code>ClassicWaveSpawner</code>, <code>HalloweenWaveSpawner</code></td></tr></tbody></table></div>
+<div class="callout callout-important"><div class="callout-title">📌 Quan trọng</div><p>Điểm dễ bị bỏ qua: <strong>Creator không phải chỉ để tạo object.</strong> Nó có <strong>nghiệp vụ chính</strong> (spawn theo wave), và việc tạo object chỉ là <em>một bước</em> trong đó. Nếu class chỉ có mỗi hàm tạo thì đó là Simple Factory hoặc Abstract Factory, không phải Factory Method.</p>
+</div>
+<h3 id="5-implementation-trien-khai-trong-unity"><a class="anchor" href="#5-implementation-trien-khai-trong-unity" aria-hidden="true">#</a>5. Implementation: triển khai trong Unity</h3>
+<div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-comment">// ===== Product =====</span>
+<span class="hljs-keyword">public</span> <span class="hljs-keyword">interface</span> <span class="hljs-title">IEnemy</span>
+{
+    <span class="hljs-function"><span class="hljs-keyword">void</span> <span class="hljs-title">Init</span>(<span class="hljs-params">Transform target, <span class="hljs-built_in">float</span> hpMultiplier</span>)</span>;
+    Transform Transform { <span class="hljs-keyword">get</span>; }
+}
+
+<span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title">Goblin</span> : <span class="hljs-title">MonoBehaviour</span>, <span class="hljs-title">IEnemy</span>
+{
+    [<span class="hljs-meta">SerializeField</span>] <span class="hljs-keyword">private</span> <span class="hljs-built_in">float</span> baseHp = <span class="hljs-number">30</span>;
+    <span class="hljs-keyword">private</span> <span class="hljs-built_in">float</span> _hp; <span class="hljs-keyword">private</span> Transform _target;
+    <span class="hljs-keyword">public</span> Transform Transform =&gt; transform;
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">void</span> <span class="hljs-title">Init</span>(<span class="hljs-params">Transform target, <span class="hljs-built_in">float</span> mult</span>)</span> { _target = target; _hp = baseHp * mult; }
+}
+<span class="hljs-comment">// Orc, Dragon, Pumpkin, Ghost, Bat… implement IEnemy tương tự</span></code></pre></div>
+<div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-comment">// ===== Creator: khung nghiệp vụ &quot;spawn theo wave&quot; =====</span>
+<span class="hljs-keyword">public</span> <span class="hljs-keyword">abstract</span> <span class="hljs-keyword">class</span> <span class="hljs-title">WaveSpawner</span> : <span class="hljs-title">MonoBehaviour</span>
+{
+    [<span class="hljs-meta">SerializeField</span>] <span class="hljs-keyword">protected</span> Transform player;
+    [<span class="hljs-meta">SerializeField</span>] <span class="hljs-keyword">private</span> Transform[] spawnPoints;
+    [<span class="hljs-meta">SerializeField</span>] <span class="hljs-keyword">private</span> <span class="hljs-built_in">float</span> timeBetweenWaves = <span class="hljs-number">10f</span>;
+
+    <span class="hljs-keyword">private</span> <span class="hljs-built_in">int</span> _wave;
+
+    <span class="hljs-function">IEnumerator <span class="hljs-title">Start</span>()</span>
+    {
+        <span class="hljs-keyword">while</span> (<span class="hljs-literal">true</span>)
+        {
+            _wave++;
+            <span class="hljs-function"><span class="hljs-keyword">yield</span> <span class="hljs-keyword">return</span> <span class="hljs-title">SpawnWave</span>(<span class="hljs-params">_wave</span>)</span>;
+            <span class="hljs-function"><span class="hljs-keyword">yield</span> <span class="hljs-keyword">return</span> <span class="hljs-keyword">new</span> <span class="hljs-title">WaitForSeconds</span>(<span class="hljs-params">timeBetweenWaves</span>)</span>;
+        }
+    }
+
+    <span class="hljs-function"><span class="hljs-keyword">private</span> IEnumerator <span class="hljs-title">SpawnWave</span>(<span class="hljs-params"><span class="hljs-built_in">int</span> wave</span>)</span>
+    {
+        <span class="hljs-built_in">int</span> count = EnemyCountFor(wave);
+        <span class="hljs-keyword">for</span> (<span class="hljs-built_in">int</span> i = <span class="hljs-number">0</span>; i &lt; count; i++)
+        {
+            IEnemy enemy = CreateEnemy(wave);          <span class="hljs-comment">// ⭐ factory method: class con quyết định</span>
+            <span class="hljs-keyword">var</span> point = spawnPoints[Random.Range(<span class="hljs-number">0</span>, spawnPoints.Length)];
+            enemy.Transform.SetPositionAndRotation(point.position, point.rotation);
+            enemy.Init(player, <span class="hljs-number">1f</span> + wave * <span class="hljs-number">0.1f</span>);      <span class="hljs-comment">// setup chung, viết MỘT lần</span>
+            OnEnemySpawned(enemy);
+            <span class="hljs-function"><span class="hljs-keyword">yield</span> <span class="hljs-keyword">return</span> <span class="hljs-keyword">new</span> <span class="hljs-title">WaitForSeconds</span>(<span class="hljs-params"><span class="hljs-number">0.3f</span></span>)</span>;
+        }
+    }
+
+    <span class="hljs-function"><span class="hljs-keyword">protected</span> <span class="hljs-keyword">abstract</span> IEnemy <span class="hljs-title">CreateEnemy</span>(<span class="hljs-params"><span class="hljs-built_in">int</span> wave</span>)</span>;                 <span class="hljs-comment">// bắt buộc override</span>
+    <span class="hljs-function"><span class="hljs-keyword">protected</span> <span class="hljs-keyword">virtual</span> <span class="hljs-built_in">int</span> <span class="hljs-title">EnemyCountFor</span>(<span class="hljs-params"><span class="hljs-built_in">int</span> wave</span>)</span> =&gt; <span class="hljs-number">3</span> + wave * <span class="hljs-number">2</span>;   <span class="hljs-comment">// hook tùy chọn</span>
+    <span class="hljs-function"><span class="hljs-keyword">protected</span> <span class="hljs-keyword">virtual</span> <span class="hljs-keyword">void</span> <span class="hljs-title">OnEnemySpawned</span>(<span class="hljs-params">IEnemy e</span>)</span> { }              <span class="hljs-comment">// hook tùy chọn</span>
+}</code></pre></div>
+<div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-comment">// ===== Concrete Creators =====</span>
+<span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title">ClassicWaveSpawner</span> : <span class="hljs-title">WaveSpawner</span>
+{
+    [<span class="hljs-meta">SerializeField</span>] <span class="hljs-keyword">private</span> Goblin goblin;
+    [<span class="hljs-meta">SerializeField</span>] <span class="hljs-keyword">private</span> Orc orc;
+    [<span class="hljs-meta">SerializeField</span>] <span class="hljs-keyword">private</span> Dragon dragon;
+
+    <span class="hljs-function"><span class="hljs-keyword">protected</span> <span class="hljs-keyword">override</span> IEnemy <span class="hljs-title">CreateEnemy</span>(<span class="hljs-params"><span class="hljs-built_in">int</span> wave</span>)</span>
+    {
+        <span class="hljs-keyword">if</span> (wave &lt; <span class="hljs-number">5</span>)  <span class="hljs-keyword">return</span> Instantiate(goblin);
+        <span class="hljs-keyword">if</span> (wave &lt; <span class="hljs-number">10</span>) <span class="hljs-keyword">return</span> Random.<span class="hljs-keyword">value</span> &lt; <span class="hljs-number">0.7f</span> ? Instantiate(orc) : Instantiate(goblin);
+        <span class="hljs-keyword">return</span> Instantiate(dragon);
+    }
+}
+
+<span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title">HalloweenWaveSpawner</span> : <span class="hljs-title">WaveSpawner</span>
+{
+    [<span class="hljs-meta">SerializeField</span>] <span class="hljs-keyword">private</span> MonoBehaviour[] spookyPrefabs;   <span class="hljs-comment">// các prefab implement IEnemy</span>
+
+    <span class="hljs-function"><span class="hljs-keyword">protected</span> <span class="hljs-keyword">override</span> IEnemy <span class="hljs-title">CreateEnemy</span>(<span class="hljs-params"><span class="hljs-built_in">int</span> wave</span>)</span>
+    {
+        <span class="hljs-keyword">var</span> prefab = spookyPrefabs[Random.Range(<span class="hljs-number">0</span>, spookyPrefabs.Length)];
+        <span class="hljs-keyword">return</span> (IEnemy)Instantiate(prefab);
+    }
+
+    <span class="hljs-function"><span class="hljs-keyword">protected</span> <span class="hljs-keyword">override</span> <span class="hljs-built_in">int</span> <span class="hljs-title">EnemyCountFor</span>(<span class="hljs-params"><span class="hljs-built_in">int</span> wave</span>)</span> =&gt; <span class="hljs-number">5</span> + wave * <span class="hljs-number">3</span>;   <span class="hljs-comment">// Halloween đông hơn</span>
+}</code></pre></div>
+<p><code>WaveSpawner</code> (khung) <strong>không biết</strong> Goblin hay Pumpkin tồn tại. Thêm chế độ Christmas thì tạo <code>ChristmasWaveSpawner</code>, <strong>không sửa</strong> khung.</p>
+<div class="callout callout-note"><div class="callout-title">ℹ️ Ghi chú</div><p><strong>Lưu ý khi làm với interface trong Unity:</strong> <code>Instantiate</code> cần một <code>UnityEngine.Object</code>, nên ta Instantiate prefab (component cụ thể) rồi trả về <code>IEnemy</code>. Inspector của Unity <strong>không serialize field kiểu interface</strong> (<code>IEnemy prefab</code>). Hai cách hay dùng: serialize kiểu <code>MonoBehaviour</code>/<code>GameObject</code> rồi cast, hoặc dùng base class <code>abstract class EnemyBase : MonoBehaviour</code>.</p>
+</div>
+<h3 id="6-refactoring-tu-if-instantiate-sang-factory-method"><a class="anchor" href="#6-refactoring-tu-if-instantiate-sang-factory-method" aria-hidden="true">#</a>6. Refactoring: từ <code>if + Instantiate</code> sang Factory Method</h3>
+<p><strong>Bước 0: nhận diện.</strong> Trong <code>SpawnWave</code> có 2 loại logic trộn lẫn: (a) <em>khung</em>: đếm số lượng, chọn vị trí, chờ, scale HP; (b) <em>chọn và tạo loại</em>: <code>if wave &lt; 5 → goblin</code>. Yêu cầu Halloween chỉ đổi (b), còn (a) giữ nguyên.</p>
+<p><strong>Bước 1: Extract Method.</strong> Tách phần (b) ra thành <code>GameObject CreateEnemy(int wave)</code> ngay trong <code>WaveSpawner</code>. Chưa đổi gì khác. Chạy thử.</p>
+<p><strong>Bước 2: tạo interface sản phẩm.</strong> Những gì khung cần từ enemy: <code>Init(target, hpMult)</code>, <code>Transform</code>. Từ đó có <code>IEnemy</code>. Cho các enemy implement nó. Đổi kiểu trả về của <code>CreateEnemy</code> thành <code>IEnemy</code>.</p>
+<blockquote><p><strong>Vì sao cần interface sản phẩm?</strong> Để khung gọi <code>enemy.Init(...)</code> trên <strong>bất kỳ</strong> loại nào mà không cần <code>if (e is Dragon d)</code>. Đoạn <code>d.SetFlyHeight(5f)</code> của Dragon (logic riêng) chuyển vào <code>Dragon.Init</code>, đúng nơi của nó.</p>
+</blockquote>
+<p><strong>Bước 3: biến <code>CreateEnemy</code> thành <code>abstract</code>, và <code>WaveSpawner</code> thành <code>abstract class</code>.</strong> Chuyển code chọn Goblin/Orc/Dragon xuống <code>ClassicWaveSpawner</code>.</p>
+<div class="ba">
+<div class="before">
+<div class="ba-title">Before: khung và loại trộn lẫn</div>
+
+<div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-function"><span class="hljs-keyword">void</span> <span class="hljs-title">SpawnWave</span>(<span class="hljs-params"><span class="hljs-built_in">int</span> wave</span>)</span>
+{
+  <span class="hljs-keyword">for</span> (...) {
+    GameObject enemy;
+    <span class="hljs-keyword">if</span> (wave &lt; <span class="hljs-number">5</span>) enemy = Instantiate(goblin...);
+    <span class="hljs-keyword">else</span> <span class="hljs-keyword">if</span> (wave &lt; <span class="hljs-number">10</span>) enemy = Instantiate(orc...);
+    <span class="hljs-keyword">else</span> enemy = Instantiate(dragon...);
+    <span class="hljs-keyword">var</span> e = enemy.GetComponent&lt;Enemy&gt;();
+    e.hp = e.baseHp * (<span class="hljs-number">1</span> + wave * <span class="hljs-number">0.1f</span>);
+    <span class="hljs-keyword">if</span> (e <span class="hljs-keyword">is</span> Dragon d) d.SetFlyHeight(<span class="hljs-number">5f</span>);
+  }
+}</code></pre></div>
+</div>
+<div class="after">
+<div class="ba-title">After: khung gọi factory method</div>
+
+<div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-comment">// WaveSpawner (abstract)</span>
+<span class="hljs-function">IEnumerator <span class="hljs-title">SpawnWave</span>(<span class="hljs-params"><span class="hljs-built_in">int</span> wave</span>)</span>
+{
+  <span class="hljs-keyword">for</span> (...) {
+    IEnemy e = CreateEnemy(wave);
+    Place(e);
+    e.Init(player, <span class="hljs-number">1</span> + wave * <span class="hljs-number">0.1f</span>);
+  }
+}
+<span class="hljs-function"><span class="hljs-keyword">protected</span> <span class="hljs-keyword">abstract</span> IEnemy <span class="hljs-title">CreateEnemy</span>(<span class="hljs-params"><span class="hljs-built_in">int</span> wave</span>)</span>;
+
+<span class="hljs-comment">// ClassicWaveSpawner chỉ lo &quot;loại nào&quot;</span></code></pre></div>
+</div>
+</div>
+
+<blockquote><p><strong>Vì sao tách sang class con?</strong> Vì &quot;chọn loại enemy&quot; là <strong>thứ thay đổi theo chế độ chơi</strong>, còn &quot;spawn theo wave&quot; là <strong>thứ ổn định</strong>. Class con nắm phần thay đổi, class cha nắm phần ổn định (<em>Encapsulate what varies</em>).</p>
+</blockquote>
+<p><strong>Bước 4: kiểm tra mở rộng.</strong> Thêm chế độ Christmas: <strong>một file mới</strong>, khung không đổi, chế độ Classic không bị ảnh hưởng.</p>
+<h3 id="7-examples-vi-du-minh-hoa"><a class="anchor" href="#7-examples-vi-du-minh-hoa" aria-hidden="true">#</a>7. Examples: ví dụ minh họa</h3>
+<h4 id="vi-du-co-ban-vu-khi-tao-dan-cua-rieng-no"><a class="anchor" href="#vi-du-co-ban-vu-khi-tao-dan-cua-rieng-no" aria-hidden="true">#</a>Ví dụ cơ bản: vũ khí tạo đạn của riêng nó</h4>
+<div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-keyword">public</span> <span class="hljs-keyword">abstract</span> <span class="hljs-keyword">class</span> <span class="hljs-title">Weapon</span> : <span class="hljs-title">MonoBehaviour</span>
+{
+    [<span class="hljs-meta">SerializeField</span>] <span class="hljs-keyword">protected</span> Transform muzzle;
+    [<span class="hljs-meta">SerializeField</span>] <span class="hljs-keyword">private</span> <span class="hljs-built_in">float</span> fireRate = <span class="hljs-number">5f</span>;
+    <span class="hljs-keyword">private</span> <span class="hljs-built_in">float</span> _next;
+
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">void</span> <span class="hljs-title">TryFire</span>()                      <span class="hljs-comment">// nghiệp vụ chung: cooldown, âm thanh, recoil</span></span>
+    {
+        <span class="hljs-keyword">if</span> (Time.time &lt; _next) <span class="hljs-keyword">return</span>;
+        _next = Time.time + <span class="hljs-number">1f</span> / fireRate;
+        <span class="hljs-keyword">var</span> p = CreateProjectile();            <span class="hljs-comment">// ⭐ factory method</span>
+        p.Launch(muzzle.position, muzzle.forward);
+        PlayMuzzleFlash();
+    }
+
+    <span class="hljs-function"><span class="hljs-keyword">protected</span> <span class="hljs-keyword">abstract</span> IProjectile <span class="hljs-title">CreateProjectile</span>()</span>;
+    <span class="hljs-function"><span class="hljs-keyword">private</span> <span class="hljs-keyword">void</span> <span class="hljs-title">PlayMuzzleFlash</span>()</span> { <span class="hljs-comment">/* ... */</span> }
+}
+
+<span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title">RocketLauncher</span> : <span class="hljs-title">Weapon</span>
+{
+    [<span class="hljs-meta">SerializeField</span>] <span class="hljs-keyword">private</span> Rocket rocketPrefab;
+    <span class="hljs-function"><span class="hljs-keyword">protected</span> <span class="hljs-keyword">override</span> IProjectile <span class="hljs-title">CreateProjectile</span>()</span> =&gt; Instantiate(rocketPrefab);
+}
+
+<span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title">LaserGun</span> : <span class="hljs-title">Weapon</span>
+{
+    [<span class="hljs-meta">SerializeField</span>] <span class="hljs-keyword">private</span> LaserBeam beamPrefab;
+    <span class="hljs-function"><span class="hljs-keyword">protected</span> <span class="hljs-keyword">override</span> IProjectile <span class="hljs-title">CreateProjectile</span>()</span> =&gt; Instantiate(beamPrefab);
+}</code></pre></div>
+<h4 id="vi-du-thuc-te-1-popup-ui-theo-nen-tang"><a class="anchor" href="#vi-du-thuc-te-1-popup-ui-theo-nen-tang" aria-hidden="true">#</a>Ví dụ thực tế 1: popup UI theo nền tảng</h4>
+<div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-keyword">public</span> <span class="hljs-keyword">abstract</span> <span class="hljs-keyword">class</span> <span class="hljs-title">DialogService</span>
+{
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">void</span> <span class="hljs-title">ShowConfirm</span>(<span class="hljs-params"><span class="hljs-built_in">string</span> message, System.Action onYes</span>)   <span class="hljs-comment">// nghiệp vụ chung</span></span>
+    {
+        <span class="hljs-keyword">var</span> dialog = CreateDialog();                                <span class="hljs-comment">// ⭐</span>
+        dialog.SetText(message);
+        dialog.OnConfirm += onYes;
+        dialog.Open();
+        Analytics.Log(<span class="hljs-string">&quot;dialog_shown&quot;</span>);
+    }
+    <span class="hljs-function"><span class="hljs-keyword">protected</span> <span class="hljs-keyword">abstract</span> IDialog <span class="hljs-title">CreateDialog</span>()</span>;
+}
+<span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title">MobileDialogService</span>  : <span class="hljs-title">DialogService</span> { <span class="hljs-function"><span class="hljs-keyword">protected</span> <span class="hljs-keyword">override</span> IDialog <span class="hljs-title">CreateDialog</span>()</span> =&gt; <span class="hljs-comment">/* bottom sheet to, nút lớn */</span> <span class="hljs-literal">null</span>; }
+<span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title">DesktopDialogService</span> : <span class="hljs-title">DialogService</span> { <span class="hljs-function"><span class="hljs-keyword">protected</span> <span class="hljs-keyword">override</span> IDialog <span class="hljs-title">CreateDialog</span>()</span> =&gt; <span class="hljs-comment">/* popup nhỏ, hỗ trợ phím Enter/Esc */</span> <span class="hljs-literal">null</span>; }</code></pre></div>
+<h4 id="vi-du-thuc-te-2-simple-factory-voi-dictionary-phien-ban-khong-gof-hay-dung-nhat"><a class="anchor" href="#vi-du-thuc-te-2-simple-factory-voi-dictionary-phien-ban-khong-gof-hay-dung-nhat" aria-hidden="true">#</a>Ví dụ thực tế 2: Simple Factory với dictionary (phiên bản &quot;không GoF&quot; hay dùng nhất)</h4>
+<div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp">[<span class="hljs-meta">CreateAssetMenu(menuName = <span class="hljs-string">&quot;Factories/Enemy Catalog&quot;</span>)</span>]
+<span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title">EnemyCatalog</span> : <span class="hljs-title">ScriptableObject</span>
+{
+    [<span class="hljs-meta">System.Serializable</span>] <span class="hljs-keyword">public</span> <span class="hljs-keyword">struct</span> Entry { <span class="hljs-keyword">public</span> <span class="hljs-built_in">string</span> id; <span class="hljs-keyword">public</span> EnemyBase prefab; }
+    [<span class="hljs-meta">SerializeField</span>] <span class="hljs-keyword">private</span> Entry[] entries;
+    <span class="hljs-keyword">private</span> Dictionary&lt;<span class="hljs-built_in">string</span>, EnemyBase&gt; _map;
+
+    <span class="hljs-function"><span class="hljs-keyword">public</span> EnemyBase <span class="hljs-title">Create</span>(<span class="hljs-params"><span class="hljs-built_in">string</span> id, Vector3 pos</span>)</span>
+    {
+        _map ??= entries.ToDictionary(e =&gt; e.id, e =&gt; e.prefab);   <span class="hljs-comment">// cần using System.Linq</span>
+        <span class="hljs-keyword">if</span> (!_map.TryGetValue(id, <span class="hljs-keyword">out</span> <span class="hljs-keyword">var</span> prefab)) { Debug.LogError(<span class="hljs-string">$&quot;Unknown enemy id: <span class="hljs-subst">{id}</span>&quot;</span>); <span class="hljs-keyword">return</span> <span class="hljs-literal">null</span>; }
+        <span class="hljs-keyword">return</span> Object.Instantiate(prefab, pos, Quaternion.identity);
+    }
+}
+<span class="hljs-comment">// Đọc level JSON: { &quot;spawns&quot;: [ { &quot;id&quot;: &quot;goblin&quot;, &quot;x&quot;: 3 }, ... ] } → catalog.Create(&quot;goblin&quot;, pos)</span></code></pre></div>
+<p>Đây <strong>không phải</strong> Factory Method theo GoF (không có class con override), nhưng giải quyết đúng vấn đề &quot;gom việc tạo theo loại về một chỗ, dữ liệu quyết định loại&quot;. Trong Unity, đây là dạng factory mình dùng <strong>nhiều nhất</strong>.</p>
+<h4 id="factory-method-co-san-trong-net-unity"><a class="anchor" href="#factory-method-co-san-trong-net-unity" aria-hidden="true">#</a>Factory Method có sẵn trong .NET / Unity</h4>
+<ul>
+<li><code>IEnumerable&lt;T&gt;.GetEnumerator()</code>: mỗi collection tự quyết tạo loại enumerator nào. Đây là ví dụ kinh điển.</li>
+<li><code>ScriptableObject.CreateInstance&lt;T&gt;()</code>, <code>Object.Instantiate()</code>: các API tạo object của Unity.</li>
+</ul>
+<hr>
+<h2 id="giai-doan-3-trade-offs"><a class="anchor" href="#giai-doan-3-trade-offs" aria-hidden="true">#</a>Giai đoạn 3 — Trade-offs</h2>
+<h3 id="8-pros-cons"><a class="anchor" href="#8-pros-cons" aria-hidden="true">#</a>8. Pros &amp; Cons</h3>
+<div class="table-wrap"><table><thead><tr><th>✅ Ưu điểm</th><th>❌ Nhược điểm</th></tr></thead><tbody><tr><td><strong>Nơi dùng không phụ thuộc class cụ thể</strong> (Dependency Inversion)</td><td><strong>Thêm class con chỉ để đổi loại sản phẩm</strong>: cây kế thừa dễ phình</td></tr><tr><td><strong>Open/Closed:</strong> thêm họ sản phẩm mới bằng class con mới</td><td>Dùng <strong>kế thừa</strong>, nên kém linh hoạt hơn composition (không đổi được lúc runtime)</td></tr><tr><td><strong>Gom logic khởi tạo</strong> về một chỗ, không lặp setup</td><td>Trong Unity, interface không serialize được nên phải cast hoặc dùng base class</td></tr><tr><td><strong>Single Responsibility:</strong> tách &quot;tạo cái gì&quot; khỏi &quot;dùng nó làm gì&quot;</td><td>Overkill khi chỉ có 1–2 loại; Simple Factory hoặc prefab là đủ</td></tr><tr><td>Tạo điểm mở rộng cho framework/thư viện</td><td>Đọc code phải nhảy qua class cha, class con mới thấy toàn cảnh</td></tr></tbody></table></div>
+<h3 id="9-common-mistakes-loi-thuong-gap"><a class="anchor" href="#9-common-mistakes-loi-thuong-gap" aria-hidden="true">#</a>9. Common Mistakes: lỗi thường gặp</h3>
+<p><strong>❌ 1. Gọi mọi thứ có chữ <code>Create</code> là Factory Method.</strong> Một class <code>EnemyFactory</code> với <code>switch</code> là <strong>Simple Factory</strong>. Không sai, nhưng hãy gọi đúng tên để team hiểu cùng một thứ.</p>
+<p><strong>❌ 2. Factory Method trả về class cụ thể thay vì interface</strong></p>
+<div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-function"><span class="hljs-keyword">protected</span> <span class="hljs-keyword">abstract</span> Goblin <span class="hljs-title">CreateEnemy</span>()</span>;   <span class="hljs-comment">// ❌ class con chỉ trả được Goblin hoặc con của Goblin</span></code></pre></div>
+<p>✅ Trả về interface hoặc base class: <code>IEnemy</code>, <code>EnemyBase</code>.</p>
+<p><strong>❌ 3. &quot;Parallel hierarchy explosion&quot;: mỗi product một creator</strong></p>
+<p><code>GoblinSpawner</code>, <code>OrcSpawner</code>, <code>DragonSpawner</code>… mỗi cái chỉ override <code>CreateEnemy</code> để trả đúng một loại. Bạn vừa tạo ra một cây class song song chỉ để giữ một prefab. ✅ <strong>Truyền prefab hoặc SO</strong> vào một spawner duy nhất (composition).</p>
+<p><strong>❌ 4. Creator vẫn kiểm tra kiểu sản phẩm sau khi tạo</strong></p>
+<div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-keyword">var</span> e = CreateEnemy(wave);
+<span class="hljs-keyword">if</span> (e <span class="hljs-keyword">is</span> Dragon d) d.SetFlyHeight(<span class="hljs-number">5</span>);   <span class="hljs-comment">// ❌ khung lại biết Dragon</span></code></pre></div>
+<p>✅ Logic riêng của loại nào thì đặt trong chính loại đó (<code>Dragon.Init</code>), hoặc trong <code>CreateEnemy</code> của creator tương ứng.</p>
+<p><strong>❌ 5. Gọi factory method trong constructor hoặc <code>Awake</code> của class cha</strong>, trong khi class con chưa sẵn sàng (VD: field <code>[SerializeField]</code> của class con chưa được gán, hoặc trong C# thuần, gọi virtual trong constructor khi field của class con chưa khởi tạo). ✅ Gọi factory method từ các method nghiệp vụ, sau khi khởi tạo xong.</p>
+<h3 id="10-design-principles-nguyen-ly-thiet-ke-lien-quan"><a class="anchor" href="#10-design-principles-nguyen-ly-thiet-ke-lien-quan" aria-hidden="true">#</a>10. Design Principles: nguyên lý thiết kế liên quan</h3>
+<div class="table-wrap"><table><thead><tr><th>Nguyên lý</th><th>Factory Method thể hiện nó thế nào</th></tr></thead><tbody><tr><td><strong>Dependency Inversion (D)</strong></td><td>Creator phụ thuộc <code>IEnemy</code>, không phụ thuộc <code>Goblin</code></td></tr><tr><td><strong>Open/Closed (O)</strong></td><td>Họ sản phẩm mới = class con mới, không sửa khung</td></tr><tr><td><strong>Single Responsibility (S)</strong></td><td>Tách việc khởi tạo khỏi nghiệp vụ dùng object</td></tr><tr><td><strong>Encapsulate what varies</strong></td><td>Loại sản phẩm (thay đổi) nằm ở class con. Khung (ổn định) nằm ở class cha</td></tr><tr><td><strong>Hollywood Principle</strong></td><td>Class cha gọi class con (&quot;don&#39;t call us, we&#39;ll call you&quot;), giống Template Method</td></tr></tbody></table></div>
+<hr>
+<h2 id="giai-doan-4-advanced"><a class="anchor" href="#giai-doan-4-advanced" aria-hidden="true">#</a>Giai đoạn 4 — Advanced</h2>
+<h3 id="11-variations-cac-bien-the"><a class="anchor" href="#11-variations-cac-bien-the" aria-hidden="true">#</a>11. Variations: các biến thể</h3>
+<p><strong>a) Factory Method có tham số.</strong> <code>CreateEnemy(EnemyType type)</code>: một factory method tạo nhiều loại dựa vào tham số. Nhiều khi đây là sự kết hợp của Factory Method và Simple Factory.</p>
+<p><strong>b) Factory Method có cài đặt mặc định (<code>virtual</code> thay vì <code>abstract</code>).</strong> Class cha trả về sản phẩm mặc định. Class con chỉ override khi cần khác.</p>
+<p><strong>c) Composition thay cho kế thừa (cách &quot;Unity-friendly&quot;).</strong> Thay vì class con override, <strong>truyền vào</strong> một thứ biết tạo:</p>
+<div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title">WaveSpawner</span> : <span class="hljs-title">MonoBehaviour</span>
+{
+    [<span class="hljs-meta">SerializeField</span>] <span class="hljs-keyword">private</span> EnemyProviderSO provider;   <span class="hljs-comment">// SO quyết định tạo gì</span>
+    <span class="hljs-function">IEnemy <span class="hljs-title">CreateEnemy</span>(<span class="hljs-params"><span class="hljs-built_in">int</span> wave</span>)</span> =&gt; provider.Create(wave);
+}
+
+<span class="hljs-keyword">public</span> <span class="hljs-keyword">abstract</span> <span class="hljs-keyword">class</span> <span class="hljs-title">EnemyProviderSO</span> : <span class="hljs-title">ScriptableObject</span> { <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">abstract</span> IEnemy <span class="hljs-title">Create</span>(<span class="hljs-params"><span class="hljs-built_in">int</span> wave</span>)</span>; }
+<span class="hljs-comment">// ClassicProviderSO, HalloweenProviderSO, EndlessProviderSO: designer đổi chế độ bằng cách kéo asset khác vào</span></code></pre></div>
+<p>Về mặt kỹ thuật, đây là <strong>Strategy cho việc khởi tạo</strong> (hoặc gần với Abstract Factory). Nó linh hoạt hơn kế thừa và đổi được lúc runtime. Trong Unity, mình <strong>ưu tiên cách này</strong> hơn Factory Method kế thừa.</p>
+<p><strong>d) Factory delegate <code>Func&lt;T&gt;</code>.</strong></p>
+<div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title">Spawner</span>&lt;<span class="hljs-title">T</span>&gt;
+{
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">readonly</span> System.Func&lt;T&gt; _create;
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-title">Spawner</span>(<span class="hljs-params">System.Func&lt;T&gt; create</span>)</span> =&gt; _create = create;
+    <span class="hljs-function"><span class="hljs-keyword">public</span> T <span class="hljs-title">Spawn</span>()</span> =&gt; _create();
+}
+<span class="hljs-comment">// new Spawner&lt;IEnemy&gt;(() =&gt; Object.Instantiate(goblinPrefab));</span></code></pre></div>
+<p>Cũng là cách <code>ObjectPool&lt;T&gt;</code> của Unity nhận <code>createFunc</code>.</p>
+<p><strong>e) Static factory method / named constructor.</strong> <code>Color.FromHex(&quot;#ff0&quot;)</code>, <code>Quaternion.Euler(...)</code>, <code>Vector3.Lerp</code>… Các method static có tên thay cho constructor. Tên nói rõ ý nghĩa và có thể trả về instance cache. Đây là một khái niệm khác với GoF Factory Method.</p>
+<h3 id="12-related-patterns-phan-biet-theo-intent"><a class="anchor" href="#12-related-patterns-phan-biet-theo-intent" aria-hidden="true">#</a>12. Related Patterns: phân biệt theo Intent</h3>
+<h4 id="factory-method-vs-abstract-factory"><a class="anchor" href="#factory-method-vs-abstract-factory" aria-hidden="true">#</a>Factory Method vs Abstract Factory</h4>
+<div class="table-wrap"><table><thead><tr><th>Tiêu chí</th><th>Factory Method</th><th>Abstract Factory</th></tr></thead><tbody><tr><td><strong>Intent</strong></td><td>Để <strong>class con</strong> quyết định tạo <strong>một</strong> sản phẩm</td><td>Tạo <strong>một họ</strong> sản phẩm <strong>liên quan nhau</strong>, đảm bảo chúng <strong>đi đúng bộ</strong></td></tr><tr><td><strong>Cơ chế</strong></td><td><strong>Kế thừa</strong>: override một method trong creator</td><td><strong>Composition</strong>: client giữ một object factory có nhiều method tạo</td></tr><tr><td><strong>Số sản phẩm</strong></td><td>Một (mỗi factory method)</td><td>Nhiều: <code>CreateButton()</code>, <code>CreatePanel()</code>, <code>CreateIcon()</code></td></tr><tr><td><strong>Creator có nghiệp vụ khác?</strong></td><td><strong>Có</strong>: factory method chỉ là một bước trong nghiệp vụ</td><td><strong>Không</strong>: factory chỉ chuyên tạo</td></tr><tr><td><strong>Ví dụ</strong></td><td><code>WaveSpawner.CreateEnemy()</code></td><td><code>IThemeFactory</code> tạo cả Button + Panel + Font cho theme Halloween</td></tr></tbody></table></div>
+<p>Quan hệ: các method trong một Abstract Factory <strong>thường được cài đặt bằng</strong> Factory Method.</p>
+<h4 id="factory-method-vs-template-method"><a class="anchor" href="#factory-method-vs-template-method" aria-hidden="true">#</a>Factory Method vs Template Method</h4>
+<p>Factory Method <strong>là một trường hợp đặc biệt</strong> của Template Method: &quot;bước&quot; được class con override là bước <strong>tạo object</strong>. Template Method tổng quát hơn: bước đó có thể là bất kỳ việc gì.</p>
+<h4 id="factory-method-vs-prototype"><a class="anchor" href="#factory-method-vs-prototype" aria-hidden="true">#</a>Factory Method vs Prototype</h4>
+<p>Factory Method tạo object bằng <strong>class con override</strong>. Prototype tạo object bằng <strong>clone một mẫu</strong>. Trong Unity, <code>Instantiate(prefab)</code> chính là Prototype, và factory method của bạn thường <strong>dùng Prototype bên trong</strong>.</p>
+<h4 id="factory-method-vs-builder"><a class="anchor" href="#factory-method-vs-builder" aria-hidden="true">#</a>Factory Method vs Builder</h4>
+<p>Factory Method tạo object <strong>trong một bước</strong>, quyết định <strong>loại nào</strong>. Builder tạo object phức tạp <strong>qua nhiều bước</strong>, quyết định <strong>cấu hình thế nào</strong>.</p>
+<h4 id="simple-factory-vs-factory-method"><a class="anchor" href="#simple-factory-vs-factory-method" aria-hidden="true">#</a>Simple Factory vs Factory Method</h4>
+<p>Simple Factory: <strong>một chỗ</strong> có <code>switch</code>/dictionary chọn loại, và thêm loại thì <strong>sửa chỗ đó</strong> (hoặc chỉ thêm dữ liệu nếu dùng dictionary/SO). Factory Method: thêm họ sản phẩm thì <strong>thêm class con</strong>, không sửa gì cũ.</p>
+<h3 id="13-pattern-combination-ket-hop-voi-pattern-khac"><a class="anchor" href="#13-pattern-combination-ket-hop-voi-pattern-khac" aria-hidden="true">#</a>13. Pattern Combination: kết hợp với pattern khác</h3>
+<ul>
+<li><strong>Factory Method + Object Pool:</strong> <code>CreateEnemy</code> lấy từ pool thay vì <code>Instantiate</code>. Khung không hề biết.</li>
+<li><strong>Factory Method + Prototype:</strong> factory clone prefab (prototype) rồi cấu hình.</li>
+<li><strong>Factory Method + Strategy:</strong> factory tạo strategy phù hợp (bài 01: gom mọi <code>switch</code> tạo strategy về một chỗ).</li>
+<li><strong>Factory Method + Template Method:</strong> creator thường là template method có nhiều bước, trong đó có bước tạo.</li>
+<li><strong>Factory Method → Abstract Factory:</strong> khi cần tạo <em>nhiều</em> loại sản phẩm phải đi đúng bộ.</li>
+</ul>
+<div class="diagram"><pre class="mermaid" data-src="flowchart LR
+    W[&quot;WaveSpawner&lt;br/&gt;(Template: SpawnWave)&quot;] --&gt;|&quot;CreateEnemy()&lt;br/&gt;Factory Method&quot;| HW[HalloweenWaveSpawner]
+    HW --&gt;|Get| P[(Pool)]
+    P --&gt;|trống| PR[&quot;Instantiate(prefab)&lt;br/&gt;Prototype&quot;]">flowchart LR
+    W[&quot;WaveSpawner&lt;br/&gt;(Template: SpawnWave)&quot;] --&gt;|&quot;CreateEnemy()&lt;br/&gt;Factory Method&quot;| HW[HalloweenWaveSpawner]
+    HW --&gt;|Get| P[(Pool)]
+    P --&gt;|trống| PR[&quot;Instantiate(prefab)&lt;br/&gt;Prototype&quot;]</pre></div>
+<hr>
+<h2 id="bai-tap-thuc-hanh"><a class="anchor" href="#bai-tap-thuc-hanh" aria-hidden="true">#</a>Bài tập thực hành</h2>
+<p><strong>Bài 1: tự triển khai.</strong> Viết <code>LootDropper</code> (abstract) có nghiệp vụ <code>DropLoot(Vector3 pos)</code>: quyết định số lượng, tung item ra theo vòng tròn, thêm lực. Factory method là <code>CreateLoot()</code>. Viết 2 class con: <code>ForestLootDropper</code> (nấm, gỗ, thảo dược) và <code>DungeonLootDropper</code> (vàng, đá quý, chìa khóa).</p>
+<details>
+<summary>Xem gợi ý</summary>
+
+<ul>
+<li>Sản phẩm <code>ILoot { void Pop(Vector3 pos, Vector3 force); }</code>.</li>
+<li>Sau khi xong, thử viết lại bằng cách 11c (SO provider). So sánh: muốn đổi bảng loot lúc runtime (event x2 drop) thì cách nào dễ hơn?</li>
+</ul>
+</details>
+
+<p><strong>Bài 2: refactor.</strong> <code>UIManager.ShowPopup(string type)</code> có <code>switch (type) { case &quot;reward&quot;: Instantiate(rewardPopup); ... case &quot;error&quot;: ... case &quot;shop&quot;: ... }</code> và sau đó setup chung (animation mở, chặn input phía sau, đăng ký nút đóng). Refactor theo cách bạn thấy hợp lý nhất (Factory Method, Simple Factory, hay SO catalog?) và giải thích lựa chọn.</p>
+<details>
+<summary>Xem gợi ý</summary>
+
+<p>Nếu chỉ có một &quot;khung&quot; ShowPopup duy nhất và nhiều loại popup, <strong>Simple Factory / catalog</strong> (string hoặc enum → prefab) cộng với base class <code>PopupBase</code> (Init, Open, Close) thường là đủ. Factory Method chỉ đáng khi có <em>nhiều khung</em> (VD: <code>MobileUIManager</code> và <code>DesktopUIManager</code> hiển thị khác nhau).</p>
+</details>
+
+<p><strong>Bài 3: kiểm tra khả năng mở rộng.</strong> Thêm <code>EndlessWaveSpawner</code> vào ví dụ mục 5, với tỷ lệ enemy theo bảng trọng số (Goblin 60%, Orc 30%, Dragon 10%, tăng dần theo wave). Bạn có phải sửa <code>WaveSpawner</code> không?</p>
+<p><strong>Bài 4: giải bằng pattern khác.</strong> Làm lại bài 1 bằng <strong>Simple Factory</strong> (một class <code>LootFactory.Create(biome)</code> có <code>switch</code>). Thêm biome thứ 3. So sánh số file phải sửa và rủi ro đụng vào code cũ.</p>
+<p><strong>Bài 5: tìm trong dự án của bạn.</strong> Tìm các chỗ <code>Instantiate(</code> nằm trong <code>if/switch</code>. Chúng có lặp lại đoạn setup sau khi tạo không? Gom lại bằng một factory (dạng nào cũng được) có làm code sạch hơn không?</p>
+<hr>
+<h2 id="tom-tat-5-cau-hoi-cot-loi"><a class="anchor" href="#tom-tat-5-cau-hoi-cot-loi" aria-hidden="true">#</a>Tóm tắt: 5 câu hỏi cốt lõi</h2>
+<div class="table-wrap"><table><thead><tr><th>Câu hỏi</th><th>Trả lời</th></tr></thead><tbody><tr><td><strong>Why</strong></td><td>Vì <code>new</code>/<code>Instantiate</code> kèm <code>if</code> chọn loại nằm trong nghiệp vụ làm nơi dùng phụ thuộc mọi class cụ thể, và khó tái sử dụng khung cho họ sản phẩm khác</td></tr><tr><td><strong>What</strong></td><td>Một method tạo object (abstract/virtual) trong creator. Class con override để quyết định loại cụ thể</td></tr><tr><td><strong>How</strong></td><td>Creator chứa nghiệp vụ và gọi <code>CreateProduct()</code>. Concrete creator override. Mọi sản phẩm implement interface chung</td></tr><tr><td><strong>When</strong></td><td>Khung nghiệp vụ dùng chung cho nhiều họ sản phẩm, hoặc làm framework cho người khác mở rộng. <strong>Không</strong> dùng khi chỉ có 1–2 loại (prefab/Simple Factory là đủ)</td></tr><tr><td><strong>Trade-off</strong></td><td>Được: tách rời, Open/Closed, gom logic khởi tạo. Mất: thêm class con và cây kế thừa, kém linh hoạt hơn composition</td></tr></tbody></table></div>
+</article><nav class="pager"><a class="pager-prev" href="singleton.html"><span class="pager-label">← Bài trước</span><span class="pager-title">Singleton</span></a><a class="pager-next" href="abstract-factory.html"><span class="pager-label">Bài tiếp →</span><span class="pager-title">Abstract Factory</span></a></nav>
+  <footer class="page-foot">Nguồn markdown: <code>content/07-factory-method.md</code></footer></main>
+  <aside class="toc" aria-label="Mục lục"><div class="toc-title">Trong bài này</div><ul><li class="toc-d2"><a href="#giai-doan-1-why-what">Giai đoạn 1 — Why &amp; What</a></li><li class="toc-d3"><a href="#1-problem-van-de-dat-ra">1. Problem: vấn đề đặt ra</a></li><li class="toc-d3"><a href="#2-solution-intent-y-tuong-giai-quyet">2. Solution &amp; Intent: ý tưởng giải quyết</a></li><li class="toc-d3"><a href="#3-applicability-khi-nao-nen-va-khong-nen-dung">3. Applicability: khi nào nên và không nên dùng</a></li><li class="toc-d2"><a href="#giai-doan-2-how">Giai đoạn 2 — How</a></li><li class="toc-d3"><a href="#4-structure-cau-truc-tong-quat">4. Structure: cấu trúc tổng quát</a></li><li class="toc-d3"><a href="#5-implementation-trien-khai-trong-unity">5. Implementation: triển khai trong Unity</a></li><li class="toc-d3"><a href="#6-refactoring-tu-if-instantiate-sang-factory-method">6. Refactoring: từ if + Instantiate sang Factory Method</a></li><li class="toc-d3"><a href="#7-examples-vi-du-minh-hoa">7. Examples: ví dụ minh họa</a></li><li class="toc-d2"><a href="#giai-doan-3-trade-offs">Giai đoạn 3 — Trade-offs</a></li><li class="toc-d3"><a href="#8-pros-cons">8. Pros &amp; Cons</a></li><li class="toc-d3"><a href="#9-common-mistakes-loi-thuong-gap">9. Common Mistakes: lỗi thường gặp</a></li><li class="toc-d3"><a href="#10-design-principles-nguyen-ly-thiet-ke-lien-quan">10. Design Principles: nguyên lý thiết kế liên quan</a></li><li class="toc-d2"><a href="#giai-doan-4-advanced">Giai đoạn 4 — Advanced</a></li><li class="toc-d3"><a href="#11-variations-cac-bien-the">11. Variations: các biến thể</a></li><li class="toc-d3"><a href="#12-related-patterns-phan-biet-theo-intent">12. Related Patterns: phân biệt theo Intent</a></li><li class="toc-d3"><a href="#13-pattern-combination-ket-hop-voi-pattern-khac">13. Pattern Combination: kết hợp với pattern khác</a></li><li class="toc-d2"><a href="#bai-tap-thuc-hanh">Bài tập thực hành</a></li><li class="toc-d2"><a href="#tom-tat-5-cau-hoi-cot-loi">Tóm tắt: 5 câu hỏi cốt lõi</a></li></ul></aside>
+</div>
+<div class="scrim" hidden></div>
+<script src="assets/vendor/mermaid.min.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

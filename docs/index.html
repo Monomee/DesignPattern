@@ -21,11 +21,11 @@
   <button class="theme-btn" type="button" aria-label="Đổi giao diện sáng/tối">🌓</button>
 </header>
 <div class="layout">
-  <aside class="sidebar"><nav class="sidebar-nav" aria-label="Danh sách bài học"><div class="nav-group"><div class="nav-group-title">Bắt đầu</div><ul><li><a href="index.html" class="active">🏠 Trang chủ</a></li><li><a href="cach-hoc.html" class="">📖 Cách học &amp; kiến thức nền</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Chặng 1 — Gameplay hằng ngày</div><ul><li><a href="strategy.html" class=""><span class="num">01</span>Strategy</a></li><li><a href="state.html" class=""><span class="num">02</span>State</a></li><li><a href="observer.html" class=""><span class="num">03</span>Observer</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Chặng 2 — Xương sống của game</div><ul><li><a href="command.html" class=""><span class="num">04</span>Command</a></li><li><a href="object-pool.html" class=""><span class="num">05</span>Object Pool</a></li><li><a href="singleton.html" class=""><span class="num">06</span>Singleton</a></li></ul></div></nav></aside>
+  <aside class="sidebar"><nav class="sidebar-nav" aria-label="Danh sách bài học"><div class="nav-group"><div class="nav-group-title">Bắt đầu</div><ul><li><a href="index.html" class="active">🏠 Trang chủ</a></li><li><a href="cach-hoc.html" class="">📖 Cách học &amp; kiến thức nền</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Chặng 1 — Gameplay hằng ngày</div><ul><li><a href="strategy.html" class=""><span class="num">01</span>Strategy</a></li><li><a href="state.html" class=""><span class="num">02</span>State</a></li><li><a href="observer.html" class=""><span class="num">03</span>Observer</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Chặng 2 — Xương sống của game</div><ul><li><a href="command.html" class=""><span class="num">04</span>Command</a></li><li><a href="object-pool.html" class=""><span class="num">05</span>Object Pool</a></li><li><a href="singleton.html" class=""><span class="num">06</span>Singleton</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Chặng 3 — Tạo và bọc object</div><ul><li><a href="factory-method.html" class=""><span class="num">07</span>Factory Method</a></li><li><a href="abstract-factory.html" class=""><span class="num">08</span>Abstract Factory</a></li><li><a href="decorator.html" class=""><span class="num">09</span>Decorator</a></li><li><a href="adapter.html" class=""><span class="num">10</span>Adapter</a></li><li><a href="facade.html" class=""><span class="num">11</span>Facade</a></li></ul></div></nav></aside>
   <main id="main" class="content"><section class="hero">
     <div class="hero-kicker">Từ senior Unity dev cho intern</div>
     <h1>Học Design Pattern bằng <span class="hl">Before &amp; After</span></h1>
-    <p class="hero-sub">6 pattern, mỗi bài đi qua đủ 4 giai đoạn: hiểu <b>vì sao</b> pattern tồn tại, <b>triển khai</b> trong Unity bằng C#, <b>đánh giá đánh đổi</b>, rồi <b>mở rộng</b> và so sánh với các pattern dễ nhầm.</p>
+    <p class="hero-sub">11 pattern, mỗi bài đi qua đủ 4 giai đoạn: hiểu <b>vì sao</b> pattern tồn tại, <b>triển khai</b> trong Unity bằng C#, <b>đánh giá đánh đổi</b>, rồi <b>mở rộng</b> và so sánh với các pattern dễ nhầm.</p>
     <div class="hero-cta">
       <a class="btn primary" href="cach-hoc.html">Đọc cách học trước →</a>
       <a class="btn" href="strategy.html">Vào thẳng bài 01: Strategy</a>
@@ -71,6 +71,31 @@
         <div class="card-title">Singleton</div>
         <div class="card-intent">Đảm bảo một class chỉ có đúng một instance và cung cấp một điểm truy cập toàn cục tới nó.</div>
         <div class="card-unity">🎮 AudioManager, GameManager, SaveSystem. Cùng các lựa chọn thay thế: Service Locator, DI, ScriptableObject</div>
+      </a></div></section><section class="stage"><h2 id="chang-3-tao-va-boc-object"><span class="stage-no">Chặng 3</span> Tạo và bọc object</h2><p class="stage-note">Tạo enemy/item không phụ thuộc class cụ thể, bọc thêm hành vi, bọc SDK bên thứ ba, và đơn giản hóa hệ thống con.</p><div class="cards"><a class="card" href="factory-method.html">
+        <div class="card-top"><span class="num">07</span><span class="badge cat-creational" title="Creational">Khởi tạo</span></div>
+        <div class="card-title">Factory Method</div>
+        <div class="card-intent">Định nghĩa một method để tạo object, nhưng để class con quyết định tạo class cụ thể nào.</div>
+        <div class="card-unity">🎮 Spawner tạo enemy theo loại, tạo projectile theo vũ khí, tạo UI popup, đọc config → object</div>
+      </a><a class="card" href="abstract-factory.html">
+        <div class="card-top"><span class="num">08</span><span class="badge cat-creational" title="Creational">Khởi tạo</span></div>
+        <div class="card-title">Abstract Factory</div>
+        <div class="card-intent">Cung cấp interface để tạo các họ object liên quan nhau mà không cần chỉ rõ class cụ thể, đảm bảo chúng luôn đi đúng bộ.</div>
+        <div class="card-unity">🎮 Theme/biome (enemy + chướng ngại + tile cùng phong cách), dịch vụ theo nền tảng (Steam/Mobile/Console)</div>
+      </a><a class="card" href="decorator.html">
+        <div class="card-top"><span class="num">09</span><span class="badge cat-structural" title="Structural">Cấu trúc</span></div>
+        <div class="card-title">Decorator</div>
+        <div class="card-intent">Gắn thêm hành vi cho object một cách động bằng cách bọc nó trong các lớp vỏ có cùng interface.</div>
+        <div class="card-unity">🎮 Nâng cấp vũ khí kiểu roguelite, buff/debuff chồng nhau, pipeline tính damage, bọc service thêm log/cache</div>
+      </a><a class="card" href="adapter.html">
+        <div class="card-top"><span class="num">10</span><span class="badge cat-structural" title="Structural">Cấu trúc</span></div>
+        <div class="card-title">Adapter</div>
+        <div class="card-intent">Chuyển interface của một class thành interface mà client mong đợi, để các class không tương thích làm việc được với nhau.</div>
+        <div class="card-unity">🎮 Bọc SDK quảng cáo, analytics, IAP; hỗ trợ cả Input cũ và Input System; dùng thư viện bên thứ ba</div>
+      </a><a class="card" href="facade.html">
+        <div class="card-top"><span class="num">11</span><span class="badge cat-structural" title="Structural">Cấu trúc</span></div>
+        <div class="card-title">Facade</div>
+        <div class="card-intent">Cung cấp một interface đơn giản cho một hệ thống con phức tạp gồm nhiều class.</div>
+        <div class="card-unity">🎮 AudioManager che AudioSource pool + Mixer + Snapshot; SaveSystem che serialize + mã hóa + file + cloud</div>
       </a></div></section></main>
   
 </div>
