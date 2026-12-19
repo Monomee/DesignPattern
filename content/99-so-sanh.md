@@ -339,7 +339,7 @@ flowchart TB
 | **Facade + Proxy + Singleton** | Cửa ngõ đơn giản, kiểm soát tài nguyên nặng, truy cập toàn cục |
 | **Decorator + Chain** | Bổ sung hành vi cho vũ khí; xử lý sát thương theo từng lớp ở phía nhận |
 
-## 5. Lời khuyên cuối từ một senior
+## 5. Lời khuyên cuối
 
 1. **Đừng bắt đầu bằng pattern.** Viết code đơn giản nhất chạy được. Pattern là **phản ứng với nỗi đau thật**: lần thứ hai, thứ ba phải sửa cùng một chỗ.
 2. **Chỉ có 1–2 trường hợp thì gần như luôn không cần pattern** (YAGNI). Nhưng viết sao cho **dễ refactor** khi trường hợp thứ ba xuất hiện.

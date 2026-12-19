@@ -64,7 +64,7 @@ function createMarked(toc) {
   const md = new Marked({ gfm: true });
   const CALLOUTS = {
     NOTE: { icon: 'ℹ️', label: 'Ghi chú' },
-    TIP: { icon: '💡', label: 'Mẹo từ senior' },
+    TIP: { icon: '💡', label: 'Mẹo' },
     IMPORTANT: { icon: '📌', label: 'Quan trọng' },
     WARNING: { icon: '⚠️', label: 'Cẩn thận' },
     CAUTION: { icon: '🛑', label: 'Sai lầm hay gặp' },

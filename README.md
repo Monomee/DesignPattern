@@ -1,6 +1,6 @@
 # Design Patterns cho Unity Developer
 
-Tài liệu tiếng Việt về **23 GoF Design Patterns + Object Pool**, viết theo góc nhìn của một senior Unity developer dạy intern. Mọi ví dụ dùng **C# trong Unity**.
+Tài liệu tiếng Việt về **23 GoF Design Patterns + Object Pool**. Mỗi bài đi từ một đoạn code đơn giản, xem nó gãy ở đâu rồi sửa từng bước. Mọi ví dụ dùng **C# trong Unity**.
 
 Mỗi bài theo cùng một khung **4 giai đoạn / 13 mục**:
 
