@@ -6,7 +6,7 @@
 <title>Flyweight — Design Patterns cho Unity Dev</title>
 <meta name="description" content="Chia sẻ phần trạng thái chung giữa rất nhiều object để tiết kiệm bộ nhớ.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧩</text></svg>">
-<script>try{var t=localStorage.getItem('dp-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.dataset.theme=t;}catch(e){}</script>
+<script>try{var t=localStorage.getItem('dp-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.dataset.theme=t;}catch(e){}document.documentElement.classList.add("js")</script>
 <link rel="stylesheet" href="assets/style.css">
 </head>
 <body class="has-toc">
@@ -21,25 +21,24 @@
   <button class="theme-btn" type="button" aria-label="Đổi giao diện sáng/tối">🌓</button>
 </header>
 <div class="layout">
-  <aside class="sidebar"><nav class="sidebar-nav" aria-label="Danh sách bài học"><div class="nav-group"><div class="nav-group-title">Bắt đầu</div><ul><li><a href="index.html" class="">🏠 Trang chủ</a></li><li><a href="cach-hoc.html" class="">📖 Cách học &amp; kiến thức nền</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Chặng 1 — Gameplay hằng ngày</div><ul><li><a href="strategy.html" class=""><span class="num">01</span>Strategy</a></li><li><a href="state.html" class=""><span class="num">02</span>State</a></li><li><a href="observer.html" class=""><span class="num">03</span>Observer</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Chặng 2 — Xương sống của game</div><ul><li><a href="command.html" class=""><span class="num">04</span>Command</a></li><li><a href="object-pool.html" class=""><span class="num">05</span>Object Pool</a></li><li><a href="singleton.html" class=""><span class="num">06</span>Singleton</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Chặng 3 — Tạo và bọc object</div><ul><li><a href="factory-method.html" class=""><span class="num">07</span>Factory Method</a></li><li><a href="abstract-factory.html" class=""><span class="num">08</span>Abstract Factory</a></li><li><a href="decorator.html" class=""><span class="num">09</span>Decorator</a></li><li><a href="adapter.html" class=""><span class="num">10</span>Adapter</a></li><li><a href="facade.html" class=""><span class="num">11</span>Facade</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Chặng 4 — Tổ chức hệ thống lớn</div><ul><li><a href="mediator.html" class=""><span class="num">12</span>Mediator</a></li><li><a href="composite.html" class=""><span class="num">13</span>Composite</a></li><li><a href="template-method.html" class=""><span class="num">14</span>Template Method</a></li><li><a href="builder.html" class=""><span class="num">15</span>Builder</a></li><li><a href="prototype.html" class=""><span class="num">16</span>Prototype</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Chặng 5 — Bộ GoF còn lại</div><ul><li><a href="proxy.html" class=""><span class="num">17</span>Proxy</a></li><li><a href="bridge.html" class=""><span class="num">18</span>Bridge</a></li><li><a href="flyweight.html" class="active"><span class="num">19</span>Flyweight</a></li><li><a href="chain-of-responsibility.html" class=""><span class="num">20</span>Chain of Responsibility</a></li><li><a href="iterator.html" class=""><span class="num">21</span>Iterator</a></li><li><a href="memento.html" class=""><span class="num">22</span>Memento</a></li><li><a href="visitor.html" class=""><span class="num">23</span>Visitor</a></li><li><a href="interpreter.html" class=""><span class="num">24</span>Interpreter</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Tổng hợp</div><ul><li><a href="so-sanh.html" class="">📊 Bảng so sánh tổng hợp</a></li></ul></div></nav></aside>
-  <main id="main" class="content"><article class="prose"><div class="page-meta">
+  <aside class="sidebar"><nav class="sidebar-nav" aria-label="Danh sách bài học"><div class="nav-group"><div class="nav-group-title">Bắt đầu</div><ul><li><a href="index.html" class="">🏠 Trang chủ</a></li><li><a href="cach-hoc.html" class="">📖 Cách học &amp; kiến thức nền</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Chặng 1 — Gameplay hằng ngày</div><ul><li><a href="strategy.html" data-slug="strategy" class=""><span class="num">01</span>Strategy</a></li><li><a href="state.html" data-slug="state" class=""><span class="num">02</span>State</a></li><li><a href="observer.html" data-slug="observer" class=""><span class="num">03</span>Observer</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Chặng 2 — Xương sống của game</div><ul><li><a href="command.html" data-slug="command" class=""><span class="num">04</span>Command</a></li><li><a href="object-pool.html" data-slug="object-pool" class=""><span class="num">05</span>Object Pool</a></li><li><a href="singleton.html" data-slug="singleton" class=""><span class="num">06</span>Singleton</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Chặng 3 — Tạo và bọc object</div><ul><li><a href="factory-method.html" data-slug="factory-method" class=""><span class="num">07</span>Factory Method</a></li><li><a href="abstract-factory.html" data-slug="abstract-factory" class=""><span class="num">08</span>Abstract Factory</a></li><li><a href="decorator.html" data-slug="decorator" class=""><span class="num">09</span>Decorator</a></li><li><a href="adapter.html" data-slug="adapter" class=""><span class="num">10</span>Adapter</a></li><li><a href="facade.html" data-slug="facade" class=""><span class="num">11</span>Facade</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Chặng 4 — Tổ chức hệ thống lớn</div><ul><li><a href="mediator.html" data-slug="mediator" class=""><span class="num">12</span>Mediator</a></li><li><a href="composite.html" data-slug="composite" class=""><span class="num">13</span>Composite</a></li><li><a href="template-method.html" data-slug="template-method" class=""><span class="num">14</span>Template Method</a></li><li><a href="builder.html" data-slug="builder" class=""><span class="num">15</span>Builder</a></li><li><a href="prototype.html" data-slug="prototype" class=""><span class="num">16</span>Prototype</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Chặng 5 — Bộ GoF còn lại</div><ul><li><a href="proxy.html" data-slug="proxy" class=""><span class="num">17</span>Proxy</a></li><li><a href="bridge.html" data-slug="bridge" class=""><span class="num">18</span>Bridge</a></li><li><a href="flyweight.html" data-slug="flyweight" class="active"><span class="num">19</span>Flyweight</a></li><li><a href="chain-of-responsibility.html" data-slug="chain-of-responsibility" class=""><span class="num">20</span>Chain of Responsibility</a></li><li><a href="iterator.html" data-slug="iterator" class=""><span class="num">21</span>Iterator</a></li><li><a href="memento.html" data-slug="memento" class=""><span class="num">22</span>Memento</a></li><li><a href="visitor.html" data-slug="visitor" class=""><span class="num">23</span>Visitor</a></li><li><a href="interpreter.html" data-slug="interpreter" class=""><span class="num">24</span>Interpreter</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Tổng hợp</div><ul><li><a href="so-sanh.html" class="">📊 Bảng so sánh tổng hợp</a></li></ul></div></nav></aside>
+  <main id="main" class="content"><article class="prose lesson"><div class="page-meta">
     <span class="lesson-no">Bài 19 / 24</span>
     <span class="badge cat-structural" title="Structural">Cấu trúc</span>
     <span class="difficulty" title="Độ khó">●●●○○</span>
-    <span class="freq">Tần suất dùng trong Unity: <b>Trung bình (trong game cao hơn bạn nghĩ)</b></span>
+    <span class="freq">Mức dùng: <b>Trung bình (trong game cao hơn bạn nghĩ)</b></span>
   </div><h1 id="flyweight-pattern">Flyweight Pattern</h1>
-<blockquote><p><strong>Intent:</strong> Dùng <strong>chia sẻ</strong> để hỗ trợ <strong>số lượng rất lớn</strong> object nhỏ một cách hiệu quả, bằng cách tách trạng thái thành phần <strong>dùng chung</strong> (intrinsic) và phần <strong>riêng của từng object</strong> (extrinsic).</p>
-</blockquote>
 <div class="key-box">
 
-<p><strong>Một câu để nhớ:</strong> <em>&quot;Một vạn con zombie không cần một vạn bản sao của bảng chỉ số, mesh và âm thanh. Chúng chỉ cần một vạn vị trí và lượng máu, và cùng trỏ tới <strong>một</strong> bản mô tả &#39;Zombie&#39;.&quot;</em></p>
-<p><strong>Ẩn dụ đời thường:</strong> Font chữ. Văn bản có 1 triệu chữ &quot;a&quot; nhưng máy tính chỉ lưu <strong>một</strong> hình dạng chữ &quot;a&quot; (glyph, dùng chung). Mỗi lần xuất hiện chỉ lưu <strong>vị trí, cỡ, màu</strong> (riêng).</p>
+<p><strong>Một vạn zombie không cần một vạn bản sao bảng chỉ số.</strong> Mỗi con chỉ giữ vị trí và máu, rồi cùng trỏ tới <strong>một</strong> bản mô tả &quot;Zombie&quot;.</p>
+<p><strong>Ví dụ đời thường:</strong> văn bản có 1 triệu chữ &quot;a&quot; nhưng máy chỉ lưu <strong>một</strong> hình dạng chữ &quot;a&quot;. Mỗi lần xuất hiện chỉ lưu <strong>vị trí, cỡ, màu</strong>.</p>
 </div>
 
-<hr>
-<h2 id="giai-doan-1-why-what"><a class="anchor" href="#giai-doan-1-why-what" aria-hidden="true">#</a>Giai đoạn 1 — Why &amp; What</h2>
+<section class="demo" id="demo" aria-label="Demo tương tác"></section>
+  <div class="tabs" role="tablist" aria-label="Các phần của bài"><button type="button" role="tab" id="tab-0" aria-controls="panel-0">Vì sao</button><button type="button" role="tab" id="tab-1" aria-controls="panel-1">Cách làm</button><button type="button" role="tab" id="tab-2" aria-controls="panel-2">Đánh đổi</button><button type="button" role="tab" id="tab-3" aria-controls="panel-3">Nâng cao</button><button type="button" role="tab" id="tab-4" aria-controls="panel-4">Luyện tập</button></div>
+  <section class="panel" role="tabpanel" id="panel-0" aria-labelledby="tab-0"><h2 id="giai-doan-1-why-what"><a class="anchor" href="#giai-doan-1-why-what" aria-hidden="true">#</a>Giai đoạn 1 — Why &amp; What</h2>
 <h3 id="1-problem-van-de-dat-ra"><a class="anchor" href="#1-problem-van-de-dat-ra" aria-hidden="true">#</a>1. Problem: vấn đề đặt ra</h3>
-<p>Game sinh tồn có <strong>20.000 cái cây</strong> trên bản đồ và <strong>5.000 viên đạn</strong> trong một trận đấu trùm. Bạn viết:</p>
+<p><strong>20.000 cây</strong> trên bản đồ, <strong>5.000 viên đạn</strong> trong trận boss:</p>
 <div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title">Bullet</span>                <span class="hljs-comment">// mỗi viên đạn</span>
 {
     <span class="hljs-keyword">public</span> Vector3 position, velocity;     <span class="hljs-comment">// riêng</span>
@@ -53,15 +52,14 @@
     <span class="hljs-keyword">public</span> <span class="hljs-built_in">string</span> description = <span class="hljs-string">&quot;...&quot;</span>;        <span class="hljs-comment">// giống nhau (chuỗi dài)</span>
     <span class="hljs-keyword">public</span> Dictionary&lt;<span class="hljs-built_in">string</span>, <span class="hljs-built_in">float</span>&gt; modifiers = <span class="hljs-keyword">new</span>();   <span class="hljs-comment">// giống nhau</span>
 }</code></pre></div>
-<p>Và tệ hơn: mỗi viên đạn <strong>tự tạo</strong> <code>AnimationCurve</code> mới, <code>Dictionary</code> mới, đọc config từ JSON và tạo chuỗi mới. 5.000 viên đạn thì 5.000 bản sao của cùng dữ liệu. RAM phình to, GC chạy liên tục, game khựng.</p>
-<p>Với cây: mỗi cái cây <code>Instantiate</code> từ prefab nhưng script lại gọi <code>renderer.material.color = …</code>. Unity <strong>tạo một material mới cho từng cây</strong> (vì <code>.material</code> tự clone). 20.000 material, <strong>batching bị phá</strong>, draw call tăng vọt.</p>
-<p><strong>Code thông thường gãy ở đâu?</strong></p>
-<div class="table-wrap"><table><thead><tr><th>Vấn đề</th><th>Hậu quả thực tế</th></tr></thead><tbody><tr><td><strong>Dữ liệu giống nhau bị nhân bản</strong> theo số lượng object</td><td>Bộ nhớ tăng tuyến tính với dữ liệu không cần thiết</td></tr><tr><td><strong>Cấp phát lúc spawn</strong></td><td>GC spike, khựng hình khi spawn hàng loạt</td></tr><tr><td><strong>Batching và cache CPU kém</strong></td><td>Material riêng mỗi object làm hỏng batching; dữ liệu phân tán làm cache miss</td></tr><tr><td><strong>Sửa số liệu khó</strong></td><td>Muốn chỉnh damage của Đạn lửa phải sửa dữ liệu ở mọi instance hoặc mọi nơi khởi tạo</td></tr></tbody></table></div>
-<div class="callout callout-note"><div class="callout-title">ℹ️ Ghi chú</div><p>Mùi code cần nhận ra: <strong>rất nhiều</strong> object (hàng trăm trở lên) mà <strong>phần lớn field có giá trị giống nhau</strong> giữa các object cùng &quot;loại&quot;.</p>
+<p>Tệ hơn, mỗi viên <strong>tự tạo</strong> <code>AnimationCurve</code>, <code>Dictionary</code> mới. Còn cây thì gọi <code>renderer.material.color = …</code>, Unity <strong>clone một material cho từng cây</strong>: 20.000 material, draw call tăng vọt.</p>
+<p><strong>Gãy ở đâu?</strong></p>
+<div class="table-wrap"><table><thead><tr><th>Vấn đề</th><th>Hậu quả</th></tr></thead><tbody><tr><td><strong>Dữ liệu giống nhau bị nhân bản</strong></td><td>RAM tăng theo số object</td></tr><tr><td><strong>Cấp phát lúc spawn</strong></td><td>GC spike, khựng hình</td></tr><tr><td><strong>Batching, cache CPU kém</strong></td><td>Material riêng phá batching, dữ liệu phân tán gây cache miss</td></tr><tr><td><strong>Khó chỉnh số liệu</strong></td><td>Đổi damage Đạn lửa phải sửa ở mọi instance</td></tr></tbody></table></div>
+<div class="callout callout-note"><div class="callout-title">ℹ️ Ghi chú</div><p>Mùi code: <strong>rất nhiều</strong> object (hàng trăm trở lên) mà <strong>phần lớn field giống nhau</strong> giữa các object cùng loại.</p>
 </div>
 <h3 id="2-solution-intent-y-tuong-giai-quyet"><a class="anchor" href="#2-solution-intent-y-tuong-giai-quyet" aria-hidden="true">#</a>2. Solution &amp; Intent: ý tưởng giải quyết</h3>
-<p>Chia trạng thái của object thành hai phần:</p>
-<div class="table-wrap"><table><thead><tr><th></th><th><strong>Intrinsic</strong> (nội tại, dùng chung)</th><th><strong>Extrinsic</strong> (ngoại lai, riêng)</th></tr></thead><tbody><tr><td><strong>Là gì</strong></td><td>Dữ liệu <strong>giống nhau</strong> giữa mọi object cùng loại, <strong>không đổi</strong> theo ngữ cảnh</td><td>Dữ liệu <strong>riêng</strong> của từng object, phụ thuộc ngữ cảnh</td></tr><tr><td><strong>Ví dụ đạn</strong></td><td>tên, icon, damage gốc, tốc độ, âm thanh, curve</td><td>vị trí, vận tốc, thời gian sống còn lại</td></tr><tr><td><strong>Ví dụ cây</strong></td><td>mesh, material, LOD, loại gỗ rơi ra</td><td>vị trí, góc xoay, scale, máu (khi chặt)</td></tr><tr><td><strong>Lưu ở đâu</strong></td><td><strong>Flyweight</strong>: một object duy nhất cho mỗi loại</td><td>Ở <strong>context</strong> (object nhỏ) hoặc do client truyền vào</td></tr></tbody></table></div>
+<p>Chia trạng thái thành hai phần:</p>
+<div class="table-wrap"><table><thead><tr><th></th><th><strong>Intrinsic</strong> (dùng chung)</th><th><strong>Extrinsic</strong> (riêng)</th></tr></thead><tbody><tr><td><strong>Là gì</strong></td><td><strong>Giống nhau</strong> ở mọi object cùng loại</td><td><strong>Riêng</strong> từng object</td></tr><tr><td><strong>Đạn</strong></td><td>Tên, icon, damage gốc, tốc độ, âm thanh, curve</td><td>Vị trí, vận tốc, thời gian sống</td></tr><tr><td><strong>Cây</strong></td><td>Mesh, material, LOD, loại gỗ</td><td>Vị trí, góc xoay, scale, máu</td></tr><tr><td><strong>Lưu ở</strong></td><td><strong>Flyweight</strong>: một object mỗi loại</td><td><strong>Context</strong>, hoặc client truyền vào</td></tr></tbody></table></div>
 <div class="diagram"><pre class="mermaid" data-src="flowchart LR
     subgraph Contexts[&quot;5.000 context (nhỏ, riêng)&quot;]
         B1[&quot;Bullet #1&lt;br/&gt;pos, vel, life&quot;]
@@ -91,28 +89,36 @@
     B2 --&gt; F
     B3 --&gt; I
     B4 --&gt; F</pre></div>
-<p><strong>Quy tắc sống còn:</strong> Flyweight phải <strong>bất biến (immutable)</strong>, hoặc ít nhất <strong>không bị sửa lúc chạy</strong> bởi từng object. Vì nó được chia sẻ, một object sửa thì <strong>mọi object khác</strong> đều bị ảnh hưởng.</p>
-<div class="callout callout-important"><div class="callout-title">📌 Quan trọng</div><p><strong>Bạn đã dùng Flyweight mỗi ngày trong Unity</strong>: ScriptableObject chứa dữ liệu dùng chung, <code>renderer.sharedMaterial</code>, <code>meshFilter.sharedMesh</code>, prefab asset, <code>Sprite</code> trong atlas. Bài này giúp bạn dùng nó <strong>có chủ đích</strong> và tránh những cái bẫy phá vỡ việc chia sẻ.</p>
+<p><strong>Quy tắc sống còn:</strong> Flyweight phải <strong>bất biến</strong>. Một object sửa thì <strong>mọi object khác</strong> đều bị ảnh hưởng.</p>
+<div class="callout callout-important"><div class="callout-title">📌 Quan trọng</div><p><strong>Bạn đã dùng Flyweight mỗi ngày</strong>: ScriptableObject dữ liệu, <code>sharedMaterial</code>, <code>sharedMesh</code>, prefab asset, <code>Sprite</code> trong atlas. Bài này giúp bạn dùng có chủ đích và tránh bẫy phá vỡ việc chia sẻ.</p>
 </div>
 <h3 id="3-applicability-khi-nao-nen-va-khong-nen-dung"><a class="anchor" href="#3-applicability-khi-nao-nen-va-khong-nen-dung" aria-hidden="true">#</a>3. Applicability: khi nào nên và không nên dùng</h3>
-<p><strong>✅ Nên dùng khi:</strong></p>
+<div class="cols">
+<div>
+
+<p><strong>✅ Nên dùng</strong></p>
 <ul>
-<li>Có <strong>số lượng lớn</strong> object (hàng trăm, hàng nghìn trở lên).</li>
-<li>Phần lớn trạng thái có thể <strong>tách ra làm extrinsic</strong>.</li>
-<li>Nhiều nhóm object có thể <strong>thay bằng ít object dùng chung</strong> sau khi tách trạng thái.</li>
-<li>Profiler cho thấy <strong>bộ nhớ</strong> hoặc <strong>GC</strong> là vấn đề thật.</li>
-<li>Muốn <strong>một nơi chỉnh số liệu</strong> cho mọi instance cùng loại (lợi ích thiết kế, không chỉ hiệu năng).</li>
+<li><strong>Số lượng lớn</strong>: hàng trăm, hàng nghìn trở lên</li>
+<li>Tách được phần lớn trạng thái riêng ra ngoài</li>
+<li>Profiler xác nhận <strong>bộ nhớ</strong> hoặc <strong>GC</strong> là vấn đề</li>
+<li>Muốn <strong>một nơi chỉnh số liệu</strong> cho mọi instance</li>
 </ul>
-<p><strong>❌ Không nên dùng khi:</strong></p>
-<ul>
-<li>Chỉ có <strong>vài chục</strong> object. Tiết kiệm không đáng kể so với độ phức tạp.</li>
-<li>Dữ liệu &quot;chung&quot; thực ra <strong>thường xuyên bị sửa riêng</strong> cho từng object.</li>
-<li>Việc truyền extrinsic state qua lại làm code <strong>rối hơn</strong> mà không đem lại lợi ích đo được.</li>
-</ul>
-<div class="callout callout-tip"><div class="callout-title">💡 Mẹo từ senior</div><p><strong>&quot;Chỉ có 1–2 loại object với vài chục cái thì có cần Flyweight không?&quot;</strong> Về hiệu năng thì <strong>không</strong>. Nhưng tách dữ liệu cấu hình ra ScriptableObject vẫn đáng làm vì lý do <strong>thiết kế</strong>: designer chỉnh một chỗ, không sợ prefab nào đó bị lệch số. Lợi ích hiệu năng là phần thưởng thêm khi số lượng tăng.</p>
 </div>
-<hr>
-<h2 id="giai-doan-2-how"><a class="anchor" href="#giai-doan-2-how" aria-hidden="true">#</a>Giai đoạn 2 — How</h2>
+<div>
+
+<p><strong>❌ Không nên</strong></p>
+<ul>
+<li>Chỉ <strong>vài chục</strong> object</li>
+<li>Dữ liệu &quot;chung&quot; thật ra <strong>hay bị sửa riêng</strong></li>
+<li>Truyền trạng thái riêng qua lại làm code <strong>rối</strong> mà không đo được lợi ích</li>
+</ul>
+</div>
+</div>
+
+<div class="callout callout-tip"><div class="callout-title">💡 Mẹo từ senior</div><p>Vài chục object thì không cần vì hiệu năng. Nhưng tách cấu hình ra ScriptableObject vẫn đáng làm vì <strong>thiết kế</strong>: designer chỉnh một chỗ, không sợ prefab lệch số.</p>
+</div>
+<button type="button" class="btn next-tab" data-tab="1">Tiếp theo: Cách làm</button></section>
+<section class="panel" role="tabpanel" id="panel-1" aria-labelledby="tab-1"><h2 id="giai-doan-2-how"><a class="anchor" href="#giai-doan-2-how" aria-hidden="true">#</a>Giai đoạn 2 — How</h2>
 <h3 id="4-structure-cau-truc-tong-quat"><a class="anchor" href="#4-structure-cau-truc-tong-quat" aria-hidden="true">#</a>4. Structure: cấu trúc tổng quát</h3>
 <div class="diagram"><pre class="mermaid" data-src="classDiagram
     class Flyweight {
@@ -153,10 +159,10 @@
     FlyweightFactory o--&gt; Flyweight : tạo và cache
     Client ..&gt; FlyweightFactory
     note for Context &quot;Operation() {\n  flyweight.Operation(extrinsicState);\n}&quot;</pre></div>
-<div class="table-wrap"><table><thead><tr><th>Vai trò</th><th>Trách nhiệm</th><th>Trong Unity</th></tr></thead><tbody><tr><td><strong>Flyweight</strong></td><td>Chứa intrinsic state (bất biến). Thao tác nhận extrinsic state làm tham số</td><td><code>BulletTypeSO</code>, <code>TreeTypeSO</code>, <code>Mesh</code>, <code>Material</code></td></tr><tr><td><strong>Flyweight Factory</strong></td><td>Đảm bảo <strong>mỗi loại chỉ có một instance</strong>: trả cái có sẵn hoặc tạo mới rồi cache</td><td>Asset database (SO là asset duy nhất), <code>Dictionary</code> cache</td></tr><tr><td><strong>Context</strong></td><td>Chứa extrinsic state + tham chiếu tới flyweight</td><td><code>Bullet</code> (struct nhỏ), <code>TreeInstance</code></td></tr><tr><td><strong>Client</strong></td><td>Tính hoặc lưu extrinsic state, gọi flyweight</td><td><code>BulletSystem</code>, <code>ForestRenderer</code></td></tr></tbody></table></div>
+<div class="table-wrap"><table><thead><tr><th>Vai trò</th><th>Trách nhiệm</th><th>Trong Unity</th></tr></thead><tbody><tr><td><strong>Flyweight</strong></td><td>Giữ phần dùng chung (bất biến), nhận phần riêng làm tham số</td><td><code>BulletType</code> (SO), <code>Mesh</code>, <code>Material</code></td></tr><tr><td><strong>Flyweight Factory</strong></td><td><strong>Mỗi loại chỉ một instance</strong>: trả cái có sẵn hoặc tạo rồi cache</td><td>Asset (vốn là duy nhất), <code>Dictionary</code> cache</td></tr><tr><td><strong>Context</strong></td><td>Phần riêng + tham chiếu tới flyweight</td><td><code>Bullet</code> (struct nhỏ)</td></tr><tr><td><strong>Client</strong></td><td>Giữ phần riêng, gọi flyweight</td><td><code>BulletSystem</code></td></tr></tbody></table></div>
 <h3 id="5-implementation-trien-khai-trong-unity"><a class="anchor" href="#5-implementation-trien-khai-trong-unity" aria-hidden="true">#</a>5. Implementation: triển khai trong Unity</h3>
-<h4 id="a-flyweight-bang-scriptableobject-cach-unity-nhat"><a class="anchor" href="#a-flyweight-bang-scriptableobject-cach-unity-nhat" aria-hidden="true">#</a>A. Flyweight bằng ScriptableObject (cách Unity nhất)</h4>
-<div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-comment">// Flyweight: intrinsic state, một asset cho mỗi loại đạn</span>
+<h4 id="a-flyweight-bang-scriptableobject"><a class="anchor" href="#a-flyweight-bang-scriptableobject" aria-hidden="true">#</a>A. Flyweight bằng ScriptableObject</h4>
+<div class="code-block long" data-lines="24"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-comment">// Flyweight: intrinsic state, một asset cho mỗi loại đạn</span>
 [<span class="hljs-meta">CreateAssetMenu(menuName = <span class="hljs-string">&quot;Combat/Bullet Type&quot;</span>)</span>]
 <span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title">BulletType</span> : <span class="hljs-title">ScriptableObject</span>
 {
@@ -180,9 +186,9 @@
     <span class="hljs-keyword">public</span> <span class="hljs-built_in">float</span> Age, Traveled;
     <span class="hljs-keyword">public</span> BulletType Type;        <span class="hljs-comment">// tham chiếu tới flyweight (8 byte)</span>
 }</code></pre></div>
-<p>Mỗi <code>Bullet</code> giờ chỉ còn khoảng <strong>40 byte</strong> thay vì hàng KB. 5.000 viên đạn chỉ còn khoảng 200KB, cộng <strong>vài</strong> asset <code>BulletType</code>.</p>
-<h4 id="b-client-he-thong-quan-ly-va-ve-hang-loat"><a class="anchor" href="#b-client-he-thong-quan-ly-va-ve-hang-loat" aria-hidden="true">#</a>B. Client: hệ thống quản lý và vẽ hàng loạt</h4>
-<div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title">BulletSystem</span> : <span class="hljs-title">MonoBehaviour</span>
+<p>Mỗi <code>Bullet</code> còn khoảng <strong>40 byte</strong>. 5.000 viên khoảng 200KB, cộng <strong>vài</strong> asset <code>BulletType</code>.</p>
+<h4 id="b-client-quan-ly-va-ve-hang-loat"><a class="anchor" href="#b-client-quan-ly-va-ve-hang-loat" aria-hidden="true">#</a>B. Client: quản lý và vẽ hàng loạt</h4>
+<div class="code-block long" data-lines="44"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title">BulletSystem</span> : <span class="hljs-title">MonoBehaviour</span>
 {
     <span class="hljs-keyword">private</span> Bullet[] _bullets = <span class="hljs-keyword">new</span> Bullet[<span class="hljs-number">8192</span>];
     <span class="hljs-keyword">private</span> <span class="hljs-built_in">int</span> _count;
@@ -226,10 +232,9 @@
             }
     }
 }</code></pre></div>
-<div class="callout callout-note"><div class="callout-title">ℹ️ Ghi chú</div><p>Ví dụ dùng <code>GetRange</code> cho ngắn gọn (nó cấp phát list mới). Bản production nên dùng mảng <code>Matrix4x4[1023]</code> tái sử dụng hoặc <code>Graphics.RenderMeshInstanced</code> (Unity 2022+), và material phải bật <strong>Enable GPU Instancing</strong>. Ý chính: <strong>mesh và material dùng chung (flyweight)</strong> cho phép GPU vẽ hàng nghìn object bằng <strong>một</strong> draw call. Đó là Flyweight ở tầng phần cứng.</p>
+<div class="callout callout-note"><div class="callout-title">ℹ️ Ghi chú</div><p><code>GetRange</code> viết cho gọn, có cấp phát list mới. Bản production dùng mảng <code>Matrix4x4[1023]</code> tái sử dụng hoặc <code>Graphics.RenderMeshInstanced</code>, material phải bật <strong>Enable GPU Instancing</strong>. Ý chính: <strong>mesh và material dùng chung</strong> cho phép GPU vẽ cả nghìn object trong một lần gọi.</p>
 </div>
-<h4 id="c-flyweight-factory-khi-du-lieu-duoc-tao-luc-chay"><a class="anchor" href="#c-flyweight-factory-khi-du-lieu-duoc-tao-luc-chay" aria-hidden="true">#</a>C. Flyweight Factory khi dữ liệu được tạo lúc chạy</h4>
-<p>Khi flyweight không phải asset (VD: tạo từ config server hoặc procedural), cần factory để đảm bảo không trùng:</p>
+<h4 id="c-flyweight-factory-khi-du-lieu-tao-luc-chay"><a class="anchor" href="#c-flyweight-factory-khi-du-lieu-tao-luc-chay" aria-hidden="true">#</a>C. Flyweight Factory khi dữ liệu tạo lúc chạy</h4>
 <div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-keyword">public</span> <span class="hljs-keyword">sealed</span> <span class="hljs-keyword">class</span> <span class="hljs-title">GlyphStyle</span>    <span class="hljs-comment">// immutable</span>
 {
     <span class="hljs-keyword">public</span> <span class="hljs-keyword">readonly</span> Font Font; <span class="hljs-keyword">public</span> <span class="hljs-keyword">readonly</span> <span class="hljs-built_in">int</span> Size; <span class="hljs-keyword">public</span> <span class="hljs-keyword">readonly</span> Color Color;
@@ -247,7 +252,7 @@
     }
 }
 <span class="hljs-comment">// 100.000 đoạn chữ trong log chat nhưng chỉ khoảng 20 GlyphStyle khác nhau</span></code></pre></div>
-<h4 id="d-cai-bay-kinh-dien-material-vs-sharedmaterial"><a class="anchor" href="#d-cai-bay-kinh-dien-material-vs-sharedmaterial" aria-hidden="true">#</a>D. Cái bẫy kinh điển: <code>.material</code> vs <code>.sharedMaterial</code></h4>
+<h4 id="d-bay-kinh-dien-material-vs-sharedmaterial"><a class="anchor" href="#d-bay-kinh-dien-material-vs-sharedmaterial" aria-hidden="true">#</a>D. Bẫy kinh điển: <code>.material</code> vs <code>.sharedMaterial</code></h4>
 <div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-comment">// ❌ Truy cập .material lần đầu sẽ CLONE material cho riêng renderer này</span>
 <span class="hljs-comment">//    → phá việc chia sẻ, mất batching, rò rỉ bộ nhớ nếu không Destroy material đã clone</span>
 renderer.material.color = Color.red;
@@ -261,16 +266,16 @@ renderer.sharedMaterial.color = Color.red;
 renderer.GetPropertyBlock(mpb);
 mpb.SetColor(<span class="hljs-string">&quot;_BaseColor&quot;</span>, Color.red);       <span class="hljs-comment">// tên property tùy shader (URP Lit: _BaseColor; Built-in Standard: _Color)</span>
 renderer.SetPropertyBlock(mpb);</code></pre></div>
-<p><code>MaterialPropertyBlock</code> chính là <strong>extrinsic state cho material</strong>: material (flyweight) giữ nguyên, phần riêng (màu) đi kèm từng renderer.</p>
-<div class="callout callout-warning"><div class="callout-title">⚠️ Cẩn thận</div><p><code>MaterialPropertyBlock</code> <strong>phá SRP Batcher</strong> của URP/HDRP (object có MPB không được SRP Batcher gom). Với URP, cân nhắc: nhiều material variant (vài loại màu), hoặc truyền dữ liệu riêng qua per-instance data của GPU instancing. Tối ưu đồ họa luôn cần <strong>đo bằng Frame Debugger</strong>.</p>
+<p><code>MaterialPropertyBlock</code> chính là <strong>phần riêng của material</strong>: material giữ nguyên, màu đi kèm từng renderer.</p>
+<div class="callout callout-warning"><div class="callout-title">⚠️ Cẩn thận</div><p>Trong URP/HDRP, <code>MaterialPropertyBlock</code> làm object <strong>không được SRP Batcher gom</strong>. Cân nhắc vài material variant, hoặc per-instance data của GPU instancing. Luôn <strong>đo bằng Frame Debugger</strong>.</p>
 </div>
 <h3 id="6-refactoring-tu-du-lieu-nhan-ban-sang-flyweight"><a class="anchor" href="#6-refactoring-tu-du-lieu-nhan-ban-sang-flyweight" aria-hidden="true">#</a>6. Refactoring: từ dữ liệu nhân bản sang Flyweight</h3>
-<p><strong>Bước 0: đo.</strong> Memory Profiler: hàng nghìn instance <code>AnimationCurve</code>, <code>string</code> giống nhau. Frame Debugger: hàng nghìn draw call cho cây.</p>
-<p><strong>Bước 1: phân loại từng field</strong> của class bị nhân bản: <em>field này có giống nhau giữa các object cùng loại không? có bị sửa riêng lúc chạy không?</em></p>
-<div class="table-wrap"><table><thead><tr><th>Field</th><th>Giống nhau?</th><th>Sửa lúc chạy?</th><th>Kết luận</th></tr></thead><tbody><tr><td>position, velocity, age</td><td>Không</td><td>Có</td><td><strong>Extrinsic</strong></td></tr><tr><td>damage, speed, icon, sounds, curve</td><td>Có</td><td>Không</td><td><strong>Intrinsic</strong></td></tr><tr><td>damage sau buff</td><td>Không</td><td>Có</td><td><strong>Extrinsic</strong> (tính từ intrinsic + buff)</td></tr></tbody></table></div>
-<p><strong>Bước 2: tạo flyweight</strong> (<code>BulletType</code> SO) chứa intrinsic, <strong>chỉ đọc</strong> (getter only).</p>
-<p><strong>Bước 3: thay field trong context</strong> bằng <strong>một tham chiếu</strong> tới flyweight.</p>
-<p><strong>Bước 4: đổi thao tác</strong> để nhận extrinsic làm tham số (<code>DamageAt(traveled)</code>).</p>
+<p><strong>Bước 0: đo.</strong> Memory Profiler thấy hàng nghìn <code>AnimationCurve</code>, <code>string</code> giống nhau. Frame Debugger thấy hàng nghìn draw call.</p>
+<p><strong>Bước 1: phân loại từng field:</strong></p>
+<div class="table-wrap"><table><thead><tr><th>Field</th><th>Giống nhau?</th><th>Sửa lúc chạy?</th><th>Kết luận</th></tr></thead><tbody><tr><td>position, velocity, age</td><td>Không</td><td>Có</td><td><strong>Extrinsic</strong></td></tr><tr><td>damage, speed, icon, sounds, curve</td><td>Có</td><td>Không</td><td><strong>Intrinsic</strong></td></tr><tr><td>damage sau buff</td><td>Không</td><td>Có</td><td><strong>Extrinsic</strong> (tính từ gốc + buff)</td></tr></tbody></table></div>
+<p><strong>Bước 2: tạo flyweight</strong> <code>BulletType</code>, <strong>chỉ đọc</strong>.</p>
+<p><strong>Bước 3: thay các field đó</strong> bằng <strong>một tham chiếu</strong> tới flyweight.</p>
+<p><strong>Bước 4: đổi thao tác</strong> để nhận phần riêng làm tham số (<code>DamageAt(traveled)</code>).</p>
 <p><strong>Bước 5: đo lại.</strong></p>
 <div class="ba">
 <div class="before">
@@ -302,10 +307,15 @@ renderer.SetPropertyBlock(mpb);</code></pre></div>
 </div>
 </div>
 
-<blockquote><p><strong>Vì sao tách dữ liệu ra class riêng mà không chỉ dùng <code>static</code>?</strong> <code>static</code> cho <strong>một</strong> bộ dữ liệu cho cả class. Flyweight cho <strong>mỗi loại một bộ</strong> (Lửa, Băng, Độc), chọn được qua Inspector, thêm loại mới không cần code.</p>
-</blockquote>
-<blockquote><p><strong>Vì sao flyweight phải bất biến?</strong> Nếu một viên đạn sửa <code>type.BaseDamage *= 2</code> để áp buff, <strong>mọi viên đạn cùng loại</strong> (và cả asset trong Editor) đều bị buff. Phần thay đổi theo từng object phải nằm ở extrinsic.</p>
-</blockquote>
+<details>
+<summary>Vì sao không dùng static? Vì sao phải bất biến?</summary>
+
+<ul>
+<li><strong><code>static</code></strong> chỉ có <strong>một</strong> bộ dữ liệu cho cả class. Flyweight có <strong>mỗi loại một bộ</strong> (Lửa, Băng, Độc), chọn trong Inspector, thêm loại không cần code.</li>
+<li><strong>Bất biến</strong> vì nếu một viên sửa <code>type.BaseDamage *= 2</code>, <strong>mọi viên cùng loại</strong> (và cả asset trong Editor) đều bị buff.</li>
+</ul>
+</details>
+
 <h3 id="7-examples-vi-du-minh-hoa"><a class="anchor" href="#7-examples-vi-du-minh-hoa" aria-hidden="true">#</a>7. Examples: ví dụ minh họa</h3>
 <h4 id="vi-du-co-ban-tile-map"><a class="anchor" href="#vi-du-co-ban-tile-map" aria-hidden="true">#</a>Ví dụ cơ bản: tile map</h4>
 <div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp">[<span class="hljs-meta">CreateAssetMenu</span>] <span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title">TileType</span> : <span class="hljs-title">ScriptableObject</span>
@@ -317,8 +327,8 @@ renderer.SetPropertyBlock(mpb);</code></pre></div>
     <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-title">Grid2D</span>(<span class="hljs-params"><span class="hljs-built_in">int</span> w, <span class="hljs-built_in">int</span> h</span>)</span> =&gt; _tiles = <span class="hljs-keyword">new</span> TileType[w, h];
     <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-built_in">float</span> <span class="hljs-title">CostAt</span>(<span class="hljs-params"><span class="hljs-built_in">int</span> x, <span class="hljs-built_in">int</span> y</span>)</span> =&gt; _tiles[x, y].moveCost;   <span class="hljs-comment">// vị trí (x,y) là extrinsic, do client truyền vào</span>
 }</code></pre></div>
-<p><code>Tilemap</code> của Unity hoạt động y như vậy: mỗi ô tham chiếu tới <strong>một</strong> <code>TileBase</code> asset dùng chung.</p>
-<h4 id="vi-du-thuc-te-1-quai-vat-dung-chung-chi-so-goc"><a class="anchor" href="#vi-du-thuc-te-1-quai-vat-dung-chung-chi-so-goc" aria-hidden="true">#</a>Ví dụ thực tế 1: quái vật dùng chung chỉ số gốc</h4>
+<p><code>Tilemap</code> của Unity cũng vậy: mỗi ô trỏ tới <strong>một</strong> <code>TileBase</code> dùng chung.</p>
+<h4 id="vi-du-thuc-te-1-quai-dung-chung-chi-so-goc"><a class="anchor" href="#vi-du-thuc-te-1-quai-dung-chung-chi-so-goc" aria-hidden="true">#</a>Ví dụ thực tế 1: quái dùng chung chỉ số gốc</h4>
 <div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp">[<span class="hljs-meta">CreateAssetMenu</span>] <span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title">EnemyArchetype</span> : <span class="hljs-title">ScriptableObject</span>
 { <span class="hljs-keyword">public</span> <span class="hljs-built_in">float</span> maxHp = <span class="hljs-number">100</span>, moveSpeed = <span class="hljs-number">3</span>; <span class="hljs-keyword">public</span> LootTable loot; <span class="hljs-keyword">public</span> RuntimeAnimatorController anim; }
 
@@ -331,50 +341,85 @@ renderer.SetPropertyBlock(mpb);</code></pre></div>
     <span class="hljs-keyword">public</span> <span class="hljs-built_in">float</span> Speed =&gt; archetype.moveSpeed * _speedMultiplier;
 }</code></pre></div>
 <h4 id="vi-du-thuc-te-2-co-va-cay-tren-terrain"><a class="anchor" href="#vi-du-thuc-te-2-co-va-cay-tren-terrain" aria-hidden="true">#</a>Ví dụ thực tế 2: cỏ và cây trên Terrain</h4>
-<p><code>Terrain</code> lưu cây dưới dạng <code>TreeInstance</code> (struct: vị trí, scale, màu, chỉ số prototype) và một mảng nhỏ <code>TreePrototype</code> (prefab/mesh dùng chung). Cỏ (<code>DetailPrototype</code>) cũng vậy. Đó là lý do Terrain vẽ được hàng trăm nghìn cây và cỏ.</p>
-<h4 id="flyweight-co-san-trong-unity-net"><a class="anchor" href="#flyweight-co-san-trong-unity-net" aria-hidden="true">#</a>Flyweight có sẵn trong Unity / .NET</h4>
+<p><code>Terrain</code> lưu mỗi cây là một <code>TreeInstance</code> (struct: vị trí, scale, màu, chỉ số prototype), cộng một mảng nhỏ <code>TreePrototype</code> dùng chung. Cỏ (<code>DetailPrototype</code>) cũng vậy, nên mới vẽ được hàng trăm nghìn cây.</p>
+<h4 id="co-san-trong-unity-net"><a class="anchor" href="#co-san-trong-unity-net" aria-hidden="true">#</a>Có sẵn trong Unity / .NET</h4>
 <ul>
-<li><strong>Prefab asset, ScriptableObject, <code>sharedMesh</code>, <code>sharedMaterial</code>, <code>Sprite</code> atlas</strong>.</li>
-<li><strong>String interning</strong> của .NET: chuỗi literal giống nhau dùng chung một instance.</li>
-<li><strong>ECS/DOTS</strong>: <code>SharedComponentData</code> và <em>chunk</em> gom entity theo dữ liệu chung. Flyweight ở cấp kiến trúc.</li>
+<li><strong>Prefab asset, ScriptableObject, <code>sharedMesh</code>, <code>sharedMaterial</code>, <code>Sprite</code> atlas</strong></li>
+<li><strong>String interning</strong>: chuỗi literal giống nhau dùng chung một instance</li>
+<li><strong>ECS/DOTS</strong>: <code>SharedComponentData</code> gom entity theo dữ liệu chung</li>
 </ul>
-<hr>
-<h2 id="giai-doan-3-trade-offs"><a class="anchor" href="#giai-doan-3-trade-offs" aria-hidden="true">#</a>Giai đoạn 3 — Trade-offs</h2>
+<button type="button" class="btn next-tab" data-tab="2">Tiếp theo: Đánh đổi</button></section>
+<section class="panel" role="tabpanel" id="panel-2" aria-labelledby="tab-2"><h2 id="giai-doan-3-trade-offs"><a class="anchor" href="#giai-doan-3-trade-offs" aria-hidden="true">#</a>Giai đoạn 3 — Trade-offs</h2>
 <h3 id="8-pros-cons"><a class="anchor" href="#8-pros-cons" aria-hidden="true">#</a>8. Pros &amp; Cons</h3>
-<div class="table-wrap"><table><thead><tr><th>✅ Ưu điểm</th><th>❌ Nhược điểm</th></tr></thead><tbody><tr><td><strong>Tiết kiệm bộ nhớ</strong> đáng kể khi số lượng lớn</td><td><strong>Phức tạp hơn</strong>: phải truyền extrinsic state, phân tách dữ liệu</td></tr><tr><td>Giảm cấp phát, <strong>giảm GC</strong></td><td>Có thể <strong>tốn CPU hơn</strong> nếu extrinsic phải tính lại mỗi lần</td></tr><tr><td><strong>Batching / instancing</strong> tốt hơn (dùng chung mesh và material)</td><td>Flyweight <strong>phải bất biến</strong>: dễ bị ai đó sửa nhầm</td></tr><tr><td><strong>Một nơi chỉnh số liệu</strong> cho mọi instance</td><td>Khó debug khi một thay đổi ảnh hưởng hàng nghìn object</td></tr><tr><td>Dữ liệu context nhỏ, liền mạch, <strong>thân thiện cache CPU</strong></td><td>Cache trong factory có thể <strong>giữ object mãi</strong> (rò rỉ) nếu không dọn</td></tr></tbody></table></div>
+<div class="table-wrap"><table><thead><tr><th>✅ Ưu điểm</th><th>❌ Nhược điểm</th></tr></thead><tbody><tr><td><strong>Tiết kiệm bộ nhớ</strong> khi số lượng lớn</td><td>Phải tách dữ liệu, truyền phần riêng</td></tr><tr><td><strong>Giảm GC</strong></td><td>Tốn CPU hơn nếu phần riêng phải tính lại</td></tr><tr><td><strong>Batching, instancing</strong> tốt hơn</td><td><strong>Phải bất biến</strong>, dễ bị sửa nhầm</td></tr><tr><td><strong>Một nơi chỉnh số liệu</strong></td><td>Một thay đổi ảnh hưởng hàng nghìn object</td></tr><tr><td>Context nhỏ, liền mạch, <strong>hợp cache CPU</strong></td><td>Cache trong factory có thể rò rỉ nếu không dọn</td></tr></tbody></table></div>
 <h3 id="9-common-mistakes-loi-thuong-gap"><a class="anchor" href="#9-common-mistakes-loi-thuong-gap" aria-hidden="true">#</a>9. Common Mistakes: lỗi thường gặp</h3>
-<p><strong>❌ 1. Sửa flyweight lúc chạy.</strong> <code>archetype.maxHp += 50</code> để làm quái &quot;elite&quot; làm mọi quái cùng loại thành elite. Trong Editor, giá trị <strong>ghi vào asset và giữ lại sau khi thoát Play Mode</strong>. ✅ Phần thay đổi để ở extrinsic (<code>_hpMultiplier</code>), hoặc <code>Instantiate(archetype)</code> để có <strong>bản sao riêng</strong> (khi đó không còn là flyweight nữa, phải có chủ đích).</p>
-<p><strong>❌ 2. Vô tình clone bằng <code>.material</code> / <code>.mesh</code>.</strong> ✅ Dùng <code>sharedMaterial</code>/<code>sharedMesh</code> khi chỉ đọc. Dùng <code>MaterialPropertyBlock</code> hoặc variant khi cần riêng. Nhớ <code>Destroy</code> material đã clone khi object bị hủy.</p>
-<p><strong>❌ 3. Áp dụng khi số lượng ít.</strong> 30 object không cần <code>DrawMeshInstanced</code> tự viết. ✅ Đo trước.</p>
-<p><strong>❌ 4. Để extrinsic lọt vào flyweight.</strong> <code>TreeType.currentHp</code> thì chặt một cây, mọi cây cùng loại mất máu. ✅ Hỏi: &quot;giá trị này có giống nhau ở mọi instance mọi lúc không?&quot;</p>
-<p><strong>❌ 5. Factory cache không bao giờ dọn.</strong> Tạo flyweight theo key động (VD: theo màu RGB bất kỳ) và cache vĩnh viễn → rò rỉ. ✅ Giới hạn tập key, hoặc dùng cache có hạn mức.</p>
+<details>
+<summary>1. Sửa flyweight lúc chạy</summary>
+
+<p><code>archetype.maxHp += 50</code> để làm quái &quot;elite&quot; làm mọi quái cùng loại thành elite. Trong Editor, giá trị <strong>ghi vào asset và giữ lại sau khi thoát Play Mode</strong>. ✅ Phần thay đổi để ở extrinsic (<code>_hpMultiplier</code>), hoặc <code>Instantiate(archetype)</code> để có <strong>bản sao riêng</strong> (khi đó không còn là flyweight nữa, phải có chủ đích).</p>
+</details>
+
+<details>
+<summary>2. Vô tình clone bằng <code>.material</code> / <code>.mesh</code></summary>
+
+<p>✅ Dùng <code>sharedMaterial</code>/<code>sharedMesh</code> khi chỉ đọc. Dùng <code>MaterialPropertyBlock</code> hoặc variant khi cần riêng. Nhớ <code>Destroy</code> material đã clone khi object bị hủy.</p>
+</details>
+
+<details>
+<summary>3. Áp dụng khi số lượng ít</summary>
+
+<p>30 object không cần <code>DrawMeshInstanced</code> tự viết. ✅ Đo trước.</p>
+</details>
+
+<details>
+<summary>4. Để extrinsic lọt vào flyweight</summary>
+
+<p><code>TreeType.currentHp</code> thì chặt một cây, mọi cây cùng loại mất máu. ✅ Hỏi: &quot;giá trị này có giống nhau ở mọi instance mọi lúc không?&quot;</p>
+</details>
+
+<details>
+<summary>5. Factory cache không bao giờ dọn</summary>
+
+<p>Tạo flyweight theo key động (VD: theo màu RGB bất kỳ) và cache vĩnh viễn → rò rỉ. ✅ Giới hạn tập key, hoặc dùng cache có hạn mức.</p>
+</details>
+
 <h3 id="10-design-principles-nguyen-ly-thiet-ke-lien-quan"><a class="anchor" href="#10-design-principles-nguyen-ly-thiet-ke-lien-quan" aria-hidden="true">#</a>10. Design Principles: nguyên lý thiết kế liên quan</h3>
-<div class="table-wrap"><table><thead><tr><th>Nguyên lý</th><th>Flyweight thể hiện nó thế nào</th></tr></thead><tbody><tr><td><strong>Tách dữ liệu và trạng thái</strong></td><td>Dữ liệu cấu hình (bất biến) tách khỏi trạng thái chạy (thay đổi)</td></tr><tr><td><strong>Immutability</strong></td><td>Flyweight an toàn để chia sẻ vì không đổi</td></tr><tr><td><strong>Single Source of Truth</strong></td><td>Mỗi loại có đúng một bản dữ liệu</td></tr><tr><td><strong>Data-Oriented Design</strong></td><td>Context nhỏ, liền mạch trong mảng, xử lý hàng loạt</td></tr></tbody></table></div>
-<hr>
-<h2 id="giai-doan-4-advanced"><a class="anchor" href="#giai-doan-4-advanced" aria-hidden="true">#</a>Giai đoạn 4 — Advanced</h2>
+<div class="table-wrap"><table><thead><tr><th>Nguyên lý</th><th>Thể hiện ở Flyweight</th></tr></thead><tbody><tr><td><strong>Tách dữ liệu và trạng thái</strong></td><td>Cấu hình bất biến tách khỏi trạng thái chạy</td></tr><tr><td><strong>Immutability</strong></td><td>An toàn để chia sẻ vì không đổi</td></tr><tr><td><strong>Single Source of Truth</strong></td><td>Mỗi loại đúng một bản dữ liệu</td></tr><tr><td><strong>Data-Oriented Design</strong></td><td>Context nhỏ, liền mạch trong mảng</td></tr></tbody></table></div>
+<button type="button" class="btn next-tab" data-tab="3">Tiếp theo: Nâng cao</button></section>
+<section class="panel" role="tabpanel" id="panel-3" aria-labelledby="tab-3"><h2 id="giai-doan-4-advanced"><a class="anchor" href="#giai-doan-4-advanced" aria-hidden="true">#</a>Giai đoạn 4 — Advanced</h2>
 <h3 id="11-variations-cac-bien-the"><a class="anchor" href="#11-variations-cac-bien-the" aria-hidden="true">#</a>11. Variations: các biến thể</h3>
-<p><strong>a) Shared vs Unshared flyweight.</strong> GoF cho phép một số &quot;flyweight&quot; <strong>không</strong> dùng chung (VD: một node đặc biệt có dữ liệu riêng) nhưng cùng interface, để client đối xử đồng nhất.</p>
-<p><strong>b) Flyweight + &quot;override&quot;.</strong> <code>EnemyArchetype</code> dùng chung, còn instance có thể có <code>overrides</code> (một vài field riêng). Đây là cách <strong>Prefab Variant</strong> của Unity hoạt động: kế thừa từ prefab gốc, chỉ lưu những gì khác.</p>
-<p><strong>c) Struct-of-Arrays (SoA).</strong> Đẩy Flyweight đến cực điểm: thay vì mảng <code>Bullet</code> struct, dùng các mảng riêng <code>positions[]</code>, <code>velocities[]</code>, <code>typeIds[]</code>. Đây là bước đầu tiên của DOTS/ECS.</p>
-<p><strong>d) Type Object (Game Programming Patterns).</strong> Robert Nystrom mô tả &quot;Type Object&quot;: một class đại diện cho <strong>loại</strong> (BulletType) thay vì dùng kế thừa để tạo loại. Rất gần Flyweight nhưng mục tiêu là <strong>linh hoạt dữ liệu</strong> (thêm loại không cần code), còn Flyweight nhấn mạnh <strong>bộ nhớ</strong>. Trong Unity, SO thường phục vụ cả hai.</p>
+<details>
+<summary>a) Shared vs Unshared flyweight</summary>
+
+<p>GoF cho phép một số &quot;flyweight&quot; <strong>không</strong> dùng chung (VD: một node đặc biệt có dữ liệu riêng) nhưng cùng interface, để client đối xử đồng nhất.</p>
+</details>
+
+<details>
+<summary>b) Flyweight + "override"</summary>
+
+<p><code>EnemyArchetype</code> dùng chung, còn instance có thể có <code>overrides</code> (một vài field riêng). Đây là cách <strong>Prefab Variant</strong> của Unity hoạt động: kế thừa từ prefab gốc, chỉ lưu những gì khác.</p>
+</details>
+
+<details>
+<summary>c) Struct-of-Arrays (SoA)</summary>
+
+<p>Đẩy Flyweight đến cực điểm: thay vì mảng <code>Bullet</code> struct, dùng các mảng riêng <code>positions[]</code>, <code>velocities[]</code>, <code>typeIds[]</code>. Đây là bước đầu tiên của DOTS/ECS.</p>
+</details>
+
+<details>
+<summary>d) Type Object (Game Programming Patterns)</summary>
+
+<p>Robert Nystrom mô tả &quot;Type Object&quot;: một class đại diện cho <strong>loại</strong> (BulletType) thay vì dùng kế thừa để tạo loại. Rất gần Flyweight nhưng mục tiêu là <strong>linh hoạt dữ liệu</strong> (thêm loại không cần code), còn Flyweight nhấn mạnh <strong>bộ nhớ</strong>. Trong Unity, SO thường phục vụ cả hai.</p>
+</details>
+
 <h3 id="12-related-patterns-phan-biet-theo-intent"><a class="anchor" href="#12-related-patterns-phan-biet-theo-intent" aria-hidden="true">#</a>12. Related Patterns: phân biệt theo Intent</h3>
-<h4 id="flyweight-vs-object-pool-so-sanh-chi-tiet-rat-hay-nham"><a class="anchor" href="#flyweight-vs-object-pool-so-sanh-chi-tiet-rat-hay-nham" aria-hidden="true">#</a>Flyweight vs Object Pool (so sánh chi tiết, rất hay nhầm)</h4>
-<div class="table-wrap"><table><thead><tr><th>Tiêu chí</th><th>Flyweight</th><th>Object Pool</th></tr></thead><tbody><tr><td><strong>Intent</strong></td><td><strong>Chia sẻ</strong> dữ liệu chung giữa nhiều object <strong>cùng lúc</strong></td><td><strong>Tái sử dụng</strong> object để tránh tạo/hủy</td></tr><tr><td><strong>Một instance được dùng bởi</strong></td><td><strong>Nhiều</strong> client <strong>đồng thời</strong></td><td><strong>Một</strong> client tại một thời điểm (mượn, trả)</td></tr><tr><td><strong>Trạng thái</strong></td><td>Bất biến (intrinsic)</td><td>Có thể thay đổi, phải reset khi trả</td></tr><tr><td><strong>Giải quyết</strong></td><td>Bộ nhớ do dữ liệu <strong>trùng lặp</strong></td><td>Chi phí <strong>khởi tạo/hủy</strong> và GC</td></tr><tr><td><strong>Ví dụ</strong></td><td><code>BulletType</code> SO</td><td>Pool các GameObject đạn</td></tr></tbody></table></div>
-<p>Chúng <strong>bổ sung</strong> cho nhau: pool các viên đạn (context), mỗi viên trỏ tới flyweight <code>BulletType</code>.</p>
-<h4 id="flyweight-vs-singleton"><a class="anchor" href="#flyweight-vs-singleton" aria-hidden="true">#</a>Flyweight vs Singleton</h4>
-<p>Singleton: <strong>một</strong> instance cho <strong>cả class</strong>. Flyweight: <strong>một</strong> instance cho <strong>mỗi loại/key</strong>, và có nhiều loại.</p>
-<h4 id="flyweight-vs-prototype"><a class="anchor" href="#flyweight-vs-prototype" aria-hidden="true">#</a>Flyweight vs Prototype</h4>
-<p>Prototype <strong>copy</strong> object để tạo object mới <strong>độc lập</strong>. Flyweight <strong>không copy</strong>, mà <strong>chia sẻ</strong>. Hay dùng cùng nhau: clone prototype để tạo context, context trỏ tới flyweight.</p>
-<h4 id="flyweight-composite"><a class="anchor" href="#flyweight-composite" aria-hidden="true">#</a>Flyweight + Composite</h4>
-<p>Composite có nhiều lá giống nhau (cây cảnh, ký tự trong văn bản) thì lá có thể là flyweight. Cha truyền extrinsic (vị trí) khi duyệt.</p>
+<h4 id="flyweight-vs-object-pool-rat-hay-nham"><a class="anchor" href="#flyweight-vs-object-pool-rat-hay-nham" aria-hidden="true">#</a>Flyweight vs Object Pool: rất hay nhầm</h4>
+<div class="table-wrap"><table><thead><tr><th></th><th>Flyweight</th><th>Object Pool</th></tr></thead><tbody><tr><td><strong>Intent</strong></td><td><strong>Chia sẻ</strong> dữ liệu <strong>cùng lúc</strong></td><td><strong>Tái sử dụng</strong> để khỏi tạo/hủy</td></tr><tr><td><strong>Người dùng</strong></td><td><strong>Nhiều</strong> client <strong>đồng thời</strong></td><td><strong>Một</strong> client mỗi lúc (mượn, trả)</td></tr><tr><td><strong>Trạng thái</strong></td><td>Bất biến</td><td>Thay đổi, phải reset</td></tr><tr><td><strong>Giải quyết</strong></td><td>Dữ liệu <strong>trùng lặp</strong></td><td>Chi phí <strong>tạo/hủy</strong> và GC</td></tr><tr><td><strong>Ví dụ</strong></td><td><code>BulletType</code> SO</td><td>Pool các GameObject đạn</td></tr></tbody></table></div>
+<p><strong>Bổ sung</strong> cho nhau: pool các viên đạn, mỗi viên trỏ tới một <code>BulletType</code>.</p>
+<h4 id="cac-pattern-khac"><a class="anchor" href="#cac-pattern-khac" aria-hidden="true">#</a>Các pattern khác</h4>
+<div class="table-wrap"><table><thead><tr><th>Pattern</th><th>Khác Flyweight ở đâu</th></tr></thead><tbody><tr><td><strong>Singleton</strong></td><td><strong>Một</strong> instance cho cả class. Flyweight có <strong>một cho mỗi loại</strong></td></tr><tr><td><strong>Prototype</strong></td><td><strong>Copy</strong> ra object độc lập. Flyweight <strong>chia sẻ</strong>, không copy</td></tr><tr><td><strong>Composite</strong></td><td>Nhiều lá giống nhau thì lá có thể là flyweight, cha truyền vị trí khi duyệt</td></tr></tbody></table></div>
 <h3 id="13-pattern-combination-ket-hop-voi-pattern-khac"><a class="anchor" href="#13-pattern-combination-ket-hop-voi-pattern-khac" aria-hidden="true">#</a>13. Pattern Combination: kết hợp với pattern khác</h3>
-<ul>
-<li><strong>Flyweight + Object Pool:</strong> context được pool, flyweight dùng chung.</li>
-<li><strong>Flyweight + Factory:</strong> factory đảm bảo không tạo flyweight trùng.</li>
-<li><strong>Flyweight + State:</strong> state object không có field riêng có thể là flyweight dùng chung giữa nhiều máy trạng thái (VD: <code>IdleState.Instance</code> cho 1.000 NPC).</li>
-<li><strong>Flyweight + Strategy:</strong> strategy không trạng thái là flyweight tự nhiên.</li>
-<li><strong>Flyweight + Proxy:</strong> smart proxy đếm số người dùng flyweight nặng (asset) để unload.</li>
-</ul>
+<div class="table-wrap"><table><thead><tr><th>Kết hợp</th><th>Để làm gì</th></tr></thead><tbody><tr><td><strong>+ Object Pool</strong></td><td>Context được pool, flyweight dùng chung</td></tr><tr><td><strong>+ Factory</strong></td><td>Không tạo flyweight trùng</td></tr><tr><td><strong>+ State</strong></td><td><code>IdleState.Instance</code> dùng chung cho 1.000 NPC (nếu state không có field riêng)</td></tr><tr><td><strong>+ Strategy</strong></td><td>Strategy không trạng thái là flyweight tự nhiên</td></tr><tr><td><strong>+ Proxy</strong></td><td>Đếm số người dùng asset nặng để unload</td></tr></tbody></table></div>
 <div class="diagram"><pre class="mermaid" data-src="flowchart LR
     SPAWN[BulletSpawner] --&gt;|Get| POOL[(&quot;Object Pool&lt;br/&gt;Bullet context&quot;)]
     POOL --&gt; B1[Bullet #1] &amp; B2[Bullet #2] &amp; B3[Bullet #N]
@@ -384,28 +429,29 @@ renderer.SetPropertyBlock(mpb);</code></pre></div>
     POOL --&gt; B1[Bullet #1] &amp; B2[Bullet #2] &amp; B3[Bullet #N]
     B1 &amp; B2 &amp; B3 --&gt; T[(&quot;BulletType SO&lt;br/&gt;(Flyweight)&quot;)]
     T --&gt; MESH[sharedMesh] &amp; MAT[&quot;sharedMaterial&lt;br/&gt;(GPU instancing)&quot;]</pre></div>
-<hr>
+<button type="button" class="btn next-tab" data-tab="4">Tiếp theo: Luyện tập</button></section>
+<section class="panel" role="tabpanel" id="panel-4" aria-labelledby="tab-4"><h2 id="tom-tat-5-cau-hoi-cot-loi"><a class="anchor" href="#tom-tat-5-cau-hoi-cot-loi" aria-hidden="true">#</a>Tóm tắt: 5 câu hỏi cốt lõi</h2>
+<div class="flashcards"><details class="flash"><summary><b>Why</b> Vì sao cần nó?</summary><div>Rất nhiều object cùng loại nhân bản cùng dữ liệu: tốn RAM, tăng GC, phá batching</div></details><details class="flash"><summary><b>What</b> Nó là gì?</summary><div>Tách thành intrinsic (chung, bất biến) và extrinsic (riêng), chia sẻ phần chung</div></details><details class="flash"><summary><b>How</b> Làm thế nào?</summary><div>Flyweight giữ phần chung (SO, mesh, material), context nhỏ giữ phần riêng + tham chiếu</div></details><details class="flash"><summary><b>When</b> Khi nào dùng?</summary><div>Số lượng lớn, dữ liệu phần lớn giống nhau, profiler xác nhận. Không cần khi ít object</div></details><details class="flash"><summary><b>Trade-off</b> Được gì, mất gì?</summary><div>Được: bộ nhớ, GC, batching, một nơi chỉnh. Mất: phức tạp hơn, phải giữ bất biến</div></details></div>
 <h2 id="bai-tap-thuc-hanh"><a class="anchor" href="#bai-tap-thuc-hanh" aria-hidden="true">#</a>Bài tập thực hành</h2>
-<p><strong>Bài 1: tự triển khai.</strong> Tạo hệ thống <strong>thẻ bài</strong> (card game) với 10.000 lá trong mọi bộ bài của mọi người chơi trên server, gồm khoảng 300 loại thẻ. Thiết kế <code>CardDefinition</code> (flyweight) và <code>CardInstance</code> (context). Instance cần lưu những gì? Không nhìn code mẫu.</p>
+<p><strong>Bài 1: tự triển khai.</strong> <strong>Card game</strong> có 10.000 lá trên server, khoảng 300 loại thẻ. Thiết kế <code>CardDefinition</code> (flyweight) và <code>CardInstance</code> (context). Instance cần lưu gì?</p>
 <details>
 <summary>Xem gợi ý</summary>
 
-<p><code>CardDefinition</code>: tên, art, chi phí, mô tả, hiệu ứng gốc. <code>CardInstance</code>: id duy nhất, owner, vị trí (bài trên tay/mộ/sân), buff tạm thời, đã dùng trong lượt chưa. Chi phí hiện tại = <code>def.cost + instance.costModifier</code>.</p>
+<p><code>CardDefinition</code>: tên, art, chi phí, mô tả, hiệu ứng gốc. <code>CardInstance</code>: id, owner, vị trí (tay/mộ/sân), buff tạm thời, đã dùng trong lượt chưa. Chi phí hiện tại = <code>def.cost + instance.costModifier</code>.</p>
 </details>
 
-<p><strong>Bài 2: refactor.</strong> Cho script <code>Tree : MonoBehaviour</code> có field <code>woodAmount, hp, regrowTime, chopSound, leafColor</code> và <code>Start()</code> gọi <code>GetComponent&lt;Renderer&gt;().material.color = leafColor</code>. Refactor để 20.000 cây không tạo 20.000 material, và <code>woodAmount</code>/<code>regrowTime</code> chỉnh được ở một chỗ.</p>
-<p><strong>Bài 3: kiểm tra khả năng mở rộng.</strong> Thêm yêu cầu: quái &quot;elite&quot; có máu ×2 và màu đỏ. Làm sao không phá flyweight <code>EnemyArchetype</code>? So sánh 3 cách: (a) tạo asset <code>GoblinElite</code> riêng; (b) field <code>isElite</code> + hệ số ở instance; (c) <code>EliteModifier</code> SO áp lên archetype.</p>
-<p><strong>Bài 4: giải bằng cách khác.</strong> Thay vì Flyweight, chỉ dùng <strong>Object Pool</strong> cho đạn. Bộ nhớ và GC thay đổi thế nào? Pool giải quyết được vấn đề &quot;5.000 curve trùng lặp&quot; không? Vì sao hai pattern này bổ sung chứ không thay thế nhau?</p>
-<p><strong>Bài 5: tìm trong dự án của bạn.</strong> Mở Frame Debugger ở cảnh đông object nhất. Có object nào lẽ ra batch được nhưng không batch vì &quot;different material&quot;? Tìm <code>.material</code> (không phải <code>sharedMaterial</code>) trong code. Có ai đang sửa ScriptableObject lúc chạy không?</p>
-<hr>
-<h2 id="tom-tat-5-cau-hoi-cot-loi"><a class="anchor" href="#tom-tat-5-cau-hoi-cot-loi" aria-hidden="true">#</a>Tóm tắt: 5 câu hỏi cốt lõi</h2>
-<div class="table-wrap"><table><thead><tr><th>Câu hỏi</th><th>Trả lời</th></tr></thead><tbody><tr><td><strong>Why</strong></td><td>Vì rất nhiều object cùng loại nhân bản cùng một dữ liệu, gây tốn RAM, tăng GC, phá batching</td></tr><tr><td><strong>What</strong></td><td>Tách trạng thái thành intrinsic (dùng chung, bất biến) và extrinsic (riêng), chia sẻ phần intrinsic</td></tr><tr><td><strong>How</strong></td><td>Flyweight chứa intrinsic (SO, mesh, material); context nhỏ giữ extrinsic + tham chiếu; factory đảm bảo không trùng</td></tr><tr><td><strong>When</strong></td><td>Số lượng lớn, phần lớn dữ liệu giống nhau, profiler xác nhận vấn đề. <strong>Không</strong> cần khi ít object</td></tr><tr><td><strong>Trade-off</strong></td><td>Được: bộ nhớ, GC, batching, một nơi chỉnh số liệu. Mất: phức tạp hơn, phải giữ bất biến, sửa một chỗ ảnh hưởng tất cả</td></tr></tbody></table></div>
-</article><nav class="pager"><a class="pager-prev" href="bridge.html"><span class="pager-label">← Bài trước</span><span class="pager-title">Bridge</span></a><a class="pager-next" href="chain-of-responsibility.html"><span class="pager-label">Bài tiếp →</span><span class="pager-title">Chain of Responsibility</span></a></nav>
+<p><strong>Bài 2: refactor.</strong> <code>Tree : MonoBehaviour</code> có <code>woodAmount, hp, regrowTime, chopSound, leafColor</code>, <code>Start()</code> gọi <code>GetComponent&lt;Renderer&gt;().material.color = leafColor</code>. Sửa để 20.000 cây không tạo 20.000 material, và <code>woodAmount</code>/<code>regrowTime</code> chỉnh ở một chỗ.</p>
+<p><strong>Bài 3: mở rộng.</strong> Quái &quot;elite&quot; máu ×2, màu đỏ, mà không phá <code>EnemyArchetype</code>. So sánh: (a) asset <code>GoblinElite</code> riêng; (b) <code>isElite</code> + hệ số ở instance; (c) <code>EliteModifier</code> SO áp lên archetype.</p>
+<p><strong>Bài 4: giải cách khác.</strong> Chỉ dùng <strong>Object Pool</strong> cho đạn. Có giải quyết được &quot;5.000 curve trùng lặp&quot; không? Vì sao hai pattern bổ sung chứ không thay thế nhau?</p>
+<p><strong>Bài 5: dự án của bạn.</strong> Mở Frame Debugger ở cảnh đông nhất: object nào không batch vì &quot;different material&quot;? Tìm <code>.material</code> trong code. Có ai sửa ScriptableObject lúc chạy không?</p>
+<button type="button" class="btn primary done-btn" data-slug="flyweight" aria-pressed="false">Đánh dấu đã học</button></section></article><nav class="pager"><a class="pager-prev" href="bridge.html"><span class="pager-label">← Bài trước</span><span class="pager-title">Bridge</span></a><a class="pager-next" href="chain-of-responsibility.html"><span class="pager-label">Bài tiếp →</span><span class="pager-title">Chain of Responsibility</span></a></nav>
   <footer class="page-foot">Nguồn markdown: <code>content/19-flyweight.md</code></footer></main>
-  <aside class="toc" aria-label="Mục lục"><div class="toc-title">Trong bài này</div><ul><li class="toc-d2"><a href="#giai-doan-1-why-what">Giai đoạn 1 — Why &amp; What</a></li><li class="toc-d3"><a href="#1-problem-van-de-dat-ra">1. Problem: vấn đề đặt ra</a></li><li class="toc-d3"><a href="#2-solution-intent-y-tuong-giai-quyet">2. Solution &amp; Intent: ý tưởng giải quyết</a></li><li class="toc-d3"><a href="#3-applicability-khi-nao-nen-va-khong-nen-dung">3. Applicability: khi nào nên và không nên dùng</a></li><li class="toc-d2"><a href="#giai-doan-2-how">Giai đoạn 2 — How</a></li><li class="toc-d3"><a href="#4-structure-cau-truc-tong-quat">4. Structure: cấu trúc tổng quát</a></li><li class="toc-d3"><a href="#5-implementation-trien-khai-trong-unity">5. Implementation: triển khai trong Unity</a></li><li class="toc-d3"><a href="#6-refactoring-tu-du-lieu-nhan-ban-sang-flyweight">6. Refactoring: từ dữ liệu nhân bản sang Flyweight</a></li><li class="toc-d3"><a href="#7-examples-vi-du-minh-hoa">7. Examples: ví dụ minh họa</a></li><li class="toc-d2"><a href="#giai-doan-3-trade-offs">Giai đoạn 3 — Trade-offs</a></li><li class="toc-d3"><a href="#8-pros-cons">8. Pros &amp; Cons</a></li><li class="toc-d3"><a href="#9-common-mistakes-loi-thuong-gap">9. Common Mistakes: lỗi thường gặp</a></li><li class="toc-d3"><a href="#10-design-principles-nguyen-ly-thiet-ke-lien-quan">10. Design Principles: nguyên lý thiết kế liên quan</a></li><li class="toc-d2"><a href="#giai-doan-4-advanced">Giai đoạn 4 — Advanced</a></li><li class="toc-d3"><a href="#11-variations-cac-bien-the">11. Variations: các biến thể</a></li><li class="toc-d3"><a href="#12-related-patterns-phan-biet-theo-intent">12. Related Patterns: phân biệt theo Intent</a></li><li class="toc-d3"><a href="#13-pattern-combination-ket-hop-voi-pattern-khac">13. Pattern Combination: kết hợp với pattern khác</a></li><li class="toc-d2"><a href="#bai-tap-thuc-hanh">Bài tập thực hành</a></li><li class="toc-d2"><a href="#tom-tat-5-cau-hoi-cot-loi">Tóm tắt: 5 câu hỏi cốt lõi</a></li></ul></aside>
+  <aside class="toc" aria-label="Mục lục"><div class="toc-title">Trong bài này</div><ul><li class="toc-d2"><a href="#giai-doan-1-why-what">Giai đoạn 1 — Why &amp; What</a></li><li class="toc-d3"><a href="#1-problem-van-de-dat-ra">1. Problem: vấn đề đặt ra</a></li><li class="toc-d3"><a href="#2-solution-intent-y-tuong-giai-quyet">2. Solution &amp; Intent: ý tưởng giải quyết</a></li><li class="toc-d3"><a href="#3-applicability-khi-nao-nen-va-khong-nen-dung">3. Applicability: khi nào nên và không nên dùng</a></li><li class="toc-d2"><a href="#giai-doan-2-how">Giai đoạn 2 — How</a></li><li class="toc-d3"><a href="#4-structure-cau-truc-tong-quat">4. Structure: cấu trúc tổng quát</a></li><li class="toc-d3"><a href="#5-implementation-trien-khai-trong-unity">5. Implementation: triển khai trong Unity</a></li><li class="toc-d3"><a href="#6-refactoring-tu-du-lieu-nhan-ban-sang-flyweight">6. Refactoring: từ dữ liệu nhân bản sang Flyweight</a></li><li class="toc-d3"><a href="#7-examples-vi-du-minh-hoa">7. Examples: ví dụ minh họa</a></li><li class="toc-d2"><a href="#giai-doan-3-trade-offs">Giai đoạn 3 — Trade-offs</a></li><li class="toc-d3"><a href="#8-pros-cons">8. Pros &amp; Cons</a></li><li class="toc-d3"><a href="#9-common-mistakes-loi-thuong-gap">9. Common Mistakes: lỗi thường gặp</a></li><li class="toc-d3"><a href="#10-design-principles-nguyen-ly-thiet-ke-lien-quan">10. Design Principles: nguyên lý thiết kế liên quan</a></li><li class="toc-d2"><a href="#giai-doan-4-advanced">Giai đoạn 4 — Advanced</a></li><li class="toc-d3"><a href="#11-variations-cac-bien-the">11. Variations: các biến thể</a></li><li class="toc-d3"><a href="#12-related-patterns-phan-biet-theo-intent">12. Related Patterns: phân biệt theo Intent</a></li><li class="toc-d3"><a href="#13-pattern-combination-ket-hop-voi-pattern-khac">13. Pattern Combination: kết hợp với pattern khác</a></li><li class="toc-d2"><a href="#tom-tat-5-cau-hoi-cot-loi">Tóm tắt: 5 câu hỏi cốt lõi</a></li><li class="toc-d2"><a href="#bai-tap-thuc-hanh">Bài tập thực hành</a></li></ul></aside>
 </div>
 <div class="scrim" hidden></div>
 <script src="assets/vendor/mermaid.min.js"></script>
 <script src="assets/app.js"></script>
+<script src="assets/demo.js"></script>
+<script src="assets/demos/flyweight.js"></script>
 </body>
 </html>

@@ -9,17 +9,46 @@ tagline: Phân biệt các pattern dễ nhầm theo Intent, kèm cây quyết đ
 
 # Bảng so sánh tổng hợp
 
-Sau 24 bài, câu hỏi khó nhất thường không phải "pattern X là gì" mà là **"pattern X khác pattern Y chỗ nào, khi cấu trúc class của chúng gần như y hệt nhau?"**. Trang này gom tất cả các cặp dễ nhầm lại một chỗ.
-
 <div class="key-box">
 
-**Nguyên tắc vàng:** *Pattern được phân biệt bằng **Intent** (ý định, vấn đề nó giải quyết), không phải bằng sơ đồ UML.* Strategy, State, Bridge, Command đều là "class giữ một interface và gọi nó". Thứ làm chúng khác nhau là **câu hỏi mà mỗi pattern trả lời**.
+**Pattern được phân biệt bằng Intent, không phải bằng sơ đồ UML.** Strategy, State, Bridge, Command đều là "class giữ một interface và gọi nó". Khác nhau ở **câu hỏi mà mỗi pattern trả lời**.
 
 </div>
 
----
+## 1. Bạn đang gặp vấn đề gì?
 
-## 1. Toàn cảnh: mỗi pattern trả lời câu hỏi gì?
+<div class="finder">
+
+| Nhóm | Triệu chứng trong code | Nghĩ tới |
+|---|---|---|
+| Tạo object | Cần một service duy nhất, truy cập từ khắp nơi | [Singleton](singleton.html) (cân nhắc Service Locator/DI) |
+| Tạo object | `new ConcreteX()` rải rác, muốn lớp con chọn loại | [Factory Method](factory-method.html) |
+| Tạo object | Phải đảm bảo các object cùng "bộ" (cùng nền tảng, cùng theme) | [Abstract Factory](abstract-factory.html) |
+| Tạo object | Constructor 10 tham số, nhiều cấu hình tùy chọn | [Builder](builder.html) |
+| Tạo object | Cần tạo nhiều biến thể từ một mẫu đã cấu hình | [Prototype](prototype.html) |
+| Hiệu năng | `Instantiate`/`Destroy` liên tục gây GC spike | [Object Pool](object-pool.html) |
+| Hiệu năng | Asset nặng load quá sớm; gọi server lặp lại; cần kiểm quyền | [Proxy](proxy.html) |
+| Hiệu năng | Hàng nghìn object nhân bản cùng dữ liệu | [Flyweight](flyweight.html) |
+| Ghép code | Muốn thêm tính năng tổ hợp (lửa + bắn đôi + xuyên giáp) mà không bùng nổ lớp con | [Decorator](decorator.html) |
+| Ghép code | SDK/thư viện bên thứ ba có interface không khớp | [Adapter](adapter.html) |
+| Ghép code | Client phải gọi 5 hệ thống theo đúng thứ tự cho một việc | [Facade](facade.html) |
+| Ghép code | Cấu trúc cây, muốn xử lý lá và nhóm như nhau | [Composite](composite.html) |
+| Ghép code | Tên class là tích của hai tính từ (`FireAreaTower`), N×M class | [Bridge](bridge.html) |
+| Giao tiếp | Class A gọi thẳng UI, audio, achievement khi có sự kiện | [Observer](observer.html) |
+| Giao tiếp | Cần **undo**, **replay**, **hàng đợi lệnh**, rebind phím | [Command](command.html) (+ Memento) |
+| Giao tiếp | Nhiều panel/object gọi chéo nhau như mạng nhện | [Mediator](mediator.html) |
+| Giao tiếp | Chuỗi `if (...) return;` dài, bước thay đổi theo buff/item | [Chain of Responsibility](chain-of-responsibility.html) |
+| Hành vi | `switch`/`if` theo **loại thuật toán**, ngày càng dài | [Strategy](strategy.html) |
+| Hành vi | `switch` theo **trạng thái** trong `Update()`, cờ `isJumping`, `isAttacking` chồng chéo | [State](state.html) |
+| Hành vi | Nhiều class có cùng khung, chỉ khác vài bước | [Template Method](template-method.html) |
+| Hành vi | Designer liên tục nhờ sửa điều kiện/công thức trong code | [Interpreter](interpreter.html) (hoặc dữ liệu hóa đơn giản hơn) |
+| Dữ liệu | Client duyệt thẳng `bags[i].slots[x,y]` | [Iterator](iterator.html) |
+| Dữ liệu | Hệ thống save/checkpoint đọc field private của object khác | [Memento](memento.html) |
+| Dữ liệu | Thêm thao tác (export, validate) phải sửa mọi class phần tử | [Visitor](visitor.html) |
+
+</div>
+
+## 2. Toàn cảnh: mỗi pattern trả lời câu hỏi gì?
 
 ### Creational: tạo object
 
@@ -60,11 +89,12 @@ Sau 24 bài, câu hỏi khó nhất thường không phải "pattern X là gì" 
 | [Visitor](visitor.html) | "**Thêm thao tác** trên nhiều loại phần tử mà không sửa chúng" | `ValidateVisitor` trên object level |
 | [Interpreter](interpreter.html) | "Diễn giải **ngôn ngữ nhỏ** bằng cây class" | Điều kiện quest do designer viết |
 
----
+## 3. Các cặp dễ nhầm
 
-## 2. Các cặp dễ nhầm, phân biệt theo Intent
+Bấm vào cặp bạn đang phân vân.
 
-### Strategy vs State
+<details class="pair">
+<summary>Strategy vs State</summary>
 
 <div class="ba">
 <div class="before">
@@ -89,7 +119,10 @@ Sau 24 bài, câu hỏi khó nhất thường không phải "pattern X là gì" 
 
 **Câu hỏi kiểm tra:** *Ai quyết định thay đổi?* Bên ngoài thì là **Strategy**. Chính object hoặc state hiện tại thì là **State**.
 
-### Factory Method vs Abstract Factory
+</details>
+
+<details class="pair">
+<summary>Factory Method vs Abstract Factory</summary>
 
 | | Factory Method | Abstract Factory |
 |---|---|---|
@@ -100,7 +133,10 @@ Sau 24 bài, câu hỏi khó nhất thường không phải "pattern X là gì" 
 
 **Quan hệ:** mỗi method trong Abstract Factory thường **là** một Factory Method.
 
-### Decorator vs Proxy
+</details>
+
+<details class="pair">
+<summary>Decorator vs Proxy</summary>
 
 | | Decorator | Proxy |
 |---|---|---|
@@ -111,7 +147,10 @@ Sau 24 bài, câu hỏi khó nhất thường không phải "pattern X là gì" 
 
 **Câu hỏi kiểm tra:** *Tôi đang **bổ sung** hay đang **canh cổng**?*
 
-### Adapter vs Facade vs Proxy vs Decorator (bốn loại wrapper)
+</details>
+
+<details class="pair">
+<summary>Adapter vs Facade vs Proxy vs Decorator (bốn loại wrapper)</summary>
 
 | Wrapper | Interface so với object bên trong | Bọc bao nhiêu object | Mục đích |
 |---|---|---|---|
@@ -130,7 +169,10 @@ flowchart LR
     Q3 -- Kiểm soát truy cập --> PR[Proxy]
 ```
 
-### Observer vs Mediator
+</details>
+
+<details class="pair">
+<summary>Observer vs Mediator</summary>
 
 | | Observer | Mediator |
 |---|---|---|
@@ -141,7 +183,10 @@ flowchart LR
 
 **Thường dùng cùng nhau:** mediator **subscribe** event của các thành phần (Observer), rồi điều phối.
 
-### Command vs Strategy
+</details>
+
+<details class="pair">
+<summary>Command vs Strategy</summary>
 
 | | Command | Strategy |
 |---|---|---|
@@ -149,7 +194,10 @@ flowchart LR
 | **Vòng đời** | Tạo, đưa vào hàng đợi, thực thi, có thể undo | Gắn vào context, gọi nhiều lần |
 | **Có trạng thái** | Thường có (tham số, dữ liệu undo) | Thường không |
 
-### Template Method vs Strategy
+</details>
+
+<details class="pair">
+<summary>Template Method vs Strategy</summary>
 
 | | Template Method | Strategy |
 |---|---|---|
@@ -157,23 +205,38 @@ flowchart LR
 | **Đổi lúc runtime** | Không | Có |
 | **Phạm vi thay đổi** | **Một vài bước** trong khung cố định | **Toàn bộ** thuật toán |
 
-### Composite vs Decorator
+</details>
+
+<details class="pair">
+<summary>Composite vs Decorator</summary>
 
 Cả hai đều dùng cấu trúc đệ quy cùng interface. **Composite** có **nhiều con** và mục đích là **gộp** ("tổng của cả nhóm"). **Decorator** có **đúng một** con và mục đích là **bổ sung**.
 
-### Chain of Responsibility vs Decorator
+</details>
+
+<details class="pair">
+<summary>Chain of Responsibility vs Decorator</summary>
 
 Cùng là linked list các object cùng interface. **Chain** được phép **dừng** giữa chừng và mục đích là tìm người xử lý. **Decorator** **luôn** chuyển tới object bên trong.
 
-### Chain of Responsibility vs Observer
+</details>
+
+<details class="pair">
+<summary>Chain of Responsibility vs Observer</summary>
 
 **Chain**: tuần tự, có thứ tự, một handler có thể **chặn** các handler sau. **Observer**: mọi subscriber đều nhận, không ai chặn được ai.
 
-### Bridge vs Strategy
+</details>
+
+<details class="pair">
+<summary>Bridge vs Strategy</summary>
 
 Cấu trúc gần như giống nhau. **Bridge** khi **cả hai phía** đều có hệ phân cấp (N cách nhắm × M nguyên tố). **Strategy** khi chỉ có **một** context và nhiều thuật toán.
 
-### Flyweight vs Object Pool vs Singleton
+</details>
+
+<details class="pair">
+<summary>Flyweight vs Object Pool vs Singleton</summary>
 
 | | Flyweight | Object Pool | Singleton |
 |---|---|---|---|
@@ -182,30 +245,48 @@ Cấu trúc gần như giống nhau. **Bridge** khi **cả hai phía** đều c�
 | **Trạng thái** | Bất biến | Thay đổi, reset khi trả | Thường thay đổi |
 | **Giải quyết** | Dữ liệu trùng lặp | Chi phí tạo/hủy, GC | Truy cập toàn cục, duy nhất |
 
-### Prototype vs Memento
+</details>
+
+<details class="pair">
+<summary>Prototype vs Memento</summary>
 
 Cả hai đều copy trạng thái. **Prototype** copy để tạo **object mới hoạt động độc lập**. **Memento** copy để **cất đi** và **khôi phục** object cũ.
 
-### Memento vs Command (cho Undo)
+</details>
+
+<details class="pair">
+<summary>Memento vs Command (cho Undo)</summary>
 
 **Memento** lưu **trạng thái**: luôn đúng, tốn bộ nhớ. **Command** lưu **thao tác**: nhẹ, nhưng `Undo()` phải viết đúng. Thực tế hay **kết hợp**: command chụp memento nhỏ của phần bị ảnh hưởng.
 
-### Builder vs Abstract Factory vs Factory Method
+</details>
+
+<details class="pair">
+<summary>Builder vs Abstract Factory vs Factory Method</summary>
 
 | | Builder | Abstract Factory | Factory Method |
 |---|---|---|---|
 | **Trọng tâm** | **Cách dựng** từng bước | **Họ** sản phẩm nhất quán | **Loại** sản phẩm do lớp con chọn |
 | **Trả về** | Một object phức tạp, **sau nhiều bước** | Mỗi method trả một sản phẩm **ngay** | Một sản phẩm **ngay** |
 
-### Iterator vs Visitor
+</details>
+
+<details class="pair">
+<summary>Iterator vs Visitor</summary>
 
 **Iterator** **đi qua** các phần tử ("tiếp theo là gì?"). **Visitor** **làm việc** tại mỗi phần tử theo kiểu của nó ("với loại X thì làm gì?"). Hay dùng cùng nhau.
 
-### Interpreter vs Composite
+</details>
+
+<details class="pair">
+<summary>Interpreter vs Composite</summary>
 
 Interpreter **là** Composite áp dụng cho **ngữ pháp**: terminal là lá, non-terminal là nhánh, `Interpret()` là thao tác đệ quy, cộng thêm Context.
 
-### Facade vs Mediator vs Singleton
+</details>
+
+<details class="pair">
+<summary>Facade vs Mediator vs Singleton</summary>
 
 Ba thứ này hay bị gộp thành một class "Manager" khổng lồ:
 
@@ -215,38 +296,8 @@ Ba thứ này hay bị gộp thành một class "Manager" khổng lồ:
 
 Một `GameManager` có thể **vừa** là facade **vừa** là singleton, nhưng nên ý thức rõ mình đang dùng vai trò nào.
 
----
+</details>
 
-## 3. Gặp vấn đề này thì nghĩ tới pattern nào?
-
-| Triệu chứng trong code | Nghĩ tới |
-|---|---|
-| `switch`/`if` theo **loại thuật toán**, ngày càng dài | Strategy |
-| `switch` theo **trạng thái** trong `Update()`, cờ `isJumping`, `isAttacking` chồng chéo | State |
-| Class A gọi thẳng UI, audio, achievement khi có sự kiện | Observer |
-| Cần **undo**, **replay**, **hàng đợi lệnh**, rebind phím | Command (+ Memento) |
-| `Instantiate`/`Destroy` liên tục gây GC spike | Object Pool |
-| Cần một service duy nhất, truy cập từ khắp nơi | Singleton (cân nhắc Service Locator/DI) |
-| `new ConcreteX()` rải rác, muốn lớp con chọn loại | Factory Method |
-| Phải đảm bảo các object cùng "bộ" (cùng nền tảng, cùng theme) | Abstract Factory |
-| Muốn thêm tính năng tổ hợp (lửa + bắn đôi + xuyên giáp) mà không bùng nổ lớp con | Decorator |
-| SDK/thư viện bên thứ ba có interface không khớp | Adapter |
-| Client phải gọi 5 hệ thống theo đúng thứ tự cho một việc | Facade |
-| Nhiều panel/object gọi chéo nhau như mạng nhện | Mediator |
-| Cấu trúc cây, muốn xử lý lá và nhóm như nhau | Composite |
-| Nhiều class có cùng khung, chỉ khác vài bước | Template Method |
-| Constructor 10 tham số, nhiều cấu hình tùy chọn | Builder |
-| Cần tạo nhiều biến thể từ một mẫu đã cấu hình | Prototype |
-| Asset nặng load quá sớm; gọi server lặp lại; cần kiểm quyền | Proxy |
-| Tên class là tích của hai tính từ (`FireAreaTower`), N×M class | Bridge |
-| Hàng nghìn object nhân bản cùng dữ liệu | Flyweight |
-| Chuỗi `if (...) return;` dài, bước thay đổi theo buff/item | Chain of Responsibility |
-| Client duyệt thẳng `bags[i].slots[x,y]` | Iterator |
-| Hệ thống save/checkpoint đọc field private của object khác | Memento |
-| Thêm thao tác (export, validate) phải sửa mọi class phần tử | Visitor |
-| Designer liên tục nhờ sửa điều kiện/công thức trong code | Interpreter (hoặc dữ liệu hóa đơn giản hơn) |
-
----
 
 ## 4. Những pattern hay đi cùng nhau trong game Unity
 
@@ -288,14 +339,12 @@ flowchart TB
 | **Facade + Proxy + Singleton** | Cửa ngõ đơn giản, kiểm soát tài nguyên nặng, truy cập toàn cục |
 | **Decorator + Chain** | Bổ sung hành vi cho vũ khí; xử lý sát thương theo từng lớp ở phía nhận |
 
----
-
 ## 5. Lời khuyên cuối từ một senior
 
-1. **Đừng bắt đầu bằng pattern.** Bắt đầu bằng code đơn giản nhất chạy được. Pattern là **phản ứng với nỗi đau thật** (lần thứ hai, thứ ba phải sửa cùng một chỗ).
-2. **"Chỉ có 1–2 trường hợp" thì gần như luôn không cần pattern.** YAGNI. Nhưng hãy viết code sao cho **dễ refactor** sang pattern khi trường hợp thứ ba xuất hiện.
-3. **Unity đã cài sẵn nhiều pattern:** component (Strategy/Bridge), prefab (Prototype), ScriptableObject (Flyweight/Strategy), `UnityEvent`/C# event (Observer), `ObjectPool<T>` (Object Pool), Coroutine (Iterator), Addressables (Proxy), Animator (State). Hiểu pattern giúp bạn **dùng engine đúng cách**, không chỉ để tự viết lại.
-4. **Gọi tên đúng giúp giao tiếp.** Nói "cái này là Decorator" thì cả team hiểu ngay cấu trúc, cách mở rộng và giới hạn của nó.
-5. **Luôn hỏi 5 câu:** Why, What, How, When, Trade-off. Nếu không trả lời được "Trade-off", bạn chưa thật sự hiểu pattern đó.
+1. **Đừng bắt đầu bằng pattern.** Viết code đơn giản nhất chạy được. Pattern là **phản ứng với nỗi đau thật**: lần thứ hai, thứ ba phải sửa cùng một chỗ.
+2. **Chỉ có 1–2 trường hợp thì gần như luôn không cần pattern** (YAGNI). Nhưng viết sao cho **dễ refactor** khi trường hợp thứ ba xuất hiện.
+3. **Unity đã cài sẵn nhiều pattern:** component (Strategy/Bridge), prefab (Prototype), ScriptableObject (Flyweight/Strategy), `UnityEvent`/C# event (Observer), `ObjectPool<T>` (Object Pool), Coroutine (Iterator), Addressables (Proxy), Animator (State).
+4. **Gọi đúng tên giúp giao tiếp.** Nói "cái này là Decorator" thì cả team hiểu cấu trúc, cách mở rộng và giới hạn của nó.
+5. **Luôn hỏi 5 câu:** Why, What, How, When, Trade-off. Chưa trả lời được Trade-off là chưa thật sự hiểu pattern đó.
 
-Chúc bạn học tốt. Quay lại [Cách học Design Pattern](cach-hoc.html) hoặc bắt đầu ôn từ [bài 01: Strategy](strategy.html).
+Ôn lại từ [Cách học Design Pattern](cach-hoc.html) hoặc [bài 01: Strategy](strategy.html).

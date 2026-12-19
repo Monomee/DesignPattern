@@ -7,24 +7,23 @@ stage: Chặng 5 — Bộ GoF còn lại
 category: Behavioral
 difficulty: 4
 frequency: Thấp
+hook: Biến ngôn ngữ nhỏ thành cây class
 tagline: Biểu diễn ngữ pháp của một ngôn ngữ nhỏ bằng cây class, mỗi class biết tự diễn giải chính nó.
 unity: Điều kiện quest/hội thoại do designer viết, công thức chỉ số, lệnh console debug, mô tả kỹ năng, luật AI dạng dữ liệu
 ---
 
 # Interpreter Pattern
 
-> **Intent:** Với một ngôn ngữ, định nghĩa **cách biểu diễn ngữ pháp** của nó (mỗi quy tắc ngữ pháp là một class) cùng với một **trình diễn giải** dùng cách biểu diễn đó để **diễn giải các câu** trong ngôn ngữ.
-
 <div class="key-box">
 
-**Một câu để nhớ:** *"Khi designer cứ phải nhờ lập trình viên viết thêm `if` cho mỗi điều kiện quest, hãy cho họ một **ngôn ngữ nhỏ**. Mỗi phần của câu (số, biến, phép AND, so sánh) là một object biết tự tính giá trị."*
+**Designer cứ phải nhờ bạn viết thêm `if` cho mỗi điều kiện quest?** Hãy cho họ một **ngôn ngữ nhỏ**. Mỗi phần của câu (số, biến, phép AND, so sánh) là một object biết tự tính giá trị.
 
-**Ẩn dụ đời thường:** Bản nhạc. Ký hiệu nốt, dấu lặng, nhịp là **ngữ pháp**; một bản nhạc cụ thể là **câu**; nhạc công là **interpreter** đọc từng ký hiệu và chơi ra âm thanh.
+**Ví dụ đời thường:** bản nhạc. Nốt, dấu lặng, nhịp là **ngữ pháp**, một bản nhạc là **câu**, nhạc công là **interpreter** đọc ký hiệu và chơi ra âm thanh.
 
 </div>
 
 > [!NOTE]
-> Interpreter của GoF **không** dạy bạn viết parser (bộ phân tích cú pháp từ text sang cây). Nó tập trung vào việc **biểu diễn và diễn giải cây**. Bài này có kèm một parser nhỏ để ví dụ trọn vẹn, nhưng trọng tâm là cấu trúc cây biểu thức.
+> Interpreter của GoF **không** dạy viết parser (từ text sang cây), mà tập trung vào **biểu diễn và diễn giải cây**. Bài này kèm một parser nhỏ cho trọn ví dụ.
 
 ---
 
@@ -32,13 +31,13 @@ unity: Điều kiện quest/hội thoại do designer viết, công thức chỉ
 
 ### 1. Problem: vấn đề đặt ra
 
-Game RPG có hàng trăm quest và đoạn hội thoại. Mỗi cái có **điều kiện** để mở:
+RPG có hàng trăm quest, mỗi cái có **điều kiện** để mở:
 
-- "Cấp ≥ 10 **và** đã hoàn thành quest *Rồng Lửa*"
+- "Cấp ≥ 10 **và** đã xong quest *Rồng Lửa*"
 - "Có ≥ 3 *Thảo dược* **hoặc** danh vọng với làng ≥ 50"
-- "**Không** phải ban đêm **và** (đang ở Vùng Đầm Lầy **hoặc** đang cưỡi ngựa)"
+- "**Không** phải ban đêm **và** (ở Vùng Đầm Lầy **hoặc** đang cưỡi ngựa)"
 
-Lúc đầu, lập trình viên viết mỗi điều kiện thành code:
+Viết mỗi điều kiện thành code:
 
 ```csharp
 public class QuestConditions
@@ -53,7 +52,7 @@ public class QuestConditions
 }
 ```
 
-Thử cách "dữ liệu hóa" bằng enum và field cố định:
+Thử "dữ liệu hóa" bằng field cố định:
 
 ```csharp
 [System.Serializable]
@@ -66,34 +65,39 @@ public class QuestCondition
 }
 ```
 
-**Code thông thường gãy ở đâu?**
+**Gãy ở đâu?**
 
-| Vấn đề | Hậu quả thực tế |
+| Vấn đề | Hậu quả |
 |---|---|
-| **Logic điều kiện cứng trong code** | Mọi thay đổi nhỏ cần lập trình viên + build lại |
-| **Dữ liệu cố định không đủ biểu đạt** | Không có AND/OR/NOT lồng nhau, mỗi trường hợp mới phải thêm field |
-| **Không mod được, không hot-reload được** | Không cập nhật điều kiện qua server (live ops) mà không phát hành bản mới |
-| **Trùng lặp** | Cùng kiểu "cấp ≥ X" viết lại ở 300 hàm |
+| **Điều kiện cứng trong code** | Thay đổi nhỏ cũng cần lập trình viên + build lại |
+| **Field cố định không đủ biểu đạt** | Không có AND/OR/NOT lồng nhau |
+| **Không mod, không hot-reload** | Không cập nhật qua server được |
+| **Trùng lặp** | "Cấp ≥ X" viết lại ở 300 hàm |
 
 > [!NOTE]
-> Mùi code cần nhận ra: một **loại bài toán lặp lại** được biểu diễn bằng các **tổ hợp** của vài phần tử cơ bản (so sánh, AND, OR, NOT, biến, hằng số). Và **người không phải lập trình viên** cần tạo ra các tổ hợp đó.
+> Mùi code: nhiều bài toán đều là **tổ hợp** của vài phần tử cơ bản (so sánh, AND, OR, NOT, biến, số), và **người không lập trình** cần tạo ra các tổ hợp đó.
 
 ### 2. Solution & Intent: ý tưởng giải quyết
 
-1. Xác định **ngữ pháp** của ngôn ngữ nhỏ:
-   ```
-   expr    := or
-   or      := and ( "or" and )*
-   and     := not ( "and" not )*
-   not     := "not" not | compare
-   compare := value ( (">=" | "<=" | "==" | "!=" | ">" | "<") value )?
-   value   := NUMBER | IDENT | IDENT "(" STRING ")" | "(" expr ")"
-   ```
-2. Mỗi quy tắc thành **một class** trong cây biểu thức (**Abstract Syntax Tree**, AST):
-   - **Terminal expression** (lá): `Number(10)`, `Variable("level")`, `Function("questDone", "dragon_fire")`.
-   - **Non-terminal expression** (nút trong): `And(left, right)`, `Or`, `Not(inner)`, `Compare(op, left, right)`.
-3. Mỗi class có `Interpret(context)`: lá trả về giá trị; nút trong gọi `Interpret` của con rồi kết hợp.
-4. Câu `level >= 10 and questDone("dragon_fire")` trở thành **cây object**, và chạy cây là đánh giá điều kiện.
+**1. Viết ngữ pháp** của ngôn ngữ nhỏ:
+
+```
+expr    := or
+or      := and ( "or" and )*
+and     := not ( "and" not )*
+not     := "not" not | compare
+compare := value ( (">=" | "<=" | "==" | "!=" | ">" | "<") value )?
+value   := NUMBER | IDENT | IDENT "(" STRING ")" | "(" expr ")"
+```
+
+**2. Mỗi quy tắc là một class** trong cây cú pháp (AST):
+
+- **Terminal** (lá): `Number(10)`, `Variable("level")`, `Function("questDone", "dragon_fire")`
+- **Non-terminal** (nút trong): `And(left, right)`, `Or`, `Not(inner)`, `Compare(op, left, right)`
+
+**3. Mỗi class có `Interpret(context)`**: lá trả giá trị, nút trong gọi con rồi kết hợp.
+
+Câu `level >= 10 and questDone("dragon_fire")` thành **cây object**:
 
 ```mermaid
 flowchart TD
@@ -108,26 +112,35 @@ flowchart TD
     style N10 fill:#bbf7d0,stroke:#15803d,color:#1f2937
 ```
 
-*Vàng: non-terminal (kết hợp). Xanh: terminal (lá).* `Interpret` chạy **đệ quy** từ gốc xuống lá rồi gộp kết quả ngược lên.
+*Vàng: non-terminal. Xanh: terminal.* `Interpret` chạy **đệ quy** từ gốc xuống lá rồi gộp kết quả ngược lên.
 
 ### 3. Applicability: khi nào nên và không nên dùng
 
-**✅ Nên dùng khi:**
+<div class="cols">
+<div>
 
-- Có một **ngôn ngữ nhỏ, ngữ pháp đơn giản** lặp đi lặp lại (điều kiện, công thức, lệnh, mẫu text).
-- **Người không lập trình** (designer, writer, modder) cần tạo các câu trong ngôn ngữ đó.
-- Cần **thay đổi logic không cần build lại** (dữ liệu từ server, file mod).
-- **Hiệu năng không quá quan trọng**, hoặc cây được đánh giá ít lần (khi mở quest, khi bắt đầu hội thoại).
+**✅ Nên dùng**
 
-**❌ Không nên dùng khi:**
+- **Ngôn ngữ nhỏ, ngữ pháp đơn giản**, lặp đi lặp lại (điều kiện, công thức, lệnh)
+- **Người không lập trình** (designer, writer, modder) viết các câu
+- **Đổi logic không cần build lại** (server, mod)
+- **Hiệu năng không quá quan trọng**, đánh giá ít lần
 
-- Ngữ pháp **phức tạp** (vòng lặp, hàm, kiểu dữ liệu): dùng thư viện có sẵn (**MoonSharp** cho Lua, **Ink**, **Yarn Spinner**, **NCalc**) hoặc parser generator.
-- Đánh giá **mỗi frame cho hàng nghìn object**: cây object chậm hơn code biên dịch.
-- Chỉ có **vài điều kiện** cố định: viết code thẳng.
-- Có thể dùng công cụ **trực quan** sẵn có (node graph, ScriptableObject lồng nhau) thay vì text.
+</div>
+<div>
+
+**❌ Không nên**
+
+- Ngữ pháp **phức tạp** (vòng lặp, hàm, kiểu dữ liệu): dùng **MoonSharp** (Lua), **Ink**, **Yarn Spinner**, **NCalc**
+- Chạy **mỗi frame cho hàng nghìn object**
+- Chỉ có **vài điều kiện** cố định
+- Đã có công cụ **trực quan** (node graph, SO lồng nhau)
+
+</div>
+</div>
 
 > [!TIP]
-> **"Chỉ có 5 quest với điều kiện đơn giản thì có cần Interpreter không?"** **Không.** Viết code hoặc dùng vài field SO. Interpreter đáng giá khi số lượng câu **lớn** (hàng trăm), **người khác** viết chúng, và chúng **thay đổi** thường xuyên. Đây là pattern dễ bị over-engineer nhất nếu làm quá sớm.
+> 5 quest đơn giản thì **không** cần. Interpreter đáng giá khi có **hàng trăm** câu, do **người khác** viết, và **hay đổi**. Đây là pattern rất dễ bị làm quá sớm.
 
 ---
 
@@ -162,13 +175,13 @@ classDiagram
 
 | Vai trò | Trách nhiệm | Trong ví dụ |
 |---|---|---|
-| **AbstractExpression** | Interface chung với `Interpret(context)` | `ICondition` / `IExpr` |
-| **TerminalExpression** | Lá của cây: hằng số, biến, hàm truy vấn | `NumberExpr`, `VarExpr`, `FuncExpr` |
-| **NonTerminalExpression** | Nút trong: kết hợp con theo quy tắc ngữ pháp | `AndExpr`, `OrExpr`, `NotExpr`, `CompareExpr` |
-| **Context** | Thông tin toàn cục cho việc diễn giải (biến, trạng thái game) | `GameContext` |
-| **Client** | Dựng cây (bằng tay hoặc qua parser) và gọi `Interpret` | `QuestSystem` |
+| **AbstractExpression** | Interface chung | `IExpr` (method `Eval`) |
+| **TerminalExpression** | Lá: hằng số, biến, hàm truy vấn | `NumberExpr`, `VarExpr`, `FuncExpr` |
+| **NonTerminalExpression** | Nút trong: kết hợp con | `AndExpr`, `OrExpr`, `NotExpr`, `CompareExpr` |
+| **Context** | Biến, trạng thái game | `GameContext` |
+| **Client** | Dựng cây (bằng tay hoặc parser) rồi gọi | `QuestDef` |
 
-Nhận ra không? Đây chính là **Composite**: terminal là Leaf, non-terminal là Composite, và `Interpret` là thao tác đệ quy. Interpreter = Composite **áp dụng cho ngữ pháp**.
+Đây chính là **Composite**: terminal là Leaf, non-terminal là Composite. Interpreter = Composite **áp dụng cho ngữ pháp**.
 
 ### 5. Implementation: triển khai trong Unity
 
@@ -245,7 +258,7 @@ public sealed class CompareExpr : IExpr
 }
 ```
 
-Dựng cây **bằng tay** (chưa cần parser) để thấy bản chất:
+Dựng cây **bằng tay** để thấy bản chất:
 
 ```csharp
 // level >= 10 and questDone("dragon_fire")
@@ -284,9 +297,9 @@ public class GameContext : IGameContext
 }
 ```
 
-**Context là "API" mà ngôn ngữ được phép chạm vào game.** Designer chỉ dùng được những gì bạn cho phép ở đây, nên an toàn hơn nhiều so với cho chạy script tùy ý.
+**Context là "API" mà ngôn ngữ được phép chạm vào game.** Designer chỉ dùng được những gì bạn cho phép, an toàn hơn nhiều so với chạy script tùy ý.
 
-#### C. Parser nhỏ (recursive descent) từ text sang cây
+#### C. Parser nhỏ: từ text sang cây
 
 ```csharp
 public static class ConditionParser
@@ -358,9 +371,9 @@ public static class ConditionParser
 ```
 
 > [!WARNING]
-> Nhớ dùng `CultureInfo.InvariantCulture` khi parse số. Trên máy có locale tiếng Việt hoặc tiếng Đức, `float.Parse("1.5")` có thể hiểu dấu chấm là phân cách hàng nghìn, gây ra bug "chỉ xảy ra trên máy người chơi châu Âu".
+> Nhớ `CultureInfo.InvariantCulture` khi parse số. Trên máy locale tiếng Việt hoặc tiếng Đức, `float.Parse("1.5")` có thể hiểu dấu chấm là phân cách hàng nghìn: bug "chỉ xảy ra trên máy người chơi châu Âu".
 
-#### D. Dùng trong ScriptableObject cho designer
+#### D. ScriptableObject cho designer
 
 ```csharp
 [CreateAssetMenu(menuName = "Quest/Quest")]
@@ -383,19 +396,19 @@ public class QuestDef : ScriptableObject
 }
 ```
 
-Designer gõ `itemCount("herb") >= 3 or reputation("village") >= 50` vào Inspector. Viết sai cú pháp thì Console báo ngay, không cần lập trình viên.
+Designer gõ `itemCount("herb") >= 3 or reputation("village") >= 50` vào Inspector. Sai cú pháp thì Console báo ngay.
 
 ### 6. Refactoring: từ 300 hàm điều kiện sang Interpreter
 
-**Bước 1: tìm "ngữ pháp" ẩn.** Đọc 300 hàm, thấy chúng chỉ dùng: so sánh số, AND/OR/NOT, và khoảng 6 truy vấn (`Level`, `IsCompleted`, `Count`, `Reputation`, `Region`, `IsNight`).
+**Bước 1: tìm "ngữ pháp" ẩn.** 300 hàm chỉ dùng so sánh số, AND/OR/NOT và khoảng 6 truy vấn (`Level`, `IsCompleted`, `Count`, `Reputation`, `Region`, `IsNight`).
 
-**Bước 2: viết cây biểu thức** (terminal + non-terminal) và `Context` chứa đúng 6 truy vấn đó.
+**Bước 2: viết cây biểu thức** và `Context` chứa đúng 6 truy vấn đó.
 
-**Bước 3: viết parser** (hoặc dùng cấu trúc SO lồng nhau nếu không muốn text).
+**Bước 3: viết parser** (hoặc dùng SO lồng nhau nếu không muốn text).
 
-**Bước 4: chuyển đổi dần**: mỗi hàm `CanX` thành một chuỗi trong `QuestDef`. Viết test: với 20 trạng thái player ngẫu nhiên, kết quả cũ và mới phải giống nhau.
+**Bước 4: chuyển dần** từng hàm `CanX` thành chuỗi trong `QuestDef`. Test: với 20 trạng thái player ngẫu nhiên, kết quả cũ và mới phải giống nhau.
 
-**Bước 5: xóa `QuestConditions.cs`**, trao quyền cho designer.
+**Bước 5: xóa `QuestConditions.cs`.**
 
 <div class="ba">
 <div class="before">
@@ -432,9 +445,13 @@ quest.CanStart(ctx)   // một dòng cho mọi quest
 </div>
 </div>
 
-> **Vì sao cần interface `IExpr` chung?** Để node `And` không cần biết con của nó là so sánh, hàm hay một `Or` khác. Nhờ đó cây lồng **bao nhiêu tầng cũng được**. Đây là sức mạnh của Composite.
+<details>
+<summary>Vì sao cần interface chung và mỗi quy tắc một class?</summary>
 
-> **Vì sao mỗi quy tắc ngữ pháp là một class riêng?** Mỗi class nhỏ, đúng một ý nghĩa, test riêng được. Thêm toán tử `xor` chỉ là một class mới + một dòng trong parser.
+- **Interface `IExpr`:** node `And` không cần biết con là so sánh, hàm hay một `Or` khác. Nhờ đó cây lồng **bao nhiêu tầng cũng được**.
+- **Mỗi quy tắc một class:** nhỏ, một ý nghĩa, test riêng được. Thêm `xor` là một class mới + một quy tắc trong parser.
+
+</details>
 
 ### 7. Examples: ví dụ minh họa
 
@@ -444,7 +461,7 @@ quest.CanStart(ctx)   // một dòng cho mọi quest
 damage = atk * (1 + str / 100) - def * 0.5
 ```
 
-Thêm vào cây: `AddExpr`, `SubExpr`, `MulExpr`, `DivExpr`. Ngữ pháp quen thuộc: `expr := term (("+"|"-") term)*`, `term := factor (("*"|"/") factor)*`. Designer cân bằng game bằng cách sửa chuỗi trong SO.
+Thêm `AddExpr`, `SubExpr`, `MulExpr`, `DivExpr`. Ngữ pháp: `expr := term (("+"|"-") term)*`, `term := factor (("*"|"/") factor)*`. Cân bằng game bằng cách sửa chuỗi trong SO.
 
 #### Ví dụ thực tế 1: console lệnh debug
 
@@ -455,7 +472,7 @@ Thêm vào cây: `AddExpr`, `SubExpr`, `MulExpr`, `DivExpr`. Ngữ pháp quen th
 > spawn goblin 10 near player
 ```
 
-Ngữ pháp đơn giản: `command := VERB arg*`. Mỗi verb là một class lệnh (kết hợp với **Command pattern**: interpreter tạo ra command object rồi chạy).
+Ngữ pháp: `command := VERB arg*`. Interpreter tạo ra command object rồi chạy (kết hợp **Command**).
 
 #### Ví dụ thực tế 2: mô tả kỹ năng có tham số động
 
@@ -463,14 +480,14 @@ Ngữ pháp đơn giản: `command := VERB arg*`. Mỗi verb là một class l�
 "Gây {damage * 1.5} sát thương lửa và làm chậm {slow * 100}% trong {duration} giây."
 ```
 
-Interpreter tìm các đoạn `{...}`, parse thành biểu thức, đánh giá với chỉ số hiện tại của kỹ năng (cấp, buff). Tooltip luôn đúng số liệu khi cân bằng game.
+Tìm các đoạn `{...}`, parse thành biểu thức, đánh giá với chỉ số hiện tại. Tooltip luôn đúng số liệu.
 
-#### Interpreter có sẵn hoặc liên quan
+#### Có sẵn hoặc liên quan
 
-- **Regex** (`System.Text.RegularExpressions`): một interpreter cho ngôn ngữ mẫu chuỗi.
-- **`System.Linq.Expressions`**: cây biểu thức có thể **compile** thành delegate để chạy nhanh. Lưu ý IL2CPP không hỗ trợ sinh code lúc chạy, nên trên nền tảng IL2CPP sẽ phải diễn giải chậm hơn.
-- **Shader Graph, Animator transition conditions, Visual Scripting**: các "ngôn ngữ" dạng đồ thị mà Unity diễn giải hoặc biên dịch.
-- **Ink, Yarn Spinner, MoonSharp (Lua)**: khi ngôn ngữ của bạn lớn dần, đây là lúc chuyển sang.
+- **Regex**: interpreter cho ngôn ngữ mẫu chuỗi
+- **`System.Linq.Expressions`**: cây biểu thức **compile** được thành delegate. IL2CPP không hỗ trợ sinh code lúc chạy nên phải diễn giải, chậm hơn
+- **Shader Graph, điều kiện chuyển của Animator, Visual Scripting**: "ngôn ngữ" dạng đồ thị
+- **Ink, Yarn Spinner, MoonSharp (Lua)**: chuyển sang khi ngôn ngữ của bạn lớn dần
 
 ---
 
@@ -480,35 +497,65 @@ Interpreter tìm các đoạn `{...}`, parse thành biểu thức, đánh giá v
 
 | ✅ Ưu điểm | ❌ Nhược điểm |
 |---|---|
-| **Designer và modder tự viết logic**, không cần build lại | **Chậm hơn** code biên dịch (gọi ảo, đệ quy, boxing nếu không cẩn thận) |
-| Dễ **mở rộng ngữ pháp**: thêm toán tử là thêm một class | Ngữ pháp **lớn** làm số class bùng nổ và khó bảo trì |
-| Mỗi quy tắc một class, **dễ hiểu, dễ test** | **Thông báo lỗi** cho người dùng cần đầu tư (dòng, cột, gợi ý) |
-| Logic cập nhật được qua **server hoặc mod** | Phải tự viết **parser**, công cụ, tài liệu cho ngôn ngữ |
-| **Sandbox**: chỉ chạm được những gì Context cho phép | Dễ **over-engineer**: tự chế ngôn ngữ khi chỉ cần vài field |
+| **Designer, modder tự viết logic** | **Chậm hơn** code biên dịch |
+| Thêm toán tử là thêm một class | Ngữ pháp **lớn** làm số class bùng nổ |
+| Mỗi quy tắc một class, **dễ test** | **Thông báo lỗi** phải đầu tư (dòng, cột, gợi ý) |
+| Cập nhật được qua **server, mod** | Tự viết **parser**, công cụ, tài liệu |
+| **Sandbox**: chỉ chạm được những gì Context cho phép | Dễ **over-engineer** khi chỉ cần vài field |
 
 ### 9. Common Mistakes: lỗi thường gặp
 
-**❌ 1. Tự chế ngôn ngữ lập trình đầy đủ.** Bắt đầu bằng điều kiện, rồi thêm biến, vòng lặp, hàm, cuối cùng tạo ra một ngôn ngữ tệ hơn Lua. ✅ Giữ ngôn ngữ **nhỏ và chuyên biệt**. Khi cần nhiều hơn, dùng **MoonSharp/Lua, Ink, Yarn** có sẵn.
+<details>
+<summary>1. Tự chế ngôn ngữ lập trình đầy đủ</summary>
 
-**❌ 2. Parse lại mỗi lần đánh giá.** `ConditionParser.Parse(text).Eval(ctx)` trong `Update()` gây cấp phát và chậm. ✅ Parse **một lần**, cache cây (như `_compiled` ở mục 5D).
+Bắt đầu bằng điều kiện, rồi thêm biến, vòng lặp, hàm, cuối cùng tạo ra một ngôn ngữ tệ hơn Lua. ✅ Giữ ngôn ngữ **nhỏ và chuyên biệt**. Khi cần nhiều hơn, dùng **MoonSharp/Lua, Ink, Yarn** có sẵn.
 
-**❌ 3. Lỗi chỉ phát hiện lúc chạy.** Designer gõ sai tên hàm `questDon(...)` và chỉ biết khi người chơi đến đó. ✅ **Validate lúc Editor** (`OnValidate`, menu "Validate all quests", chạy trong CI) kiểm tra cả cú pháp lẫn tên biến/hàm.
+</details>
 
-**❌ 4. Parse số phụ thuộc locale.** ✅ `CultureInfo.InvariantCulture`.
+<details>
+<summary>2. Parse lại mỗi lần đánh giá</summary>
 
-**❌ 5. Context cho phép quá nhiều.** Cho script gọi reflection tới bất kỳ method nào, và file mod trở thành lỗ hổng bảo mật. ✅ **Whitelist** biến và hàm trong Context.
+`ConditionParser.Parse(text).Eval(ctx)` trong `Update()` gây cấp phát và chậm. ✅ Parse **một lần**, cache cây (như `_compiled` ở mục 5D).
 
-**❌ 6. Dùng Interpreter khi chỉ cần dữ liệu.** 5 quest chỉ cần "cấp tối thiểu". ✅ Một field `int minLevel`.
+</details>
+
+<details>
+<summary>3. Lỗi chỉ phát hiện lúc chạy</summary>
+
+Designer gõ sai tên hàm `questDon(...)` và chỉ biết khi người chơi đến đó. ✅ **Validate lúc Editor** (`OnValidate`, menu "Validate all quests", chạy trong CI) kiểm tra cả cú pháp lẫn tên biến/hàm.
+
+</details>
+
+<details>
+<summary>4. Parse số phụ thuộc locale</summary>
+
+✅ `CultureInfo.InvariantCulture`.
+
+</details>
+
+<details>
+<summary>5. Context cho phép quá nhiều</summary>
+
+Cho script gọi reflection tới bất kỳ method nào, và file mod trở thành lỗ hổng bảo mật. ✅ **Whitelist** biến và hàm trong Context.
+
+</details>
+
+<details>
+<summary>6. Dùng Interpreter khi chỉ cần dữ liệu</summary>
+
+5 quest chỉ cần "cấp tối thiểu". ✅ Một field `int minLevel`.
+
+</details>
 
 ### 10. Design Principles: nguyên lý thiết kế liên quan
 
-| Nguyên lý | Interpreter thể hiện nó thế nào |
+| Nguyên lý | Thể hiện ở Interpreter |
 |---|---|
-| **Data-driven design** | Logic thành dữ liệu, người không lập trình chỉnh được |
-| **Open/Closed (O)** | Thêm toán tử hoặc hàm mà không sửa node cũ |
-| **Single Responsibility (S)** | Mỗi class một quy tắc ngữ pháp |
-| **Composite** | Cây biểu thức đệ quy, đối xử đồng nhất lá và nút |
-| **Least privilege** | Context chỉ lộ đúng những gì ngôn ngữ cần |
+| **Data-driven design** | Logic thành dữ liệu, ai cũng chỉnh được |
+| **Open/Closed** | Thêm toán tử, hàm mà không sửa node cũ |
+| **Single Responsibility** | Mỗi class một quy tắc ngữ pháp |
+| **Composite** | Cây đệ quy, đối xử lá và nút như nhau |
+| **Least privilege** | Context chỉ lộ đúng thứ ngôn ngữ cần |
 
 ---
 
@@ -516,58 +563,78 @@ Interpreter tìm các đoạn `{...}`, parse thành biểu thức, đánh giá v
 
 ### 11. Variations: các biến thể
 
-**a) Tree-walking interpreter** (bài này): đơn giản, đủ nhanh cho điều kiện và công thức.
+<details>
+<summary>a) Tree-walking interpreter</summary>
 
-**b) Compile sang delegate:** duyệt cây một lần để tạo `Func<IGameContext, float>` lồng nhau (closure), rồi gọi delegate thay vì duyệt cây. Nhanh hơn, vẫn chạy được trên IL2CPP (không cần sinh IL).
+(bài này): đơn giản, đủ nhanh cho điều kiện và công thức.
+
+</details>
+
+<details>
+<summary>b) Compile sang delegate:</summary>
+
+Duyệt cây một lần để tạo `Func<IGameContext, float>` lồng nhau (closure), rồi gọi delegate thay vì duyệt cây. Nhanh hơn, vẫn chạy được trên IL2CPP (không cần sinh IL).
 
 ```csharp
 // Mỗi node có thêm Compile() trả về delegate:
 // AndExpr.Compile() => { var l = _l.Compile(); var r = _r.Compile(); return c => l(c) != 0 && r(c) != 0 ? 1 : 0; }
 ```
 
-**c) Bytecode + stack VM:** biên dịch cây thành mảng lệnh (`PUSH 10`, `LOAD level`, `GE`, `AND`) và chạy bằng vòng lặp. Nhanh và không đệ quy. Đây là cách Lua và nhiều ngôn ngữ thực tế làm (xem chương "Bytecode" trong *Game Programming Patterns*).
+</details>
 
-**d) Không dùng text: cây ScriptableObject/SerializeReference.** Designer dựng cây trong Inspector (`AndCondition` chứa list `[SerializeReference] ICondition`). Không cần parser, không lỗi cú pháp, nhưng khó đọc khi cây lớn. Nhiều studio chọn cách này cho điều kiện quest.
+<details>
+<summary>c) Bytecode + stack VM:</summary>
 
-**e) Visitor thay cho `Interpret()` trong node:** khi có nhiều thao tác trên cây (đánh giá, in đẹp, kiểm tra biến, tối ưu hằng số), tách chúng ra thành Visitor (xem bài [Visitor](visitor.html)).
+Biên dịch cây thành mảng lệnh (`PUSH 10`, `LOAD level`, `GE`, `AND`) và chạy bằng vòng lặp. Nhanh và không đệ quy. Đây là cách Lua và nhiều ngôn ngữ thực tế làm (xem chương "Bytecode" trong *Game Programming Patterns*).
+
+</details>
+
+<details>
+<summary>d) Không dùng text: cây ScriptableObject/SerializeReference</summary>
+
+Designer dựng cây trong Inspector (`AndCondition` chứa list `[SerializeReference] ICondition`). Không cần parser, không lỗi cú pháp, nhưng khó đọc khi cây lớn. Nhiều studio chọn cách này cho điều kiện quest.
+
+</details>
+
+<details>
+<summary>e) Visitor thay cho <code>Interpret()</code> trong node:</summary>
+
+Khi có nhiều thao tác trên cây (đánh giá, in đẹp, kiểm tra biến, tối ưu hằng số), tách chúng ra thành Visitor (xem bài [Visitor](visitor.html)).
+
+</details>
 
 ### 12. Related Patterns: phân biệt theo Intent
 
-#### Interpreter vs Composite (so sánh chi tiết)
+#### Interpreter vs Composite
 
-| Tiêu chí | Interpreter | Composite |
+| | Interpreter | Composite |
 |---|---|---|
-| **Intent** | Biểu diễn và **diễn giải câu** của một ngôn ngữ | Biểu diễn **cây phần–toàn thể**, đối xử lá và nhánh như nhau |
-| **Cấu trúc** | **Là** một Composite (terminal = leaf, non-terminal = composite) | Tổng quát hơn |
-| **Ý nghĩa của cây** | Cây **cú pháp**: theo quy tắc ngữ pháp | Cây **cấu trúc**: thư mục, UI, trang bị |
-| **Thao tác chính** | `Interpret(context)` cho ra giá trị | Bất kỳ (`Draw`, `GetCost`…) |
+| **Intent** | **Diễn giải câu** của một ngôn ngữ | Biểu diễn **cây phần–toàn thể** |
+| **Cấu trúc** | **Là** một Composite | Tổng quát hơn |
+| **Ý nghĩa của cây** | Cây **cú pháp** | Cây **cấu trúc**: thư mục, UI, trang bị |
+| **Thao tác chính** | `Interpret(context)` ra giá trị | Bất kỳ (`Draw`, `GetCost`…) |
 
-> Interpreter = Composite + **ngữ pháp** + **context**.
+**Interpreter = Composite + ngữ pháp + context.**
 
-#### Interpreter vs Visitor
+#### Các pattern khác
 
-Interpreter đặt thao tác vào node; Visitor tách thao tác ra ngoài. Khi AST có nhiều thao tác, chuyển sang Visitor.
-
-#### Interpreter vs Strategy
-
-Một cây biểu thức đã dựng có thể xem như một **strategy được tạo từ dữ liệu**. Strategy chọn thuật toán **có sẵn trong code**; Interpreter **dựng** thuật toán từ dữ liệu lúc chạy.
-
-#### Interpreter vs Command
-
-Interpreter **phân tích** câu lệnh text, còn **Command** đóng gói việc thực thi. Console debug: parser (interpreter) tạo `GiveItemCommand`, rồi command chạy và có thể undo.
-
-#### Interpreter + Flyweight
-
-Các terminal giống nhau (`NumberExpr(0)`, `VarExpr("level")`) có thể dùng chung một instance.
+| Pattern | Quan hệ với Interpreter |
+|---|---|
+| **Visitor** | Tách thao tác **ra ngoài** node. AST có nhiều thao tác thì chuyển sang Visitor |
+| **Strategy** | Chọn thuật toán **có sẵn trong code**. Interpreter **dựng** thuật toán từ dữ liệu |
+| **Command** | Interpreter **phân tích** câu lệnh, Command **thực thi** (và undo): `GiveItemCommand` |
+| **Flyweight** | Terminal giống nhau (`NumberExpr(0)`, `VarExpr("level")`) dùng chung một instance |
 
 ### 13. Pattern Combination: kết hợp với pattern khác
 
-- **Interpreter + Composite:** bản chất của cây biểu thức.
-- **Interpreter + Visitor:** nhiều thao tác trên AST.
-- **Interpreter + Command:** console lệnh, script cutscene.
-- **Interpreter + Flyweight:** chia sẻ terminal giống nhau.
-- **Interpreter + Iterator:** duyệt cây để tối ưu hoặc kiểm tra.
-- **Interpreter + Observer:** đánh giá lại điều kiện khi biến liên quan thay đổi (thay vì mỗi frame): quest "sáng lên" khi player lên cấp 10.
+| Kết hợp | Để làm gì |
+|---|---|
+| **+ Composite** | Bản chất của cây biểu thức |
+| **+ Visitor** | Nhiều thao tác trên AST |
+| **+ Command** | Console lệnh, script cutscene |
+| **+ Flyweight** | Chia sẻ terminal giống nhau |
+| **+ Iterator** | Duyệt cây để tối ưu, kiểm tra |
+| **+ Observer** | Đánh giá lại khi biến thay đổi (không phải mỗi frame): quest "sáng lên" khi lên cấp 10 |
 
 ```mermaid
 flowchart LR
@@ -583,22 +650,22 @@ flowchart LR
 
 ## Bài tập thực hành
 
-**Bài 1: tự triển khai.** Viết interpreter cho **công thức số** (`+ - * /`, ngoặc, biến `atk`, `str`, `level`), có parser. Đánh giá `atk * (1 + str / 100)` với `atk=50, str=20` phải ra `60`. Không nhìn code mẫu.
+**Bài 1: tự triển khai.** Interpreter cho **công thức số** (`+ - * /`, ngoặc, biến `atk`, `str`, `level`), có parser. `atk * (1 + str / 100)` với `atk=50, str=20` phải ra `60`.
 
 <details>
 <summary>Xem gợi ý</summary>
 
-Độ ưu tiên toán tử được mã hóa bằng **tầng của ngữ pháp**: `expr` (cộng trừ) gọi `term` (nhân chia) gọi `factor` (số, biến, ngoặc). Nhân chia nằm sâu hơn nên được nhóm trước.
+Độ ưu tiên nằm ở **tầng của ngữ pháp**: `expr` (cộng trừ) gọi `term` (nhân chia) gọi `factor` (số, biến, ngoặc). Nhân chia nằm sâu hơn nên được nhóm trước.
 
 </details>
 
-**Bài 2: refactor.** Cho 20 hàm `bool CanOpenDialogueX(Player p)` trong một file. Chuyển sang `DialogueDef.condition` (string) + interpreter. Viết test so sánh kết quả cũ và mới cho 50 trạng thái player ngẫu nhiên.
+**Bài 2: refactor.** 20 hàm `bool CanOpenDialogueX(Player p)` trong một file. Chuyển sang `DialogueDef.condition` (string) + interpreter. Test so kết quả cũ và mới với 50 trạng thái ngẫu nhiên.
 
-**Bài 3: kiểm tra khả năng mở rộng.** Thêm: (a) toán tử `xor`; (b) hàm `random(0.3)` (đúng với xác suất 30%); (c) thông báo lỗi có **vị trí ký tự** ("Lỗi ở cột 17: cần ')'"). Mỗi yêu cầu sửa những file nào? Hàm `random` có làm hỏng tính chất gì của điều kiện (VD: kiểm tra 2 lần cho kết quả khác nhau)?
+**Bài 3: mở rộng.** Thêm (a) toán tử `xor`; (b) hàm `random(0.3)` (đúng với xác suất 30%); (c) báo lỗi có **vị trí** ("Lỗi ở cột 17: cần ')'"). Mỗi yêu cầu sửa file nào? `random` làm hỏng tính chất gì (kiểm tra 2 lần ra khác nhau)?
 
-**Bài 4: giải bằng cách khác.** Thay vì text, dựng điều kiện bằng `[SerializeReference] ICondition` lồng nhau trong Inspector (`AllOf`, `AnyOf`, `Not`, `LevelAtLeast`, `QuestCompleted`). So sánh với text: designer thích cách nào? Cách nào dễ review trong Git diff? Cách nào không thể có lỗi cú pháp?
+**Bài 4: giải cách khác.** Dựng điều kiện bằng `[SerializeReference] ICondition` lồng nhau trong Inspector (`AllOf`, `AnyOf`, `Not`, `LevelAtLeast`, `QuestCompleted`). Designer thích cách nào? Cách nào dễ xem trong Git diff? Cách nào không thể sai cú pháp?
 
-**Bài 5: tìm trong dự án của bạn.** Tìm nơi designer thường xuyên nhờ bạn sửa một con số hoặc một điều kiện. Tìm file có rất nhiều hàm cùng "hình dạng" (cùng kiểu so sánh, kết hợp). Đó là nơi một ngôn ngữ nhỏ hoặc cây điều kiện dữ liệu có thể giúp.
+**Bài 5: dự án của bạn.** Tìm nơi designer hay nhờ bạn sửa một con số, một điều kiện. Tìm file có rất nhiều hàm cùng "hình dạng".
 
 ---
 
@@ -606,8 +673,8 @@ flowchart LR
 
 | Câu hỏi | Trả lời |
 |---|---|
-| **Why** | Vì logic lặp lại dạng tổ hợp (điều kiện, công thức) bị cứng trong code; người không lập trình không chỉnh được |
-| **What** | Biểu diễn ngữ pháp của một ngôn ngữ nhỏ bằng cây class; mỗi node biết tự diễn giải |
-| **How** | Terminal (số, biến, hàm) + non-terminal (and, or, so sánh) cùng interface `Interpret(ctx)`; parser chuyển text thành cây; Context là whitelist truy cập game |
-| **When** | Ngôn ngữ nhỏ, nhiều câu, người khác viết, cần đổi không build lại. **Không** dùng cho ngữ pháp lớn (dùng Lua/Ink) hoặc chỉ vài điều kiện |
-| **Trade-off** | Được: data-driven, mở rộng dễ, sandbox. Mất: chậm hơn code, phải tự làm parser và báo lỗi, dễ over-engineer |
+| **Why** | Logic dạng tổ hợp (điều kiện, công thức) bị cứng trong code, người không lập trình không chỉnh được |
+| **What** | Biểu diễn ngữ pháp của ngôn ngữ nhỏ bằng cây class, mỗi node tự diễn giải |
+| **How** | Terminal + non-terminal cùng interface `Interpret(ctx)`, parser chuyển text thành cây, Context là whitelist truy cập game |
+| **When** | Ngôn ngữ nhỏ, nhiều câu, người khác viết, đổi không cần build. Không dùng cho ngữ pháp lớn (Lua/Ink) hoặc vài điều kiện |
+| **Trade-off** | Được: data-driven, dễ mở rộng, sandbox. Mất: chậm hơn code, tự làm parser và báo lỗi, dễ over-engineer |

@@ -8,19 +8,18 @@ stageNote: Ít gặp hơn hoặc hơi chuyên biệt, nhưng gặp đúng bài t
 category: Structural
 difficulty: 2
 frequency: Trung bình
+hook: Vật thay thế kiểm soát truy cập
 tagline: Cung cấp một vật thay thế (placeholder) cho object khác để kiểm soát việc truy cập tới nó.
 unity: Lazy load asset bằng Addressables, cache kết quả gọi server, kiểm tra quyền, giới hạn tần suất gọi API
 ---
 
 # Proxy Pattern
 
-> **Intent:** Cung cấp một **vật thay thế (surrogate/placeholder)** cho một object khác để **kiểm soát việc truy cập** tới object đó.
-
 <div class="key-box">
 
-**Một câu để nhớ:** *"Người gác cổng có cùng gương mặt." Proxy trông giống hệt object thật (cùng interface), nhưng đứng chắn phía trước để quyết định **khi nào, ai, có được** chạm tới object thật hay không.*
+**Người gác cổng có cùng gương mặt.** Proxy trông giống hệt object thật (cùng interface), nhưng đứng chắn phía trước để quyết định **khi nào, ai, có được** chạm tới nó.
 
-**Ẩn dụ đời thường:** Thẻ ngân hàng là proxy của tài khoản. Bạn dùng thẻ để thanh toán *như thể* dùng tiền mặt, nhưng thẻ kiểm tra PIN, kiểm tra hạn mức, ghi log giao dịch trước khi tiền thật được chuyển.
+**Ví dụ đời thường:** thẻ ngân hàng là proxy của tài khoản. Thẻ kiểm tra PIN, hạn mức, ghi log trước khi tiền thật được chuyển.
 
 </div>
 
@@ -30,7 +29,7 @@ unity: Lazy load asset bằng Addressables, cache kết quả gọi server, ki�
 
 ### 1. Problem: vấn đề đặt ra
 
-Game có **bộ sưu tập 300 nhân vật**, mỗi nhân vật có model 3D chất lượng cao (20–50MB mỗi cái). Màn hình bộ sưu tập hiện **danh sách tất cả** nhân vật.
+**Bộ sưu tập 300 nhân vật**, mỗi model 3D 20–50MB, màn hình hiện danh sách tất cả:
 
 ```csharp
 public class CharacterGallery : MonoBehaviour
@@ -45,27 +44,27 @@ public class CharacterGallery : MonoBehaviour
 }
 ```
 
-Hậu quả: mở màn hình mất 15 giây, RAM vọt lên 6GB, crash trên máy yếu. Trong khi người chơi chỉ **nhìn thấy** khoảng 8 thẻ cùng lúc, và chỉ **xoay xem** 1 nhân vật.
+Mở mất 15 giây, RAM lên 6GB, trong khi chỉ **nhìn thấy** khoảng 8 thẻ và **xoay xem** 1 nhân vật.
 
-Một vấn đề khác: `LeaderboardService.GetTop100()` gọi server mỗi lần màn hình leaderboard mở. Người chơi mở và đóng 10 lần trong một phút, thành 10 request, server bị rate-limit, và chi phí backend tăng.
+Chuyện khác: `LeaderboardService.GetTop100()` gọi server mỗi lần mở màn hình. Mở 10 lần một phút là 10 request.
 
-**Code thông thường gãy ở đâu?**
+**Gãy ở đâu?**
 
-| Vấn đề | Hậu quả thực tế |
+| Vấn đề | Hậu quả |
 |---|---|
-| **Khởi tạo tốn kém xảy ra quá sớm** | Load mọi model dù chỉ dùng vài cái → thời gian load lâu, RAM cao |
-| **Gọi tài nguyên đắt đỏ lặp lại** | Gọi server cho dữ liệu chưa đổi |
-| **Không có chỗ để đặt kiểm soát** | Muốn thêm cache, kiểm tra quyền, giới hạn tần suất → phải sửa object thật hoặc sửa mọi nơi gọi |
-| **Client phải lo chi tiết** | Mọi nơi dùng model phải tự kiểm tra "đã load chưa? chưa thì load, chờ, rồi mới dùng" |
+| **Khởi tạo đắt quá sớm** | Load mọi model dù chỉ dùng vài cái |
+| **Gọi lặp tài nguyên đắt** | Hỏi server dữ liệu chưa đổi |
+| **Không có chỗ đặt kiểm soát** | Thêm cache, quyền, giới hạn là sửa object thật hoặc mọi nơi gọi |
+| **Client phải lo chi tiết** | Nơi nào cũng tự hỏi "đã load chưa?" |
 
 > [!NOTE]
-> Mùi code cần nhận ra: một object **tốn kém** (bộ nhớ, thời gian, mạng) hoặc **nhạy cảm** (cần quyền) bị truy cập trực tiếp. Bạn muốn **chen một lớp kiểm soát** vào giữa mà **không** sửa object đó và **không** sửa client.
+> Mùi code: object **tốn kém** hoặc **nhạy cảm** bị truy cập trực tiếp, và bạn muốn **chen một lớp kiểm soát** mà không sửa object lẫn client.
 
 ### 2. Solution & Intent: ý tưởng giải quyết
 
-1. Tạo class **Proxy có cùng interface** với object thật (*Real Subject*).
-2. Proxy **giữ (hoặc biết cách tạo) object thật**, và **chuyển tiếp** lời gọi tới nó **sau khi kiểm soát**: lazy load, check cache, check quyền, đếm số lần gọi…
-3. Client làm việc với **interface**, nên **không biết** mình đang cầm proxy hay object thật.
+1. **Proxy có cùng interface** với object thật (*Real Subject*).
+2. Proxy **giữ hoặc tự tạo object thật**, **kiểm soát** rồi mới chuyển tiếp.
+3. Client chỉ biết interface, **không biết** mình đang cầm proxy.
 
 ```mermaid
 sequenceDiagram
@@ -83,37 +82,46 @@ sequenceDiagram
     end
 ```
 
-**Bản chất:** Proxy **không thêm tính năng mới cho nghiệp vụ**. Nó thêm **chính sách truy cập**: *khi nào* tạo, *có được phép* không, *có cần gọi thật* không.
+**Bản chất:** không thêm tính năng nghiệp vụ, mà thêm **chính sách truy cập**: *khi nào* tạo, *được phép* không, *cần gọi thật* không.
 
 #### Các loại Proxy phổ biến
 
-| Loại | Kiểm soát điều gì | Ví dụ trong game |
+| Loại | Kiểm soát điều gì | Ví dụ |
 |---|---|---|
-| **Virtual Proxy** | **Trì hoãn** khởi tạo tốn kém tới khi thật sự cần (lazy) | Model, texture, audio load khi cần (Addressables) |
-| **Caching Proxy** | **Lưu kết quả**, tránh gọi lại | Leaderboard, config từ server, kết quả pathfinding |
-| **Protection Proxy** | **Kiểm tra quyền** trước khi cho dùng | Lệnh admin/cheat chỉ cho tài khoản dev; API chỉ cho người đã đăng nhập |
-| **Remote Proxy** | Đại diện cho object **ở máy khác** | Stub RPC trong networking: gọi `player.TakeDamage()` thực chất gửi gói tin |
-| **Smart Reference / Logging Proxy** | Đếm tham chiếu, log, đo thời gian, giải phóng khi không dùng | Đếm số người dùng một asset, tự `Release` khi về 0 |
-| **Rate-limiting Proxy** | Giới hạn tần suất gọi | Chặn spam gửi analytics, chặn spam nút mua |
+| **Virtual** | **Trì hoãn** khởi tạo tới khi cần | Model, audio load khi cần (Addressables) |
+| **Caching** | **Lưu kết quả**, khỏi gọi lại | Leaderboard, config, pathfinding |
+| **Protection** | **Kiểm tra quyền** | Lệnh cheat chỉ cho tài khoản dev |
+| **Remote** | Đại diện object **ở máy khác** | Gọi RPC thực chất là gửi gói tin |
+| **Smart Reference / Logging** | Đếm tham chiếu, log, đo thời gian | Hết người dùng asset thì tự `Release` |
+| **Rate-limiting** | Giới hạn tần suất | Chặn spam analytics, nút mua |
 
 ### 3. Applicability: khi nào nên và không nên dùng
 
-**✅ Nên dùng khi:**
+<div class="cols">
+<div>
 
-- Object **tốn kém để tạo** và **không phải lúc nào cũng cần** (lazy initialization).
-- Cần **kiểm soát truy cập** (quyền, tần suất, đăng nhập) mà không làm bẩn object thật.
-- Cần **cache** kết quả của thao tác đắt đỏ (mạng, đĩa, tính toán).
-- Object thật **ở xa** (server, process khác) nhưng muốn dùng như object cục bộ.
-- Muốn thêm **log, đo đạc** cho một service mà không sửa nó.
+**✅ Nên dùng**
 
-**❌ Không nên dùng khi:**
+- Object **đắt để tạo** và **không phải lúc nào cũng cần**
+- **Kiểm soát truy cập**: quyền, tần suất, đăng nhập
+- **Cache** kết quả đắt: mạng, đĩa, tính toán
+- Object **ở xa** nhưng muốn dùng như cục bộ
+- Thêm **log, đo đạc** mà không sửa service
 
-- Object **rẻ** để tạo và dùng. Proxy chỉ thêm gián tiếp vô ích.
-- Logic kiểm soát **thuộc về nghiệp vụ** của object (VD: "không đủ tiền thì không mua được" là luật của Shop, nên nằm trong Shop, không phải proxy).
-- Bạn cần **thêm hành vi nghiệp vụ**, chồng nhiều lớp. Đó là **Decorator**.
+</div>
+<div>
+
+**❌ Không nên**
+
+- Object **rẻ**
+- Logic kiểm soát **là nghiệp vụ** ("không đủ tiền thì không mua được" thuộc về Shop)
+- Cần **thêm hành vi nghiệp vụ**, chồng nhiều lớp: đó là **Decorator**
+
+</div>
+</div>
 
 > [!TIP]
-> **"Chỉ có 1–2 chỗ cần lazy load thì có cần Proxy không?"** Không nhất thiết. Một `Lazy<T>` hoặc `if (_model == null) _model = Load();` ngay tại chỗ là đủ. Proxy có giá trị khi **chính sách truy cập** cần được áp dụng **nhất quán ở nhiều nơi** và client **không nên biết** về nó.
+> Chỉ 1–2 chỗ cần lazy load thì `Lazy<T>` hoặc `if (_model == null) _model = Load();` là đủ. Proxy đáng giá khi chính sách phải **nhất quán ở nhiều nơi** và client **không nên biết**.
 
 ---
 
@@ -146,12 +154,12 @@ classDiagram
 
 | Vai trò | Trách nhiệm | Trong ví dụ |
 |---|---|---|
-| **Subject** (interface) | Interface chung cho proxy và object thật | `ILeaderboard`, `ICharacterModel` |
-| **Real Subject** | Object thật làm việc nghiệp vụ (tốn kém hoặc nhạy cảm) | `HttpLeaderboard`, model đã load |
-| **Proxy** | Cùng interface, giữ (hoặc tạo) real subject, **kiểm soát** rồi chuyển tiếp | `CachedLeaderboard`, `LazyCharacterModel` |
+| **Subject** | Interface chung | `ILeaderboard`, `ICharacterVisual` |
+| **Real Subject** | Làm việc thật, tốn kém hoặc nhạy cảm | `HttpLeaderboard`, model 3D |
+| **Proxy** | Cùng interface, **kiểm soát** rồi chuyển tiếp | `CachedLeaderboard`, `AddressableCharacterVisual` |
 | **Client** | Chỉ biết interface | UI leaderboard, gallery |
 
-Điểm khác với Decorator về cấu trúc: proxy thường **tự quản lý vòng đời** của real subject (tạo khi cần, giải phóng khi xong), còn decorator **nhận** object đã có từ client.
+**Khác Decorator:** proxy thường **tự quản lý vòng đời** object thật, còn decorator **nhận** object có sẵn từ client.
 
 ### 5. Implementation: triển khai trong Unity
 
@@ -215,9 +223,9 @@ public class CachedLeaderboard : ILeaderboard
 ```
 
 > [!NOTE]
-> Ví dụ dùng `Task` để ngắn gọn. Trong Unity, nhớ rằng `await` trên main thread sẽ tiếp tục trên main thread (nhờ `UnitySynchronizationContext`), nên đọc `Time.realtimeSinceStartup` sau `await` là an toàn. Nhiều team dùng **UniTask** hoặc `Awaitable` (Unity 2023.1+) để có hiệu năng tốt hơn.
+> `await` trên main thread của Unity sẽ tiếp tục trên main thread (`UnitySynchronizationContext`), nên đọc `Time.realtimeSinceStartup` sau đó là an toàn. Muốn nhanh hơn, dùng **UniTask** hoặc `Awaitable` (Unity 2023.1+).
 
-#### B. Virtual Proxy cho asset nặng với Addressables
+#### B. Virtual Proxy cho asset nặng (Addressables)
 
 ```csharp
 using UnityEngine.AddressableAssets;
@@ -276,12 +284,12 @@ public class CharacterInspector : MonoBehaviour
 }
 ```
 
-Kết quả: mở gallery **tức thì**, RAM chỉ chứa thumbnail + 1 model đang xem.
+Gallery mở **tức thì**, RAM chỉ chứa thumbnail và 1 model đang xem.
 
 > [!WARNING]
-> **Tham chiếu trực tiếp tới prefab trong Inspector khiến asset được load cùng scene** (hoặc cùng object chứa tham chiếu). `AssetReference` của Addressables (hoặc `Resources.Load` theo đường dẫn) chính là cách Unity cho bạn một "proxy" thay cho tham chiếu cứng. Khi tối ưu bộ nhớ, đây là thay đổi đem lại hiệu quả lớn nhất.
+> **Tham chiếu prefab trực tiếp trong Inspector thì asset load cùng scene.** `AssetReference` là "proxy" thay cho tham chiếu cứng đó, và thường là thay đổi hiệu quả nhất khi tối ưu bộ nhớ.
 
-#### C. Protection Proxy cho lệnh debug/cheat
+#### C. Protection Proxy cho lệnh cheat
 
 ```csharp
 public interface ICheatService { void GiveGold(int amount); void Teleport(Vector3 pos); void GodMode(bool on); }
@@ -306,19 +314,17 @@ public class ProtectedCheatService : ICheatService
 ```
 
 > [!CAUTION]
-> **Protection proxy phía client không phải bảo mật thật sự.** Người chơi có thể sửa file nhị phân hoặc bộ nhớ để bỏ qua kiểm tra. Kiểm tra quyền cho thứ quan trọng (tiền, vật phẩm trả phí) **phải nằm ở server**. Proxy phía client chỉ ngăn **lỗi vô tình** và giữ code sạch.
+> **Proxy phía client không phải bảo mật.** Người chơi có thể sửa file hoặc bộ nhớ. Quyền với thứ quan trọng (tiền, vật phẩm trả phí) **phải kiểm tra ở server**. Proxy chỉ ngăn **lỗi vô tình**.
 
 ### 6. Refactoring: từ truy cập trực tiếp sang Proxy
 
-**Bước 0: đo và nhận diện.** Memory Profiler cho thấy 300 model được load khi mở gallery. Network log cho thấy leaderboard được gọi 10 lần mỗi phút.
+**Bước 0: đo.** Memory Profiler: 300 model load khi mở gallery. Network log: leaderboard bị gọi 10 lần mỗi phút.
 
-**Bước 1: trích interface** từ những gì client dùng (`ILeaderboard`, `ICharacterVisual`). Cho class thật implement nó. Client chuyển sang dùng interface. **Chưa đổi hành vi.**
+**Bước 1: trích interface** từ những gì client dùng, client chuyển sang interface. **Chưa đổi hành vi.**
 
-> **Vì sao cần interface?** Để proxy **thay thế được** object thật mà client không nhận ra. Đây là điều kiện bắt buộc của Proxy: cùng "gương mặt" với object thật.
+**Bước 2: viết proxy cùng interface**, thêm chính sách (cache, lazy, quyền).
 
-**Bước 2: viết proxy implement cùng interface**, bọc object thật, thêm chính sách (cache, lazy, quyền).
-
-**Bước 3: thay đổi ở nơi lắp ráp (composition root)**, không phải ở client:
+**Bước 3: cắm proxy ở nơi lắp ráp**, không phải ở client:
 
 <div class="ba">
 <div class="before">
@@ -352,13 +358,19 @@ var top = await board.GetTopAsync(100);
 </div>
 </div>
 
-> **Vì sao đặt logic cache hoặc lazy vào class riêng thay vì sửa `HttpLeaderboard`?** (1) `HttpLeaderboard` giữ đúng một trách nhiệm: nói chuyện với server. (2) Có thể **bật/tắt** cache (tắt khi debug) mà không sửa code. (3) Dùng lại `CachedX` pattern cho service khác. (4) Có thể **xếp chồng**: `Logging(Cached(Http))`.
+<details>
+<summary>Vì sao cần interface và class riêng?</summary>
 
-**Bước 4: kiểm tra.** Memory Profiler sau khi đổi: chỉ thumbnail + một model. Network: tối đa 1 request/phút cho leaderboard.
+- **Interface** để proxy **thay được** object thật mà client không nhận ra.
+- **Class riêng:** `HttpLeaderboard` chỉ lo nói chuyện với server, cache **bật/tắt** được khi debug, dùng lại được cho service khác, và **xếp chồng** được: `Logging(Cached(Http))`.
+
+</details>
+
+**Bước 4: đo lại.** Chỉ còn thumbnail và một model. Leaderboard tối đa 1 request/phút.
 
 ### 7. Examples: ví dụ minh họa
 
-#### Ví dụ cơ bản: lazy proxy cho object khởi tạo nặng
+#### Ví dụ cơ bản: khởi tạo nặng thì để sau
 
 ```csharp
 public interface IPathGraph { List<Vector3> FindPath(Vector3 a, Vector3 b); }
@@ -372,7 +384,7 @@ public class LazyPathGraph : IPathGraph
 // Hoặc dùng sẵn System.Lazy<T>: private readonly Lazy<NavGraph> _g = new(() => new NavGraph());
 ```
 
-#### Ví dụ thực tế 1: Smart reference, đếm số người dùng asset
+#### Ví dụ thực tế 1: đếm số người dùng asset
 
 ```csharp
 public class SharedAudioBank
@@ -390,13 +402,13 @@ public class SharedAudioBank
 
 #### Ví dụ thực tế 2: Remote proxy trong networking
 
-Trong Netcode for GameObjects, gọi một method `[Rpc(SendTo.Server)]` (hoặc `[ServerRpc]` ở phiên bản cũ) trên client **không chạy code đó tại chỗ**. Nó đóng gói tham số và gửi qua mạng để server chạy. Cú pháp gọi trông như gọi hàm thường, chính là tinh thần của Remote Proxy: object ở xa được dùng *như thể* ở cục bộ.
+Trong Netcode for GameObjects, gọi method `[Rpc(SendTo.Server)]` (bản cũ: `[ServerRpc]`) trên client **không chạy tại chỗ** mà gửi tham số cho server chạy. Object ở xa được dùng *như thể* ở cục bộ.
 
-#### Proxy có sẵn trong Unity / .NET
+#### Có sẵn trong Unity / .NET
 
-- **`AssetReference`** (Addressables): đại diện cho asset chưa load.
-- **`System.Lazy<T>`**: virtual proxy dạng generic.
-- **Fake null của `UnityEngine.Object`**: object C# phía managed là "vỏ" đại diện cho object native ở phía C++. Khi object native bị `Destroy`, vỏ vẫn còn nhưng `== null` trả về `true`. Đây là lý do `?.` không hoạt động đúng với object Unity.
+- **`AssetReference`**: đại diện cho asset chưa load
+- **`System.Lazy<T>`**: virtual proxy dạng generic
+- **Fake null của `UnityEngine.Object`**: object C# là "vỏ" của object native C++. Native bị `Destroy` thì vỏ vẫn còn, nhưng `== null` trả về `true`. Vì vậy `?.` không đáng tin với object Unity
 
 ---
 
@@ -406,34 +418,64 @@ Trong Netcode for GameObjects, gọi một method `[Rpc(SendTo.Server)]` (hoặc
 
 | ✅ Ưu điểm | ❌ Nhược điểm |
 |---|---|
-| **Kiểm soát truy cập** mà client không biết | **Thêm độ trễ** cho lần truy cập đầu (lazy) hoặc **dữ liệu cũ** (cache) |
-| **Lazy load** giảm thời gian load và bộ nhớ | **Cache invalidation** khó ("hai vấn đề khó nhất trong khoa học máy tính") |
-| **Open/Closed**: thêm chính sách mà không sửa object thật | Thêm class và tầng gián tiếp |
-| Quản lý **vòng đời** của object thật (tạo, giải phóng) | Async lazy load làm API phức tạp hơn (`Task`, callback) |
-| Có thể **xếp chồng** với proxy hoặc decorator khác | Client có thể **bất ngờ** vì hiệu năng không đều (lần đầu chậm) |
+| **Kiểm soát** mà client không biết | **Chậm lần đầu** (lazy), **dữ liệu cũ** (cache) |
+| **Lazy load** giảm thời gian load, RAM | **Cache invalidation** khó |
+| Thêm chính sách không sửa object thật (OCP) | Thêm class và tầng gián tiếp |
+| Quản lý **vòng đời** object thật | Async làm API phức tạp hơn |
+| **Xếp chồng** được | Hiệu năng không đều làm client bất ngờ |
 
 ### 9. Common Mistakes: lỗi thường gặp
 
-**❌ 1. Cache không bao giờ bị xóa.** Người chơi nộp điểm mới nhưng leaderboard vẫn hiện điểm cũ suốt phiên. ✅ Xác định rõ **khi nào cache hết hạn** (TTL) và **sự kiện nào làm cache sai** (submit thì xóa).
+<details>
+<summary>1. Cache không bao giờ bị xóa</summary>
 
-**❌ 2. Lazy load đồng bộ trên main thread.** `Addressables.LoadAssetAsync(...).WaitForCompletion()` trong lúc gameplay gây khựng hình. ✅ Load bất đồng bộ, hiện placeholder, hoặc **pre-load** trước khi cần.
+Người chơi nộp điểm mới nhưng leaderboard vẫn hiện điểm cũ suốt phiên. ✅ Xác định rõ **khi nào cache hết hạn** (TTL) và **sự kiện nào làm cache sai** (submit thì xóa).
 
-**❌ 3. Gọi trùng khi đang load.** 5 nơi cùng yêu cầu model lúc chưa load xong → 5 lần load. ✅ Lưu `Task` đang chạy (`_inFlight`) và trả cùng một task.
+</details>
 
-**❌ 4. Quên giải phóng (Addressables).** `LoadAssetAsync` mà không `Release` → asset ở lại bộ nhớ mãi. ✅ Mỗi lần Load/Instantiate phải có Release tương ứng. Proxy là nơi lý tưởng để đảm bảo điều đó.
+<details>
+<summary>2. Lazy load đồng bộ trên main thread</summary>
 
-**❌ 5. Dùng protection proxy phía client như biện pháp bảo mật.** ✅ Kiểm tra thật sự ở server.
+`Addressables.LoadAssetAsync(...).WaitForCompletion()` trong lúc gameplay gây khựng hình. ✅ Load bất đồng bộ, hiện placeholder, hoặc **pre-load** trước khi cần.
 
-**❌ 6. Proxy thay đổi ngữ nghĩa.** Proxy cache trả về **cùng một list** cho mọi người gọi, rồi một client sửa list đó thì mọi client khác thấy dữ liệu bị sửa. ✅ Trả về `IReadOnlyList` hoặc bản copy.
+</details>
+
+<details>
+<summary>3. Gọi trùng khi đang load</summary>
+
+5 nơi cùng yêu cầu model lúc chưa load xong → 5 lần load. ✅ Lưu `Task` đang chạy (`_inFlight`) và trả cùng một task.
+
+</details>
+
+<details>
+<summary>4. Quên giải phóng (Addressables)</summary>
+
+`LoadAssetAsync` mà không `Release` → asset ở lại bộ nhớ mãi. ✅ Mỗi lần Load/Instantiate phải có Release tương ứng. Proxy là nơi lý tưởng để đảm bảo điều đó.
+
+</details>
+
+<details>
+<summary>5. Dùng protection proxy phía client như biện pháp bảo mật</summary>
+
+✅ Kiểm tra thật sự ở server.
+
+</details>
+
+<details>
+<summary>6. Proxy thay đổi ngữ nghĩa</summary>
+
+Proxy cache trả về **cùng một list** cho mọi người gọi, rồi một client sửa list đó thì mọi client khác thấy dữ liệu bị sửa. ✅ Trả về `IReadOnlyList` hoặc bản copy.
+
+</details>
 
 ### 10. Design Principles: nguyên lý thiết kế liên quan
 
-| Nguyên lý | Proxy thể hiện nó thế nào |
+| Nguyên lý | Thể hiện ở Proxy |
 |---|---|
-| **Open/Closed (O)** | Thêm chính sách truy cập mà không sửa real subject |
-| **Single Responsibility (S)** | Real subject lo nghiệp vụ, proxy lo chính sách truy cập |
-| **Liskov Substitution (L)** | Proxy thay thế được real subject, client không phân biệt |
-| **Dependency Inversion (D)** | Client phụ thuộc interface, nên cắm proxy được |
+| **Open/Closed** | Thêm chính sách mà không sửa real subject |
+| **Single Responsibility** | Real subject lo nghiệp vụ, proxy lo truy cập |
+| **Liskov Substitution** | Proxy thay được real subject |
+| **Dependency Inversion** | Client phụ thuộc interface nên cắm proxy được |
 | **Lazy evaluation** | Chỉ trả chi phí khi thật sự cần |
 
 ---
@@ -442,56 +484,76 @@ Trong Netcode for GameObjects, gọi một method `[Rpc(SendTo.Server)]` (hoặc
 
 ### 11. Variations: các biến thể
 
-**a) Virtual / Caching / Protection / Remote / Smart reference / Logging / Rate-limit.** Xem bảng ở mục 2.
+<details>
+<summary>a) Virtual / Caching / Protection / Remote / Smart reference / Logging / Rate-limit</summary>
 
-**b) Proxy bằng `Lazy<T>` hoặc `??=`.** Nhẹ nhất. Không cần class riêng khi chỉ dùng ở một chỗ.
+Xem bảng ở mục 2.
 
-**c) Dynamic proxy (sinh lúc runtime).** Các thư viện như Castle DynamicProxy hoặc `System.Reflection.DispatchProxy` tạo proxy cho **bất kỳ interface nào** để thêm log, transaction, retry. Dùng nhiều trong backend .NET. Trong Unity ít gặp, và gặp hạn chế với IL2CPP vì không sinh code được lúc runtime.
+</details>
 
-**d) Placeholder / Impostor.** Hiển thị một **vật thay thế rẻ** trong lúc object thật đang load: thẻ xám nhấp nháy (skeleton UI), model low-poly, ảnh mờ. Đây là "virtual proxy cho hình ảnh". **LOD** và **impostor billboard** cho cây ở xa cùng tinh thần đó.
+<details>
+<summary>b) Proxy bằng <code>Lazy&lt;T&gt;</code> hoặc <code>??=</code></summary>
 
-**e) Copy-on-write proxy.** Proxy cho đọc trên dữ liệu chung, và chỉ copy khi có thao tác ghi.
+Nhẹ nhất. Không cần class riêng khi chỉ dùng ở một chỗ.
+
+</details>
+
+<details>
+<summary>c) Dynamic proxy (sinh lúc runtime)</summary>
+
+Các thư viện như Castle DynamicProxy hoặc `System.Reflection.DispatchProxy` tạo proxy cho **bất kỳ interface nào** để thêm log, transaction, retry. Dùng nhiều trong backend .NET. Trong Unity ít gặp, và gặp hạn chế với IL2CPP vì không sinh code được lúc runtime.
+
+</details>
+
+<details>
+<summary>d) Placeholder / Impostor</summary>
+
+Hiển thị một **vật thay thế rẻ** trong lúc object thật đang load: thẻ xám nhấp nháy (skeleton UI), model low-poly, ảnh mờ. Đây là "virtual proxy cho hình ảnh". **LOD** và **impostor billboard** cho cây ở xa cùng tinh thần đó.
+
+</details>
+
+<details>
+<summary>e) Copy-on-write proxy</summary>
+
+Proxy cho đọc trên dữ liệu chung, và chỉ copy khi có thao tác ghi.
+
+</details>
 
 ### 12. Related Patterns: phân biệt theo Intent
 
-#### Proxy vs Decorator (so sánh chi tiết)
+#### Proxy vs Decorator
 
-| Tiêu chí | Proxy | Decorator |
+| | Proxy | Decorator |
 |---|---|---|
-| **Intent** | **Kiểm soát truy cập** tới object | **Thêm hành vi** cho object |
-| **Ai tạo object thật?** | Thường **proxy tự tạo hoặc tự quản lý** (lazy, remote) | **Client** tạo rồi đưa cho decorator bọc |
-| **Client có biết không?** | Thường **không**: proxy được cắm sẵn ở composition root | Client **chủ động** bọc (`new Fire(new Double(gun))`) |
-| **Số lớp** | Thường **một** | Thường **nhiều**, xếp chồng |
-| **Bỏ wrapper đi thì sao?** | Có thể **sai** (load quá sớm, không check quyền, spam server) | Vẫn **đúng**, chỉ mất tính năng |
+| **Intent** | **Kiểm soát truy cập** | **Thêm hành vi** |
+| **Object thật** | Proxy thường **tự tạo, tự quản lý** | **Client** tạo rồi đưa vào |
+| **Client biết không?** | Thường **không** | Client **chủ động** bọc |
+| **Số lớp** | Thường **một** | Thường **nhiều** |
+| **Bỏ lớp vỏ đi** | Có thể **sai** (load sớm, spam server) | Vẫn **đúng**, chỉ mất tính năng |
 | **Ví dụ** | `CachedLeaderboard`, `AssetReference` | `FireRoundsDecorator`, `LoggingLeaderboard` |
 
 > [!NOTE]
-> Một số tài liệu xếp "Logging proxy" vào Proxy, số khác xếp `LoggingX` vào Decorator. Ranh giới mờ là bình thường, vì cấu trúc giống hệt nhau. Hãy hỏi **Intent**: "tôi đang *kiểm soát* hay đang *bổ sung*?"
+> "Logging" có tài liệu xếp vào Proxy, có tài liệu xếp vào Decorator. Cấu trúc giống hệt nhau, nên hãy hỏi **Intent**: đang *kiểm soát* hay *bổ sung*?
 
-#### Proxy vs Adapter
+#### Các pattern khác
 
-**Adapter đổi interface** (bọc A để trông giống B). **Proxy giữ nguyên interface** (bọc A để trông giống A, nhưng có kiểm soát).
-
-#### Proxy vs Facade
-
-**Facade** tạo interface **mới, đơn giản hơn** cho **nhiều** object. **Proxy** có **cùng interface** với **một** object.
-
-#### Proxy vs Flyweight
-
-Smart reference proxy hay được dùng để **đếm người dùng** một flyweight hoặc asset chung, và giải phóng khi không ai dùng.
-
-#### Proxy vs Singleton / Service Locator
-
-Composition root (nơi lắp proxy vào) thường dùng DI hoặc Service Locator để client nhận proxy mà không biết.
+| Pattern | Khác Proxy ở đâu |
+|---|---|
+| **Adapter** | **Đổi interface**. Proxy **giữ nguyên** |
+| **Facade** | Interface **mới, gọn hơn** cho **nhiều** object. Proxy cùng interface với **một** object |
+| **Flyweight** | Là dữ liệu dùng chung. Smart reference proxy có thể **đếm người dùng** nó để giải phóng |
+| **Singleton / Service Locator** | Là cách client **nhận** service, nhờ đó nhận proxy mà không biết |
 
 ### 13. Pattern Combination: kết hợp với pattern khác
 
-- **Proxy + Decorator:** `Logging(Cached(Http))`: proxy kiểm soát, decorator bổ sung.
-- **Proxy + Factory:** factory quyết định trả về object thật hay proxy (VD: theo nền tảng, theo bộ nhớ thiết bị).
-- **Proxy + Flyweight:** proxy đếm tham chiếu tới tài nguyên dùng chung.
-- **Proxy + Adapter:** remote proxy bọc một SDK mạng đã được adapter hóa.
-- **Proxy + Observer:** proxy phát event khi object thật load xong (`Loaded`) để UI thay placeholder.
-- **Proxy + Object Pool:** proxy trả object về pool thay vì hủy khi client "giải phóng".
+| Kết hợp | Để làm gì |
+|---|---|
+| **+ Decorator** | `Logging(Cached(Http))` |
+| **+ Factory** | Factory quyết định trả object thật hay proxy |
+| **+ Flyweight** | Đếm tham chiếu tới tài nguyên dùng chung |
+| **+ Adapter** | Remote proxy bọc SDK mạng đã adapter hóa |
+| **+ Observer** | Phát `Loaded` để UI thay placeholder |
+| **+ Object Pool** | "Giải phóng" là trả về pool thay vì hủy |
 
 ```mermaid
 flowchart LR
@@ -506,30 +568,30 @@ flowchart LR
 
 ## Bài tập thực hành
 
-**Bài 1: tự triển khai.** Viết `IConfigService { Task<GameConfig> GetAsync(); }` với real subject tải JSON config từ server (giả lập 1 giây). Viết `CachedConfigService` (cache theo phiên), và `FallbackConfigService` (server lỗi thì trả config mặc định trong `Resources`). Không nhìn code mẫu.
+**Bài 1: tự triển khai.** `IConfigService { Task<GameConfig> GetAsync(); }` tải JSON từ server (giả lập 1 giây). Viết `CachedConfigService` (cache theo phiên) và `FallbackConfigService` (server lỗi thì trả config mặc định trong `Resources`).
 
 <details>
 <summary>Xem gợi ý</summary>
 
-- `FallbackConfigService` là proxy hay decorator? Lập luận theo Intent (nó kiểm soát việc *nếu không truy cập được thì sao*).
-- Thứ tự lắp: `Cached(Fallback(Http))` hay `Fallback(Cached(Http))`? Hệ quả khác nhau khi server lỗi ở lần đầu.
+- `FallbackConfigService` là proxy hay decorator? Lập luận theo Intent.
+- `Cached(Fallback(Http))` hay `Fallback(Cached(Http))`? Khác nhau khi server lỗi ở lần đầu.
 
 </details>
 
-**Bài 2: refactor.** Màn hình chọn level có 50 level, mỗi level tham chiếu trực tiếp tới một `LevelData` SO chứa ảnh nền 4K và danh sách prefab. Refactor bằng proxy để chỉ load khi người chơi chọn level.
+**Bài 2: refactor.** 50 level, mỗi level tham chiếu thẳng `LevelData` SO chứa ảnh 4K và prefab. Dùng proxy để chỉ load khi chọn level.
 
 <details>
 <summary>Xem gợi ý</summary>
 
-Tách `LevelData` thành `LevelSummary` (tên, thumbnail nhỏ, số sao, nhẹ, tham chiếu trực tiếp) và `AssetReferenceT<LevelContent>` (nặng, load khi bấm Play). `ILevel` có `Summary` và `LoadContentAsync()`.
+Tách thành `LevelSummary` (tên, thumbnail, số sao, tham chiếu trực tiếp) và `AssetReferenceT<LevelContent>` (nặng, load khi bấm Play). `ILevel` có `Summary` và `LoadContentAsync()`.
 
 </details>
 
-**Bài 3: kiểm tra khả năng mở rộng.** Thêm vào `CachedLeaderboard` ở mục 5A: (a) cache theo **từng `count`** khác nhau; (b) chế độ **offline**: mất mạng thì trả cache cũ (dù hết hạn) kèm cờ `IsStale`. Client có phải đổi gì không?
+**Bài 3: mở rộng.** Thêm vào `CachedLeaderboard`: (a) cache theo **từng `count`**; (b) **offline** thì trả cache cũ kèm cờ `IsStale`. Client có phải đổi không?
 
-**Bài 4: giải bằng cách khác.** Làm cache leaderboard **ngay trong `HttpLeaderboard`** (không có proxy). So sánh: muốn tắt cache khi debug, muốn viết test cho logic cache mà không gọi mạng, thì cách nào dễ hơn?
+**Bài 4: giải cách khác.** Làm cache **ngay trong `HttpLeaderboard`**. Muốn tắt cache khi debug, hoặc test logic cache mà không gọi mạng, thì cách nào dễ hơn?
 
-**Bài 5: tìm trong dự án của bạn.** Mở **Memory Profiler** ở màn hình menu chính. Có asset nặng nào được load dù chưa cần (do tham chiếu trực tiếp trong Inspector) không? Có service nào bị gọi lặp lại với cùng dữ liệu không?
+**Bài 5: dự án của bạn.** Mở **Memory Profiler** ở menu chính. Asset nặng nào bị load dù chưa cần? Service nào bị gọi lặp với cùng dữ liệu?
 
 ---
 
@@ -537,8 +599,8 @@ Tách `LevelData` thành `LevelSummary` (tên, thumbnail nhỏ, số sao, nhẹ,
 
 | Câu hỏi | Trả lời |
 |---|---|
-| **Why** | Vì truy cập trực tiếp object tốn kém hoặc nhạy cảm gây load sớm, gọi lặp, không có chỗ đặt kiểm soát |
-| **What** | Một vật thay thế có cùng interface, đứng trước object thật để kiểm soát truy cập |
-| **How** | Proxy implement cùng interface, giữ hoặc tạo real subject, áp chính sách (lazy, cache, quyền) rồi chuyển tiếp |
-| **When** | Object tốn kém và không luôn cần, cần cache, kiểm tra quyền, object ở xa. **Không** dùng cho object rẻ hoặc khi cần thêm nghiệp vụ (Decorator) |
-| **Trade-off** | Được: lazy, cache, kiểm soát mà client không biết. Mất: độ trễ lần đầu, dữ liệu cũ, cache invalidation khó, thêm gián tiếp |
+| **Why** | Truy cập trực tiếp object đắt hoặc nhạy cảm gây load sớm, gọi lặp, không có chỗ đặt kiểm soát |
+| **What** | Vật thay thế cùng interface, đứng trước object thật để kiểm soát truy cập |
+| **How** | Giữ hoặc tạo real subject, áp chính sách (lazy, cache, quyền) rồi chuyển tiếp |
+| **When** | Object đắt và không luôn cần, cần cache, kiểm tra quyền, object ở xa. Không dùng cho object rẻ |
+| **Trade-off** | Được: kiểm soát mà client không biết. Mất: chậm lần đầu, dữ liệu cũ, cache invalidation khó |

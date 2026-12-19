@@ -7,19 +7,18 @@ stage: Chặng 3 — Tạo và bọc object
 category: Structural
 difficulty: 3
 frequency: Trung bình
+hook: Bọc thêm hành vi như lớp vỏ
 tagline: Gắn thêm hành vi cho object một cách động bằng cách bọc nó trong các lớp vỏ có cùng interface.
 unity: Nâng cấp vũ khí kiểu roguelite, buff/debuff chồng nhau, pipeline tính damage, bọc service thêm log/cache
 ---
 
 # Decorator Pattern
 
-> **Intent:** **Gắn thêm trách nhiệm (hành vi) cho một object một cách động.** Decorator là giải pháp linh hoạt thay cho kế thừa để mở rộng chức năng.
-
 <div class="key-box">
 
-**Một câu để nhớ:** *"Bọc thêm lớp áo, không phẫu thuật cơ thể." Mỗi decorator là một lớp vỏ **có cùng hình dạng** với vật bên trong, làm thêm chút việc rồi chuyển tiếp vào trong.*
+**Bọc thêm lớp áo, không phẫu thuật cơ thể.** Mỗi decorator là lớp vỏ **cùng hình dạng** với vật bên trong: làm thêm chút việc rồi chuyển tiếp vào trong.
 
-**Ẩn dụ đời thường:** Ly trà sữa. Trà sữa cơ bản, thêm trân châu, thêm pudding, thêm kem cheese. Mỗi topping "bọc" ly trước đó: giá cộng thêm, mô tả dài thêm. Bạn có thể kết hợp topping theo bất kỳ thứ tự và số lượng nào mà quán không cần có món "TràSữaTrânChâuPuddingKemCheese" trong menu.
+**Ví dụ đời thường:** trà sữa thêm trân châu, thêm pudding, thêm kem cheese. Mỗi topping "bọc" ly trước đó, cộng thêm giá. Quán không cần món "TràSữaTrânChâuPuddingKemCheese" trong menu.
 
 </div>
 
@@ -29,7 +28,7 @@ unity: Nâng cấp vũ khí kiểu roguelite, buff/debuff chồng nhau, pipeline
 
 ### 1. Problem: vấn đề đặt ra
 
-Game roguelite: sau mỗi màn, người chơi chọn **nâng cấp** cho vũ khí: *Bắn đôi*, *Đạn lửa* (gây cháy), *Xuyên thấu*, *Tốc độ bắn +20%*, *Đạn nảy*… Các nâng cấp **chồng được lên nhau**, và có thể lấy **cùng một nâng cấp nhiều lần**.
+Game roguelite, sau mỗi màn chọn **nâng cấp** vũ khí: *Bắn đôi*, *Đạn lửa*, *Xuyên thấu*, *Tốc độ bắn +20%*… **Chồng lên nhau** được, lấy **trùng** cũng được.
 
 **Cách 1: kế thừa** (bùng nổ class)
 
@@ -42,7 +41,7 @@ class PiercingFireDoubleShotPistol : Pistol { }  // lửa + đôi + xuyên
 // 5 nâng cấp → 2^5 = 32 class cho mỗi vũ khí. 4 vũ khí → 128 class. Chưa tính lấy trùng.
 ```
 
-**Cách 2: một class với đủ thứ cờ** (God class)
+**Cách 2: một class đủ thứ cờ** (God class)
 
 ```csharp
 public class Weapon : MonoBehaviour
@@ -66,25 +65,25 @@ public class Weapon : MonoBehaviour
 }
 ```
 
-**Code thông thường gãy ở đâu?**
+**Gãy ở đâu?**
 
-| Vấn đề | Hậu quả thực tế |
+| Vấn đề | Hậu quả |
 |---|---|
-| **Kế thừa: bùng nổ tổ hợp** | 2ⁿ class. Không thể làm |
-| **Kế thừa: cố định lúc compile** | Không thể "thêm đạn lửa" cho vũ khí *đang tồn tại* lúc runtime |
-| **God class: mỗi nâng cấp sửa class lõi** | Vi phạm Open/Closed. Designer muốn 40 nâng cấp thì class `Weapon` 2000 dòng |
-| **Thứ tự và tương tác khó kiểm soát** | "Bắn đôi" áp dụng trước hay sau "Xuyên thấu"? Mã hóa bằng thứ tự các dòng `if` |
-| **Khó bỏ một nâng cấp** | Hiệu ứng tạm thời (buff 10 giây) phải nhớ tắt đúng cờ, đúng số stack |
+| **Kế thừa: bùng nổ tổ hợp** | 2ⁿ class |
+| **Kế thừa: cố định lúc compile** | Không thêm được "đạn lửa" cho khẩu súng *đang có* |
+| **God class: nâng cấp nào cũng sửa lõi** | 40 nâng cấp là `Weapon` 2000 dòng |
+| **Thứ tự khó kiểm soát** | Phụ thuộc thứ tự các dòng `if` |
+| **Khó bỏ một nâng cấp** | Buff 10 giây phải nhớ tắt đúng cờ, đúng số stack |
 
 > [!NOTE]
-> Mùi code cần nhận ra: **các tính năng bổ sung có thể kết hợp tự do**, làm cây kế thừa bùng nổ hoặc làm một class lõi đầy cờ `bool`/`if`. Mỗi tính năng là **"làm thêm"** quanh một hành vi gốc, chứ không thay thế nó.
+> Mùi code: **các tính năng bổ sung kết hợp tự do**, mỗi cái **"làm thêm"** quanh một hành vi gốc chứ không thay thế nó.
 
 ### 2. Solution & Intent: ý tưởng giải quyết
 
-1. Có một **interface chung** `IWeapon` với `Fire(...)`.
-2. **Vũ khí gốc** (`Pistol`) implement `IWeapon`.
-3. Mỗi **nâng cấp** là một **decorator**: cũng implement `IWeapon`, **giữ bên trong một `IWeapon` khác** (*wrappee*), và trong `Fire()` thì **làm thêm việc của nó + gọi `inner.Fire()`**.
-4. Vì decorator **có cùng interface** với thứ nó bọc, nên **có thể bọc decorator trong decorator**, bao nhiêu lớp cũng được.
+1. **Interface chung** `IWeapon` có `Fire(...)`.
+2. **Vũ khí gốc** `Pistol` implement `IWeapon`.
+3. Mỗi **nâng cấp** là một decorator: cũng là `IWeapon`, **giữ một `IWeapon` bên trong**, làm việc của mình rồi gọi `inner.Fire()`.
+4. Cùng interface nên **bọc chồng bao nhiêu lớp cũng được**. Client chỉ thấy một `IWeapon`.
 
 ```mermaid
 flowchart LR
@@ -98,28 +97,35 @@ flowchart LR
     end
 ```
 
-Mỗi lớp nhận lời gọi, làm phần của mình (trước và/hoặc sau), rồi chuyển vào lớp trong. Client chỉ thấy **một `IWeapon`**, không biết bên trong có bao nhiêu lớp.
-
-**Bản chất:** Decorator dùng **composition đệ quy** để mở rộng hành vi **lúc runtime**. Kết hợp n tính năng chỉ cần **n class**, không phải 2ⁿ.
+**Bản chất:** **composition đệ quy**, mở rộng hành vi **lúc runtime**. n tính năng chỉ cần **n class**, không phải 2ⁿ.
 
 ### 3. Applicability: khi nào nên và không nên dùng
 
-**✅ Nên dùng khi:**
+<div class="cols">
+<div>
 
-- Cần **thêm hoặc bớt hành vi lúc runtime** cho từng object riêng lẻ (buff tạm thời, nâng cấp nhặt được).
-- Các tính năng **kết hợp tự do** và kế thừa sẽ gây bùng nổ class.
-- Muốn **bọc một service có sẵn** để thêm việc *xung quanh* (logging, caching, retry, đo thời gian, kiểm tra quyền) mà **không sửa service gốc**, hoặc không sửa được (code thư viện).
-- Muốn mỗi tính năng **nằm trong một class riêng** (SRP), thêm tính năng mới không sửa code cũ.
+**✅ Nên dùng**
 
-**❌ Không nên dùng khi:**
+- **Thêm bớt hành vi lúc runtime** cho từng object: buff, nâng cấp nhặt được
+- Tính năng **kết hợp tự do**
+- **Bọc một service** để thêm log, cache, retry mà không sửa nó (hoặc không sửa được)
+- Mỗi tính năng nằm riêng một class
 
-- Tính năng **không kết hợp** với nhau, hoặc chỉ có 1–2 tính năng cố định. Một `if` hoặc một field là đủ.
-- Hành vi mới cần **thay ruột** object (đổi cả thuật toán), chứ không phải *bọc* nó. Đó là **Strategy**.
-- Bạn cần **truy cập hoặc gỡ một lớp ở giữa** thường xuyên. Decorator chồng nhiều lớp rất khó "lấy ra cái thứ 3".
-- **Chỉ thay đổi số liệu** (damage +10%, tốc độ +20%). Một **danh sách modifier** đơn giản (mục 11b) thường dễ hơn decorator đầy đủ.
+</div>
+<div>
+
+**❌ Không nên**
+
+- Chỉ 1–2 tính năng cố định: một `if` là đủ
+- Cần **thay ruột** object: đó là **Strategy**
+- Hay phải **gỡ một lớp ở giữa**
+- **Chỉ đổi số liệu** (damage +10%): danh sách modifier dễ hơn (mục 11b)
+
+</div>
+</div>
 
 > [!TIP]
-> **"Chỉ có 1–2 nâng cấp thì có cần Decorator không?"** Không. `bool hasFire` là đủ. Decorator thể hiện giá trị khi **số tổ hợp lớn** (≥ 3–4 tính năng kết hợp tự do) hoặc khi phải **bọc thứ bạn không được sửa** (SDK, service có sẵn).
+> 1–2 nâng cấp thì `bool hasFire` là đủ. Decorator đáng giá khi có ≥ 3–4 tính năng kết hợp tự do, hoặc khi bọc **thứ bạn không được sửa**.
 
 ---
 
@@ -158,12 +164,12 @@ classDiagram
 
 | Vai trò | Trách nhiệm | Trong ví dụ |
 |---|---|---|
-| **Component** (interface) | Interface chung cho cả object gốc và decorator | `IWeapon` |
-| **Concrete Component** | Object gốc, hành vi cơ bản | `Pistol` |
-| **Base Decorator** | Implement interface, **giữ một `IComponent` bên trong**, mặc định chuyển tiếp mọi lời gọi | `WeaponDecorator` |
-| **Concrete Decorator** | Override để **thêm hành vi** trước/sau khi gọi wrappee | `FireDecorator`, `DoubleShotDecorator` |
+| **Component** | Interface chung cho gốc và decorator | `IWeapon` |
+| **Concrete Component** | Object gốc | `Pistol` |
+| **Base Decorator** | **Giữ một Component bên trong**, mặc định chuyển tiếp mọi lời gọi | `WeaponDecorator` |
+| **Concrete Decorator** | **Thêm hành vi** trước hoặc sau khi gọi lớp trong | `FireRoundsDecorator`, `DoubleShotDecorator` |
 
-**Hai mũi tên đặc trưng** giữa Decorator và Component: decorator **là** một `IComponent` (implement), **và** decorator **có** một `IComponent` (aggregation). Chính hai quan hệ này cho phép bọc đệ quy.
+**Dấu hiệu nhận biết:** decorator vừa **là** một Component (implement), vừa **có** một Component (giữ bên trong). Nhờ vậy mới bọc đệ quy được.
 
 ### 5. Implementation: triển khai trong Unity
 
@@ -289,19 +295,22 @@ public class PlayerShooter : MonoBehaviour
 ```
 
 > [!IMPORTANT]
-> **Thứ tự bọc có ý nghĩa.** Với `Fire(DoubleShot(Pistol))`, FireDecorator chạy trước và gắn lửa vào `shot`, rồi DoubleShot clone `shot` thành 2 viên, nên **cả 2 viên đều có lửa**. Nếu đảo thành `DoubleShot(Fire(Pistol))`, kết quả cũng là 2 viên có lửa (vì Fire nằm trong, được gọi cho mỗi viên). Nhưng với decorator có hiệu ứng phụ (VD: "mỗi lần bắn trừ 1 năng lượng"), đặt ngoài hay trong DoubleShot sẽ trừ 1 hay 2 năng lượng. **Hãy quyết định thứ tự có chủ đích**, và nếu cần thì sắp xếp decorator theo "priority" khi bọc.
+> **Thứ tự bọc có ý nghĩa.**
+>
+> - Lửa và Bắn đôi: đặt lớp nào ngoài cũng ra 2 viên có lửa.
+> - Decorator có hiệu ứng phụ, như "mỗi lần bắn trừ 1 năng lượng": đặt **ngoài** Bắn đôi thì trừ 1, đặt **trong** thì trừ 2.
+>
+> Hãy quyết định thứ tự có chủ đích, nếu cần thì sắp theo "priority" khi bọc.
 
 ### 6. Refactoring: từ cờ `bool` sang Decorator
 
-**Bước 0: nhận diện.** `Weapon.Fire()` có chuỗi `if (hasX)`. Mỗi `if` **thêm việc** quanh hành vi gốc "spawn đạn", không thay thế nó. Các tính năng chồng nhau được. Đây là ứng viên Decorator.
+**Bước 0: nhận diện.** `Weapon.Fire()` có chuỗi `if (hasX)`, mỗi `if` **thêm việc** quanh "spawn đạn".
 
-**Bước 1: trích interface từ những gì client dùng**: `Fire(ShotData)`, `Cooldown`, `Describe()`. Tạo `IWeapon`. Cho class gốc implement, giữ **chỉ** phần lõi (spawn đạn), bỏ hết các `if`.
+**Bước 1: trích `IWeapon`** từ những gì client dùng: `Fire(ShotData)`, `Cooldown`, `Describe()`. Class gốc chỉ giữ phần lõi.
 
-> **Vì sao cần interface?** Đây là mấu chốt của Decorator: **decorator và object gốc phải có cùng kiểu**. Nhờ đó (1) client không phân biệt được đang cầm vũ khí gốc hay vũ khí đã bọc 5 lớp, và (2) decorator bọc được decorator khác. Không có interface chung thì không bọc đệ quy được.
+**Bước 2: tạo `WeaponDecorator`** chuyển tiếp mọi lời gọi, chưa đổi hành vi gì.
 
-**Bước 2: tạo `WeaponDecorator` cơ sở** chuyển tiếp mọi lời gọi. Bước này chưa đổi hành vi gì, chỉ là "đường ống".
-
-**Bước 3: chuyển từng `if` thành một decorator**:
+**Bước 3: mỗi `if` thành một decorator:**
 
 <div class="ba">
 <div class="before">
@@ -338,11 +347,17 @@ _weapon = new FireRoundsDecorator(
 </div>
 </div>
 
-> **Vì sao tách mỗi tính năng ra class riêng?** Mỗi nâng cấp có **lý do thay đổi riêng** (designer chỉnh lửa thì không ảnh hưởng xuyên thấu). Mỗi class nhỏ, test riêng được (bọc một `FakeWeapon` rồi kiểm tra `shot` được sửa đúng). Thêm nâng cấp thứ 41 chỉ là thêm một file, `Pistol` không bao giờ phải sửa.
+<details>
+<summary>Vì sao cần interface và class riêng?</summary>
 
-**Bước 4: dọn dẹp.** Xóa các cờ `hasX`, `doubleShotStacks` khỏi class lõi. Phần UI mô tả nâng cấp giờ chỉ cần `_weapon.Describe()`.
+- **Interface:** gốc và decorator phải **cùng kiểu** thì client mới không phân biệt được, và decorator mới bọc được decorator khác.
+- **Class riêng:** mỗi nâng cấp có **lý do thay đổi riêng**, test riêng được (bọc một `FakeWeapon` rồi kiểm tra `shot`). Nâng cấp thứ 41 là một file mới.
 
-**Bước 5: kiểm tra.** Thêm *Đạn nảy*: tạo `BounceDecorator`. Không sửa `Pistol`, không sửa decorator nào khác.
+</details>
+
+**Bước 4: dọn dẹp.** Xóa các cờ `hasX`. UI chỉ cần `_weapon.Describe()`.
+
+**Bước 5: thử thêm *Đạn nảy*.** Tạo `BounceDecorator`, không sửa class cũ nào.
 
 ### 7. Examples: ví dụ minh họa
 
@@ -361,7 +376,7 @@ public class Cheese : Topping { public Cheese(IDrink d) : base(d) { } public ove
 // new Cheese(new Pearl(new Pearl(new MilkTea()))) → 50.000đ "Trà sữa, trân châu, trân châu, kem cheese"
 ```
 
-#### Ví dụ thực tế 1: pipeline nhận sát thương (giáp, khiên, bất tử)
+#### Ví dụ thực tế 1: nhận sát thương qua khiên và giáp
 
 ```csharp
 public interface IDamageReceiver { void Receive(ref DamageInfo dmg); }
@@ -393,9 +408,9 @@ public class ShieldDecorator : IDamageReceiver
 // receiver = new ShieldDecorator(new ArmorDecorator(new HealthReceiver(hp), 0.3f), 50);
 ```
 
-Lưu ý `ShieldDecorator` có thể **không gọi** lớp trong. Decorator được quyền chặn lời gọi, nhưng nếu việc chặn trở thành *mục đích chính* thì đó là **Proxy** (xem mục 12).
+`ShieldDecorator` có thể **không gọi** lớp trong. Được phép, nhưng nếu chặn là *mục đích chính* thì đó là **Proxy** (mục 12).
 
-#### Ví dụ thực tế 2: bọc service để thêm log, cache, retry mà không sửa service
+#### Ví dụ thực tế 2: thêm log cho service mà không sửa nó
 
 ```csharp
 public interface ILeaderboardService { System.Threading.Tasks.Task<int> GetRankAsync(string playerId); }
@@ -415,9 +430,9 @@ public class LoggingLeaderboard : ILeaderboardService
 // var svc = new LoggingLeaderboard(new RetryLeaderboard(new HttpLeaderboard(), maxRetries: 3));
 ```
 
-#### Decorator có sẵn trong .NET
+#### Có sẵn trong .NET
 
-`Stream` là ví dụ kinh điển: `new GZipStream(new BufferedStream(new FileStream(path, FileMode.Open)), CompressionMode.Decompress)`. Mỗi lớp thêm một khả năng (đệm, giải nén) và có cùng kiểu `Stream`.
+`Stream` là ví dụ kinh điển: `new GZipStream(new BufferedStream(new FileStream(path, FileMode.Open)), CompressionMode.Decompress)`. Mỗi lớp thêm một khả năng, đều là `Stream`.
 
 ---
 
@@ -427,16 +442,17 @@ public class LoggingLeaderboard : ILeaderboardService
 
 | ✅ Ưu điểm | ❌ Nhược điểm |
 |---|---|
-| **Thêm hoặc bớt hành vi lúc runtime** cho từng object | **Khó gỡ một lớp ở giữa** (VD: buff hết hạn nằm ở lớp thứ 3) |
-| **Kết hợp tự do**: n tính năng = n class (thay vì 2ⁿ) | **Thứ tự bọc ảnh hưởng kết quả**: dễ gây bug khó thấy |
-| **Single Responsibility**: mỗi tính năng một class | **Nhiều object nhỏ**: debug phải đi qua nhiều lớp (stack trace dài) |
-| **Open/Closed**: không sửa class gốc, kể cả class của thư viện | **Danh tính object bị che** (`weapon is Pistol` trả về `false` khi đã bọc) |
-| Có thể bọc thứ **không sửa được** (SDK, sealed class) | Interface lớn thì base decorator phải chuyển tiếp rất nhiều method |
-| | Cấu hình chuỗi decorator có thể rối (cần Factory/Builder) |
+| **Thêm bớt hành vi lúc runtime** | **Khó gỡ một lớp ở giữa** |
+| **n tính năng = n class**, thay vì 2ⁿ | **Thứ tự bọc ảnh hưởng kết quả** |
+| Mỗi tính năng một class (SRP) | Nhiều object nhỏ, stack trace dài |
+| Không sửa class gốc (OCP) | `weapon is Pistol` trả về `false` khi đã bọc |
+| Bọc được cả SDK, sealed class | Interface lớn thì phải chuyển tiếp rất nhiều method |
+| | Dựng chuỗi có thể rối, cần Factory/Builder |
 
 ### 9. Common Mistakes: lỗi thường gặp
 
-**❌ 1. Decorator quên chuyển tiếp lời gọi**
+<details>
+<summary>1. Decorator quên chuyển tiếp lời gọi</summary>
 
 ```csharp
 public override void Fire(ShotData s) { s.Pierce += 2; }   // ❌ quên inner.Fire(s) → vũ khí "câm"
@@ -444,25 +460,52 @@ public override void Fire(ShotData s) { s.Pierce += 2; }   // ❌ quên inner.Fi
 
 ✅ Mặc định luôn gọi `inner`. Nếu cố ý không gọi thì ghi chú rõ lý do.
 
-**❌ 2. Kiểm tra kiểu cụ thể sau khi đã bọc.** `if (weapon is Pistol)` luôn sai sau khi bọc. ✅ Thêm thông tin cần thiết vào interface (`WeaponType Type { get; }`, chuyển tiếp qua decorator).
+</details>
 
-**❌ 3. Buff tạm thời bằng decorator nhưng không gỡ được.** Buff "Tốc độ bắn 10 giây" bọc ngoài, rồi người chơi nhặt thêm nâng cấp vĩnh viễn (bọc tiếp ra ngoài). Hết 10 giây, buff nằm *ở giữa* chuỗi và không gỡ ra được. ✅ Với hiệu ứng có thời hạn, dùng **danh sách modifier** (mục 11b), hoặc **dựng lại chuỗi** từ danh sách nâng cấp mỗi khi danh sách thay đổi.
+<details>
+<summary>2. Kiểm tra kiểu cụ thể sau khi đã bọc</summary>
 
-**❌ 4. Decorator sửa dữ liệu dùng chung.** `DoubleShotDecorator` gửi **cùng một** `ShotData` vào lớp trong hai lần và sửa `Direction` giữa hai lần gọi. Nếu lớp trong lưu tham chiếu, cả 2 viên đạn bay cùng hướng. ✅ `Clone()` dữ liệu khi phân nhánh, hoặc dùng struct.
+`if (weapon is Pistol)` luôn sai sau khi bọc. ✅ Thêm thông tin cần thiết vào interface (`WeaponType Type { get; }`, chuyển tiếp qua decorator).
 
-**❌ 5. Dùng Decorator để thay hẳn hành vi.** Decorator mà không bao giờ gọi `inner` và làm một việc hoàn toàn khác thì thực chất là **Strategy** hoặc **Proxy** đội lốt Decorator. ✅ Chọn đúng pattern theo Intent.
+</details>
 
-**❌ 6. Interface quá to.** `IWeapon` có 15 method, nên base decorator phải chuyển tiếp cả 15, dễ quên. ✅ Giữ interface nhỏ (Interface Segregation), và luôn kế thừa từ base decorator thay vì implement trực tiếp.
+<details>
+<summary>3. Buff tạm thời bằng decorator nhưng không gỡ được</summary>
+
+Buff "Tốc độ bắn 10 giây" bọc ngoài, rồi người chơi nhặt thêm nâng cấp vĩnh viễn (bọc tiếp ra ngoài). Hết 10 giây, buff nằm *ở giữa* chuỗi và không gỡ ra được. ✅ Với hiệu ứng có thời hạn, dùng **danh sách modifier** (mục 11b), hoặc **dựng lại chuỗi** từ danh sách nâng cấp mỗi khi danh sách thay đổi.
+
+</details>
+
+<details>
+<summary>4. Decorator sửa dữ liệu dùng chung</summary>
+
+`DoubleShotDecorator` gửi **cùng một** `ShotData` vào lớp trong hai lần và sửa `Direction` giữa hai lần gọi. Nếu lớp trong lưu tham chiếu, cả 2 viên đạn bay cùng hướng. ✅ `Clone()` dữ liệu khi phân nhánh, hoặc dùng struct.
+
+</details>
+
+<details>
+<summary>5. Dùng Decorator để thay hẳn hành vi</summary>
+
+Decorator mà không bao giờ gọi `inner` và làm một việc hoàn toàn khác thì thực chất là **Strategy** hoặc **Proxy** đội lốt Decorator. ✅ Chọn đúng pattern theo Intent.
+
+</details>
+
+<details>
+<summary>6. Interface quá to</summary>
+
+`IWeapon` có 15 method, nên base decorator phải chuyển tiếp cả 15, dễ quên. ✅ Giữ interface nhỏ (Interface Segregation), và luôn kế thừa từ base decorator thay vì implement trực tiếp.
+
+</details>
 
 ### 10. Design Principles: nguyên lý thiết kế liên quan
 
-| Nguyên lý | Decorator thể hiện nó thế nào |
+| Nguyên lý | Thể hiện ở Decorator |
 |---|---|
-| **Open/Closed (O)** | Ví dụ kinh điển: mở rộng hành vi mà không sửa class gốc |
-| **Single Responsibility (S)** | Mỗi decorator một tính năng |
-| **Composition over inheritance** | Thay cây kế thừa 2ⁿ bằng các lớp vỏ ghép lại |
-| **Liskov Substitution (L)** | Decorator phải thay thế được component. Client không được phân biệt |
-| **Program to an interface** | Mọi thứ đều làm việc qua `IWeapon` |
+| **Open/Closed** | Ví dụ kinh điển: mở rộng mà không sửa class gốc |
+| **Single Responsibility** | Mỗi decorator một tính năng |
+| **Composition over inheritance** | Các lớp vỏ ghép lại thay cho cây 2ⁿ class |
+| **Liskov Substitution** | Decorator thay thế được component, client không phân biệt |
+| **Program to an interface** | Mọi thứ làm việc qua `IWeapon` |
 
 ---
 
@@ -470,9 +513,17 @@ public override void Fire(ShotData s) { s.Pierce += 2; }   // ❌ quên inner.Fi
 
 ### 11. Variations: các biến thể
 
-**a) Decorator dạng MonoBehaviour component.** Mỗi nâng cấp là một component gắn lên GameObject vũ khí. Một `WeaponPipeline` lấy `GetComponents<IShotModifier>()` theo thứ tự và áp dụng. Dễ thấy trong Inspector, dễ bật/tắt, nhưng thực chất đây là biến thể (b).
+<details>
+<summary>a) Decorator dạng MonoBehaviour component</summary>
 
-**b) Modifier list / Pipeline (biến thể phổ biến nhất trong game).** Thay vì bọc lồng nhau, giữ một **danh sách phẳng** các modifier và áp dụng lần lượt:
+Mỗi nâng cấp là một component gắn lên GameObject vũ khí. Một `WeaponPipeline` lấy `GetComponents<IShotModifier>()` theo thứ tự và áp dụng. Dễ thấy trong Inspector, dễ bật/tắt, nhưng thực chất đây là biến thể (b).
+
+</details>
+
+<details>
+<summary>b) Modifier list / Pipeline (biến thể phổ biến nhất trong game)</summary>
+
+Thay vì bọc lồng nhau, giữ một **danh sách phẳng** các modifier và áp dụng lần lượt:
 
 ```csharp
 public interface IShotModifier { int Order { get; } void Modify(List<ShotData> shots); }
@@ -494,53 +545,64 @@ public class WeaponPipeline
 
 Giữ được tinh thần của Decorator (mỗi tính năng một class, kết hợp tự do), đồng thời giải quyết hai điểm yếu: **gỡ lớp ở giữa** và **thứ tự** (sắp theo `Order`). Hệ thống stat kiểu `Stat` + `StatModifier` (Flat, PercentAdd, PercentMult) trong nhiều game RPG cũng thuộc dạng này.
 
-**c) Decorator có thể bị gỡ bằng cách dựng lại.** Lưu `List<Func<IWeapon,IWeapon>>` các nâng cấp. Khi danh sách đổi thì dựng lại chuỗi từ vũ khí gốc. Đơn giản và chính xác.
+</details>
 
-**d) Transparent vs semi-transparent.** Decorator **trong suốt** chỉ dùng interface chung. Decorator **bán trong suốt** thêm method mới (VD: `FireRoundsDecorator.BurnDuration`), nhưng client phải biết kiểu cụ thể mới gọi được, nên mất tính trong suốt.
+<details>
+<summary>c) Decorator có thể bị gỡ bằng cách dựng lại</summary>
 
-**e) Decorator dạng delegate / middleware.** `Func<ShotData, ShotData>` ghép lại bằng LINQ `Aggregate`. Đây là mô hình middleware của ASP.NET Core.
+Lưu `List<Func<IWeapon,IWeapon>>` các nâng cấp. Khi danh sách đổi thì dựng lại chuỗi từ vũ khí gốc. Đơn giản và chính xác.
+
+</details>
+
+<details>
+<summary>d) Transparent vs semi-transparent</summary>
+
+Decorator **trong suốt** chỉ dùng interface chung. Decorator **bán trong suốt** thêm method mới (VD: `FireRoundsDecorator.BurnDuration`), nhưng client phải biết kiểu cụ thể mới gọi được, nên mất tính trong suốt.
+
+</details>
+
+<details>
+<summary>e) Decorator dạng delegate / middleware</summary>
+
+`Func<ShotData, ShotData>` ghép lại bằng LINQ `Aggregate`. Đây là mô hình middleware của ASP.NET Core.
+
+</details>
 
 ### 12. Related Patterns: phân biệt theo Intent
 
 #### Decorator vs Proxy: cặp dễ nhầm nhất
 
-Cả hai **có cấu trúc gần như giống hệt nhau**: một object có cùng interface, bọc object khác và chuyển tiếp lời gọi.
+Cấu trúc gần như giống hệt, khác ở **Intent**:
 
-| Tiêu chí | Decorator | Proxy |
+| | Decorator | Proxy |
 |---|---|---|
-| **Intent** | **Bổ sung hành vi** cho object | **Kiểm soát truy cập** tới object |
-| **Ai tạo và gắn wrapper?** | **Client** tự bọc, thường theo cấu hình hoặc lúc runtime | Thường **được tạo sẵn** và trao cho client thay cho object thật. Client không biết đó là proxy |
-| **Số lớp** | Thường **chồng nhiều lớp** | Thường **một** proxy |
-| **Vòng đời object thật** | Client tạo object thật rồi mới bọc | Proxy có thể **tự tạo** object thật khi cần (lazy), hoặc object thật nằm ở xa (remote) |
-| **Câu hỏi** | "Tôi muốn object này **làm thêm** gì?" | "Tôi muốn **kiểm soát** ai, khi nào, có được dùng object này không?" |
-| **Ví dụ Unity** | Đạn lửa, bắn đôi, giáp, khiên | Lazy load asset Addressables, kiểm tra quyền admin, cache kết quả server |
+| **Intent** | **Bổ sung hành vi** | **Kiểm soát truy cập** |
+| **Ai gắn?** | **Client** tự bọc, thường lúc runtime | Được **trao sẵn** cho client, client không biết |
+| **Số lớp** | Thường **nhiều** | Thường **một** |
+| **Object thật** | Client tạo rồi mới bọc | Proxy có thể **tự tạo** khi cần, hoặc object ở xa |
+| **Ví dụ** | Đạn lửa, giáp, khiên | Lazy load asset, kiểm tra quyền, cache server |
 
 > [!TIP]
-> Mẹo phân biệt: **bỏ wrapper đi thì chương trình còn đúng không?** Bỏ decorator thì vẫn đúng, chỉ mất tính năng. Bỏ proxy thì có thể sai (asset chưa load, không check quyền, gọi server quá nhiều).
+> **Bỏ lớp vỏ đi thì chương trình còn đúng không?** Bỏ decorator vẫn đúng, chỉ mất tính năng. Bỏ proxy thì có thể sai: asset chưa load, không check quyền.
 
-#### Decorator vs Strategy
+#### Các pattern khác
 
-**Decorator** đổi **lớp vỏ** (thêm việc quanh hành vi gốc, hành vi gốc vẫn chạy). **Strategy** đổi **ruột** (thay hẳn thuật toán). *"Bắn như cũ nhưng thêm lửa"* là Decorator. *"Đổi từ bắn thẳng sang bắn vòng cung"* là Strategy.
-
-#### Decorator vs Composite
-
-Cả hai đều dùng composition đệ quy. **Decorator** có **một** con và thêm hành vi. **Composite** có **nhiều** con và gom kết quả của chúng ("cả nhóm"). Decorator có thể xem như một Composite suy biến chỉ có một con.
-
-#### Decorator vs Adapter
-
-**Adapter** **đổi interface** (bọc A để trông giống B). **Decorator** **giữ nguyên interface** và thêm hành vi.
-
-#### Decorator vs Chain of Responsibility
-
-Cấu trúc cũng là một chuỗi object chuyển tiếp lời gọi. **Chain of Responsibility**: mỗi handler quyết định **xử lý hay chuyển tiếp**, và thường **chỉ một** handler xử lý. **Decorator**: **mọi** lớp đều làm phần của mình và chuyển tiếp.
+| Pattern | Khác Decorator ở đâu |
+|---|---|
+| **Strategy** | Đổi **ruột** (bắn thẳng thành bắn vòng cung). Decorator đổi **vỏ** (bắn như cũ, thêm lửa) |
+| **Composite** | Có **nhiều** con và gom kết quả. Decorator có **một** con và thêm hành vi |
+| **Adapter** | **Đổi interface**. Decorator **giữ nguyên** |
+| **Chain of Responsibility** | Mỗi handler chọn **xử lý hay chuyển tiếp**, thường chỉ một cái xử lý. Decorator thì **mọi** lớp đều làm phần mình |
 
 ### 13. Pattern Combination: kết hợp với pattern khác
 
-- **Decorator + Factory / Builder:** dựng chuỗi decorator từ dữ liệu (danh sách nâng cấp đã chọn), gom logic bọc về một chỗ.
-- **Decorator + Strategy:** bọc một strategy (`new BurningAttack(new MeleeAttack())`, như bài 01).
-- **Decorator + Composite:** decorator bọc một composite (bọc cả nhóm vũ khí).
-- **Decorator + Proxy:** một proxy cache bọc ngoài một chuỗi decorator logging.
-- **Decorator + Observer:** decorator phát event khi hiệu ứng kích hoạt (khiên vỡ → UI, SFX).
+| Kết hợp | Để làm gì |
+|---|---|
+| **+ Factory / Builder** | Dựng chuỗi từ danh sách nâng cấp đã chọn |
+| **+ Strategy** | Bọc strategy: `new BurningAttack(new MeleeAttack())` ([bài 01](strategy.html)) |
+| **+ Composite** | Bọc cả một nhóm vũ khí |
+| **+ Proxy** | Proxy cache bọc ngoài chuỗi decorator logging |
+| **+ Observer** | Phát event khi khiên vỡ để UI, SFX phản ứng |
 
 ```mermaid
 flowchart LR
@@ -553,30 +615,30 @@ flowchart LR
 
 ## Bài tập thực hành
 
-**Bài 1: tự triển khai.** Viết hệ thống "câu thần chú" cho pháp sư: `ISpell.Cast(target)`, spell gốc `Fireball`. Decorator: `Empowered` (damage ×1.5), `Chain` (nảy sang 2 mục tiêu gần nhất), `Lingering` (để lại vùng cháy), `Echo` (cast lại sau 1 giây). Không nhìn code mẫu.
+**Bài 1: tự triển khai.** Thần chú cho pháp sư: `ISpell.Cast(target)`, gốc là `Fireball`. Decorator: `Empowered` (damage ×1.5), `Chain` (nảy sang 2 mục tiêu gần nhất), `Lingering` (để lại vùng cháy), `Echo` (cast lại sau 1 giây).
 
 <details>
 <summary>Xem gợi ý</summary>
 
-- `Chain` gọi `inner.Cast()` cho nhiều target. `Echo` cần coroutine, hoặc cách khác để trì hoãn. Ai chạy coroutine khi decorator không phải MonoBehaviour? (Truyền vào một `ICoroutineRunner`.)
-- Thử đổi thứ tự `Echo(Chain(...))` và `Chain(Echo(...))`. Kết quả khác nhau thế nào?
+- `Chain` gọi `inner.Cast()` cho nhiều target. `Echo` cần trì hoãn: ai chạy coroutine khi decorator không phải MonoBehaviour? (Truyền vào một `ICoroutineRunner`.)
+- So sánh `Echo(Chain(...))` và `Chain(Echo(...))`.
 
 </details>
 
-**Bài 2: refactor.** `Character.CalculateDamage()` có: `dmg = base; if (hasSword) dmg += 10; if (isEnraged) dmg *= 1.5f; if (hasRing) dmg += 5; if (isWeakened) dmg *= 0.7f;`. Refactor thành **modifier pipeline** (mục 11b) với `Order` sao cho các bonus cộng luôn được tính trước các hệ số nhân. Thêm buff "Enraged" có thời hạn 5 giây.
+**Bài 2: refactor.** `CalculateDamage()` có: `dmg = base; if (hasSword) dmg += 10; if (isEnraged) dmg *= 1.5f; if (hasRing) dmg += 5; if (isWeakened) dmg *= 0.7f;`. Đổi thành **modifier pipeline** (mục 11b), `Order` để cộng luôn tính trước nhân. Buff "Enraged" chỉ kéo dài 5 giây.
 
 <details>
 <summary>Xem gợi ý</summary>
 
-`StatModifier { float Value; ModType Type; int Order; object Source; }` với `ModType: Flat, PercentMult`. Gỡ buff: `RemoveAllFromSource(enrageBuff)`. Đây là mô hình rất phổ biến cho hệ thống stat RPG.
+`StatModifier { float Value; ModType Type; int Order; object Source; }` với `ModType: Flat, PercentMult`. Gỡ buff: `RemoveAllFromSource(enrageBuff)`. Mô hình rất phổ biến cho stat RPG.
 
 </details>
 
-**Bài 3: kiểm tra khả năng mở rộng.** Thêm vào ví dụ ở mục 5 nâng cấp **"Mỗi viên đạn thứ 5 là chí mạng"**. Decorator này cần **state** (đếm số viên). Nếu nằm ngoài `DoubleShot` thì đếm theo *lần bóp cò*, còn nằm trong thì đếm theo *viên đạn*. Bạn chọn vị trí nào? Làm sao đảm bảo đúng?
+**Bài 3: mở rộng.** Nâng cấp **"viên đạn thứ 5 là chí mạng"** cần **đếm**. Nằm ngoài `DoubleShot` thì đếm theo *lần bóp cò*, nằm trong thì đếm theo *viên đạn*. Chọn vị trí nào, và đảm bảo thế nào?
 
-**Bài 4: giải bằng pattern khác.** Làm bài 1 bằng **kế thừa** cho 3 decorator (đếm số class cần), rồi bằng **cờ bool**. So sánh khi thêm decorator thứ 5.
+**Bài 4: giải cách khác.** Làm bài 1 bằng **kế thừa** cho 3 decorator, rồi bằng **cờ bool**. Thêm decorator thứ 5 thì sao?
 
-**Bài 5: tìm trong dự án của bạn.** Tìm các chỗ có chuỗi `if (hasX) ...; if (hasY) ...;` quanh một hành vi lõi. Có tính năng nào cần bật/tắt lúc runtime không? Có service nào bạn muốn thêm log hoặc cache mà không muốn sửa code gốc không?
+**Bài 5: dự án của bạn.** Tìm chuỗi `if (hasX) ...; if (hasY) ...;` quanh một hành vi lõi. Có service nào muốn thêm log hay cache mà không sửa code gốc không?
 
 ---
 
@@ -584,8 +646,8 @@ flowchart LR
 
 | Câu hỏi | Trả lời |
 |---|---|
-| **Why** | Vì các tính năng kết hợp tự do làm kế thừa bùng nổ 2ⁿ class, hoặc làm class lõi đầy cờ `if` |
-| **What** | Bọc object trong các lớp vỏ có cùng interface. Mỗi lớp thêm hành vi rồi chuyển tiếp vào trong |
-| **How** | Decorator implement `IComponent` **và** giữ một `IComponent`. Có thể bọc đệ quy |
-| **When** | Thêm/bớt hành vi lúc runtime, kết hợp tự do nhiều tính năng, bọc thứ không sửa được. **Không** dùng cho 1–2 tính năng cố định hoặc khi cần thay ruột (Strategy) |
-| **Trade-off** | Được: linh hoạt, Open/Closed, SRP. Mất: khó gỡ lớp giữa, thứ tự ảnh hưởng, nhiều object nhỏ, mất danh tính kiểu |
+| **Why** | Tính năng kết hợp tự do làm kế thừa bùng nổ 2ⁿ class, hoặc làm class lõi đầy cờ `if` |
+| **What** | Bọc object trong các lớp vỏ cùng interface, mỗi lớp thêm hành vi rồi chuyển tiếp |
+| **How** | Decorator vừa implement `IComponent`, vừa giữ một `IComponent` bên trong |
+| **When** | Thêm bớt hành vi lúc runtime, kết hợp nhiều tính năng, bọc thứ không sửa được. Không dùng khi cần thay ruột (Strategy) |
+| **Trade-off** | Được: linh hoạt, không sửa code cũ. Mất: khó gỡ lớp giữa, thứ tự ảnh hưởng, nhiều object nhỏ |

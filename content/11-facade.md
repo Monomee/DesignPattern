@@ -7,19 +7,18 @@ stage: Chặng 3 — Tạo và bọc object
 category: Structural
 difficulty: 1
 frequency: Cao
+hook: Một cửa vào cho hệ thống phức tạp
 tagline: Cung cấp một interface đơn giản cho một hệ thống con phức tạp gồm nhiều class.
 unity: AudioManager che AudioSource pool + Mixer + Snapshot; SaveSystem che serialize + mã hóa + file + cloud
 ---
 
 # Facade Pattern
 
-> **Intent:** Cung cấp **một interface thống nhất, đơn giản** cho **một tập các interface** trong một hệ thống con. Facade định nghĩa một interface **cấp cao hơn** giúp hệ thống con **dễ sử dụng** hơn.
-
 <div class="key-box">
 
-**Một câu để nhớ:** *"Một nút bấm thay cho mười bước." Client nói "lưu game", facade lo chuyện serialize, nén, mã hóa, ghi file tạm, đổi tên, đồng bộ cloud.*
+**Một nút bấm thay cho mười bước.** Client nói "lưu game", facade lo serialize, nén, mã hóa, ghi file tạm, đổi tên, đồng bộ cloud.
 
-**Ẩn dụ đời thường:** Gọi lễ tân khách sạn: "Tôi muốn đặt bàn ăn tối, gọi taxi lúc 7 giờ, và giặt áo." Bạn không cần tự gọi nhà hàng, hãng taxi, phòng giặt. Lễ tân là facade, còn các bộ phận phía sau vẫn tồn tại và vẫn làm việc của họ.
+**Ví dụ đời thường:** gọi lễ tân khách sạn để đặt bàn, gọi taxi, giặt áo. Bạn không phải tự gọi từng nơi, còn các bộ phận phía sau vẫn làm việc của họ.
 
 </div>
 
@@ -29,7 +28,7 @@ unity: AudioManager che AudioSource pool + Mixer + Snapshot; SaveSystem che seri
 
 ### 1. Problem: vấn đề đặt ra
 
-Muốn phát một âm thanh "đúng chuẩn" trong game, một lập trình viên gameplay phải:
+Muốn phát một âm thanh "đúng chuẩn", script gameplay phải làm 7 bước:
 
 ```csharp
 public class Explosion : MonoBehaviour
@@ -61,21 +60,21 @@ public class Explosion : MonoBehaviour
 }
 ```
 
-**Code thông thường gãy ở đâu?**
+**Gãy ở đâu?**
 
-| Vấn đề | Hậu quả thực tế |
+| Vấn đề | Hậu quả |
 |---|---|
-| **Client phải biết 5–6 class của hệ thống audio** | Mọi script gameplay đều phụ thuộc pool, limiter, ducker, mixer… |
-| **Quy trình 7 bước bị copy ở hàng trăm chỗ** | Mỗi chỗ copy thiếu một bước: chỗ quên mixer group (thanh âm lượng không có tác dụng), chỗ quên trả về pool (rò AudioSource) |
-| **Đổi cách làm audio là sửa hàng trăm file** | Chuyển sang FMOD hoặc Wwise thì sao? |
+| **Client phải biết 5–6 class audio** | Script gameplay nào cũng phụ thuộc pool, limiter, ducker, mixer |
+| **7 bước bị copy hàng trăm chỗ** | Chỗ quên mixer group (thanh âm lượng vô tác dụng), chỗ quên trả pool (rò AudioSource) |
+| **Đổi cách làm audio** | Sửa hàng trăm file. Chuyển sang FMOD, Wwise thì sao? |
 | **Junior khó dùng đúng** | "Phát một âm thanh" mà phải đọc tài liệu 3 trang |
 
 > [!NOTE]
-> Mùi code cần nhận ra: **nhiều nơi lặp lại cùng một chuỗi lời gọi tới nhiều class của một hệ thống con**, và người viết gameplay phải hiểu chi tiết nội bộ của hệ thống đó chỉ để làm một việc đơn giản.
+> Mùi code: **nhiều nơi lặp cùng một chuỗi lời gọi** tới nhiều class của một hệ thống con, chỉ để làm một việc đơn giản.
 
 ### 2. Solution & Intent: ý tưởng giải quyết
 
-Tạo **một class đứng trước** hệ thống con, có các method **theo ngôn ngữ của người dùng**: `PlaySfx(id, position)`, `PlayMusic(id)`, `SetVolume(channel, value)`. Facade **biết** cách phối hợp pool, limiter, ducker, mixer. Client **chỉ biết** facade.
+Đặt **một class đứng trước** hệ thống con, có method **theo ngôn ngữ người dùng**: `PlaySfx`, `PlayMusic`, `SetVolume`. Facade **biết** cách phối hợp, client **chỉ biết** facade.
 
 ```mermaid
 flowchart LR
@@ -93,25 +92,34 @@ flowchart LR
     F --> P & L & D & M & DB
 ```
 
-**Bản chất:** Facade **không thêm tính năng mới** và **không giấu hẳn** hệ thống con. Nó tạo một **lối đi tắt** cho 90% trường hợp sử dụng phổ biến. 10% trường hợp đặc biệt vẫn có thể dùng trực tiếp hệ thống con.
+**Bản chất:** **không thêm tính năng**, **không giấu hẳn** hệ thống con. Đó là **lối đi tắt** cho 90% trường hợp, 10% đặc biệt vẫn dùng trực tiếp được.
 
 ### 3. Applicability: khi nào nên và không nên dùng
 
-**✅ Nên dùng khi:**
+<div class="cols">
+<div>
 
-- Một hệ thống con **phức tạp** (nhiều class, nhiều bước, nhiều quy tắc) nhưng phần lớn người dùng chỉ cần **vài thao tác phổ biến**.
-- Muốn **giảm coupling** giữa code gameplay và chi tiết nội bộ của một hệ thống (audio, save, network, ads, scene loading).
-- Muốn **phân tầng** kiến trúc: mỗi tầng chỉ nói chuyện với tầng dưới qua một "cửa" rõ ràng.
-- Bọc **API bên thứ ba phức tạp** (FMOD, Photon, Firebase) để team chỉ dùng vài method đã được thống nhất.
+**✅ Nên dùng**
 
-**❌ Không nên dùng khi:**
+- Hệ thống con **phức tạp**, nhưng đa số chỉ cần **vài thao tác**
+- **Giảm coupling** với chi tiết nội bộ: audio, save, network, scene
+- **Phân tầng** kiến trúc qua một "cửa" rõ ràng
+- Bọc **SDK phức tạp**: FMOD, Photon, Firebase
 
-- Hệ thống con **đã đơn giản**. Facade chỉ là một lớp chuyển tiếp vô nghĩa.
-- Facade bắt đầu **nhận thêm logic nghiệp vụ** không thuộc về hệ thống con (AudioManager tự quyết định "khi player chết thì phát nhạc buồn"). Lúc đó nó đang thành **God Object**.
-- Client thực sự cần **toàn quyền kiểm soát** chi tiết. Facade không thể (và không nên) bọc mọi tùy chọn.
+</div>
+<div>
+
+**❌ Không nên**
+
+- Hệ thống con **đã đơn giản**
+- Facade bắt đầu **ôm nghiệp vụ** ("player chết thì phát nhạc buồn"): đang thành **God Object**
+- Client cần **toàn quyền** chỉnh chi tiết
+
+</div>
+</div>
 
 > [!TIP]
-> **"Hệ thống chỉ có 2 class thì có cần Facade không?"** Thường là không. Facade có giá trị khi **số bước và số class client phải biết** lớn hơn khoảng 3, và **quy trình bị lặp lại** ở nhiều nơi. Dấu hiệu rõ nhất là khi bạn thấy mình phải viết tài liệu "cách phát âm thanh đúng" cho team.
+> Chỉ có 2 class thì thường không cần. Đáng làm khi client phải biết hơn khoảng 3 bước hoặc class, và **quy trình bị lặp**. Dấu hiệu rõ nhất: bạn phải viết tài liệu "cách phát âm thanh đúng".
 
 ---
 
@@ -142,13 +150,13 @@ classDiagram
 
 | Vai trò | Trách nhiệm | Trong ví dụ |
 |---|---|---|
-| **Facade** | Biết class nào của hệ thống con chịu trách nhiệm cho việc gì, và phối hợp chúng | `AudioService` |
-| **Subsystem classes** | Làm việc thật. **Không biết facade tồn tại** | `AudioSourcePool`, `VoiceLimiter`, `MusicDucker`, `AudioMixer` |
-| **Additional Facade** | Tách facade khi nó quá to (VD: `MusicFacade` riêng) | |
-| **Client** | Dùng facade cho việc phổ biến, vẫn có thể dùng hệ thống con trực tiếp cho việc đặc biệt | Gameplay scripts |
+| **Facade** | Biết class nào lo việc gì và phối hợp chúng | `AudioService` |
+| **Subsystem** | Làm việc thật, **không biết facade tồn tại** | Pool, `MusicDucker`, `AudioMixer` |
+| **Additional Facade** | Tách ra khi facade quá to | `MusicFacade` |
+| **Client** | Việc phổ biến qua facade, việc đặc biệt dùng trực tiếp | Script gameplay |
 
 > [!IMPORTANT]
-> **Hệ thống con không biết facade.** Mũi tên chỉ đi từ facade vào trong. Nếu `AudioSourcePool` gọi ngược `AudioService.Instance`, bạn đã tạo phụ thuộc vòng.
+> Mũi tên chỉ đi từ facade vào trong. `AudioSourcePool` gọi ngược `AudioService.Instance` là tạo phụ thuộc vòng.
 
 ### 5. Implementation: triển khai trong Unity
 
@@ -254,17 +262,15 @@ public class Explosion : MonoBehaviour
 ```
 
 > [!NOTE]
-> **Chuyển âm lượng tuyến tính sang decibel:** AudioMixer dùng dB (−80 tới 0 dB). Thanh trượt 0–1 cần chuyển bằng `20 * log10(x)`. Đây là loại kiến thức "nội bộ" mà facade giấu giúp người dùng: không ai trong team gameplay phải nhớ công thức này.
+> AudioMixer dùng dB (−80 tới 0), nên thanh trượt 0–1 phải đổi bằng `20 * log10(x)`. Facade giấu kiến thức "nội bộ" này: không ai trong team gameplay phải nhớ.
 
 ### 6. Refactoring: từ chuỗi lời gọi lặp lại sang Facade
 
-**Bước 0: tìm các chuỗi lặp lại.** Tìm `AudioSourcePool.Instance.Get()`. Có 120 chỗ, phần lớn đều theo cùng 6–7 bước, một số chỗ thiếu bước (bug).
+**Bước 0: tìm chuỗi lặp lại.** `AudioSourcePool.Instance.Get()` có ở 120 chỗ, cùng 6–7 bước, một số chỗ thiếu bước.
 
-**Bước 1: xác định các "use case" phổ biến.** Đọc lướt 120 chỗ: 90% là "phát SFX tại vị trí", 8% là "đổi nhạc nền", 2% là trường hợp đặc biệt (âm thanh loop theo xe, giọng nói có subtitle). Facade sẽ phục vụ 98% đầu.
+**Bước 1: xác định việc phổ biến.** 90% là "phát SFX tại vị trí", 8% là "đổi nhạc nền", 2% đặc biệt. Facade phục vụ 98% đầu.
 
-**Bước 2: tạo facade với đúng các method đó**, bên trong là chuỗi lời gọi chuẩn (đã sửa đủ các bước).
-
-> **Facade có cần interface không?** Không bắt buộc. Intent của Facade là **đơn giản hóa**, không phải đa hình. Nhưng nếu bạn muốn **thay được** (test, hoặc chuyển từ Unity Audio sang FMOD), hãy thêm `IAudioService`. Lúc đó facade còn làm thêm vai trò ranh giới thay thế được.
+**Bước 2: tạo facade với đúng các method đó**, bên trong là chuỗi chuẩn đủ bước.
 
 **Bước 3: thay từng chỗ gọi.**
 
@@ -298,15 +304,21 @@ audio.PlaySfx(explosionSound, transform.position);
 </div>
 </div>
 
-> **Vì sao tách quy trình vào facade?** Vì "cách phát một âm thanh đúng chuẩn" là **một tri thức**, và tri thức đó nên nằm **ở một chỗ**. Khi audio lead muốn thêm bước "tắt tiếng khi game bị pause", họ chỉ sửa facade, không phải 120 file.
+<details>
+<summary>Có cần interface không? Vì sao tách vào facade?</summary>
 
-**Bước 4: giữ lối đi cho trường hợp đặc biệt.** Âm thanh động cơ xe (loop, đổi pitch theo tốc độ) vẫn dùng `AudioSource` trực tiếp, hoặc facade có thêm method `AcquireLoop(def)` trả về một handle. **Đừng cố bọc mọi thứ.**
+- **Interface không bắt buộc.** Intent là **đơn giản hóa**, không phải đa hình. Muốn **thay được** (test, hoặc sang FMOD) thì thêm `IAudioService`.
+- **Vì sao tách:** "cách phát âm thanh đúng chuẩn" là **một tri thức**, nên nằm **ở một chỗ**. Thêm bước "tắt tiếng khi pause" thì sửa một file, không phải 120.
 
-**Bước 5: kiểm tra.** Chuyển hệ thống audio sang FMOD: viết lại phần trong `AudioService` (hoặc tạo `FmodAudioService : IAudioService`). 120 file gameplay không đổi.
+</details>
+
+**Bước 4: giữ lối đi cho trường hợp đặc biệt.** Tiếng động cơ xe (loop, đổi pitch) vẫn dùng `AudioSource` trực tiếp, hoặc thêm `AcquireLoop(def)` trả về handle. **Đừng cố bọc mọi thứ.**
+
+**Bước 5: chuyển sang FMOD.** Viết lại bên trong `AudioService` (hoặc `FmodAudioService : IAudioService`). 120 file gameplay không đổi.
 
 ### 7. Examples: ví dụ minh họa
 
-#### Ví dụ cơ bản: Save System facade
+#### Ví dụ cơ bản: Save System
 
 ```csharp
 public class SaveService
@@ -338,7 +350,7 @@ public class SaveService
 // Client: saveService.Save("slot1", data);   Không ai cần biết có mã hóa, nén hay migration.
 ```
 
-#### Ví dụ thực tế 1: Scene loading facade
+#### Ví dụ thực tế 1: chuyển scene
 
 ```csharp
 public class SceneFlow : MonoBehaviour
@@ -362,15 +374,15 @@ public class SceneFlow : MonoBehaviour
 // Client: StartCoroutine(sceneFlow.GoTo("Level02"));
 ```
 
-#### Ví dụ thực tế 2: Facade che network SDK
+#### Ví dụ thực tế 2: che network SDK
 
-Một game multiplayer có thể dùng Netcode for GameObjects, Photon hay Mirror. Một `MatchService` với `CreateRoom()`, `JoinRandom()`, `Leave()`, `OnPlayerJoined` sẽ che hàng chục class của SDK. Team gameplay chỉ học `MatchService`.
+`MatchService` có `CreateRoom()`, `JoinRandom()`, `Leave()`, `OnPlayerJoined`, che hàng chục class của Netcode for GameObjects, Photon hay Mirror. Team gameplay chỉ học `MatchService`.
 
-#### Facade có sẵn trong Unity
+#### Có sẵn trong Unity
 
-- `SceneManager.LoadScene` che cả quá trình load, unload và kích hoạt scene.
-- `Physics.Raycast` là một API gọn gàng phía trên cả engine vật lý PhysX.
-- `JsonUtility.ToJson` che bộ serializer của Unity.
+- `SceneManager.LoadScene`: che việc load, unload, kích hoạt scene
+- `Physics.Raycast`: API gọn phía trên engine PhysX
+- `JsonUtility.ToJson`: che bộ serializer của Unity
 
 ---
 
@@ -380,33 +392,58 @@ Một game multiplayer có thể dùng Netcode for GameObjects, Photon hay Mirro
 
 | ✅ Ưu điểm | ❌ Nhược điểm |
 |---|---|
-| **Dễ dùng**: một method thay cho một chuỗi bước | Có nguy cơ thành **God Object** nếu nhồi mọi thứ vào |
-| **Giảm coupling**: client không phụ thuộc chi tiết nội bộ | **Ẩn bớt khả năng**: trường hợp đặc biệt phải "đi cửa sau" |
-| **Một nơi duy nhất** chứa "cách làm đúng" → ít bug do copy thiếu bước | Thêm một tầng: debug phải đi qua facade |
-| **Dễ thay hệ thống con** (Unity Audio → FMOD) | Nếu bị dùng như Singleton toàn cục → mang theo mọi nhược điểm của Singleton |
-| Phân tầng kiến trúc rõ ràng | |
+| **Dễ dùng**: một method thay một chuỗi bước | Dễ thành **God Object** nếu nhồi mọi thứ |
+| Client không phụ thuộc chi tiết nội bộ | **Ẩn bớt khả năng**, việc đặc biệt phải "đi cửa sau" |
+| **Một nơi** chứa "cách làm đúng" | Thêm một tầng khi debug |
+| Dễ thay hệ thống con (Unity Audio sang FMOD) | Dùng như Singleton thì mang theo mọi nhược điểm của nó |
+| Phân tầng rõ ràng | |
 
 ### 9. Common Mistakes: lỗi thường gặp
 
-**❌ 1. Facade thành God Object.** `AudioManager` dần có `OnPlayerDied()`, `OnLevelComplete()`, `UpdateUI()`, `SaveSettings()`… ✅ Facade chỉ lo **hệ thống con của nó**. Logic "khi nào phát gì" thuộc về gameplay (hoặc observer).
+<details>
+<summary>1. Facade thành God Object</summary>
 
-**❌ 2. Facade chuyển tiếp 1:1 mọi method của hệ thống con.** `AudioFacade.SetPitch()`, `SetSpatialBlend()`, `SetRolloff()`… chỉ là lớp vỏ mỏng, không đơn giản hóa gì. ✅ Facade gom **nhiều bước** thành **một thao tác có ý nghĩa**.
+`AudioManager` dần có `OnPlayerDied()`, `OnLevelComplete()`, `UpdateUI()`, `SaveSettings()`… ✅ Facade chỉ lo **hệ thống con của nó**. Logic "khi nào phát gì" thuộc về gameplay (hoặc observer).
 
-**❌ 3. Cấm tuyệt đối việc dùng hệ thống con trực tiếp.** Lúc đó facade phải bọc mọi tùy chọn, ngày càng phình to. ✅ Facade là **lối tắt**, không phải **tường rào**. Trường hợp đặc biệt được phép đi thẳng.
+</details>
 
-**❌ 4. Hệ thống con gọi ngược lên facade.** `AudioSourcePool` gọi `AudioService.Instance.OnSourceReleased()` gây phụ thuộc vòng. ✅ Dùng callback hoặc event từ hệ thống con lên.
+<details>
+<summary>2. Facade chuyển tiếp 1:1 mọi method của hệ thống con</summary>
 
-**❌ 5. Một facade cho cả game.** `GameFacade` bọc audio, save, network, UI… ✅ Mỗi hệ thống con một facade. Nhiều facade có thể dùng lẫn nhau.
+`AudioFacade.SetPitch()`, `SetSpatialBlend()`, `SetRolloff()`… chỉ là lớp vỏ mỏng, không đơn giản hóa gì. ✅ Facade gom **nhiều bước** thành **một thao tác có ý nghĩa**.
+
+</details>
+
+<details>
+<summary>3. Cấm tuyệt đối việc dùng hệ thống con trực tiếp</summary>
+
+Lúc đó facade phải bọc mọi tùy chọn, ngày càng phình to. ✅ Facade là **lối tắt**, không phải **tường rào**. Trường hợp đặc biệt được phép đi thẳng.
+
+</details>
+
+<details>
+<summary>4. Hệ thống con gọi ngược lên facade</summary>
+
+`AudioSourcePool` gọi `AudioService.Instance.OnSourceReleased()` gây phụ thuộc vòng. ✅ Dùng callback hoặc event từ hệ thống con lên.
+
+</details>
+
+<details>
+<summary>5. Một facade cho cả game</summary>
+
+`GameFacade` bọc audio, save, network, UI… ✅ Mỗi hệ thống con một facade. Nhiều facade có thể dùng lẫn nhau.
+
+</details>
 
 ### 10. Design Principles: nguyên lý thiết kế liên quan
 
-| Nguyên lý | Facade thể hiện nó thế nào |
+| Nguyên lý | Thể hiện ở Facade |
 |---|---|
-| **Principle of Least Knowledge / Law of Demeter** | Client chỉ nói chuyện với "bạn thân" (facade), không đi sâu vào `pool.Get().transform.position…` |
-| **Loose coupling** | Client không phụ thuộc vào các class nội bộ |
-| **Single Responsibility (S)** | Facade chịu trách nhiệm phối hợp. Mỗi class con làm một việc |
-| **Layering** | Facade là "cửa ngõ" giữa các tầng kiến trúc |
-| **Encapsulation** | Giấu quy trình phức tạp sau một thao tác đơn giản |
+| **Law of Demeter** | Client chỉ nói chuyện với facade, không đi sâu `pool.Get().transform.position…` |
+| **Loose coupling** | Client không phụ thuộc class nội bộ |
+| **Single Responsibility** | Facade lo phối hợp, mỗi class con một việc |
+| **Layering** | Cửa ngõ giữa các tầng |
+| **Encapsulation** | Giấu quy trình phức tạp sau một thao tác |
 
 ---
 
@@ -414,47 +451,70 @@ Một game multiplayer có thể dùng Netcode for GameObjects, Photon hay Mirro
 
 ### 11. Variations: các biến thể
 
-**a) Facade có interface** (`IAudioService`). Thay được để test và đổi backend (Unity Audio / FMOD / Wwise).
+<details>
+<summary>a) Facade có interface</summary>
 
-**b) Nhiều facade cho các nhóm người dùng.** `AudioService` (cho gameplay), `AudioDebugFacade` (cho tool QA: liệt kê voice đang phát, mute theo group).
+(`IAudioService`). Thay được để test và đổi backend (Unity Audio / FMOD / Wwise).
 
-**c) Facade phân tầng.** `GameServices` (facade cấp cao) → `AudioService`, `SaveService`, `NetworkService` (facade cấp thấp hơn) → các class chi tiết.
+</details>
 
-**d) Static facade.** `Audio.Play(sound)`: method static chuyển tiếp tới một instance được đăng ký lúc khởi động. Tiện như Singleton nhưng tách được implementation.
+<details>
+<summary>b) Nhiều facade cho các nhóm người dùng</summary>
 
-**e) Facade + ScriptableObject API.** `SoundDef.Play(position)` là một method trên chính asset, gọi vào service. Designer gắn vào `UnityEvent` được luôn.
+`AudioService` (cho gameplay), `AudioDebugFacade` (cho tool QA: liệt kê voice đang phát, mute theo group).
+
+</details>
+
+<details>
+<summary>c) Facade phân tầng</summary>
+
+`GameServices` (facade cấp cao) → `AudioService`, `SaveService`, `NetworkService` (facade cấp thấp hơn) → các class chi tiết.
+
+</details>
+
+<details>
+<summary>d) Static facade</summary>
+
+`Audio.Play(sound)`: method static chuyển tiếp tới một instance được đăng ký lúc khởi động. Tiện như Singleton nhưng tách được implementation.
+
+</details>
+
+<details>
+<summary>e) Facade + ScriptableObject API</summary>
+
+`SoundDef.Play(position)` là một method trên chính asset, gọi vào service. Designer gắn vào `UnityEvent` được luôn.
+
+</details>
 
 ### 12. Related Patterns: phân biệt theo Intent
 
-#### Facade vs Adapter
-
-(Xem chi tiết ở bài 10.) **Facade tạo interface mới, đơn giản hơn, cho cả một hệ thống con.** **Adapter làm cho một object khớp với interface đã có sẵn.** Facade trả lời câu "**quá phức tạp**", Adapter trả lời câu "**không khớp**".
-
 #### Facade vs Mediator: cặp hay bị nhầm
 
-| Tiêu chí | Facade | Mediator |
+| | Facade | Mediator |
 |---|---|---|
-| **Intent** | **Đơn giản hóa** việc **dùng** một hệ thống con từ bên ngoài | **Điều phối** việc các component **nói chuyện với nhau** |
-| **Hướng giao tiếp** | **Một chiều**: client → facade → hệ thống con. Hệ thống con không biết facade | **Hai chiều**: component ↔ mediator. Component **biết** mediator và báo cho nó |
-| **Các thành phần có biết nhau không?** | Có thể biết nhau, facade không thay đổi điều đó | **Không**: mediator thay thế mọi liên kết trực tiếp giữa chúng |
-| **Ví dụ** | `AudioService.PlaySfx()` | `CharacterCreationScreen` điều phối dropdown class, preview, nút Confirm |
+| **Intent** | **Đơn giản hóa** việc **dùng** hệ thống con từ ngoài | **Điều phối** các component **nói chuyện với nhau** |
+| **Hướng** | **Một chiều**, hệ thống con không biết facade | **Hai chiều**, component biết và báo cho mediator |
+| **Thành phần biết nhau?** | Có thể, facade không đổi điều đó | **Không**, mediator thay mọi liên kết trực tiếp |
+| **Ví dụ** | `AudioService.PlaySfx()` | `CharacterCreationScreen` điều phối dropdown, preview, nút Confirm |
 
-#### Facade vs Singleton
+#### Các pattern khác
 
-Facade thường được truy cập qua Singleton (`AudioManager.Instance`), nhưng đó là **hai quyết định độc lập**. Bạn hoàn toàn có thể có facade **không** phải singleton (truyền qua DI hoặc Inspector), và nên làm vậy nếu có thể.
-
-#### Facade vs Abstract Factory
-
-Abstract Factory có thể được dùng **bên trong** facade để tạo các thành phần hệ thống con theo nền tảng, trong khi facade che giấu việc đó khỏi client.
+| Pattern | Khác Facade ở đâu |
+|---|---|
+| **Adapter** | Làm một object **khớp** với interface đã có. Facade tạo interface mới cho thứ **quá phức tạp** ([bài 10](adapter.html)) |
+| **Singleton** | Là cách *truy cập*, **quyết định độc lập**. Facade truyền qua DI hoặc Inspector thì tốt hơn |
+| **Abstract Factory** | Có thể nằm **bên trong** facade để tạo thành phần theo nền tảng |
 
 ### 13. Pattern Combination: kết hợp với pattern khác
 
-- **Facade + Singleton / Service Locator:** cách truy cập facade phổ biến nhất trong Unity.
-- **Facade + Adapter:** facade gọi các adapter bọc SDK bên thứ ba (`SaveService` → `ISaveStorage` adapter).
-- **Facade + Object Pool:** `AudioService` dùng pool AudioSource bên trong.
-- **Facade + Abstract Factory:** facade dùng factory để tạo bộ thành phần theo nền tảng.
-- **Facade + Observer:** facade phát event cấp cao (`MatchService.PlayerJoined`) thay vì để client nghe hàng chục callback của SDK.
-- **Facade + Strategy:** facade chọn strategy nén/mã hóa theo cấu hình.
+| Kết hợp | Để làm gì |
+|---|---|
+| **+ Singleton / Service Locator** | Cách truy cập facade phổ biến nhất trong Unity |
+| **+ Adapter** | Gọi các adapter bọc SDK (`ISaveStorage`) |
+| **+ Object Pool** | `AudioService` dùng pool AudioSource |
+| **+ Abstract Factory** | Tạo bộ thành phần theo nền tảng |
+| **+ Observer** | Phát event cấp cao (`PlayerJoined`) thay cho hàng chục callback SDK |
+| **+ Strategy** | Chọn cách nén, mã hóa theo cấu hình |
 
 ```mermaid
 flowchart TB
@@ -470,30 +530,30 @@ flowchart TB
 
 ## Bài tập thực hành
 
-**Bài 1: tự triển khai.** Viết `VfxService` (facade) với `Play(VfxDef def, Vector3 pos, Quaternion rot)` và `PlayAttached(VfxDef def, Transform parent)`. Bên trong: pool theo prefab, giới hạn số instance mỗi loại, tự trả về khi `ParticleSystem` dừng, và tự tắt bớt hiệu ứng khi FPS thấp. Không nhìn code mẫu.
+**Bài 1: tự triển khai.** `VfxService` có `Play(VfxDef def, Vector3 pos, Quaternion rot)` và `PlayAttached(VfxDef def, Transform parent)`. Bên trong: pool theo prefab, giới hạn số instance, tự trả về khi `ParticleSystem` dừng, tự bớt hiệu ứng khi FPS thấp.
 
 <details>
 <summary>Xem gợi ý</summary>
 
-- Dùng lại kiến thức bài 05 (pool, `ParticleSystemStopAction.Callback`).
-- "Tự tắt bớt khi FPS thấp" là một quy tắc nội bộ mà client không cần biết. Đó chính là giá trị của facade.
+- Dùng lại bài 05 (pool, `ParticleSystemStopAction.Callback`).
+- "Bớt hiệu ứng khi FPS thấp" là quy tắc nội bộ client không cần biết. Đó chính là giá trị của facade.
 
 </details>
 
-**Bài 2: refactor.** Dự án có 40 chỗ gọi `PlayerPrefs.SetInt(...)`, `PlayerPrefs.SetString(...)`, `PlayerPrefs.Save()` với key là string viết tay (đã có 3 chỗ gõ sai key). Thiết kế một `SettingsService` facade. Thêm hỗ trợ "khôi phục mặc định" và event `Changed`.
+**Bài 2: refactor.** 40 chỗ gọi `PlayerPrefs.SetInt(...)`, `SetString(...)`, `Save()` với key viết tay (3 chỗ gõ sai). Thiết kế `SettingsService`, thêm "khôi phục mặc định" và event `Changed`.
 
 <details>
 <summary>Xem gợi ý</summary>
 
-Property có kiểu rõ ràng: `float MusicVolume { get; set; }`, setter ghi vào storage và phát event. Key là hằng số private bên trong facade nên không ai gõ sai được nữa. Storage nên là `ISaveStorage` (adapter) để test.
+Property có kiểu: `float MusicVolume { get; set; }`, setter ghi storage và phát event. Key là hằng số private nên không ai gõ sai nữa. Storage nên là `ISaveStorage` (adapter) để test.
 
 </details>
 
-**Bài 3: kiểm tra khả năng mở rộng.** Thêm vào `AudioService` khả năng "pause toàn bộ SFX khi mở menu Pause, nhưng nhạc nền và âm thanh UI vẫn chạy". Bạn sửa bao nhiêu file? Nếu không có facade thì sao?
+**Bài 3: mở rộng.** Mở menu Pause thì dừng SFX, nhưng nhạc nền và âm thanh UI vẫn chạy. Sửa bao nhiêu file? Nếu không có facade thì sao?
 
-**Bài 4: giải bằng cách khác.** Thay vì facade, viết một **static utility** `AudioUtil.Play(clip, pos, group, ...)` có 10 tham số. So sánh với facade dùng `SoundDef`: ai được quyền chỉnh âm thanh? Sound designer có tự làm được không?
+**Bài 4: giải cách khác.** Viết static `AudioUtil.Play(clip, pos, group, ...)` 10 tham số. So với facade dùng `SoundDef`: sound designer có tự chỉnh được không?
 
-**Bài 5: tìm trong dự án của bạn.** Tìm một hệ thống mà junior trong team hay dùng sai (quên bước, sai thứ tự). Đó là ứng viên tốt cho facade.
+**Bài 5: dự án của bạn.** Hệ thống nào junior hay dùng sai (quên bước, sai thứ tự)? Đó là ứng viên tốt cho facade.
 
 ---
 
@@ -501,8 +561,8 @@ Property có kiểu rõ ràng: `float MusicVolume { get; set; }`, setter ghi và
 
 | Câu hỏi | Trả lời |
 |---|---|
-| **Why** | Vì client phải biết nhiều class và lặp lại chuỗi bước phức tạp để dùng một hệ thống con, dễ sai và coupling cao |
-| **What** | Một interface đơn giản, cấp cao, đứng trước một hệ thống con phức tạp |
-| **How** | Facade giữ tham chiếu tới các class con và phối hợp chúng trong vài method có ý nghĩa. Hệ thống con không biết facade |
-| **When** | Hệ thống con phức tạp, dùng ở nhiều nơi, phần lớn chỉ cần vài thao tác phổ biến. **Không** dùng khi hệ thống đã đơn giản hoặc khi facade bắt đầu nhận logic nghiệp vụ |
-| **Trade-off** | Được: dễ dùng, ít coupling, một nơi chứa "cách làm đúng". Mất: nguy cơ God Object, ẩn bớt khả năng, thêm một tầng |
+| **Why** | Client phải biết nhiều class và lặp chuỗi bước phức tạp để dùng một hệ thống con |
+| **What** | Một interface đơn giản, cấp cao, đứng trước hệ thống con phức tạp |
+| **How** | Facade phối hợp các class con trong vài method có ý nghĩa. Hệ thống con không biết facade |
+| **When** | Hệ thống phức tạp, dùng nhiều nơi, đa số chỉ cần vài thao tác. Không dùng khi đã đơn giản |
+| **Trade-off** | Được: dễ dùng, ít coupling, một nơi chứa "cách làm đúng". Mất: dễ thành God Object, ẩn bớt khả năng |

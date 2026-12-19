@@ -7,19 +7,18 @@ stage: Chặng 5 — Bộ GoF còn lại
 category: Behavioral
 difficulty: 3
 frequency: Trung bình
+hook: Chuyển yêu cầu qua chuỗi xử lý
 tagline: Chuyển yêu cầu dọc theo một chuỗi handler; mỗi handler quyết định xử lý hay chuyển tiếp.
 unity: Pipeline tính sát thương, xử lý input theo lớp UI, kiểm tra điều kiện mua hàng, hệ thống buff/giáp chặn sát thương
 ---
 
 # Chain of Responsibility Pattern
 
-> **Intent:** Tránh gắn chặt người gửi yêu cầu với người nhận, bằng cách cho **nhiều object cơ hội xử lý**. Các object được **xâu thành chuỗi**, yêu cầu được **chuyển dọc chuỗi** cho đến khi có object xử lý nó (hoặc hết chuỗi).
-
 <div class="key-box">
 
-**Một câu để nhớ:** *"Gọi tổng đài: nhân viên cấp 1 giải quyết được thì xong, không được thì chuyển cấp 2, rồi chuyển chuyên gia. Bạn chỉ gọi **một** số điện thoại."*
+**Gọi tổng đài:** nhân viên cấp 1 giải quyết được thì xong, không thì chuyển cấp 2, rồi chuyên gia. Bạn chỉ gọi **một** số.
 
-**Ẩn dụ trong game:** Một viên đạn trúng nhân vật: **khiên năng lượng** hấp thụ trước, hết khiên thì **giáp** giảm phần còn lại, rồi **buff bất tử** có thể chặn hoàn toàn, cuối cùng mới tới **máu**. Mỗi lớp quyết định ăn bớt bao nhiêu và có chuyển tiếp không.
+**Trong game:** đạn trúng nhân vật thì **khiên** hấp thụ trước, **giáp** giảm phần còn lại, **bất tử** có thể chặn hẳn, cuối cùng mới tới **máu**. Mỗi lớp quyết định ăn bớt bao nhiêu và có chuyển tiếp không.
 
 </div>
 
@@ -29,7 +28,7 @@ unity: Pipeline tính sát thương, xử lý input theo lớp UI, kiểm tra đ
 
 ### 1. Problem: vấn đề đặt ra
 
-Hàm nhận sát thương của nhân vật sau vài tháng phát triển:
+Hàm nhận sát thương sau vài tháng phát triển:
 
 ```csharp
 public void TakeDamage(DamageInfo info)
@@ -55,25 +54,25 @@ public void TakeDamage(DamageInfo info)
 }
 ```
 
-**Code thông thường gãy ở đâu?**
+**Gãy ở đâu?**
 
-| Vấn đề | Hậu quả thực tế |
+| Vấn đề | Hậu quả |
 |---|---|
-| **Một hàm biết mọi quy tắc** | Mỗi cơ chế mới (item, skill, buff) đều phải sửa hàm này. Merge conflict liên tục |
-| **Thứ tự bị chôn trong code** | "Giáp tính trước hay khiên tính trước?" Designer phải hỏi lập trình viên và đọc code |
-| **Không bật/tắt theo runtime** | Buff thêm "phản sát thương" trong 5 giây phải thêm cờ `hasThorns` và `if` |
-| **Không dùng lại** | Quái và người chơi có pipeline khác nhau một chút, phải copy cả hàm |
-| **Khó test** | Muốn test riêng công thức giáp phải dựng cả nhân vật |
+| **Một hàm biết mọi quy tắc** | Item, skill, buff mới nào cũng sửa hàm này, merge conflict liên tục |
+| **Thứ tự chôn trong code** | "Giáp hay khiên tính trước?" Designer phải hỏi lập trình viên |
+| **Khó bật/tắt lúc chạy** | Buff "phản sát thương 5 giây" phải thêm cờ `hasThorns` |
+| **Không dùng lại** | Quái khác người chơi một chút là copy cả hàm |
+| **Khó test** | Test công thức giáp phải dựng cả nhân vật |
 
 > [!NOTE]
-> Mùi code cần nhận ra: một chuỗi `if` **tuần tự**, mỗi bước **có thể dừng sớm** (`return`) hoặc **sửa yêu cầu rồi để bước sau xử lý tiếp**, và danh sách các bước **thay đổi** theo item, buff, loại nhân vật.
+> Mùi code: chuỗi `if` **tuần tự**, mỗi bước **có thể `return` sớm** hoặc **sửa yêu cầu cho bước sau**, và danh sách bước **thay đổi** theo item, buff.
 
 ### 2. Solution & Intent: ý tưởng giải quyết
 
-1. Mỗi quy tắc thành **một handler** riêng, cùng một interface.
-2. Mỗi handler **giữ tham chiếu tới handler kế tiếp** (hoặc được pipeline gọi theo thứ tự).
-3. Handler nhận yêu cầu thì **xử lý và dừng**, **xử lý một phần rồi chuyển tiếp**, hoặc **chỉ chuyển tiếp**.
-4. Client chỉ gửi vào **đầu chuỗi**, không biết ai sẽ xử lý.
+1. Mỗi quy tắc thành **một handler**, cùng interface.
+2. Các handler **nối thành chuỗi**, hoặc được pipeline gọi theo thứ tự.
+3. Mỗi handler **dừng lại**, **xử lý một phần rồi chuyển tiếp**, hoặc **chỉ chuyển tiếp**.
+4. Client gửi vào **đầu chuỗi**, không biết ai sẽ xử lý.
 
 ```mermaid
 flowchart LR
@@ -84,32 +83,41 @@ flowchart LR
     D -- không --> S[Khiên<br/>hấp thụ 30] -->|70| A[Giáp<br/>giảm 40%] -->|42| T[Gai<br/>phản 20%] -->|42| H[(Máu -42)]
 ```
 
-Có hai "phong cách" chuỗi, cần phân biệt rõ:
+**Hai phong cách chuỗi:**
 
 | Kiểu | Ý nghĩa | Ví dụ |
 |---|---|---|
-| **Kinh điển (GoF): một handler xử lý** | Chuyển cho đến khi **một** handler nhận xử lý, rồi **dừng** | Input: popup trên cùng nhận click thì các lớp dưới không nhận nữa |
-| **Pipeline: mọi handler đều góp phần** | Mỗi handler **biến đổi** yêu cầu rồi chuyển tiếp; có thể dừng sớm | Pipeline sát thương, middleware ASP.NET Core |
+| **Kinh điển (GoF)** | Chuyển tới khi **một** handler nhận, rồi **dừng** | Popup trên cùng nhận click, lớp dưới không nhận nữa |
+| **Pipeline** | **Mọi** handler góp phần, có thể dừng sớm | Sát thương, middleware ASP.NET Core |
 
-Cả hai đều được gọi là Chain of Responsibility. Kiểu pipeline gặp nhiều hơn trong game.
+Trong game, kiểu pipeline gặp nhiều hơn.
 
 ### 3. Applicability: khi nào nên và không nên dùng
 
-**✅ Nên dùng khi:**
+<div class="cols">
+<div>
 
-- Có **nhiều object có thể xử lý** một yêu cầu, và **không biết trước** ai sẽ xử lý.
-- Cần xử lý theo **thứ tự xác định**, và thứ tự có thể **thay đổi lúc runtime** (thêm buff, item).
-- Tập handler **thay đổi động** (trang bị, tháo item; buff hết hạn).
-- Muốn **tách người gửi khỏi người nhận** (UI gửi "Back" mà không biết màn hình nào xử lý).
+**✅ Nên dùng**
 
-**❌ Không nên dùng khi:**
+- **Nhiều object có thể xử lý**, không biết trước là ai
+- **Thứ tự quan trọng**, có thể đổi lúc runtime
+- Handler **thêm bớt động**: trang bị item, buff hết hạn
+- **Tách người gửi khỏi người nhận** (phím "Back")
 
-- Chỉ có **2–3 bước cố định** không bao giờ đổi. Một hàm tuần tự rõ ràng hơn.
-- **Mọi yêu cầu phải được xử lý chắc chắn** mà chuỗi không đảm bảo được (cần handler mặc định cuối chuỗi).
-- Handler cần **trao đổi với nhau** phức tạp, không chỉ tuần tự (khi đó cân nhắc Mediator).
+</div>
+<div>
+
+**❌ Không nên**
+
+- Chỉ **2–3 bước cố định**: hàm tuần tự rõ hơn
+- Yêu cầu **bắt buộc phải có người xử lý** mà chuỗi không đảm bảo
+- Các handler phải **trao đổi với nhau**: cân nhắc Mediator
+
+</div>
+</div>
 
 > [!TIP]
-> **"Chỉ có 2 điều kiện (giáp và khiên) thì có cần Chain không?"** Không. Hai dòng `if` là đủ. Chain trả giá khi **danh sách bước biến động**: khi item, buff, skill có thể **gắn thêm** quy tắc vào pipeline lúc chạy. Dấu hiệu: bạn bắt đầu thêm cờ `hasX` vào nhân vật để bật/tắt một đoạn `if`.
+> Chỉ có giáp và khiên thì hai dòng `if` là đủ. Chain đáng giá khi item, buff **gắn thêm quy tắc lúc chạy**. Dấu hiệu: bạn bắt đầu thêm cờ `hasX` để bật/tắt một đoạn `if`.
 
 ---
 
@@ -147,19 +155,19 @@ classDiagram
 
 | Vai trò | Trách nhiệm | Trong ví dụ |
 |---|---|---|
-| **Handler** (interface) | Khai báo cách xử lý (và cách nối) | `IDamageModifier` |
-| **Base Handler** (tùy chọn) | Lưu `next`, cài sẵn hành vi "chuyển tiếp" | `DamageModifierBase` |
-| **Concrete Handler** | Một quy tắc: xử lý, sửa, hoặc chuyển tiếp | `ShieldModifier`, `ArmorModifier` |
-| **Client** | Lắp chuỗi và gửi yêu cầu vào đầu chuỗi | `Health.TakeDamage` |
+| **Handler** | Khai báo cách xử lý | `IDamageModifier` |
+| **Base Handler** (tùy chọn) | Giữ `next`, cài sẵn việc chuyển tiếp | `InputLayer` |
+| **Concrete Handler** | Một quy tắc | `ShieldModifier`, `ArmorModifier` |
+| **Client** | Lắp chuỗi, gửi yêu cầu vào đầu | `Health.TakeDamage` |
 
-Có hai cách cài đặt "chuỗi":
+**Hai cách cài đặt chuỗi:**
 
-- **Linked list** (GoF): mỗi handler giữ `next` và tự gọi `next.Handle()`. Handler tự quyết định có chuyển tiếp không.
-- **Danh sách do pipeline điều khiển**: pipeline duyệt `List<Handler>` theo thứ tự; handler trả về "dừng" hoặc "tiếp tục". Dễ sắp xếp, thêm, bớt lúc runtime, nên **thường được ưa chuộng trong game**.
+- **Linked list** (GoF): handler giữ `next` và tự quyết có gọi tiếp không.
+- **Danh sách do pipeline duyệt**: dễ sắp xếp, thêm bớt lúc runtime, **hay dùng trong game**.
 
 ### 5. Implementation: triển khai trong Unity
 
-#### Yêu cầu: gói thông tin chuyển dọc chuỗi
+#### Yêu cầu: gói thông tin đi dọc chuỗi
 
 ```csharp
 public enum DamageType { Physical, Magic, Fire, True }
@@ -176,7 +184,7 @@ public class DamageContext            // class (tham chiếu) để handler sử
 }
 ```
 
-#### Handler: interface + priority để sắp thứ tự
+#### Handler: interface + priority
 
 ```csharp
 public interface IDamageModifier
@@ -293,9 +301,9 @@ public class ShieldPotion : MonoBehaviour
 ```
 
 > [!WARNING]
-> **Sửa danh sách trong lúc đang duyệt** (VD: `ShieldModifier` tự `RemoveModifier(this)` khi hết khiên) sẽ làm vòng lặp bỏ qua phần tử hoặc lỗi chỉ số. Hãy đánh dấu để xóa sau khi duyệt xong, hoặc duyệt trên một bản sao. Đây là lỗi kinh điển của mọi hệ thống "danh sách listener/handler động".
+> **Đừng sửa danh sách khi đang duyệt.** `ShieldModifier` tự `RemoveModifier(this)` khi hết khiên sẽ làm vòng lặp bỏ qua phần tử. Hãy đánh dấu rồi xóa sau, hoặc duyệt trên bản sao.
 
-#### Biến thể GoF: linked list cho xử lý input UI
+#### Biến thể GoF: linked list cho input UI
 
 ```csharp
 public abstract class InputLayer
@@ -321,15 +329,15 @@ root.SetNext(new PauseMenuLayer()).SetNext(new GameplayLayer());
 
 ### 6. Refactoring: từ hàm `if` khổng lồ sang Chain
 
-**Bước 1: liệt kê các bước** trong hàm hiện tại, ghi rõ **thứ tự** và **có dừng sớm không**.
+**Bước 1: liệt kê các bước** trong hàm cũ, ghi **thứ tự** và **có dừng sớm không**.
 
-**Bước 2: tạo đối tượng yêu cầu** (`DamageContext`) chứa mọi dữ liệu các bước cần đọc/sửa, kèm cờ `Cancelled`.
+**Bước 2: tạo `DamageContext`** chứa dữ liệu các bước cần đọc/sửa, kèm cờ `Cancelled`.
 
-**Bước 3: trích từng bước thành một handler**, mỗi handler một class, cùng interface. Gán `Priority` theo thứ tự cũ (cách nhau 10 để chèn sau này).
+**Bước 3: mỗi bước một handler.** `Priority` theo thứ tự cũ, cách nhau 10 để chèn sau này.
 
-**Bước 4: thay hàm cũ bằng vòng lặp pipeline.** Chạy lại test để chắc kết quả **giống hệt** trước khi refactor.
+**Bước 4: thay hàm cũ bằng vòng lặp**, chạy test để chắc kết quả **giống hệt** trước đó.
 
-**Bước 5: chuyển cờ `hasX` thành việc thêm hoặc bớt handler.** Item/buff tự `AddModifier`, không còn cờ trên nhân vật.
+**Bước 5: đổi cờ `hasX` thành thêm/bớt handler.** Item, buff tự `AddModifier`.
 
 <div class="ba">
 <div class="before">
@@ -368,9 +376,13 @@ public void TakeDamage(DamageContext c) {
 </div>
 </div>
 
-> **Vì sao cần interface `IDamageModifier`?** Để `Health` **không biết** có những cơ chế nào. Item từ DLC, skill từ hệ thống khác đều cắm vào được mà không sửa `Health`.
+<details>
+<summary>Vì sao cần interface và class riêng?</summary>
 
-> **Vì sao tách mỗi quy tắc thành một class?** Mỗi class **test riêng** được (`new ArmorModifier(stats).Modify(ctx)` rồi kiểm tra `ctx.Amount`). Designer đọc **danh sách handler theo priority** là hiểu thứ tự tính. Bug "khiên tính sau giáp" chỉ cần đổi một con số.
+- **Interface `IDamageModifier`:** `Health` **không biết** có những cơ chế nào. Item từ DLC cắm vào mà không sửa `Health`.
+- **Mỗi quy tắc một class:** **test riêng** được (`new ArmorModifier(stats).Modify(ctx)`), đọc danh sách theo priority là hiểu thứ tự. Lỗi "khiên tính sau giáp" chỉ cần đổi một con số.
+
+</details>
 
 ### 7. Examples: ví dụ minh họa
 
@@ -392,19 +404,19 @@ var chain = new LevelCheck(); chain.Then(new GoldCheck()).Then(new BagCheck());
 string error = chain.Validate(player, sword);   // null = mua được; ngược lại là lý do đầu tiên
 ```
 
-#### Ví dụ thực tế 1: hệ thống hint (gợi ý) theo ngữ cảnh
+#### Ví dụ thực tế 1: gợi ý theo ngữ cảnh
 
-Người chơi bấm nút "?" để xin gợi ý. Chuỗi: `TutorialHint` (đang ở tutorial?) → `QuestHint` (có quest đang theo dõi?) → `NearbyInteractableHint` (có NPC hoặc rương gần?) → `GenericTip` (mẹo ngẫu nhiên, luôn xử lý, đóng vai **handler mặc định**). Handler đầu tiên có gợi ý phù hợp sẽ trả lời.
+Bấm nút "?" thì đi qua: `TutorialHint` → `QuestHint` → `NearbyInteractableHint` → `GenericTip`. Ai có gợi ý phù hợp trước thì trả lời, `GenericTip` luôn xử lý (**handler mặc định**).
 
-#### Ví dụ thực tế 2: phân giải hành động khi bấm "Interact"
+#### Ví dụ thực tế 2: bấm "Interact" khi đứng gần nhiều thứ
 
-Nhân vật đứng gần cửa, NPC và rương cùng lúc. Chuỗi xử lý theo ưu tiên: hội thoại đang mở → đối tượng được nhìn thẳng (raycast) → đối tượng gần nhất trong vùng trigger → không có gì.
+Theo ưu tiên: hội thoại đang mở → đối tượng nhìn thẳng (raycast) → đối tượng gần nhất trong trigger → không có gì.
 
-#### Chain of Responsibility có sẵn trong Unity / .NET
+#### Có sẵn trong Unity / .NET
 
-- **EventSystem của uGUI**: `ExecuteEvents.ExecuteHierarchy` gửi sự kiện từ object được click **lên dần** các object cha cho tới khi có object có handler phù hợp (event bubbling).
-- **Middleware ASP.NET Core**: mỗi middleware gọi `next()` hoặc dừng (short-circuit).
-- **`try/catch` lồng nhau**: exception được chuyển lên các stack frame cho tới khi gặp `catch` phù hợp.
+- **uGUI**: `ExecuteEvents.ExecuteHierarchy` gửi sự kiện **lên dần** object cha tới khi có handler (event bubbling)
+- **Middleware ASP.NET Core**: gọi `next()` hoặc dừng
+- **`try/catch` lồng nhau**: exception đi lên tới khi gặp `catch` phù hợp
 
 ---
 
@@ -414,35 +426,65 @@ Nhân vật đứng gần cửa, NPC và rương cùng lúc. Chuỗi xử lý th
 
 | ✅ Ưu điểm | ❌ Nhược điểm |
 |---|---|
-| **Tách người gửi khỏi người nhận** | **Không đảm bảo** yêu cầu được xử lý (cần handler mặc định) |
-| **Thêm, bớt, sắp xếp handler lúc runtime** | **Khó debug**: "ai đã nuốt mất sát thương?" (cần log trong context) |
-| **Single Responsibility**: mỗi quy tắc một class | Thứ tự là **ngầm định** (priority), dễ sai khi nhiều người thêm |
-| **Open/Closed**: cơ chế mới không sửa code cũ | Chuỗi dài làm **hiệu năng** giảm nhẹ (gọi ảo, vòng lặp) |
-| Test từng quy tắc độc lập | Handler có thể **phụ thuộc ngầm** vào việc handler khác đã chạy trước |
+| **Tách người gửi khỏi người nhận** | **Không chắc có ai xử lý** (cần handler mặc định) |
+| **Thêm, bớt, sắp xếp lúc runtime** | **Khó debug**: "ai nuốt mất sát thương?" |
+| Mỗi quy tắc một class (SRP) | Thứ tự **ngầm định** qua priority |
+| Cơ chế mới không sửa code cũ (OCP) | Chuỗi dài giảm nhẹ hiệu năng |
+| Test từng quy tắc độc lập | Handler có thể **phụ thuộc ngầm** vào handler trước |
 
 ### 9. Common Mistakes: lỗi thường gặp
 
-**❌ 1. Quên chuyển tiếp.** Trong kiểu linked list, một handler quên gọi `next.Handle()` thì cả phần sau chuỗi im lặng không chạy. ✅ Dùng base class cài sẵn việc chuyển tiếp, hoặc kiểu pipeline do vòng lặp điều khiển.
+<details>
+<summary>1. Quên chuyển tiếp</summary>
 
-**❌ 2. Không có handler cuối.** Yêu cầu đi hết chuỗi mà không ai xử lý → im lặng. ✅ Thêm handler mặc định (log cảnh báo, hành vi fallback).
+Trong kiểu linked list, một handler quên gọi `next.Handle()` thì cả phần sau chuỗi im lặng không chạy. ✅ Dùng base class cài sẵn việc chuyển tiếp, hoặc kiểu pipeline do vòng lặp điều khiển.
 
-**❌ 3. Thứ tự sai và không ai biết.** Priority trùng nhau, thứ tự phụ thuộc thứ tự `AddModifier`. ✅ Dùng priority rõ ràng (hằng số có tên), sắp xếp **ổn định**, và có công cụ debug in ra chuỗi hiện tại.
+</details>
 
-**❌ 4. Vòng lặp vô hạn.** Gai phản sát thương, kẻ địch cũng có gai phản lại, cứ thế mãi. ✅ Đánh dấu yêu cầu (`Type.True`, `IsReflected`, độ sâu) để ngắt vòng.
+<details>
+<summary>2. Không có handler cuối</summary>
 
-**❌ 5. Dùng Chain cho logic cố định.** Ba bước luôn chạy theo thứ tự cố định, không bao giờ thay đổi. ✅ Gọi tuần tự ba hàm.
+Yêu cầu đi hết chuỗi mà không ai xử lý → im lặng. ✅ Thêm handler mặc định (log cảnh báo, hành vi fallback).
 
-**❌ 6. Handler sửa danh sách trong lúc duyệt.** ✅ Xem cảnh báo ở mục 5.
+</details>
+
+<details>
+<summary>3. Thứ tự sai và không ai biết</summary>
+
+Priority trùng nhau, thứ tự phụ thuộc thứ tự `AddModifier`. ✅ Dùng priority rõ ràng (hằng số có tên), sắp xếp **ổn định**, và có công cụ debug in ra chuỗi hiện tại.
+
+</details>
+
+<details>
+<summary>4. Vòng lặp vô hạn</summary>
+
+Gai phản sát thương, kẻ địch cũng có gai phản lại, cứ thế mãi. ✅ Đánh dấu yêu cầu (`Type.True`, `IsReflected`, độ sâu) để ngắt vòng.
+
+</details>
+
+<details>
+<summary>5. Dùng Chain cho logic cố định</summary>
+
+Ba bước luôn chạy theo thứ tự cố định, không bao giờ thay đổi. ✅ Gọi tuần tự ba hàm.
+
+</details>
+
+<details>
+<summary>6. Handler sửa danh sách trong lúc duyệt</summary>
+
+✅ Xem cảnh báo ở mục 5.
+
+</details>
 
 ### 10. Design Principles: nguyên lý thiết kế liên quan
 
-| Nguyên lý | Chain thể hiện nó thế nào |
+| Nguyên lý | Thể hiện ở Chain |
 |---|---|
-| **Single Responsibility (S)** | Mỗi handler một quy tắc |
-| **Open/Closed (O)** | Thêm handler mà không sửa pipeline |
+| **Single Responsibility** | Mỗi handler một quy tắc |
+| **Open/Closed** | Thêm handler không sửa pipeline |
 | **Loose coupling** | Người gửi không biết người nhận |
-| **Dependency Inversion (D)** | Pipeline phụ thuộc interface handler |
-| **Composition over Inheritance** | Hành vi nhận sát thương được **ghép** từ các handler, không phải từ cây kế thừa `ShieldedArmoredPlayer` |
+| **Dependency Inversion** | Pipeline phụ thuộc interface handler |
+| **Composition over Inheritance** | **Ghép** từ handler thay cho class `ShieldedArmoredPlayer` |
 
 ---
 
@@ -450,13 +492,29 @@ Nhân vật đứng gần cửa, NPC và rương cùng lúc. Chuỗi xử lý th
 
 ### 11. Variations: các biến thể
 
-**a) Kinh điển (dừng khi có người xử lý)** và **Pipeline (mọi người góp phần)**. Xem mục 2.
+<details>
+<summary>a) Kinh điển (dừng khi có người xử lý)</summary>
 
-**b) Linked list và List + priority.** Xem mục 4.
+Và **Pipeline (mọi người góp phần)**. Xem mục 2.
 
-**c) Chain dạng cây (bubbling).** Sự kiện đi từ lá lên gốc trong cây Composite (uGUI, DOM). Kết hợp tự nhiên với Composite.
+</details>
 
-**d) Middleware với `next` delegate:**
+<details>
+<summary>b) Linked list và List + priority</summary>
+
+Xem mục 4.
+
+</details>
+
+<details>
+<summary>c) Chain dạng cây (bubbling)</summary>
+
+Sự kiện đi từ lá lên gốc trong cây Composite (uGUI, DOM). Kết hợp tự nhiên với Composite.
+
+</details>
+
+<details>
+<summary>d) Middleware với <code>next</code> delegate:</summary>
 
 ```csharp
 public delegate void DamageStep(DamageContext c, System.Action next);
@@ -466,48 +524,53 @@ DamageStep logTime = (c, next) => { var t = Time.realtimeSinceStartup; next(); D
 
 Kiểu này giúp làm **"bọc quanh"** (đo thời gian, try/catch, transaction). Đây là chỗ Chain giao với Decorator.
 
-**e) Handler dạng ScriptableObject:** pipeline sát thương là một `List<DamageModifierSO>` trong Inspector. Designer kéo thả và sắp xếp.
+</details>
+
+<details>
+<summary>e) Handler dạng ScriptableObject:</summary>
+
+Pipeline sát thương là một `List<DamageModifierSO>` trong Inspector. Designer kéo thả và sắp xếp.
+
+</details>
 
 ### 12. Related Patterns: phân biệt theo Intent
 
-#### Chain of Responsibility vs Decorator (so sánh chi tiết)
+#### Chain of Responsibility vs Decorator
 
-Cấu trúc linked list của cả hai **giống nhau**: mỗi node giữ tham chiếu tới node kế tiếp có cùng interface.
+Dạng linked list có cấu trúc **giống nhau**, khác ở **Intent**:
 
-| Tiêu chí | Chain of Responsibility | Decorator |
+| | Chain of Responsibility | Decorator |
 |---|---|---|
-| **Intent** | **Tìm** (các) handler xử lý yêu cầu; có thể **dừng giữa chừng** | **Thêm hành vi** cho object; **luôn** gọi tới object bên trong |
-| **Dừng chuỗi** | Được phép, thường là mục đích chính | Không: decorator dừng thì object gốc không chạy, phá hợp đồng |
-| **Các node độc lập?** | Handler thường độc lập, không cần biết nhau | Decorator bọc **một object cốt lõi** có ý nghĩa riêng |
-| **Có "lõi" không?** | Không bắt buộc | Có: component gốc ở trong cùng |
-
-#### Chain of Responsibility vs Command
-
-Command **đóng gói yêu cầu** thành object; Chain **định tuyến** yêu cầu đó. Hay đi cùng nhau: `InputCommand` được gửi dọc chuỗi `InputLayer`.
+| **Intent** | **Tìm** ai xử lý | **Thêm hành vi** |
+| **Dừng giữa chừng** | Được, thường là mục đích | Không, dừng là phá hợp đồng |
+| **Các node** | Độc lập, không cần biết nhau | Bọc quanh **một object cốt lõi** |
+| **Có "lõi"?** | Không bắt buộc | Có |
 
 #### Chain of Responsibility vs Observer
 
 | | Chain | Observer |
 |---|---|---|
-| **Số người nhận** | Đi **tuần tự**, có thể **dừng** khi một người xử lý | **Mọi** subscriber đều nhận, không ai chặn được ai |
-| **Thứ tự** | Có ý nghĩa | Thường không đảm bảo, không nên phụ thuộc |
-| **Sửa dữ liệu** | Handler sửa yêu cầu cho handler sau | Subscriber chỉ nhận thông báo |
+| **Người nhận** | **Tuần tự**, có thể **dừng** | **Mọi** subscriber đều nhận |
+| **Thứ tự** | Có ý nghĩa | Không nên phụ thuộc |
+| **Dữ liệu** | Handler sửa cho handler sau | Chỉ nhận thông báo |
 
-#### Chain of Responsibility vs Mediator
+#### Các pattern khác
 
-Mediator **biết hết** các bên và **quyết định** gửi cho ai. Chain thì **không ai biết toàn cục**, mỗi node chỉ biết node kế.
-
-#### Chain of Responsibility + Composite
-
-Trong cây Composite, "node kế tiếp" thường là **cha** của node hiện tại (event bubbling trong UI).
+| Pattern | Quan hệ với Chain |
+|---|---|
+| **Command** | **Đóng gói** yêu cầu, Chain **định tuyến** nó: `InputCommand` đi dọc các `InputLayer` |
+| **Mediator** | **Biết hết** các bên và quyết định. Trong Chain, mỗi node chỉ biết node kế |
+| **Composite** | Trong cây, "node kế tiếp" thường là **cha** (event bubbling) |
 
 ### 13. Pattern Combination: kết hợp với pattern khác
 
-- **Chain + Command:** command đi qua chuỗi handler (input layers, undo stack).
-- **Chain + Composite:** bubbling sự kiện từ con lên cha.
-- **Chain + Strategy:** mỗi handler có thể dùng strategy cho công thức (công thức giáp tuyến tính hoặc giảm dần).
-- **Chain + Observer:** cuối chuỗi phát event `Damaged(ctx)`, UI hiện số sát thương và log chi tiết.
-- **Chain + Factory / ScriptableObject:** dựng chuỗi từ dữ liệu (`List<ModifierSO>`), mỗi SO là factory tạo handler runtime.
+| Kết hợp | Để làm gì |
+|---|---|
+| **+ Command** | Command đi qua chuỗi input layer |
+| **+ Composite** | Sự kiện nổi bọt từ con lên cha |
+| **+ Strategy** | Handler dùng strategy cho công thức giáp |
+| **+ Observer** | Cuối chuỗi phát `Damaged(ctx)` cho UI, combat log |
+| **+ Factory / ScriptableObject** | Dựng chuỗi từ `List<ModifierSO>` |
 
 ```mermaid
 flowchart LR
@@ -528,9 +591,9 @@ flowchart LR
 
 ## Bài tập thực hành
 
-**Bài 1: tự triển khai.** Viết hệ thống **xử lý phím ESC** cho game: chuỗi `DialogueLayer → InventoryLayer → MapLayer → PauseLayer`. Mỗi lớp chỉ xử lý khi đang mở và đóng chính nó. Nếu không lớp nào mở thì mở Pause. Không nhìn code mẫu.
+**Bài 1: tự triển khai.** **Phím ESC**: `DialogueLayer → InventoryLayer → MapLayer → PauseLayer`. Mỗi lớp chỉ xử lý khi đang mở và tự đóng. Không lớp nào mở thì mở Pause.
 
-**Bài 2: refactor.** Refactor hàm `TakeDamage` ở mục 1 thành pipeline. Viết test (Unity Test Framework) chứng minh kết quả trước và sau refactor giống nhau với 5 trường hợp: bất tử, né, khiên ăn hết, khiên ăn một phần rồi giáp, sát thương True.
+**Bài 2: refactor.** Đổi `TakeDamage` ở mục 1 thành pipeline. Viết test chứng minh kết quả không đổi với 5 trường hợp: bất tử, né, khiên ăn hết, khiên ăn một phần rồi giáp, sát thương True.
 
 <details>
 <summary>Xem gợi ý</summary>
@@ -539,18 +602,18 @@ flowchart LR
 
 </details>
 
-**Bài 3: kiểm tra khả năng mở rộng.** Thêm cơ chế: (a) **Life Link**: chia đôi sát thương với đồng đội; (b) **Last Stand**: lần đầu tiên máu về 0 thì giữ lại 1 máu (mỗi trận một lần); (c) **Combat log** hiện chi tiết từng bước. Có phải sửa `Health` không? Last Stand nên là modifier hay xử lý sau chuỗi?
+**Bài 3: mở rộng.** (a) **Life Link**: chia đôi sát thương với đồng đội. (b) **Last Stand**: lần đầu máu về 0 thì giữ 1 máu, mỗi trận một lần. (c) **Combat log** chi tiết. Có phải sửa `Health` không?
 
 <details>
 <summary>Xem gợi ý</summary>
 
-Last Stand cần biết **máu hiện tại**, nên nó là modifier priority cao (chạy cuối), đọc `ctx.Target.Hp` và kẹp `ctx.Amount = Hp - 1`. Combat log: đã có `ctx.Log`, cho UI subscribe `Damaged`.
+Last Stand là modifier priority cao (chạy cuối), đọc `ctx.Target.Hp` và kẹp `ctx.Amount = Hp - 1`. Combat log: đã có `ctx.Log`, cho UI nghe `Damaged`.
 
 </details>
 
-**Bài 4: giải bằng cách khác.** Giải pipeline sát thương bằng **Decorator** (`new ArmorHealth(new ShieldHealth(baseHealth))`). Thêm hoặc bớt khiên lúc runtime khó hay dễ? Dừng chuỗi khi "né" có tự nhiên không?
+**Bài 4: giải cách khác.** Dùng **Decorator** (`new ArmorHealth(new ShieldHealth(baseHealth))`). Bớt khiên lúc runtime có dễ không? Dừng chuỗi khi "né" có tự nhiên không?
 
-**Bài 5: tìm trong dự án của bạn.** Tìm hàm có chuỗi `if (...) return;` dài, đặc biệt những hàm bị nhiều người sửa (xem `git log` file đó). Tìm các cờ `bool hasX` trên nhân vật dùng để bật một đoạn logic.
+**Bài 5: dự án của bạn.** Tìm hàm có chuỗi `if (...) return;` dài, nhất là hàm nhiều người sửa (xem `git log`), và các cờ `bool hasX` bật một đoạn logic.
 
 ---
 
@@ -558,8 +621,8 @@ Last Stand cần biết **máu hiện tại**, nên nó là modifier priority ca
 
 | Câu hỏi | Trả lời |
 |---|---|
-| **Why** | Vì một hàm chứa mọi quy tắc xử lý tuần tự trở nên khổng lồ, khó mở rộng, không bật/tắt được lúc chạy |
-| **What** | Chuỗi các handler cùng interface; yêu cầu chuyển dọc chuỗi, mỗi handler xử lý, sửa, chuyển tiếp hoặc dừng |
-| **How** | Mỗi quy tắc một class; nối bằng `next` (linked list) hoặc `List` + priority do pipeline duyệt; context chứa dữ liệu và cờ dừng |
-| **When** | Nhiều handler tiềm năng, thứ tự quan trọng, tập handler thay đổi lúc chạy (buff, item, lớp UI). **Không** dùng cho 2–3 bước cố định |
-| **Trade-off** | Được: tách rời, mở rộng, bật/tắt động, test riêng. Mất: khó debug, thứ tự ngầm định, có thể không ai xử lý |
+| **Why** | Một hàm chứa mọi quy tắc tuần tự trở nên khổng lồ, khó mở rộng, không bật/tắt lúc chạy |
+| **What** | Chuỗi handler cùng interface, mỗi handler xử lý, sửa, chuyển tiếp hoặc dừng |
+| **How** | Mỗi quy tắc một class. Nối bằng `next`, hoặc `List` + priority. Context chứa dữ liệu và cờ dừng |
+| **When** | Thứ tự quan trọng, handler đổi lúc chạy (buff, item, lớp UI). Không dùng cho 2–3 bước cố định |
+| **Trade-off** | Được: tách rời, bật/tắt động, test riêng. Mất: khó debug, thứ tự ngầm định, có thể không ai xử lý |

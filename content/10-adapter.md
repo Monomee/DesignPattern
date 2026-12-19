@@ -7,19 +7,18 @@ stage: Chặng 3 — Tạo và bọc object
 category: Structural
 difficulty: 2
 frequency: Cao
+hook: Đổi interface cho khớp nhau
 tagline: Chuyển interface của một class thành interface mà client mong đợi, để các class không tương thích làm việc được với nhau.
 unity: Bọc SDK quảng cáo, analytics, IAP; hỗ trợ cả Input cũ và Input System; dùng thư viện bên thứ ba
 ---
 
 # Adapter Pattern
 
-> **Intent:** **Chuyển đổi interface** của một class thành một interface khác mà client mong đợi. Adapter giúp các class **làm việc được với nhau** dù interface của chúng **không tương thích**.
-
 <div class="key-box">
 
-**Một câu để nhớ:** *"Cục chuyển đổi đầu cắm." Laptop Mỹ cắm vào ổ điện châu Âu: không ai sửa laptop hay sửa ổ điện, người ta dùng một **adapter** ở giữa.*
+**Cục chuyển đổi đầu cắm.** Laptop Mỹ cắm ổ điện châu Âu: không ai sửa laptop hay sửa ổ điện, chỉ cần một **adapter** ở giữa.
 
-**Trong game:** code của bạn nói "tiếng `IAdsService`", còn SDK quảng cáo nói "tiếng `AdMob`" hoặc "tiếng `IronSource`". Adapter là người phiên dịch.
+**Trong game:** code của bạn nói "tiếng `IRewardedAds`", SDK nói "tiếng AdMob". Adapter là phiên dịch.
 
 </div>
 
@@ -29,7 +28,7 @@ unity: Bọc SDK quảng cáo, analytics, IAP; hỗ trợ cả Input cũ và Inp
 
 ### 1. Problem: vấn đề đặt ra
 
-Game mobile của bạn dùng SDK quảng cáo **Vendor A**. Gọi SDK trực tiếp ở mọi nơi:
+Game mobile dùng SDK quảng cáo **Vendor A**, gọi thẳng ở mọi nơi:
 
 ```csharp
 // RewardButton.cs
@@ -45,7 +44,7 @@ public void OnClick()
 // ContinueAfterDeath.cs, DoubleLoot.cs, SpinWheel.cs… : copy y hệt, rải ở 15 chỗ
 ```
 
-Sáu tháng sau: team BD ký hợp đồng chuyển sang **Vendor B** vì eCPM cao hơn. API của B khác hoàn toàn:
+Sáu tháng sau chuyển sang **Vendor B**, API khác hoàn toàn:
 
 ```csharp
 VendorB.Ads.LoadRewardedAd(adUnitId);
@@ -53,27 +52,24 @@ VendorB.Ads.OnRewardedAdCompleted += (string unitId, float amount) => { ... };
 VendorB.Ads.ShowRewardedAd(adUnitId);
 ```
 
-**Code thông thường gãy ở đâu?**
+**Gãy ở đâu?**
 
-| Vấn đề | Hậu quả thực tế |
+| Vấn đề | Hậu quả |
 |---|---|
-| **Code game phụ thuộc trực tiếp vào API của bên thứ ba** | Đổi vendor = sửa 15 file gameplay/UI. Mỗi file là một nguy cơ bug |
-| **Interface hai bên không khớp** | A dùng callback truyền vào `Show`, B dùng event toàn cục. A có `IsReady`, B phải tự theo dõi trạng thái load |
-| **Không test được trong Editor** | SDK chỉ chạy trên thiết bị thật. Bấm nút trong Editor thì crash hoặc không làm gì |
-| **Không A/B test được** | Muốn 50% người chơi dùng A, 50% dùng B thì phải có `if (vendor == A)` khắp nơi |
-| **Nâng cấp SDK** | Vendor đổi API ở phiên bản mới (chuyện xảy ra rất thường xuyên) → lại sửa 15 file |
+| **Dính chặt API bên thứ ba** | Đổi vendor là sửa 15 file gameplay/UI |
+| **Hai interface không khớp** | A truyền callback vào `Show`, B dùng event toàn cục và không có `IsReady` |
+| **Không test được trong Editor** | SDK chỉ chạy trên thiết bị thật |
+| **Không A/B test được** | `if (vendor == A)` khắp nơi |
+| **Nâng cấp SDK** | Vendor đổi API, lại sửa 15 file |
 
 > [!NOTE]
-> Mùi code cần nhận ra: **code của bạn gọi thẳng vào API của bên thứ ba (hoặc code legacy) ở nhiều nơi**, trong khi bạn **không kiểm soát** API đó và nó có thể thay đổi.
+> Mùi code: **gọi thẳng API bên thứ ba (hoặc legacy) ở nhiều nơi**, trong khi bạn **không kiểm soát** API đó.
 
 ### 2. Solution & Intent: ý tưởng giải quyết
 
-1. **Định nghĩa interface theo ngôn ngữ của game** (*Target*): game cần gì thì interface có cái đó, đơn giản và ổn định.
-   ```csharp
-   public interface IRewardedAds { bool IsReady { get; } void Show(Action<bool> onFinished); }
-   ```
-2. Viết **Adapter** cho từng vendor: implement `IRewardedAds`, bên trong **dịch** sang lời gọi SDK (*Adaptee*).
-3. Code game **chỉ biết `IRewardedAds`**. Đổi vendor = đổi adapter **ở một chỗ**.
+1. **Định nghĩa interface theo nhu cầu của game** (*Target*), đơn giản và ổn định.
+2. Viết **Adapter** cho từng vendor, bên trong **dịch** sang lời gọi SDK (*Adaptee*).
+3. Code game **chỉ biết `IRewardedAds`**. Đổi vendor là đổi adapter **ở một chỗ**.
 
 ```mermaid
 flowchart LR
@@ -85,33 +81,40 @@ flowchart LR
     T -.-> AE[EditorFakeAdapter] --> F[(Giả lập trong Editor)]
 ```
 
-**Bản chất:** Adapter **không thêm tính năng**. Nó chỉ **dịch** từ một interface sang một interface khác. Nhờ vậy hai bên (code game và SDK) **không cần biết nhau** và **không cần sửa**.
+**Bản chất:** **không thêm tính năng**, chỉ **dịch**. Game và SDK **không cần biết nhau**, cũng **không cần sửa**.
 
 ### 3. Applicability: khi nào nên và không nên dùng
 
-**✅ Nên dùng khi:**
+<div class="cols">
+<div>
 
-- Muốn dùng một class có sẵn (**SDK, thư viện, code legacy, asset từ Asset Store**) nhưng interface của nó **không khớp** với thứ code của bạn cần.
-- Muốn **cô lập** code game khỏi bên thứ ba **có thể thay đổi** (ads, analytics, IAP, backend, nền tảng).
-- Muốn **nhiều implementation có interface khác nhau** cùng được dùng qua **một interface chung** (nhiều vendor, nhiều nền tảng).
-- Cần **implementation giả** (fake/mock) để test trong Editor.
+**✅ Nên dùng**
 
-**❌ Không nên dùng khi:**
+- SDK, thư viện, code legacy có interface **không khớp**
+- **Cô lập** bên thứ ba hay thay đổi: ads, analytics, IAP, backend
+- Nhiều vendor, nhiều nền tảng sau **một interface chung**
+- Cần **bản giả** để chạy trong Editor
 
-- Bạn **sở hữu** cả hai bên và có thể **sửa trực tiếp** cho khớp. Sửa luôn là đơn giản nhất.
-- API bên thứ ba **đã đơn giản, ổn định** và chỉ dùng ở **một chỗ**. Một adapter cho một lời gọi duy nhất có thể là thừa.
-- Interface hai bên **khác nhau quá xa về ngữ nghĩa** (không chỉ khác tên hàm mà khác cả mô hình hoạt động). Adapter sẽ phải chứa rất nhiều logic. Lúc đó bạn đang viết một hệ thống con mới, có thể là một **Facade**.
+</div>
+<div>
+
+**❌ Không nên**
+
+- Bạn **sở hữu** cả hai bên: sửa thẳng cho khớp
+- API đã đơn giản, ổn định, chỉ dùng **một chỗ**
+- Hai bên **khác xa về ngữ nghĩa**: adapter sẽ phình thành một hệ thống con, có thể là **Facade**
+
+</div>
+</div>
 
 > [!TIP]
-> **"Game chỉ dùng một ads SDK, gọi ở 2 chỗ, thì có cần Adapter không?"** Kinh nghiệm thực tế của mình: **với SDK bên thứ ba như ads, analytics, IAP, thì hầu như luôn đáng làm**, kể cả khi chỉ có một vendor. Lý do không phải số chỗ gọi mà là: (1) vendor *sẽ* thay đổi, (2) **bạn cần chạy được trong Editor** mà không có SDK, (3) interface của bạn đơn giản hơn nhiều so với SDK. Còn với thư viện nội bộ ổn định thì không cần.
+> Chỉ một ads SDK, gọi 2 chỗ? Với **ads, analytics, IAP thì hầu như luôn đáng làm**: vendor *sẽ* thay đổi, và **bạn cần chạy được trong Editor**. Thư viện nội bộ ổn định thì không cần.
 
 ---
 
 ## Giai đoạn 2 — How
 
 ### 4. Structure: cấu trúc tổng quát
-
-Có hai dạng: **Object Adapter** (dùng composition, phổ biến) và **Class Adapter** (dùng kế thừa).
 
 ```mermaid
 classDiagram
@@ -135,12 +138,12 @@ classDiagram
 
 | Vai trò | Trách nhiệm | Trong ví dụ |
 |---|---|---|
-| **Target** | Interface mà client mong đợi (ngôn ngữ của game) | `IRewardedAds` |
-| **Client** | Code chỉ làm việc với Target | `RewardButton` |
-| **Adaptee** | Class có sẵn với interface không khớp (thường không sửa được) | SDK `VendorA.Rewarded` |
-| **Adapter** | Implement Target, giữ Adaptee, **dịch** lời gọi qua lại | `VendorAAdsAdapter` |
+| **Target** | Interface mà client mong đợi | `IRewardedAds` |
+| **Client** | Chỉ làm việc với Target | `RewardButton` |
+| **Adaptee** | Class có sẵn, interface không khớp, thường không sửa được | SDK `VendorA.Rewarded` |
+| **Adapter** | Implement Target, **dịch** lời gọi sang Adaptee | `VendorAAdsAdapter` |
 
-**Class Adapter** (kế thừa Adaptee và implement Target) ít dùng trong C#: C# không đa kế thừa class, và adaptee thường là static hoặc sealed. Mình tập trung vào **Object Adapter**.
+Đây là **Object Adapter** (composition). **Class Adapter** (kế thừa Adaptee) ít dùng trong C#: không đa kế thừa class, và adaptee thường static hoặc sealed.
 
 ### 5. Implementation: triển khai trong Unity
 
@@ -223,7 +226,7 @@ public class VendorBAdsAdapter : IRewardedAds, System.IDisposable
 ```
 
 > [!NOTE]
-> `OnCompleted` và `OnClosed` của nhiều SDK đều được gọi (completed trước, closed sau). Biến `_pending` được set về `null` ngay khi gọi lần đầu, nên callback của game **chỉ chạy đúng một lần**. Đây là loại chi tiết mà adapter phải "hấp thụ" để code game khỏi phải lo.
+> Nhiều SDK gọi cả `OnCompleted` lẫn `OnClosed`. `_pending` về `null` ngay lần đầu nên callback của game **chỉ chạy một lần**. Adapter "hấp thụ" những chi tiết như vậy giúp code game.
 
 ```csharp
 // ===== Adapter giả cho Editor =====
@@ -272,19 +275,17 @@ public class RewardButton : MonoBehaviour
 ```
 
 > [!IMPORTANT]
-> **Thiết kế Target theo nhu cầu của game, không theo SDK.** Lỗi phổ biến là copy y nguyên API của vendor đầu tiên làm interface, kiểu `IRewardedAds.Show(string unitId, Action<VendorA.RewardResult> cb)`. Khi đó interface vẫn "dính" Vendor A, và adapter cho B sẽ rất khổ. Target nên **nhỏ, đơn giản, dùng kiểu dữ liệu của bạn** (`bool`, `enum` của bạn).
+> **Thiết kế Target theo nhu cầu của game, không theo SDK.** `Show(string unitId, Action<VendorA.RewardResult> cb)` là vẫn dính Vendor A. Target nên **nhỏ** và **dùng kiểu dữ liệu của bạn**.
 
 ### 6. Refactoring: từ gọi SDK trực tiếp sang Adapter
 
-**Bước 0: liệt kê mọi chỗ gọi SDK.** Tìm `VendorA.`. Có 15 file. Ghi lại: game **thực sự cần** những gì từ SDK? (Biết đã sẵn sàng chưa, hiện quảng cáo, biết có được thưởng hay không. Chỉ vậy.)
+**Bước 0: liệt kê chỗ gọi SDK.** Tìm `VendorA.`, ra 15 file. Game **thực sự cần** gì? Biết đã sẵn sàng, hiện quảng cáo, biết có được thưởng không. Chỉ vậy.
 
-**Bước 1: thiết kế Target từ danh sách nhu cầu đó** (không phải từ API của SDK).
+**Bước 1: thiết kế Target** từ nhu cầu đó, không phải từ API của SDK.
 
-> **Vì sao cần interface (Target)?** Để code game phụ thuộc vào **thứ bạn kiểm soát** (interface của bạn) thay vì **thứ bạn không kiểm soát** (SDK). Đây là Dependency Inversion đúng nghĩa: chi tiết (SDK) phụ thuộc vào abstraction (Target), qua adapter.
+**Bước 2: viết adapter đầu tiên** bọc SDK hiện tại. Mọi "tiếng VendorA" nằm trong file này.
 
-**Bước 2: viết adapter đầu tiên** bọc SDK hiện tại. Toàn bộ "tiếng VendorA" nằm trong file này.
-
-**Bước 3: thay từng chỗ gọi trực tiếp** bằng `IRewardedAds`. Mỗi lần thay một file, chạy thử, commit.
+**Bước 3: thay từng chỗ gọi**, mỗi lần một file, chạy thử, commit.
 
 <div class="ba">
 <div class="before">
@@ -311,15 +312,21 @@ _ads.Show("double_coins", rewarded => {
 </div>
 </div>
 
-> **Vì sao tách logic dịch sang class riêng?** Vì "cách nói chuyện với Vendor A" là **một trách nhiệm**, và nó thay đổi khi vendor cập nhật SDK. Gom vào một file thì khi SDK đổi, bạn chỉ sửa một file. Code gameplay không bao giờ phải biết.
+<details>
+<summary>Vì sao cần interface và class riêng?</summary>
 
-**Bước 4: thêm `EditorFakeAds`.** Từ giờ designer bấm nút "x2 coin" trong Editor là chạy được.
+- **Interface:** code game phụ thuộc **thứ bạn kiểm soát** thay vì SDK. Đây là Dependency Inversion đúng nghĩa.
+- **Class riêng:** "cách nói chuyện với Vendor A" là **một trách nhiệm**. SDK đổi thì chỉ sửa một file.
 
-**Bước 5: kiểm tra.** Chuyển sang Vendor B: viết `VendorBAdsAdapter`, đổi một dòng trong `AdsBootstrap`. **15 file gameplay không đổi.**
+</details>
+
+**Bước 4: thêm `EditorFakeAds`.** Designer bấm nút "x2 coin" trong Editor là chạy.
+
+**Bước 5: chuyển sang Vendor B.** Viết `VendorBAdsAdapter`, đổi một dòng trong `AdsBootstrap`. **15 file gameplay không đổi.**
 
 ### 7. Examples: ví dụ minh họa
 
-#### Ví dụ cơ bản: hỗ trợ cả Input Manager cũ và Input System mới
+#### Ví dụ cơ bản: Input Manager cũ và Input System mới
 
 ```csharp
 public interface IPlayerInput { Vector2 Move { get; } bool JumpPressed { get; } }
@@ -350,7 +357,7 @@ public class AIInputAdapter : IPlayerInput   // bonus: AI cũng "giả làm" ng�
 }
 ```
 
-`PlayerController` chỉ đọc `IPlayerInput`, nên có thể migrate dần từ Input cũ sang mới, cho AI điều khiển, hoặc phát lại replay.
+`PlayerController` chỉ đọc `IPlayerInput`: chuyển dần sang Input mới, cho AI điều khiển, hoặc phát lại replay đều được.
 
 #### Ví dụ thực tế 1: analytics nhiều vendor cùng lúc
 
@@ -367,15 +374,15 @@ public class CompositeAnalytics : IAnalytics                     // gửi tới 
 }
 ```
 
-#### Ví dụ thực tế 2: dùng thư viện pathfinding bên thứ ba
+#### Ví dụ thực tế 2: thư viện pathfinding
 
-Thư viện A* trên Asset Store trả về `List<Node>` và dùng hệ tọa độ grid `Int2`. Game của bạn cần `IPathfinder.FindPath(Vector3 from, Vector3 to) → Vector3[]`. Một `AStarLibraryAdapter` lo việc chuyển `Vector3 ↔ Int2` và `Node → Vector3`. Sau này đổi sang `NavMesh` thì viết `NavMeshPathfinderAdapter` (dùng `NavMesh.CalculatePath`).
+Thư viện A* trả về `List<Node>` trên grid `Int2`, game cần `FindPath(Vector3 from, Vector3 to) → Vector3[]`. `AStarLibraryAdapter` lo chuyển `Vector3 ↔ Int2` và `Node → Vector3`. Sau này đổi sang NavMesh thì viết `NavMeshPathfinderAdapter` (dùng `NavMesh.CalculatePath`).
 
-#### Adapter có sẵn trong .NET / Unity
+#### Có sẵn trong .NET / Unity
 
-- `StreamReader` bọc `Stream` (byte) thành interface đọc text.
-- `Enumerable.AsEnumerable()`, `ReadOnlyCollection<T>` bọc `IList<T>` thành interface chỉ đọc.
-- `Texture2D.GetPixels` → mảng `Color[]`: không hẳn là Adapter, nhưng cùng tinh thần chuyển đổi dạng dữ liệu.
+- `StreamReader` bọc `Stream` (byte) thành interface đọc text
+- `ReadOnlyCollection<T>` bọc `IList<T>` thành interface chỉ đọc; `Enumerable.AsEnumerable()` cùng kiểu
+- `Texture2D.GetPixels` trả `Color[]`: không hẳn là Adapter, nhưng cùng tinh thần
 
 ---
 
@@ -385,17 +392,23 @@ Thư viện A* trên Asset Store trả về `List<Node>` và dùng hệ tọa đ
 
 | ✅ Ưu điểm | ❌ Nhược điểm |
 |---|---|
-| **Cô lập code game khỏi bên thứ ba**: đổi vendor chỉ đổi một chỗ | **Thêm một tầng gián tiếp** và một số class |
-| **Single Responsibility**: logic "dịch" tách khỏi logic nghiệp vụ | Interface Target có thể trở thành **mẫu số chung nhỏ nhất**: mất các tính năng đặc biệt của một vendor |
-| **Open/Closed**: thêm vendor mới bằng adapter mới | Nếu ngữ nghĩa hai bên khác quá xa, adapter **chứa nhiều logic phức tạp** (như đồng bộ trạng thái ở Vendor B) |
-| **Test được** bằng fake adapter, chạy được trong Editor | Có thể bị **lạm dụng** cho code nội bộ đáng lẽ nên sửa trực tiếp |
-| Cho phép **migrate dần** (Input cũ → mới) | |
+| **Cô lập bên thứ ba**: đổi vendor ở một chỗ | Thêm một tầng và một số class |
+| Logic "dịch" tách khỏi nghiệp vụ (SRP) | Target dễ thành **mẫu số chung nhỏ nhất**, mất tính năng riêng của vendor |
+| Vendor mới là adapter mới (OCP) | Ngữ nghĩa khác xa thì adapter **nhiều logic phức tạp** |
+| **Test được**, chạy được trong Editor | Dễ bị lạm dụng cho code nội bộ |
+| **Chuyển dần** được (Input cũ sang mới) | |
 
 ### 9. Common Mistakes: lỗi thường gặp
 
-**❌ 1. Target copy y nguyên API của vendor đầu tiên.** Interface lộ kiểu dữ liệu của SDK (`VendorA.RewardResult`). ✅ Target dùng kiểu của game. Thiết kế từ nhu cầu, không từ SDK.
+<details>
+<summary>1. Target copy y nguyên API của vendor đầu tiên</summary>
 
-**❌ 2. "Leaky adapter": vẫn phải biết vendor khi dùng.**
+Interface lộ kiểu dữ liệu của SDK (`VendorA.RewardResult`). ✅ Target dùng kiểu của game. Thiết kế từ nhu cầu, không từ SDK.
+
+</details>
+
+<details>
+<summary>2. "Leaky adapter": vẫn phải biết vendor khi dùng</summary>
 
 ```csharp
 _ads.Show("double_coins", r => { ... });
@@ -404,23 +417,45 @@ if (_ads is VendorAAdsAdapter a) a.SetUserConsent(...);   // ❌
 
 ✅ Nếu game cần consent thì thêm vào Target (`SetConsent(bool)`), mọi adapter phải implement.
 
-**❌ 3. Adapter chứa logic nghiệp vụ.** Adapter tự cộng coin khi xem quảng cáo xong. ✅ Adapter chỉ **dịch**. "Thưởng gì" là việc của game.
+</details>
 
-**❌ 4. Adapter không xử lý khác biệt về threading và callback.** Nhiều SDK gọi callback trên **thread khác** (không phải main thread). Gọi Unity API trong đó sẽ crash hoặc lỗi ngẫu nhiên. ✅ Adapter có trách nhiệm **đưa callback về main thread** (dispatcher / `SynchronizationContext` / queue xử lý trong `Update`).
+<details>
+<summary>3. Adapter chứa logic nghiệp vụ</summary>
 
-**❌ 5. Quên hủy đăng ký event của SDK.** Như `VendorBAdsAdapter` đăng ký event toàn cục. ✅ `IDisposable` và gọi `Dispose` khi đổi adapter.
+Adapter tự cộng coin khi xem quảng cáo xong. ✅ Adapter chỉ **dịch**. "Thưởng gì" là việc của game.
 
-**❌ 6. Adapter cho code mình sở hữu.** Viết adapter để nối hai module nội bộ có tên hàm khác nhau. ✅ Sửa một trong hai cho khớp. Adapter dành cho thứ bạn **không thể hoặc không nên** sửa.
+</details>
+
+<details>
+<summary>4. Adapter không xử lý khác biệt về threading và callback</summary>
+
+Nhiều SDK gọi callback trên **thread khác** (không phải main thread). Gọi Unity API trong đó sẽ crash hoặc lỗi ngẫu nhiên. ✅ Adapter có trách nhiệm **đưa callback về main thread** (dispatcher / `SynchronizationContext` / queue xử lý trong `Update`).
+
+</details>
+
+<details>
+<summary>5. Quên hủy đăng ký event của SDK</summary>
+
+Như `VendorBAdsAdapter` đăng ký event toàn cục. ✅ `IDisposable` và gọi `Dispose` khi đổi adapter.
+
+</details>
+
+<details>
+<summary>6. Adapter cho code mình sở hữu</summary>
+
+Viết adapter để nối hai module nội bộ có tên hàm khác nhau. ✅ Sửa một trong hai cho khớp. Adapter dành cho thứ bạn **không thể hoặc không nên** sửa.
+
+</details>
 
 ### 10. Design Principles: nguyên lý thiết kế liên quan
 
-| Nguyên lý | Adapter thể hiện nó thế nào |
+| Nguyên lý | Thể hiện ở Adapter |
 |---|---|
-| **Dependency Inversion (D)** | Game phụ thuộc Target (abstraction của game). SDK được "cắm" vào qua adapter |
-| **Single Responsibility (S)** | Việc dịch giữa hai interface là một trách nhiệm riêng |
-| **Open/Closed (O)** | Thêm vendor mới = thêm adapter mới |
-| **Interface Segregation (I)** | Target chỉ chứa thứ game cần, nhỏ hơn rất nhiều so với SDK |
-| **Anti-Corruption Layer** (DDD) | Adapter là lớp chống "nhiễm bẩn": mô hình của bên ngoài không tràn vào code của bạn |
+| **Dependency Inversion** | Game phụ thuộc Target, SDK "cắm" vào qua adapter |
+| **Single Responsibility** | Dịch giữa hai interface là một trách nhiệm riêng |
+| **Open/Closed** | Vendor mới là adapter mới |
+| **Interface Segregation** | Target chỉ chứa thứ game cần |
+| **Anti-Corruption Layer** (DDD) | Mô hình bên ngoài không tràn vào code của bạn |
 
 ---
 
@@ -428,11 +463,24 @@ if (_ads is VendorAAdsAdapter a) a.SetUserConsent(...);   // ❌
 
 ### 11. Variations: các biến thể
 
-**a) Object Adapter vs Class Adapter.** Object adapter (composition) linh hoạt hơn, bọc được cả class sealed và static API. Class adapter (kế thừa adaptee + implement target) override được hành vi của adaptee, nhưng ít dùng trong C#.
+<details>
+<summary>a) Object Adapter vs Class Adapter</summary>
 
-**b) Two-way adapter.** Implement **cả hai** interface để hai hệ thống dùng chung một object. Hiếm, nhưng hữu ích khi migrate.
+Object adapter (composition) linh hoạt hơn, bọc được cả class sealed và static API. Class adapter (kế thừa adaptee + implement target) override được hành vi của adaptee, nhưng ít dùng trong C#.
 
-**c) Pluggable adapter / adapter bằng delegate.** Thay vì class, truyền các hàm dịch vào:
+</details>
+
+<details>
+<summary>b) Two-way adapter</summary>
+
+Implement **cả hai** interface để hai hệ thống dùng chung một object. Hiếm, nhưng hữu ích khi migrate.
+
+</details>
+
+<details>
+<summary>c) Pluggable adapter / adapter bằng delegate</summary>
+
+Thay vì class, truyền các hàm dịch vào:
 
 ```csharp
 public class FuncInput : IPlayerInput
@@ -443,45 +491,54 @@ public class FuncInput : IPlayerInput
 }
 ```
 
-**d) Adapter + bộ chuyển dữ liệu (DTO mapping).** Chuyển JSON từ server (`PlayerDto`) sang model game (`PlayerProfile`). Đây là adapter ở tầng dữ liệu, rất phổ biến khi làm việc với backend.
+</details>
 
-**e) Extension methods như một adapter nhẹ.** `public static Vector2 ToVector2(this Int2 p)`. Không đổi interface của object, nhưng giúp chuyển đổi kiểu thuận tiện.
+<details>
+<summary>d) Adapter + bộ chuyển dữ liệu (DTO mapping)</summary>
+
+Chuyển JSON từ server (`PlayerDto`) sang model game (`PlayerProfile`). Đây là adapter ở tầng dữ liệu, rất phổ biến khi làm việc với backend.
+
+</details>
+
+<details>
+<summary>e) Extension methods như một adapter nhẹ</summary>
+
+`public static Vector2 ToVector2(this Int2 p)`. Không đổi interface của object, nhưng giúp chuyển đổi kiểu thuận tiện.
+
+</details>
 
 ### 12. Related Patterns: phân biệt theo Intent
 
 #### Adapter vs Facade: cặp dễ nhầm nhất
 
-| Tiêu chí | Adapter | Facade |
+| | Adapter | Facade |
 |---|---|---|
-| **Intent** | **Chuyển đổi** interface có sẵn sang interface **mà client đã định nghĩa** | **Đơn giản hóa** một hệ thống con phức tạp bằng một interface **mới, gọn hơn** |
-| **Bọc bao nhiêu thứ?** | Thường **một** object/class | Thường **nhiều** class của một hệ thống con |
-| **Interface kết quả** | Đã có sẵn (Target do client đặt ra), adapter **phải khớp** với nó | Facade **tự định nghĩa** interface mới |
-| **Động cơ** | "Hai thứ **không khớp nhau**" | "Hệ thống này **quá phức tạp** để dùng trực tiếp" |
-| **Có nhiều implementation hoán đổi?** | Thường có (nhiều vendor cùng Target) | Thường chỉ một |
-| **Ví dụ** | `VendorBAdsAdapter : IRewardedAds` | `AudioManager.PlaySfx("hit")` che AudioSource pool + Mixer + Snapshot + 3D settings |
+| **Động cơ** | "Hai thứ **không khớp**" | "Hệ thống **quá phức tạp**" |
+| **Interface đích** | **Có trước**, do client đặt ra | **Mới**, tự định nghĩa cho gọn |
+| **Bọc** | Thường **một** object | **Nhiều** class của hệ thống con |
+| **Hoán đổi được?** | Thường nhiều vendor cùng Target | Thường chỉ một |
+| **Ví dụ** | `VendorBAdsAdapter : IRewardedAds` | `AudioManager.PlaySfx("hit")` |
 
-Thực tế, ranh giới đôi khi mờ: một adapter bọc cả một SDK lớn **cũng** làm nhiệm vụ đơn giản hóa. Câu hỏi để phân biệt: **interface đích có trước (do client cần) hay được tạo ra để cho gọn?**
+Ranh giới đôi khi mờ: adapter bọc cả một SDK lớn **cũng** là đơn giản hóa.
 
-#### Adapter vs Decorator
+#### Các pattern khác
 
-**Adapter đổi interface, không thêm hành vi.** **Decorator giữ nguyên interface, thêm hành vi.** Adapter giống *phiên dịch viên*, Decorator giống *người hỗ trợ thêm việc*.
-
-#### Adapter vs Proxy
-
-**Proxy giữ nguyên interface** và kiểm soát truy cập. **Adapter đổi interface.** Nếu wrapper có **cùng interface** với object bên trong thì không phải Adapter.
-
-#### Adapter vs Bridge
-
-Cấu trúc tương tự (abstraction giữ tham chiếu tới implementation qua interface). Khác ở **thời điểm và động cơ**: **Adapter** được áp dụng **sau**, để nối những thứ đã có sẵn không khớp nhau. **Bridge** được thiết kế **từ đầu**, để hai chiều phát triển độc lập.
+| Pattern | Khác Adapter ở đâu |
+|---|---|
+| **Decorator** | **Giữ nguyên interface**, thêm hành vi. Adapter **đổi interface**, không thêm hành vi |
+| **Proxy** | **Giữ nguyên interface**, kiểm soát truy cập |
+| **Bridge** | Thiết kế **từ đầu** để hai chiều phát triển độc lập. Adapter áp dụng **sau**, nối thứ đã có |
 
 ### 13. Pattern Combination: kết hợp với pattern khác
 
-- **Adapter + Abstract Factory:** factory theo nền tảng tạo bộ adapter đúng nền tảng (`SteamServices` tạo `SteamAchievementsAdapter`…).
-- **Adapter + Facade:** facade `MonetizationService` bên trong dùng `IRewardedAds`, `IInterstitialAds`, `IIAP` (các adapter).
-- **Adapter + Composite:** gửi analytics tới nhiều vendor qua một `CompositeAnalytics`.
-- **Adapter + Decorator:** bọc adapter bằng decorator để thêm log, retry, rate-limit.
-- **Adapter + Null Object:** `NoAds` adapter cho người chơi đã mua gói "Remove Ads".
-- **Adapter + Strategy:** chọn adapter lúc runtime (A/B test vendor) giống như chọn strategy.
+| Kết hợp | Để làm gì |
+|---|---|
+| **+ Abstract Factory** | Factory theo nền tảng tạo đúng bộ adapter (`SteamServices`) |
+| **+ Facade** | `MonetizationService` dùng các adapter ads, IAP bên trong |
+| **+ Composite** | `CompositeAnalytics` gửi tới nhiều vendor |
+| **+ Decorator** | Bọc adapter để thêm log, retry, rate-limit |
+| **+ Null Object** | `NoAds` cho người đã mua "Remove Ads" |
+| **+ Strategy** | Chọn adapter lúc runtime để A/B test vendor |
 
 ```mermaid
 flowchart LR
@@ -495,30 +552,30 @@ flowchart LR
 
 ## Bài tập thực hành
 
-**Bài 1: tự triển khai.** Định nghĩa `ISaveStorage { void Write(string key, string json); string Read(string key); }`. Viết 3 adapter: `PlayerPrefsStorage`, `FileStorage` (`Application.persistentDataPath`), và `InMemoryStorage` (cho test). Không nhìn code mẫu.
+**Bài 1: tự triển khai.** `ISaveStorage { void Write(string key, string json); string Read(string key); }` với 3 adapter: `PlayerPrefsStorage`, `FileStorage` (`Application.persistentDataPath`), `InMemoryStorage` (cho test).
 
 <details>
 <summary>Xem gợi ý</summary>
 
-- `PlayerPrefs` có giới hạn kích thước và không phù hợp với dữ liệu lớn. Adapter có nên cảnh báo không, hay đó là trách nhiệm của tầng trên?
-- `FileStorage` nên ghi ra file tạm rồi đổi tên (atomic write) để không hỏng save nếu crash giữa chừng.
+- `PlayerPrefs` có giới hạn kích thước, không hợp dữ liệu lớn. Adapter có nên cảnh báo không, hay đó là việc của tầng trên?
+- `FileStorage` nên ghi file tạm rồi đổi tên (atomic write) để crash giữa chừng không hỏng save.
 
 </details>
 
-**Bài 2: refactor.** Dự án đang gọi trực tiếp `Steamworks.SteamUserStats.SetAchievement("ACH_WIN")` và `SteamUserStats.StoreStats()` ở 8 chỗ. Product muốn ra bản mobile. Refactor bằng Adapter (có cả adapter Editor in log).
+**Bài 2: refactor.** 8 chỗ gọi thẳng `Steamworks.SteamUserStats.SetAchievement("ACH_WIN")` và `SteamUserStats.StoreStats()`. Giờ cần bản mobile. Dùng Adapter, có cả bản Editor in log.
 
 <details>
 <summary>Xem gợi ý</summary>
 
-`IAchievementService { void Unlock(AchievementId id); }`, dùng `enum` của game thay vì string của Steam. Adapter Steam map `AchievementId.Win → "ACH_WIN"`. Mobile map sang id của Google Play hoặc Game Center. Gom việc map vào một bảng, có thể là ScriptableObject.
+`IAchievementService { void Unlock(AchievementId id); }`, dùng `enum` của game thay cho string của Steam. Adapter Steam map `AchievementId.Win → "ACH_WIN"`, mobile map sang id của Google Play hoặc Game Center. Gom vào một bảng, có thể là ScriptableObject.
 
 </details>
 
-**Bài 3: kiểm tra khả năng mở rộng.** Thêm vào ví dụ ads ở mục 5 một vendor thứ 3 có API dạng `async Task<AdResult> ShowAsync()`. Adapter cần chuyển `Task` sang callback thế nào? Callback có về main thread không?
+**Bài 3: mở rộng.** Thêm vendor thứ 3 có API `async Task<AdResult> ShowAsync()`. Chuyển `Task` sang callback thế nào? Callback có về main thread không?
 
-**Bài 4: giải bằng cách khác.** Thay vì adapter, giải bài ads bằng `#if VENDOR_A ... #else ... #endif` ngay trong `RewardButton`. So sánh khi có 15 nút và cần A/B test vendor lúc runtime.
+**Bài 4: giải cách khác.** Dùng `#if VENDOR_A ... #else ... #endif` ngay trong `RewardButton`. So sánh khi có 15 nút và cần A/B test lúc runtime.
 
-**Bài 5: tìm trong dự án của bạn.** Liệt kê mọi SDK và plugin bên thứ ba dự án đang dùng. Mỗi cái được gọi trực tiếp ở bao nhiêu file? Cái nào rủi ro nhất nếu phải thay?
+**Bài 5: dự án của bạn.** Liệt kê mọi SDK và plugin. Mỗi cái bị gọi trực tiếp ở bao nhiêu file? Cái nào rủi ro nhất nếu phải thay?
 
 ---
 
@@ -526,8 +583,8 @@ flowchart LR
 
 | Câu hỏi | Trả lời |
 |---|---|
-| **Why** | Vì code game gọi thẳng API bên thứ ba (hoặc legacy) có interface không khớp và hay thay đổi, nên đổi vendor phải sửa khắp nơi và không test được trong Editor |
-| **What** | Một lớp bọc dịch interface có sẵn (Adaptee) sang interface mà client cần (Target) |
-| **How** | Định nghĩa Target theo nhu cầu của game. Adapter implement Target, giữ Adaptee, dịch lời gọi và kết quả |
-| **When** | Dùng SDK, thư viện, legacy không khớp hoặc có thể thay đổi; cần fake cho Editor. **Không** dùng cho code mình sở hữu và sửa được |
-| **Trade-off** | Được: cô lập bên thứ ba, đổi vendor dễ, test được. Mất: thêm tầng gián tiếp, Target có thể thành mẫu số chung nhỏ nhất |
+| **Why** | Game gọi thẳng API bên thứ ba không khớp và hay đổi: đổi vendor phải sửa khắp nơi, không test được trong Editor |
+| **What** | Lớp bọc dịch interface có sẵn (Adaptee) sang interface client cần (Target) |
+| **How** | Định nghĩa Target theo nhu cầu của game. Adapter implement Target và dịch lời gọi, kết quả |
+| **When** | SDK, thư viện, legacy không khớp hoặc hay đổi; cần bản giả cho Editor. Không dùng cho code mình sửa được |
+| **Trade-off** | Được: cô lập bên thứ ba, đổi vendor dễ, test được. Mất: thêm tầng, Target có thể thành mẫu số chung nhỏ nhất |

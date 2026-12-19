@@ -7,19 +7,18 @@ stage: Chặng 4 — Tổ chức hệ thống lớn
 category: Structural
 difficulty: 3
 frequency: Trung bình
+hook: Dùng nhóm và đơn lẻ như nhau
 tagline: Tổ chức object thành cấu trúc cây và cho phép client đối xử với object đơn lẻ và nhóm object theo cùng một cách.
 unity: Túi đồ lồng túi, nhóm unit RTS, hiệu ứng kỹ năng ghép, Behaviour Tree, chính Transform hierarchy
 ---
 
 # Composite Pattern
 
-> **Intent:** Tổ chức các object thành **cấu trúc cây** để biểu diễn quan hệ **bộ phận – toàn thể** (part–whole). Composite cho phép client **đối xử với object đơn lẻ và tổ hợp object theo cùng một cách**.
-
 <div class="key-box">
 
-**Một câu để nhớ:** *"Một cái và một nhóm trông giống hệt nhau." Hỏi một món đồ "nặng bao nhiêu?" hay hỏi một cái túi chứa 10 món đồ và 2 túi con "nặng bao nhiêu?", câu hỏi và cách gọi đều giống nhau.*
+**Một cái và một nhóm trông giống hệt nhau.** Hỏi một món đồ, hay một cái túi chứa 10 món và 2 túi con, "nặng bao nhiêu?" đều gọi cùng một cách.
 
-**Ẩn dụ đời thường:** Quân đội. Tướng ra lệnh "tiến lên" cho một sư đoàn. Sư đoàn chuyển lệnh cho các trung đoàn, trung đoàn chuyển cho các đại đội… cho tới từng người lính. Tướng không cần biết đang ra lệnh cho 1 người hay 10.000 người.
+**Ví dụ đời thường:** tướng ra lệnh "tiến lên" cho sư đoàn, sư đoàn chuyển cho trung đoàn, cứ thế tới từng người lính. Tướng không cần biết mình đang ra lệnh cho 1 hay 10.000 người.
 
 </div>
 
@@ -29,7 +28,7 @@ unity: Túi đồ lồng túi, nhóm unit RTS, hiệu ứng kỹ năng ghép, Be
 
 ### 1. Problem: vấn đề đặt ra
 
-Game sinh tồn có **túi đồ**. Túi chứa **vật phẩm** và **túi con** (túi thuốc, hộp đạn), túi con lại chứa túi con nữa. Người chơi bị giới hạn **tổng trọng lượng**. Code ban đầu:
+Túi đồ chứa **vật phẩm** và **túi con**, túi con lại chứa túi con nữa. Cần giới hạn **tổng trọng lượng**:
 
 ```csharp
 public class Item { public string name; public float weight; public int value; }
@@ -63,31 +62,26 @@ public class Inventory
 }
 ```
 
-Rồi thêm yêu cầu:
+Rồi thêm: **Túi không đáy** (đồ bên trong chỉ tính 50%), **Hộp đạn** (tính theo số lượng), UI **hiển thị cây**, và **vũ khí có phụ kiện** (vũ khí cũng là vật chứa).
 
-- Có **"Túi không đáy"**: trọng lượng đồ bên trong chỉ tính 50%.
-- Có **"Hộp đạn"**: chứa được nhiều viên đạn, tính theo số lượng.
-- UI cần **hiển thị cây** có thể mở rộng hoặc thu gọn.
-- Có **"Vũ khí có phụ kiện"** (súng gắn ống ngắm, băng đạn), và vũ khí **cũng là một vật chứa**.
+**Gãy ở đâu?**
 
-**Code thông thường gãy ở đâu?**
-
-| Vấn đề | Hậu quả thực tế |
+| Vấn đề | Hậu quả |
 |---|---|
-| **Client phải phân biệt "lá" và "nhánh"** | Mọi hàm đều có hai vòng lặp: một cho `items`, một cho `bags` |
-| **Đệ quy bị copy ở mọi thao tác** | `TotalWeight`, `TotalValue`, `Find`, `Count`, `Sort`… mỗi cái một bản |
-| **Thêm loại vật chứa mới phải sửa mọi hàm** | Túi không đáy, hộp đạn, vũ khí có phụ kiện → thêm `if (bag is BottomlessBag)` vào từng hàm |
-| **Không có kiểu chung** | Không thể có `List<???>` chứa cả item lẫn bag. Kéo thả trong UI phải xử lý hai trường hợp |
+| **Client phải phân biệt lá và nhánh** | Hàm nào cũng hai vòng lặp: `items` và `bags` |
+| **Đệ quy bị copy** | `TotalWeight`, `TotalValue`, `Find`, `Count`… mỗi cái một bản |
+| **Thêm loại vật chứa phải sửa mọi hàm** | `if (bag is BottomlessBag)` ở khắp nơi |
+| **Không có kiểu chung** | Không có list nào chứa được cả item lẫn bag |
 
 > [!NOTE]
-> Mùi code cần nhận ra: dữ liệu có **dạng cây** (thứ chứa thứ), và code **phân biệt "đơn lẻ" với "nhóm"** ở mọi nơi bằng `if` hoặc hai vòng lặp riêng.
+> Mùi code: dữ liệu **dạng cây** (thứ chứa thứ), và code **phân biệt "đơn lẻ" với "nhóm"** ở mọi nơi.
 
 ### 2. Solution & Intent: ý tưởng giải quyết
 
-1. Định nghĩa **một interface chung** `IInventoryNode` cho **cả** vật phẩm lẫn vật chứa: `Weight`, `Value`, `Find(name)`.
-2. **Leaf** (`Item`) implement trực tiếp: trả về trọng lượng của chính nó.
-3. **Composite** (`Bag`) **chứa danh sách `IInventoryNode`** (có thể là item hoặc bag) và implement bằng cách **ủy thác cho các con** rồi tổng hợp kết quả.
-4. Client chỉ cần gọi `root.Weight`. Đệ quy diễn ra **tự nhiên** qua đa hình.
+1. **Một interface chung** `IInventoryNode` cho **cả** vật phẩm lẫn vật chứa.
+2. **Leaf** (`Item`) trả về trọng lượng của chính nó.
+3. **Composite** (`Bag`) chứa danh sách `IInventoryNode`, **hỏi từng con** rồi cộng lại.
+4. Client chỉ gọi `root.Weight`.
 
 ```mermaid
 flowchart TB
@@ -101,24 +95,33 @@ flowchart TB
     B3 --> I5["• Đạn x60"]
 ```
 
-**Bản chất:** Composite xóa bỏ sự khác biệt giữa "một" và "nhiều" ở **góc nhìn của client**. Mỗi node **tự biết** cách tính của nó, kể cả composite. Thêm loại node mới chỉ là thêm một class.
+**Bản chất:** với client, **không còn khác biệt giữa "một" và "nhiều"**. Mỗi node **tự biết** cách tính của nó.
 
 ### 3. Applicability: khi nào nên và không nên dùng
 
-**✅ Nên dùng khi:**
+<div class="cols">
+<div>
 
-- Dữ liệu hoặc object có **cấu trúc cây** (bộ phận – toàn thể): túi đồ, menu lồng nhau, scene graph, cây kỹ năng, nhóm unit, Behaviour Tree, file/folder.
-- Muốn client **đối xử đồng nhất** với một phần tử và một nhóm phần tử.
-- Có **nhiều thao tác đệ quy** trên cây (tính tổng, tìm kiếm, vẽ, áp dụng hiệu ứng).
+**✅ Nên dùng**
 
-**❌ Không nên dùng khi:**
+- **Cấu trúc cây**: túi đồ, menu lồng nhau, scene graph, cây kỹ năng, Behaviour Tree
+- Đối xử **như nhau** với một phần tử và một nhóm
+- **Nhiều thao tác đệ quy** trên cây
 
-- Cấu trúc **phẳng** (danh sách) hoặc chỉ sâu **một cấp cố định**. Một `List<T>` là đủ.
-- Lá và nhánh có **hành vi rất khác nhau**, buộc interface chung phải có nhiều method "không áp dụng được" cho một bên (vi phạm Interface Segregation và Liskov).
-- Cần **ràng buộc chặt** loại con (túi thuốc chỉ chứa thuốc). Composite tổng quát khó đảm bảo điều đó bằng kiểu, phải kiểm tra lúc runtime.
+</div>
+<div>
+
+**❌ Không nên**
+
+- Dữ liệu **phẳng** hoặc chỉ một cấp: `List<T>` là đủ
+- Lá và nhánh **hành vi quá khác nhau**, interface chung đầy method vô nghĩa
+- Cần **ràng buộc chặt** loại con (túi thuốc chỉ chứa thuốc): phải kiểm tra lúc runtime
+
+</div>
+</div>
 
 > [!TIP]
-> **"Túi đồ chỉ có một cấp (không có túi con) thì có cần Composite không?"** Không. `List<Item>` và `items.Sum(i => i.weight)` là xong. Composite chỉ có giá trị khi có **lồng nhau với độ sâu tùy ý**, hoặc khi bạn muốn **"một nhóm" dùng được ở mọi nơi "một cái" được dùng** (VD: một nhóm hiệu ứng truyền vào chỗ nhận một hiệu ứng).
+> Túi không có túi con thì **không cần**: `items.Sum(i => i.weight)` là xong. Composite đáng giá khi **lồng nhau tùy ý**, hoặc khi muốn **"một nhóm" dùng được ở mọi chỗ nhận "một cái"**.
 
 ---
 
@@ -151,12 +154,12 @@ classDiagram
 
 | Vai trò | Trách nhiệm | Trong ví dụ |
 |---|---|---|
-| **Component** (interface) | Khai báo thao tác chung cho cả lá và nhánh | `IInventoryNode` |
-| **Leaf** | Phần tử không có con, làm việc thật | `Item` |
-| **Composite** | Chứa con (kiểu `IComponent`). Thực hiện thao tác bằng cách **ủy thác cho các con** và tổng hợp | `Bag`, `BottomlessBag`, `AmmoBox` |
-| **Client** | Làm việc với mọi node qua `IComponent` | `Inventory`, UI |
+| **Component** | Thao tác chung cho lá và nhánh | `IInventoryNode` |
+| **Leaf** | Không có con, làm việc thật | `Item`, `StackItem` |
+| **Composite** | Chứa con, **ủy thác cho các con** rồi tổng hợp | `Bag`, `BottomlessBag` |
+| **Client** | Làm việc với mọi node qua interface | `InventoryController`, UI |
 
-**Mũi tên đặc trưng:** `Composite o--> IComponent`. Composite chứa **interface**, không chứa `Leaf`, nên composite chứa được composite. Đó là nguồn gốc của cấu trúc cây đệ quy.
+**Dấu hiệu nhận biết:** Composite chứa **interface**, không chứa `Leaf`. Nhờ vậy composite chứa được composite.
 
 ### 5. Implementation: triển khai trong Unity
 
@@ -285,30 +288,27 @@ public class InventoryController : MonoBehaviour
 ```
 
 > [!IMPORTANT]
-> Để ý `CanPickUp(IInventoryNode thing)`: nhặt **một thanh kiếm** hay nhặt **cả một cái túi đầy đồ** đều dùng chung một hàm. Đó là sức mạnh của Composite: **mọi API nhận "một cái" tự động nhận được "một nhóm"**.
+> `CanPickUp(IInventoryNode thing)` dùng cho **một thanh kiếm** lẫn **cả túi đầy đồ**. Mọi API nhận "một cái" tự động nhận được "một nhóm".
 
-#### Hai cách thiết kế interface: "Transparency" vs "Safety"
+#### Transparency vs Safety: đặt `Add/Remove` ở đâu?
 
 | | **Transparent** (GoF) | **Safe** |
 |---|---|---|
-| `Add/Remove/GetChildren` khai báo ở | **Component** (cả Leaf cũng có) | **Chỉ Composite** |
-| Ưu điểm | Client hoàn toàn đồng nhất, không cần cast | Không thể gọi `Add` lên Leaf |
-| Nhược điểm | Leaf phải implement `Add` vô nghĩa (ném exception hoặc bỏ qua) → vi phạm Liskov | Client muốn thêm con phải kiểm tra `node is Bag` |
-| Ví dụ ở trên | | ✅ chọn cách này |
+| **Khai báo ở** | **Component**, Leaf cũng có | **Chỉ Composite** |
+| **Được** | Client đồng nhất, không cần cast | Không thể gọi `Add` lên Leaf |
+| **Mất** | Leaf có `Add` vô nghĩa, vi phạm Liskov | Muốn thêm con phải kiểm tra `node is Bag` |
 
-Mình thường chọn **Safe**: thao tác *đọc/tính toán* (Weight, Find, Draw) nằm ở interface chung, còn thao tác *quản lý con* chỉ nằm ở composite.
+Ví dụ trên chọn **Safe**: *đọc/tính toán* nằm ở interface chung, *quản lý con* chỉ ở composite.
 
 ### 6. Refactoring: từ phân biệt lá/nhánh sang Composite
 
-**Bước 0: nhận diện.** Mọi hàm trong `Inventory` có cùng dạng: `foreach items… foreach bags… đệ quy`. Hai kiểu `Item` và `Bag` không có kiểu chung.
+**Bước 0: nhận diện.** Hàm nào cũng `foreach items… foreach bags… đệ quy`.
 
-**Bước 1: tìm thao tác chung.** Cả item lẫn bag đều cần trả lời: nặng bao nhiêu? giá trị bao nhiêu? có phải thứ tôi tìm không? Từ đó ra `IInventoryNode`.
+**Bước 1: tìm thao tác chung.** Nặng bao nhiêu? Giá trị bao nhiêu? Có phải thứ tôi tìm? Đó là `IInventoryNode`.
 
-> **Vì sao cần interface chung?** Để `Bag` chứa **một danh sách duy nhất** `List<IInventoryNode>` (thay vì hai list `items` và `bags`), và để client gọi `node.Weight` mà không cần biết loại. Thiếu interface chung thì `if (x is Bag)` sẽ tồn tại mãi.
+**Bước 2: gộp `items` và `bags`** thành một `List<IInventoryNode>`.
 
-**Bước 2: gộp hai danh sách con thành một** `List<IInventoryNode>`.
-
-**Bước 3: chuyển logic tính toán vào từng class.** `TotalWeight(bag)` trong `Inventory` trở thành property `Weight` của **mỗi** node.
+**Bước 3: chuyển phép tính vào từng class:**
 
 <div class="ba">
 <div class="before">
@@ -341,11 +341,17 @@ float total = backpack.Weight;   // client: 1 dòng
 </div>
 </div>
 
-> **Vì sao tách logic vào từng class?** Vì "cách tính trọng lượng của túi không đáy" là **kiến thức của túi không đáy**, nên nó phải nằm trong class đó. Thêm `AmmoBox` với cách tính riêng thì chỉ cần tạo một class, `Inventory` không đổi.
+<details>
+<summary>Vì sao cần interface và tách vào từng class?</summary>
 
-**Bước 4: xóa các hàm đệ quy thủ công** trong `Inventory`.
+- **Interface chung:** để `Bag` có **một danh sách duy nhất**, client gọi `node.Weight` không cần biết loại. Thiếu nó thì `if (x is Bag)` tồn tại mãi.
+- **Tách class:** "cách tính của túi không đáy" là **kiến thức của túi không đáy**. Thêm `AmmoBox` chỉ là thêm một class.
 
-**Bước 5: kiểm tra.** Thêm "Súng có phụ kiện" (vũ khí là một composite chứa ống ngắm, băng đạn): tạo `Weapon : Bag` (hoặc class composite riêng). UI, hàm tính trọng lượng, giới hạn mang vác đều hoạt động ngay mà không cần sửa.
+</details>
+
+**Bước 4: xóa các hàm đệ quy thủ công.**
+
+**Bước 5: thử thêm "Súng có phụ kiện".** Tạo `Weapon : Bag`. UI, trọng lượng, giới hạn mang vác chạy ngay, không phải sửa.
 
 ### 7. Examples: ví dụ minh họa
 
@@ -373,7 +379,7 @@ IEffect thunderHammer = new CompositeEffect()
 // Ở bất kỳ đâu nhận IEffect (vũ khí, bẫy, item) đều dùng được "Búa sấm"
 ```
 
-Kết hợp với `[SerializeReference] List<IEffect>`, designer có thể **lắp ráp kỹ năng trong Inspector**.
+Dùng `[SerializeReference] List<IEffect>` thì designer **lắp kỹ năng ngay trong Inspector** (cần custom editor để chọn loại hiệu ứng).
 
 #### Ví dụ thực tế 1: chọn nhóm unit trong RTS
 
@@ -433,13 +439,13 @@ public class Selector : BTNode     // composite: thử lần lượt, dừng khi
 ```
 
 > [!NOTE]
-> `Selector` ở trên được đơn giản hóa (không nhớ con nào đang `Running`). Behaviour Tree trong production có thêm decorator node (Inverter, Repeater), blackboard và cơ chế abort. Nhưng xương sống của nó chính là Composite.
+> `Selector` ở đây được đơn giản hóa, không nhớ con nào đang `Running`. Bản production còn có Inverter, Repeater, blackboard, abort, nhưng xương sống vẫn là Composite.
 
-#### Composite có sẵn trong Unity
+#### Có sẵn trong Unity
 
-- **`Transform` hierarchy**: di chuyển cha thì mọi con đi theo. `GetComponentsInChildren<T>()` duyệt cây.
-- **UI `RectTransform`** + Layout Group: nhóm layout chứa phần tử hoặc nhóm layout khác.
-- **`CanvasGroup`**: đặt `alpha` hoặc `interactable` cho cả một nhánh cây UI.
+- **`Transform` hierarchy**: di chuyển cha thì con đi theo, `GetComponentsInChildren<T>()` duyệt cây
+- **`RectTransform`** + Layout Group: nhóm chứa phần tử hoặc nhóm khác
+- **`CanvasGroup`**: đặt `alpha`, `interactable` cho cả một nhánh UI
 
 ---
 
@@ -449,35 +455,65 @@ public class Selector : BTNode     // composite: thử lần lượt, dừng khi
 
 | ✅ Ưu điểm | ❌ Nhược điểm |
 |---|---|
-| **Client đơn giản**: không phân biệt một và nhiều | **Interface chung có thể quá tổng quát**: khó ràng buộc loại con (túi thuốc chỉ chứa thuốc) |
-| **Open/Closed**: thêm loại node mới không sửa client | Cách "transparent" buộc Leaf có `Add/Remove` vô nghĩa (vi phạm Liskov) |
-| **Đệ quy tự nhiên** qua đa hình, không phải copy | **Hiệu năng**: thao tác như `Weight` tính lại cả cây mỗi lần gọi (cần cache nếu cây lớn) |
-| Dễ xây cấu trúc phức tạp từ phần nhỏ (kỹ năng ghép, đội hình lồng nhau) | **Khó debug** cây sâu. Nguy cơ **vòng lặp** (A chứa B chứa A) |
-| | Thứ tự duyệt con có thể ảnh hưởng kết quả |
+| **Client đơn giản**: không phân biệt một và nhiều | Khó ràng buộc loại con |
+| Thêm loại node không sửa client (OCP) | Kiểu transparent: Leaf có `Add/Remove` vô nghĩa |
+| **Đệ quy tự nhiên**, không phải copy | `Weight` tính lại cả cây mỗi lần gọi (cây lớn cần cache) |
+| Ghép cấu trúc lớn từ phần nhỏ | Cây sâu khó debug, nguy cơ **vòng lặp** (A chứa B chứa A) |
+| | Thứ tự duyệt có thể ảnh hưởng kết quả |
 
 ### 9. Common Mistakes: lỗi thường gặp
 
-**❌ 1. Client vẫn kiểm tra kiểu.** `if (node is Bag bag) { foreach (var c in bag.Children) ... }` trong client khi chỉ cần tính tổng. ✅ Thêm thao tác vào interface, để node tự làm.
+<details>
+<summary>1. Client vẫn kiểm tra kiểu</summary>
 
-**❌ 2. Không chặn vòng lặp.** Kéo túi A vào túi B đang nằm trong túi A, và `Weight` đệ quy vô hạn dẫn tới `StackOverflowException`, crash cả Editor. ✅ Kiểm tra "là tổ tiên của mình không?" trong `Add`.
+`if (node is Bag bag) { foreach (var c in bag.Children) ... }` trong client khi chỉ cần tính tổng. ✅ Thêm thao tác vào interface, để node tự làm.
 
-**❌ 3. Tính lại cả cây mỗi frame.** UI gọi `backpack.Weight` trong `Update` của 50 slot, mỗi lần duyệt cả cây. ✅ Cache giá trị, và **đánh dấu dirty** khi cây thay đổi (con báo cha, cha báo lên tới gốc).
+</details>
 
-**❌ 4. Leaf có `Add` ném exception** (kiểu transparent), rồi client gọi nhầm và crash lúc runtime. ✅ Dùng kiểu Safe, hoặc cho Leaf trả về `false`.
+<details>
+<summary>2. Không chặn vòng lặp</summary>
 
-**❌ 5. Con không biết cha khi cần.** UI cần "di chuyển item lên túi cha", hoặc cần báo dirty lên trên. ✅ Thêm tham chiếu `Parent` (và cập nhật nó cẩn thận khi Add/Remove).
+Kéo túi A vào túi B đang nằm trong túi A, và `Weight` đệ quy vô hạn dẫn tới `StackOverflowException`, crash cả Editor. ✅ Kiểm tra "là tổ tiên của mình không?" trong `Add`.
 
-**❌ 6. Dùng Composite cho dữ liệu phẳng.** Danh sách 30 item không lồng nhau mà vẫn tạo `Bag`, `IInventoryNode`… ✅ `List<Item>` là đủ.
+</details>
+
+<details>
+<summary>3. Tính lại cả cây mỗi frame</summary>
+
+UI gọi `backpack.Weight` trong `Update` của 50 slot, mỗi lần duyệt cả cây. ✅ Cache giá trị, và **đánh dấu dirty** khi cây thay đổi (con báo cha, cha báo lên tới gốc).
+
+</details>
+
+<details>
+<summary>4. Leaf có <code>Add</code> ném exception</summary>
+
+(kiểu transparent), rồi client gọi nhầm và crash lúc runtime. ✅ Dùng kiểu Safe, hoặc cho Leaf trả về `false`.
+
+</details>
+
+<details>
+<summary>5. Con không biết cha khi cần</summary>
+
+UI cần "di chuyển item lên túi cha", hoặc cần báo dirty lên trên. ✅ Thêm tham chiếu `Parent` (và cập nhật nó cẩn thận khi Add/Remove).
+
+</details>
+
+<details>
+<summary>6. Dùng Composite cho dữ liệu phẳng</summary>
+
+Danh sách 30 item không lồng nhau mà vẫn tạo `Bag`, `IInventoryNode`… ✅ `List<Item>` là đủ.
+
+</details>
 
 ### 10. Design Principles: nguyên lý thiết kế liên quan
 
-| Nguyên lý | Composite thể hiện nó thế nào |
+| Nguyên lý | Thể hiện ở Composite |
 |---|---|
-| **Open/Closed (O)** | Thêm loại lá hoặc nhánh mới, client không đổi |
-| **Liskov Substitution (L)** | Composite thay được Leaf ở mọi chỗ (cần cẩn thận với kiểu transparent) |
-| **Single Responsibility (S)** | Mỗi node biết cách tính của chính nó |
-| **Polymorphism thay cho điều kiện** | Bỏ `if (x is Bag)` bằng lời gọi đa hình |
-| **Recursive composition** | Cấu trúc lớn được ghép từ cấu trúc nhỏ cùng kiểu |
+| **Open/Closed** | Loại lá, nhánh mới không đổi client |
+| **Liskov Substitution** | Composite thay được Leaf ở mọi chỗ (cẩn thận với kiểu transparent) |
+| **Single Responsibility** | Mỗi node biết cách tính của mình |
+| **Đa hình thay cho điều kiện** | Bỏ `if (x is Bag)` |
+| **Recursive composition** | Cấu trúc lớn ghép từ cấu trúc nhỏ cùng kiểu |
 
 ---
 
@@ -485,11 +521,22 @@ public class Selector : BTNode     // composite: thử lần lượt, dừng khi
 
 ### 11. Variations: các biến thể
 
-**a) Transparent vs Safe.** Xem bảng ở mục 5.
+<details>
+<summary>a) Transparent vs Safe</summary>
 
-**b) Composite có tham chiếu cha.** Hỗ trợ đi ngược lên (đường dẫn "Ba lô > Túi thuốc > Bình máu", báo dirty lên gốc).
+Xem bảng ở mục 5.
 
-**c) Composite có cache + dirty flag.**
+</details>
+
+<details>
+<summary>b) Composite có tham chiếu cha</summary>
+
+Hỗ trợ đi ngược lên (đường dẫn "Ba lô > Túi thuốc > Bình máu", báo dirty lên gốc).
+
+</details>
+
+<details>
+<summary>c) Composite có cache + dirty flag</summary>
 
 ```csharp
 private float _cachedWeight; private bool _dirty = true;
@@ -497,50 +544,62 @@ public float Weight { get { if (_dirty) { _cachedWeight = Recalculate(); _dirty 
 public void MarkDirty() { _dirty = true; Parent?.MarkDirty(); }   // gọi khi Add/Remove/đổi số lượng
 ```
 
-**d) Composite dạng ScriptableObject / `[SerializeReference]`.** Designer lắp kỹ năng (`CompositeEffect`) hoặc cây AI trong Inspector, kéo thả node.
+</details>
 
-**e) Composite với thứ tự hoặc chính sách tổng hợp khác nhau.** `Sequence` (lần lượt, dừng khi lỗi), `Parallel` (tất cả cùng lúc), `Random` (chọn một con ngẫu nhiên). Đây chính là các composite node của Behaviour Tree.
+<details>
+<summary>d) Composite dạng ScriptableObject / <code>[SerializeReference]</code></summary>
 
-**f) Flyweight leaf.** Hàng nghìn lá giống nhau (đạn trong hộp, tile trong map) dùng chung dữ liệu, kết hợp với Flyweight.
+Designer lắp kỹ năng (`CompositeEffect`) hoặc cây AI trong Inspector, kéo thả node.
+
+</details>
+
+<details>
+<summary>e) Composite với thứ tự hoặc chính sách tổng hợp khác nhau</summary>
+
+`Sequence` (lần lượt, dừng khi lỗi), `Parallel` (tất cả cùng lúc), `Random` (chọn một con ngẫu nhiên). Đây chính là các composite node của Behaviour Tree.
+
+</details>
+
+<details>
+<summary>f) Flyweight leaf</summary>
+
+Hàng nghìn lá giống nhau (đạn trong hộp, tile trong map) dùng chung dữ liệu, kết hợp với Flyweight.
+
+</details>
 
 ### 12. Related Patterns: phân biệt theo Intent
 
 #### Composite vs Decorator
 
-| Tiêu chí | Composite | Decorator |
+| | Composite | Decorator |
 |---|---|---|
-| **Intent** | Biểu diễn **bộ phận – toàn thể**, đối xử nhóm như một | **Thêm hành vi** cho một object |
-| **Số con** | **Nhiều** | **Một** (wrappee) |
-| **Thao tác** | **Tổng hợp** kết quả từ các con (tổng, duyệt, phát cho tất cả) | **Làm thêm** rồi chuyển tiếp |
-| **Ví dụ** | Túi chứa nhiều đồ, kỹ năng gồm nhiều hiệu ứng | Vũ khí + lửa + bắn đôi |
+| **Intent** | Đối xử **nhóm như một** | **Thêm hành vi** cho một object |
+| **Số con** | **Nhiều** | **Một** |
+| **Thao tác** | **Tổng hợp** kết quả các con | **Làm thêm** rồi chuyển tiếp |
+| **Ví dụ** | Túi đồ, kỹ năng nhiều hiệu ứng | Vũ khí + lửa + bắn đôi |
 
-Hai pattern **có cấu trúc đệ quy giống nhau** và thường dùng cùng nhau: một decorator bọc một composite, hoặc một composite chứa các object đã được decorate.
+Cùng cấu trúc đệ quy và hay dùng cùng nhau.
 
-#### Composite vs Iterator
+#### Các pattern khác
 
-**Composite** định nghĩa **cấu trúc** cây. **Iterator** định nghĩa **cách duyệt** một cấu trúc. Thường đi cùng nhau: một iterator duyệt cây composite theo chiều sâu hoặc chiều rộng.
-
-#### Composite vs Visitor
-
-Muốn thêm **thao tác mới** trên cây (xuất JSON, tính thuế, vẽ UI) mà **không sửa** các class node, hãy dùng **Visitor** (bài 23) đi qua cây Composite. Composite giúp **dễ thêm loại node**, Visitor giúp **dễ thêm thao tác**.
-
-#### Composite vs Chain of Responsibility
-
-Trong cây Composite, một request có thể **đi ngược từ lá lên gốc** qua tham chiếu cha. Đó chính là Chain of Responsibility (VD: sự kiện click nổi bọt từ nút lên panel lên canvas).
-
-#### Composite vs Flyweight
-
-Lá của Composite có thể là flyweight để tiết kiệm bộ nhớ (nhưng khi đó lá không thể giữ tham chiếu cha riêng).
+| Pattern | Quan hệ với Composite |
+|---|---|
+| **Iterator** | Định nghĩa **cách duyệt**, Composite định nghĩa **cấu trúc** |
+| **Visitor** | Dễ thêm **thao tác** mà không sửa node. Composite dễ thêm **loại node** ([bài 23](visitor.html)) |
+| **Chain of Responsibility** | Request **đi ngược từ lá lên gốc** qua tham chiếu cha, như click nổi bọt trong UI |
+| **Flyweight** | Lá có thể là flyweight, nhưng khi đó không giữ được tham chiếu cha riêng |
 
 ### 13. Pattern Combination: kết hợp với pattern khác
 
-- **Composite + Iterator:** duyệt cây theo nhiều cách (DFS, BFS, chỉ lá).
-- **Composite + Visitor:** thêm thao tác mới cho cây mà không sửa node.
-- **Composite + Decorator:** decorate một nhánh của cây.
-- **Composite + Command:** `MacroCommand` là một composite của command (bài 04).
-- **Composite + Builder:** builder dựng cây phức tạp (bài 15: dựng Behaviour Tree bằng fluent builder).
-- **Composite + Chain of Responsibility:** sự kiện nổi bọt từ lá lên gốc.
-- **Composite + Prototype:** clone cả một nhánh cây (copy cả túi đồ với mọi thứ bên trong).
+| Kết hợp | Để làm gì |
+|---|---|
+| **+ Iterator** | Duyệt cây theo DFS, BFS, hoặc chỉ lá |
+| **+ Visitor** | Thêm thao tác mà không sửa node |
+| **+ Decorator** | Decorate cả một nhánh |
+| **+ Command** | `MacroCommand` là composite của command ([bài 04](command.html)) |
+| **+ Builder** | Dựng cây phức tạp như Behaviour Tree ([bài 15](builder.html)) |
+| **+ Chain of Responsibility** | Sự kiện nổi bọt từ lá lên gốc |
+| **+ Prototype** | Clone cả túi đồ với mọi thứ bên trong |
 
 ```mermaid
 flowchart LR
@@ -553,30 +612,30 @@ flowchart LR
 
 ## Bài tập thực hành
 
-**Bài 1: tự triển khai.** Viết hệ thống **menu cài đặt lồng nhau**: `IMenuEntry { string Label; void Render(int indent); }`, leaf là `ToggleEntry`, `SliderEntry`, composite là `SubMenu`. Hỗ trợ "Reset to default" cho cả cây hoặc một nhánh. Không nhìn code mẫu.
+**Bài 1: tự triển khai.** **Menu cài đặt lồng nhau**: `IMenuEntry { string Label; void Render(int indent); }`, leaf là `ToggleEntry`, `SliderEntry`, composite là `SubMenu`. Có "Reset to default" cho cả cây hoặc một nhánh.
 
 <details>
 <summary>Xem gợi ý</summary>
 
-- `ResetToDefault()` nằm trong interface chung. Leaf reset giá trị của nó, `SubMenu` gọi cho mọi con.
-- Thử thêm `SearchEntry(string keyword)` trả về mọi entry khớp, ở bất kỳ độ sâu nào.
+- `ResetToDefault()` nằm ở interface chung. Leaf reset chính nó, `SubMenu` gọi cho mọi con.
+- Thử thêm `SearchEntry(string keyword)` trả về mọi entry khớp ở bất kỳ độ sâu nào.
 
 </details>
 
-**Bài 2: refactor.** Code hiện tại có `ApplyBuff(Unit u)` và `ApplyBuffToGroup(List<Unit> units)` và `ApplyBuffToArmy(List<List<Unit>> squads)`, logic giống nhau với số vòng lặp khác nhau. Refactor bằng Composite (`IBuffTarget`).
+**Bài 2: refactor.** `ApplyBuff(Unit u)`, `ApplyBuffToGroup(List<Unit> units)`, `ApplyBuffToArmy(List<List<Unit>> squads)` logic giống nhau, chỉ khác số vòng lặp. Dùng Composite (`IBuffTarget`).
 
 <details>
 <summary>Xem gợi ý</summary>
 
-`Unit : IBuffTarget`, `Group : IBuffTarget` (chứa `List<IBuffTarget>`). Còn đúng một hàm `ApplyBuff(IBuffTarget t)`. Army chỉ là một Group chứa các Group.
+`Unit : IBuffTarget`, `Group : IBuffTarget` (chứa `List<IBuffTarget>`). Còn đúng một hàm `ApplyBuff(IBuffTarget t)`. Army là Group chứa các Group.
 
 </details>
 
-**Bài 3: kiểm tra khả năng mở rộng.** Thêm vào ví dụ túi đồ (mục 5): (a) `CursedBag`, mọi thứ bên trong nặng gấp đôi; (b) `Weapon` có slot phụ kiện (là composite); (c) cache trọng lượng với dirty flag. Đếm số dòng thay đổi trong `InventoryController`.
+**Bài 3: mở rộng.** Thêm vào mục 5: (a) `CursedBag`, đồ bên trong nặng gấp đôi; (b) `Weapon` có slot phụ kiện; (c) cache trọng lượng với dirty flag. `InventoryController` đổi mấy dòng?
 
-**Bài 4: giải bằng cách khác.** Làm bài 2 **không có Composite**, chỉ bằng `IEnumerable<Unit>` và LINQ `SelectMany` để làm phẳng. Khi nào cách "làm phẳng" tốt hơn? Khi nào cấu trúc cây cần thiết (gợi ý: đội hình, tham chiếu cha, buff áp dụng khác nhau theo cấp)?
+**Bài 4: giải cách khác.** Làm bài 2 bằng `IEnumerable<Unit>` và `SelectMany` để làm phẳng. Khi nào làm phẳng tốt hơn? Khi nào cần giữ cây (đội hình, tham chiếu cha, buff khác nhau theo cấp)?
 
-**Bài 5: tìm trong dự án của bạn.** Tìm các hàm có hai phiên bản, kiểu "một cái" và "nhiều cái" (`DoX(item)` và `DoXAll(items)`), hoặc có đệ quy thủ công trên dữ liệu lồng nhau. Đó là ứng viên Composite.
+**Bài 5: dự án của bạn.** Tìm hàm có hai phiên bản `DoX(item)` và `DoXAll(items)`, hoặc đệ quy thủ công trên dữ liệu lồng nhau.
 
 ---
 
@@ -584,8 +643,8 @@ flowchart LR
 
 | Câu hỏi | Trả lời |
 |---|---|
-| **Why** | Vì dữ liệu dạng cây khiến client phải phân biệt lá và nhánh ở mọi thao tác, copy đệ quy khắp nơi, và sửa mọi hàm khi thêm loại node |
-| **What** | Cấu trúc cây trong đó lá và nhánh có cùng interface. Client đối xử một và nhiều như nhau |
-| **How** | Interface chung. Leaf làm việc thật. Composite chứa `List<IComponent>`, ủy thác cho các con và tổng hợp kết quả |
-| **When** | Cấu trúc bộ phận – toàn thể lồng nhau tùy ý, nhiều thao tác đệ quy. **Không** dùng cho dữ liệu phẳng hoặc khi lá và nhánh khác nhau quá nhiều |
-| **Trade-off** | Được: client đơn giản, dễ thêm loại node, đệ quy tự nhiên. Mất: interface quá tổng quát, khó ràng buộc loại con, nguy cơ vòng lặp và chi phí tính lại |
+| **Why** | Dữ liệu dạng cây khiến client phân biệt lá và nhánh ở mọi nơi, copy đệ quy, sửa mọi hàm khi thêm loại node |
+| **What** | Cây mà lá và nhánh cùng interface, client đối xử một và nhiều như nhau |
+| **How** | Leaf làm việc thật. Composite chứa `List<IComponent>`, hỏi từng con rồi tổng hợp |
+| **When** | Bộ phận – toàn thể lồng nhau tùy ý, nhiều thao tác đệ quy. Không dùng cho dữ liệu phẳng |
+| **Trade-off** | Được: client đơn giản, dễ thêm node. Mất: khó ràng buộc loại con, nguy cơ vòng lặp, chi phí tính lại |

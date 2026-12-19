@@ -6,7 +6,7 @@
 <title>Object Pool — Design Patterns cho Unity Dev</title>
 <meta name="description" content="Tái sử dụng một tập object đã tạo sẵn thay vì liên tục tạo mới và hủy, để tránh giật do GC và chi phí Instantiate.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧩</text></svg>">
-<script>try{var t=localStorage.getItem('dp-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.dataset.theme=t;}catch(e){}</script>
+<script>try{var t=localStorage.getItem('dp-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.dataset.theme=t;}catch(e){}document.documentElement.classList.add("js")</script>
 <link rel="stylesheet" href="assets/style.css">
 </head>
 <body class="has-toc">
@@ -21,27 +21,26 @@
   <button class="theme-btn" type="button" aria-label="Đổi giao diện sáng/tối">🌓</button>
 </header>
 <div class="layout">
-  <aside class="sidebar"><nav class="sidebar-nav" aria-label="Danh sách bài học"><div class="nav-group"><div class="nav-group-title">Bắt đầu</div><ul><li><a href="index.html" class="">🏠 Trang chủ</a></li><li><a href="cach-hoc.html" class="">📖 Cách học &amp; kiến thức nền</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Chặng 1 — Gameplay hằng ngày</div><ul><li><a href="strategy.html" class=""><span class="num">01</span>Strategy</a></li><li><a href="state.html" class=""><span class="num">02</span>State</a></li><li><a href="observer.html" class=""><span class="num">03</span>Observer</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Chặng 2 — Xương sống của game</div><ul><li><a href="command.html" class=""><span class="num">04</span>Command</a></li><li><a href="object-pool.html" class="active"><span class="num">05</span>Object Pool</a></li><li><a href="singleton.html" class=""><span class="num">06</span>Singleton</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Chặng 3 — Tạo và bọc object</div><ul><li><a href="factory-method.html" class=""><span class="num">07</span>Factory Method</a></li><li><a href="abstract-factory.html" class=""><span class="num">08</span>Abstract Factory</a></li><li><a href="decorator.html" class=""><span class="num">09</span>Decorator</a></li><li><a href="adapter.html" class=""><span class="num">10</span>Adapter</a></li><li><a href="facade.html" class=""><span class="num">11</span>Facade</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Chặng 4 — Tổ chức hệ thống lớn</div><ul><li><a href="mediator.html" class=""><span class="num">12</span>Mediator</a></li><li><a href="composite.html" class=""><span class="num">13</span>Composite</a></li><li><a href="template-method.html" class=""><span class="num">14</span>Template Method</a></li><li><a href="builder.html" class=""><span class="num">15</span>Builder</a></li><li><a href="prototype.html" class=""><span class="num">16</span>Prototype</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Chặng 5 — Bộ GoF còn lại</div><ul><li><a href="proxy.html" class=""><span class="num">17</span>Proxy</a></li><li><a href="bridge.html" class=""><span class="num">18</span>Bridge</a></li><li><a href="flyweight.html" class=""><span class="num">19</span>Flyweight</a></li><li><a href="chain-of-responsibility.html" class=""><span class="num">20</span>Chain of Responsibility</a></li><li><a href="iterator.html" class=""><span class="num">21</span>Iterator</a></li><li><a href="memento.html" class=""><span class="num">22</span>Memento</a></li><li><a href="visitor.html" class=""><span class="num">23</span>Visitor</a></li><li><a href="interpreter.html" class=""><span class="num">24</span>Interpreter</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Tổng hợp</div><ul><li><a href="so-sanh.html" class="">📊 Bảng so sánh tổng hợp</a></li></ul></div></nav></aside>
-  <main id="main" class="content"><article class="prose"><div class="page-meta">
+  <aside class="sidebar"><nav class="sidebar-nav" aria-label="Danh sách bài học"><div class="nav-group"><div class="nav-group-title">Bắt đầu</div><ul><li><a href="index.html" class="">🏠 Trang chủ</a></li><li><a href="cach-hoc.html" class="">📖 Cách học &amp; kiến thức nền</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Chặng 1 — Gameplay hằng ngày</div><ul><li><a href="strategy.html" data-slug="strategy" class=""><span class="num">01</span>Strategy</a></li><li><a href="state.html" data-slug="state" class=""><span class="num">02</span>State</a></li><li><a href="observer.html" data-slug="observer" class=""><span class="num">03</span>Observer</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Chặng 2 — Xương sống của game</div><ul><li><a href="command.html" data-slug="command" class=""><span class="num">04</span>Command</a></li><li><a href="object-pool.html" data-slug="object-pool" class="active"><span class="num">05</span>Object Pool</a></li><li><a href="singleton.html" data-slug="singleton" class=""><span class="num">06</span>Singleton</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Chặng 3 — Tạo và bọc object</div><ul><li><a href="factory-method.html" data-slug="factory-method" class=""><span class="num">07</span>Factory Method</a></li><li><a href="abstract-factory.html" data-slug="abstract-factory" class=""><span class="num">08</span>Abstract Factory</a></li><li><a href="decorator.html" data-slug="decorator" class=""><span class="num">09</span>Decorator</a></li><li><a href="adapter.html" data-slug="adapter" class=""><span class="num">10</span>Adapter</a></li><li><a href="facade.html" data-slug="facade" class=""><span class="num">11</span>Facade</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Chặng 4 — Tổ chức hệ thống lớn</div><ul><li><a href="mediator.html" data-slug="mediator" class=""><span class="num">12</span>Mediator</a></li><li><a href="composite.html" data-slug="composite" class=""><span class="num">13</span>Composite</a></li><li><a href="template-method.html" data-slug="template-method" class=""><span class="num">14</span>Template Method</a></li><li><a href="builder.html" data-slug="builder" class=""><span class="num">15</span>Builder</a></li><li><a href="prototype.html" data-slug="prototype" class=""><span class="num">16</span>Prototype</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Chặng 5 — Bộ GoF còn lại</div><ul><li><a href="proxy.html" data-slug="proxy" class=""><span class="num">17</span>Proxy</a></li><li><a href="bridge.html" data-slug="bridge" class=""><span class="num">18</span>Bridge</a></li><li><a href="flyweight.html" data-slug="flyweight" class=""><span class="num">19</span>Flyweight</a></li><li><a href="chain-of-responsibility.html" data-slug="chain-of-responsibility" class=""><span class="num">20</span>Chain of Responsibility</a></li><li><a href="iterator.html" data-slug="iterator" class=""><span class="num">21</span>Iterator</a></li><li><a href="memento.html" data-slug="memento" class=""><span class="num">22</span>Memento</a></li><li><a href="visitor.html" data-slug="visitor" class=""><span class="num">23</span>Visitor</a></li><li><a href="interpreter.html" data-slug="interpreter" class=""><span class="num">24</span>Interpreter</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Tổng hợp</div><ul><li><a href="so-sanh.html" class="">📊 Bảng so sánh tổng hợp</a></li></ul></div></nav></aside>
+  <main id="main" class="content"><article class="prose lesson"><div class="page-meta">
     <span class="lesson-no">Bài 05 / 24</span>
     <span class="badge cat-game" title="Game Programming">Game</span>
     <span class="difficulty" title="Độ khó">●●○○○</span>
-    <span class="freq">Tần suất dùng trong Unity: <b>Rất cao</b></span>
+    <span class="freq">Mức dùng: <b>Rất cao</b></span>
   </div><h1 id="object-pool-pattern">Object Pool Pattern</h1>
-<blockquote><p><strong>Intent:</strong> <strong>Tái sử dụng</strong> các object từ một tập (pool) đã được khởi tạo sẵn, thay vì tạo mới và hủy chúng liên tục. Object được &quot;mượn&quot; khi cần và &quot;trả lại&quot; khi dùng xong.</p>
-</blockquote>
 <div class="key-box">
 
-<p><strong>Một câu để nhớ:</strong> <em>&quot;Đừng vứt đi, hãy cất vào kho.&quot; Đạn bay khỏi màn hình thì không <code>Destroy</code>, chỉ tắt đi và cất lại. Lần sau cần đạn thì lấy từ kho ra.</em></p>
-<p><strong>Ẩn dụ đời thường:</strong> Quán bowling cho thuê giày. Không ai sản xuất giày mới cho mỗi khách rồi đốt sau khi chơi. Giày được cho mượn, trả lại, lau sạch, rồi cho khách khác mượn.</p>
+<p><strong>Đừng vứt đi, hãy cất vào kho.</strong> Đạn bay khỏi màn hình thì không <code>Destroy</code>, chỉ tắt đi và cất lại. Lần sau cần thì lấy ra dùng tiếp.</p>
+<p><strong>Ví dụ đời thường:</strong> quán bowling cho mượn giày, nhận lại, lau sạch, rồi cho khách khác mượn.</p>
 </div>
 
-<div class="callout callout-note"><div class="callout-title">ℹ️ Ghi chú</div><p>Object Pool <strong>không nằm trong 23 pattern GoF</strong>. Đây là một pattern tối ưu hiệu năng rất phổ biến trong lập trình game (được trình bày trong <em>Game Programming Patterns</em> của Robert Nystrom), và Unity đã có sẵn API <code>UnityEngine.Pool</code> từ phiên bản 2021.</p>
+<div class="callout callout-note"><div class="callout-title">ℹ️ Ghi chú</div><p>Không nằm trong 23 pattern GoF. Đây là pattern tối ưu hiệu năng phổ biến trong game (<em>Game Programming Patterns</em>, Robert Nystrom). Unity có sẵn <code>UnityEngine.Pool</code> từ bản 2021.</p>
 </div>
-<hr>
-<h2 id="giai-doan-1-why-what"><a class="anchor" href="#giai-doan-1-why-what" aria-hidden="true">#</a>Giai đoạn 1 — Why &amp; What</h2>
+<section class="demo" id="demo" aria-label="Demo tương tác"></section>
+  <div class="tabs" role="tablist" aria-label="Các phần của bài"><button type="button" role="tab" id="tab-0" aria-controls="panel-0">Vì sao</button><button type="button" role="tab" id="tab-1" aria-controls="panel-1">Cách làm</button><button type="button" role="tab" id="tab-2" aria-controls="panel-2">Đánh đổi</button><button type="button" role="tab" id="tab-3" aria-controls="panel-3">Nâng cao</button><button type="button" role="tab" id="tab-4" aria-controls="panel-4">Luyện tập</button></div>
+  <section class="panel" role="tabpanel" id="panel-0" aria-labelledby="tab-0"><h2 id="giai-doan-1-why-what"><a class="anchor" href="#giai-doan-1-why-what" aria-hidden="true">#</a>Giai đoạn 1 — Why &amp; What</h2>
 <h3 id="1-problem-van-de-dat-ra"><a class="anchor" href="#1-problem-van-de-dat-ra" aria-hidden="true">#</a>1. Problem: vấn đề đặt ra</h3>
-<p>Game bullet-hell. Mỗi giây player bắn 20 viên, enemy bắn thêm 100 viên. Code &quot;thẳng&quot;:</p>
+<p>Game bullet-hell: player bắn 20 viên/giây, enemy thêm 100 viên. Viết thẳng:</p>
 <div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title">Gun</span> : <span class="hljs-title">MonoBehaviour</span>
 {
     [<span class="hljs-meta">SerializeField</span>] <span class="hljs-keyword">private</span> Bullet bulletPrefab;
@@ -53,16 +52,16 @@
     <span class="hljs-function"><span class="hljs-keyword">void</span> <span class="hljs-title">Start</span>()</span> =&gt; Destroy(gameObject, <span class="hljs-number">3f</span>);            <span class="hljs-comment">// tự hủy sau 3 giây</span>
     <span class="hljs-function"><span class="hljs-keyword">void</span> <span class="hljs-title">OnTriggerEnter2D</span>(<span class="hljs-params">Collider2D other</span>)</span> { <span class="hljs-comment">/* gây damage */</span> Destroy(gameObject); }
 }</code></pre></div>
-<p>Trên PC mạnh thì chạy ổn. Trên điện thoại tầm trung, Profiler cho thấy:</p>
-<div class="table-wrap"><table><thead><tr><th>Vấn đề</th><th>Giải thích</th><th>Hậu quả</th></tr></thead><tbody><tr><td><strong><code>Instantiate</code> tốn kém</strong></td><td>Clone toàn bộ hierarchy, khởi tạo mọi component, gọi <code>Awake</code>/<code>OnEnable</code>, đăng ký với hệ thống vật lý và render</td><td>Spike CPU mỗi khi có nhiều spawn cùng lúc (boss bắn một loạt 50 viên)</td></tr><tr><td><strong><code>Destroy</code> cũng tốn kém</strong></td><td>Hủy component, gỡ khỏi physics scene, giải phóng native memory</td><td>Spike tiếp theo, rơi vào cuối frame</td></tr><tr><td><strong>Rác cho Garbage Collector</strong></td><td>Mỗi object C# phía managed (MonoBehaviour wrapper, list, string…) thành rác khi bị hủy</td><td><strong>GC chạy là game khựng</strong> vài ms đến vài chục ms. Đây là kiểu &quot;giật lag&quot; người chơi cảm nhận rõ nhất</td></tr><tr><td><strong>Phân mảnh bộ nhớ</strong></td><td>Cấp phát và giải phóng liên tục các khối nhỏ</td><td>Heap phình to theo thời gian</td></tr></tbody></table></div>
-<div class="callout callout-note"><div class="callout-title">ℹ️ Ghi chú</div><p>Mùi hiệu năng cần nhận ra: trong Profiler có cột <strong>GC Alloc</strong> khác 0 mỗi frame, có spike <strong>GC.Collect</strong>, và hàm <code>Instantiate</code>/<code>Destroy</code> xuất hiện nhiều trong frame có spike. Đối tượng thường là thứ <strong>sinh ra và chết đi với tần suất cao, vòng đời ngắn</strong>.</p>
+<p>PC mạnh thì ổn. Trên điện thoại tầm trung, Profiler cho thấy:</p>
+<div class="table-wrap"><table><thead><tr><th>Vấn đề</th><th>Vì sao</th><th>Hậu quả</th></tr></thead><tbody><tr><td><strong><code>Instantiate</code> đắt</strong></td><td>Clone hierarchy, gọi <code>Awake</code>/<code>OnEnable</code>, đăng ký vật lý và render</td><td>Spike CPU khi boss bắn một loạt 50 viên</td></tr><tr><td><strong><code>Destroy</code> cũng đắt</strong></td><td>Hủy component, gỡ khỏi physics, giải phóng native memory</td><td>Thêm spike cuối frame</td></tr><tr><td><strong>Rác cho GC</strong></td><td>Phần managed của object thành rác</td><td><strong>GC chạy là game khựng</strong> vài đến vài chục ms</td></tr><tr><td><strong>Phân mảnh bộ nhớ</strong></td><td>Cấp phát, giải phóng liên tục</td><td>Heap phình dần</td></tr></tbody></table></div>
+<div class="callout callout-note"><div class="callout-title">ℹ️ Ghi chú</div><p>Dấu hiệu trong Profiler: <strong>GC Alloc</strong> khác 0 mỗi frame, spike <strong>GC.Collect</strong>, nhiều <code>Instantiate</code>/<code>Destroy</code>. Thủ phạm thường là thứ <strong>sinh ra nhiều, sống ngắn</strong>.</p>
 </div>
 <h3 id="2-solution-intent-y-tuong-giai-quyet"><a class="anchor" href="#2-solution-intent-y-tuong-giai-quyet" aria-hidden="true">#</a>2. Solution &amp; Intent: ý tưởng giải quyết</h3>
 <ol>
-<li>Lúc load level, <strong>tạo sẵn</strong> N viên đạn và <strong>tắt</strong> chúng (<code>SetActive(false)</code>).</li>
-<li>Khi cần bắn, <strong>lấy</strong> một viên đang rảnh, đặt vị trí, bật lên, và reset trạng thái.</li>
-<li>Khi đạn trúng hoặc hết giờ, <strong>không Destroy</strong>. Tắt nó đi và <strong>trả về pool</strong>.</li>
-<li>Pool hết đạn rảnh thì <strong>tạo thêm</strong> (pool tự lớn) hoặc <strong>từ chối / tái chế viên cũ nhất</strong> (pool cố định).</li>
+<li>Lúc load level, <strong>tạo sẵn</strong> N viên đạn và tắt chúng.</li>
+<li>Khi bắn, <strong>lấy</strong> một viên rảnh, đặt vị trí, bật lên, reset.</li>
+<li>Trúng hoặc hết giờ thì tắt và <strong>trả về pool</strong>.</li>
+<li>Pool rỗng thì <strong>tạo thêm</strong>, hoặc <strong>từ chối / tái chế viên cũ nhất</strong> nếu pool cố định.</li>
 </ol>
 <div class="diagram"><pre class="mermaid" data-src="flowchart LR
     subgraph Pool[&quot;🗄️ Pool (inactive)&quot;]
@@ -77,27 +76,36 @@
     Pool -- &quot;Get(): bật + reset&quot; --&gt; A[&quot;🔫 Đang bay (active)&quot;]
     A -- &quot;Release(): tắt&quot; --&gt; Pool
     E[Pool rỗng?] -. &quot;tạo thêm (có giới hạn)&quot; .-&gt; Pool</pre></div>
-<p><strong>Bản chất:</strong> đánh đổi <strong>bộ nhớ</strong> (giữ sẵn object không dùng tới) lấy <strong>thời gian CPU ổn định</strong> (không cấp phát, không hủy, không có GC spike). Chi phí <code>Instantiate</code> được dồn về <strong>lúc loading</strong>, khi người chơi không để ý.</p>
+<p><strong>Bản chất:</strong> đổi <strong>bộ nhớ</strong> lấy <strong>thời gian CPU ổn định</strong>. Chi phí <code>Instantiate</code> dồn về lúc loading, khi người chơi không để ý.</p>
 <h3 id="3-applicability-khi-nao-nen-va-khong-nen-dung"><a class="anchor" href="#3-applicability-khi-nao-nen-va-khong-nen-dung" aria-hidden="true">#</a>3. Applicability: khi nào nên và không nên dùng</h3>
-<p><strong>✅ Nên dùng khi:</strong></p>
+<div class="cols">
+<div>
+
+<p><strong>✅ Nên dùng</strong></p>
 <ul>
-<li>Object được <strong>tạo và hủy với tần suất cao</strong>: đạn, VFX, damage number, mảnh vỡ, coin rơi, âm thanh one-shot.</li>
-<li><strong>Profiler</strong> cho thấy <code>Instantiate</code>/<code>Destroy</code>/GC là nguyên nhân gây spike.</li>
-<li>Object <strong>tốn kém để khởi tạo</strong> (nhiều component, nhiều child, mesh phức tạp).</li>
-<li>Số lượng tối đa tại một thời điểm <strong>có thể ước lượng được</strong> (tối đa ~200 viên đạn trên màn hình).</li>
-<li>Nền tảng nhạy cảm với GC: mobile, VR (khựng 1 frame trong VR gây chóng mặt).</li>
+<li>Tạo và hủy liên tục: đạn, VFX, damage number, coin, âm thanh one-shot</li>
+<li><strong>Profiler</strong> xác nhận <code>Instantiate</code>/<code>Destroy</code>/GC gây spike</li>
+<li>Object khởi tạo đắt: nhiều component, nhiều child</li>
+<li>Ước lượng được số lượng tối đa</li>
+<li>Nền tảng nhạy với GC: mobile, VR</li>
 </ul>
-<p><strong>❌ Không nên dùng khi:</strong></p>
-<ul>
-<li>Object <strong>hiếm khi</strong> được tạo: boss xuất hiện 1 lần, popup mở 1 lần, cái rương ở cuối màn.</li>
-<li>Object <strong>rẻ</strong> và số lượng ít. Chưa đo bằng Profiler thì đừng tối ưu.</li>
-<li>Object có <strong>trạng thái phức tạp khó reset</strong> (nhiều coroutine, nhiều tham chiếu, đã bị sửa material, scale, parent…). Rủi ro bug &quot;dữ liệu cũ sót lại&quot; lớn hơn lợi ích.</li>
-<li>Bộ nhớ là tài nguyên khan hiếm hơn CPU (giữ 500 object nặng không dùng tới cũng tốn).</li>
-</ul>
-<div class="callout callout-tip"><div class="callout-title">💡 Mẹo từ senior</div><p><strong>&quot;Game chỉ bắn 1–2 viên/giây thì có cần pool không?&quot;</strong> Thường là <strong>không cần</strong>. Một <code>Instantiate</code> mỗi 0.5 giây không gây vấn đề gì đáng kể. Nguyên tắc của mình: <strong>đo trước, tối ưu sau</strong>. Tuy nhiên, với những thứ <em>chắc chắn</em> sinh ra nhiều (đạn trong shooter, damage number trong RPG), làm pool ngay từ đầu cũng hợp lý. Với <code>UnityEngine.Pool</code>, chi phí làm pool giờ chỉ vài dòng.</p>
 </div>
-<hr>
-<h2 id="giai-doan-2-how"><a class="anchor" href="#giai-doan-2-how" aria-hidden="true">#</a>Giai đoạn 2 — How</h2>
+<div>
+
+<p><strong>❌ Không nên</strong></p>
+<ul>
+<li>Hiếm khi tạo: boss, popup, rương cuối màn</li>
+<li>Object rẻ, số lượng ít, chưa đo bằng Profiler</li>
+<li>Trạng thái khó reset: coroutine, material, parent bị đổi</li>
+<li>Bộ nhớ khan hiếm hơn CPU</li>
+</ul>
+</div>
+</div>
+
+<div class="callout callout-tip"><div class="callout-title">💡 Mẹo từ senior</div><p>Bắn 1–2 viên/giây thì <strong>không cần pool</strong>: đo trước, tối ưu sau. Với thứ <em>chắc chắn</em> sinh ra nhiều (đạn trong shooter), làm ngay cũng hợp lý vì chỉ tốn vài dòng.</p>
+</div>
+<button type="button" class="btn next-tab" data-tab="1">Tiếp theo: Cách làm</button></section>
+<section class="panel" role="tabpanel" id="panel-1" aria-labelledby="tab-1"><h2 id="giai-doan-2-how"><a class="anchor" href="#giai-doan-2-how" aria-hidden="true">#</a>Giai đoạn 2 — How</h2>
 <h3 id="4-structure-cau-truc-tong-quat"><a class="anchor" href="#4-structure-cau-truc-tong-quat" aria-hidden="true">#</a>4. Structure: cấu trúc tổng quát</h3>
 <div class="diagram"><pre class="mermaid" data-src="classDiagram
     class ObjectPool~T~ {
@@ -136,17 +144,17 @@
     }
     Client --&gt; ObjectPool~T~ : Get / Release
     ObjectPool~T~ o--&gt; &quot;0..*&quot; PooledObject : quản lý</pre></div>
-<div class="table-wrap"><table><thead><tr><th>Vai trò</th><th>Trách nhiệm</th><th>Trong ví dụ</th></tr></thead><tbody><tr><td><strong>Pool</strong></td><td>Giữ danh sách object rảnh. <code>Get()</code> lấy ra (hoặc tạo mới), <code>Release()</code> nhận lại</td><td><code>ObjectPool&lt;Bullet&gt;</code></td></tr><tr><td><strong>Pooled Object (Reusable)</strong></td><td>Object được tái sử dụng. Phải <strong>reset được</strong> về trạng thái sạch</td><td><code>Bullet</code></td></tr><tr><td><strong>Client</strong></td><td>Mượn object và <strong>chịu trách nhiệm trả lại</strong></td><td><code>Gun</code> (mượn), <code>Bullet</code> tự trả khi trúng</td></tr></tbody></table></div>
-<p><strong>Các quyết định thiết kế quan trọng:</strong></p>
+<div class="table-wrap"><table><thead><tr><th>Vai trò</th><th>Trách nhiệm</th><th>Trong ví dụ</th></tr></thead><tbody><tr><td><strong>Pool</strong></td><td>Giữ object rảnh. <code>Get()</code> lấy ra hoặc tạo mới, <code>Release()</code> nhận lại</td><td><code>ObjectPool&lt;Bullet&gt;</code></td></tr><tr><td><strong>Pooled Object</strong></td><td>Được tái sử dụng, phải <strong>reset được</strong></td><td><code>Bullet</code></td></tr><tr><td><strong>Client</strong></td><td>Mượn và <strong>chịu trách nhiệm trả lại</strong></td><td><code>Gun</code>; <code>Bullet</code> tự trả khi trúng</td></tr></tbody></table></div>
+<p><strong>Bốn điều phải quyết định:</strong></p>
 <ul>
-<li><strong>Kích thước ban đầu</strong> (pre-warm): tạo sẵn bao nhiêu lúc loading?</li>
-<li><strong>Khi hết:</strong> tạo thêm (growable), trả về <code>null</code>, hay tái chế object cũ nhất?</li>
-<li><strong>Giới hạn trên</strong> (<code>maxSize</code>): trả về khi pool đã đầy thì Destroy luôn, để không giữ quá nhiều.</li>
-<li><strong>Ai trả về:</strong> object tự trả, hay client trả?</li>
+<li><strong>Pre-warm</strong> bao nhiêu lúc loading?</li>
+<li><strong>Khi hết:</strong> tạo thêm, trả <code>null</code>, hay tái chế cái cũ nhất?</li>
+<li><strong><code>maxSize</code>:</strong> vượt thì Destroy luôn, khỏi giữ quá nhiều</li>
+<li><strong>Ai trả về:</strong> object tự trả hay client trả?</li>
 </ul>
 <h3 id="5-implementation-trien-khai-trong-unity"><a class="anchor" href="#5-implementation-trien-khai-trong-unity" aria-hidden="true">#</a>5. Implementation: triển khai trong Unity</h3>
-<h4 id="cach-a-dung-unityengine-pool-objectpool-t-unity-2021-1-khuyen-dung"><a class="anchor" href="#cach-a-dung-unityengine-pool-objectpool-t-unity-2021-1-khuyen-dung" aria-hidden="true">#</a>Cách A: dùng <code>UnityEngine.Pool.ObjectPool&lt;T&gt;</code> (Unity 2021.1+, khuyên dùng)</h4>
-<div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-keyword">using</span> UnityEngine;
+<h4 id="cach-a-unityengine-pool-objectpool-t-2021-1-khuyen-dung"><a class="anchor" href="#cach-a-unityengine-pool-objectpool-t-2021-1-khuyen-dung" aria-hidden="true">#</a>Cách A: <code>UnityEngine.Pool.ObjectPool&lt;T&gt;</code> (2021.1+, khuyên dùng)</h4>
+<div class="code-block long" data-lines="42"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-keyword">using</span> UnityEngine;
 <span class="hljs-keyword">using</span> UnityEngine.Pool;
 
 <span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title">Gun</span> : <span class="hljs-title">MonoBehaviour</span>
@@ -188,7 +196,7 @@
         b.Launch(muzzle.up * <span class="hljs-number">15f</span>);   <span class="hljs-comment">// reset trạng thái sau khi lấy ra</span>
     }
 }</code></pre></div>
-<div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title">Bullet</span> : <span class="hljs-title">MonoBehaviour</span>
+<div class="code-block long" data-lines="40"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title">Bullet</span> : <span class="hljs-title">MonoBehaviour</span>
 {
     [<span class="hljs-meta">SerializeField</span>] <span class="hljs-keyword">private</span> <span class="hljs-built_in">float</span> lifeTime = <span class="hljs-number">3f</span>;
     [<span class="hljs-meta">SerializeField</span>] <span class="hljs-keyword">private</span> <span class="hljs-built_in">int</span> damage = <span class="hljs-number">10</span>;
@@ -228,12 +236,11 @@
         <span class="hljs-keyword">else</span> Destroy(gameObject);         <span class="hljs-comment">// fallback nếu đạn được đặt tay vào scene</span>
     }
 }</code></pre></div>
-<div class="callout callout-warning"><div class="callout-title">⚠️ Cẩn thận</div><p><strong><code>collectionCheck: true</code></strong> giúp bắt lỗi &quot;Release hai lần&quot; ngay khi dev, nhưng mỗi lần <code>Release</code> phải kiểm tra xem object đã có trong pool chưa (chi phí O(n) theo số object đang rảnh). Có thể tắt trong bản build release, nhưng <strong>đừng tắt khi đang phát triển</strong>.</p>
+<div class="callout callout-warning"><div class="callout-title">⚠️ Cẩn thận</div><p><strong><code>collectionCheck: true</code></strong> bắt lỗi Release hai lần, nhưng mỗi lần <code>Release</code> tốn O(n) theo số object rảnh. Bật khi phát triển, có thể tắt ở bản release.</p>
 </div>
-<p><strong>Các pool khác có sẵn trong <code>UnityEngine.Pool</code>:</strong></p>
-<div class="table-wrap"><table><thead><tr><th>Class</th><th>Dùng cho</th></tr></thead><tbody><tr><td><code>ObjectPool&lt;T&gt;</code></td><td>Pool tổng quát dựa trên Stack</td></tr><tr><td><code>LinkedPool&lt;T&gt;</code></td><td>Giống trên nhưng dùng linked list (ít cấp phát khi pool co giãn)</td></tr><tr><td><code>ListPool&lt;T&gt;</code>, <code>HashSetPool&lt;T&gt;</code>, <code>DictionaryPool&lt;K,V&gt;</code></td><td>Mượn collection tạm thời: <code>using (ListPool&lt;Collider&gt;.Get(out var list)) { ... }</code> (tránh <code>new List</code> mỗi frame)</td></tr><tr><td><code>GenericPool&lt;T&gt;</code></td><td>Pool static cho class C# thuần có constructor mặc định</td></tr></tbody></table></div>
-<h4 id="cach-b-tu-viet-mot-pool-don-gian-de-hieu-ben-trong"><a class="anchor" href="#cach-b-tu-viet-mot-pool-don-gian-de-hieu-ben-trong" aria-hidden="true">#</a>Cách B: tự viết một pool đơn giản (để hiểu bên trong)</h4>
-<div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title">SimplePool</span>&lt;<span class="hljs-title">T</span>&gt; <span class="hljs-keyword">where</span> <span class="hljs-title">T</span> : <span class="hljs-title">Component</span>
+<div class="table-wrap"><table><thead><tr><th>Pool có sẵn khác</th><th>Dùng cho</th></tr></thead><tbody><tr><td><code>LinkedPool&lt;T&gt;</code></td><td>Như <code>ObjectPool</code> nhưng dùng linked list</td></tr><tr><td><code>ListPool&lt;T&gt;</code>, <code>HashSetPool&lt;T&gt;</code>, <code>DictionaryPool&lt;K,V&gt;</code></td><td>Mượn collection tạm, tránh <code>new List</code> mỗi frame</td></tr><tr><td><code>GenericPool&lt;T&gt;</code></td><td>Pool static cho class C# thuần có constructor mặc định</td></tr></tbody></table></div>
+<h4 id="cach-b-tu-viet-de-hieu-ben-trong"><a class="anchor" href="#cach-b-tu-viet-de-hieu-ben-trong" aria-hidden="true">#</a>Cách B: tự viết để hiểu bên trong</h4>
+<div class="code-block long" data-lines="27"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title">SimplePool</span>&lt;<span class="hljs-title">T</span>&gt; <span class="hljs-keyword">where</span> <span class="hljs-title">T</span> : <span class="hljs-title">Component</span>
 {
     <span class="hljs-keyword">private</span> <span class="hljs-keyword">readonly</span> T _prefab;
     <span class="hljs-keyword">private</span> <span class="hljs-keyword">readonly</span> Transform _parent;
@@ -260,7 +267,7 @@
         _inactive.Push(item);
     }
 }</code></pre></div>
-<p>Chỉ khoảng 25 dòng. Nhưng thiếu: giới hạn <code>maxSize</code>, chống trả 2 lần, và callback. Trong production nên dùng <code>UnityEngine.Pool</code>.</p>
+<p>Còn thiếu <code>maxSize</code>, chống trả 2 lần và callback. Production nên dùng <code>UnityEngine.Pool</code>.</p>
 <h4 id="interface-cho-object-tu-reset"><a class="anchor" href="#interface-cho-object-tu-reset" aria-hidden="true">#</a>Interface cho object tự reset</h4>
 <div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-keyword">public</span> <span class="hljs-keyword">interface</span> <span class="hljs-title">IPoolable</span>
 {
@@ -269,9 +276,9 @@
 }
 <span class="hljs-comment">// Pool gọi OnSpawned trong actionOnGet và OnDespawned trong actionOnRelease.</span></code></pre></div>
 <h3 id="6-refactoring-tu-instantiate-destroy-sang-pool"><a class="anchor" href="#6-refactoring-tu-instantiate-destroy-sang-pool" aria-hidden="true">#</a>6. Refactoring: từ Instantiate/Destroy sang Pool</h3>
-<p><strong>Bước 0: đo.</strong> Mở Profiler (Deep Profile nếu cần), quay lại cảnh boss bắn. Xác nhận spike đến từ <code>Instantiate</code>, <code>Destroy</code>, <code>GC.Collect</code>. <strong>Không có số liệu thì không tối ưu.</strong></p>
-<p><strong>Bước 1: tìm mọi chỗ tạo và hủy.</strong> Tìm <code>Instantiate(bulletPrefab</code> và <code>Destroy(gameObject</code> trong <code>Bullet</code>. Lưu ý các dạng ẩn như <code>Destroy(gameObject, 3f)</code>.</p>
-<p><strong>Bước 2: thêm pool ở nơi tạo</strong>, thay <code>Instantiate</code> bằng <code>_pool.Get()</code>:</p>
+<p><strong>Bước 0: đo.</strong> Mở Profiler, xác nhận spike đến từ <code>Instantiate</code>, <code>Destroy</code>, <code>GC.Collect</code>. <strong>Không có số liệu thì không tối ưu.</strong></p>
+<p><strong>Bước 1: tìm mọi chỗ tạo và hủy</strong>, kể cả dạng ẩn như <code>Destroy(gameObject, 3f)</code>.</p>
+<p><strong>Bước 2: thay <code>Instantiate</code> bằng <code>_pool.Get()</code>:</strong></p>
 <div class="ba">
 <div class="before">
 <div class="ba-title">Before</div>
@@ -311,14 +318,18 @@
 </div>
 </div>
 
-<p><strong>Bước 3: chuyển code khởi tạo từ <code>Start</code>/<code>Awake</code> sang hàm reset.</strong> Đây là <strong>bước dễ sai nhất.</strong> <code>Start()</code> chỉ chạy <strong>một lần</strong> trong đời object. Với pool, object &quot;sống lại&quot; nhiều lần, nên mọi thứ cần reset mỗi lần dùng phải chuyển vào <code>OnEnable()</code> hoặc <code>Launch()</code> / <code>OnSpawned()</code>.</p>
-<div class="table-wrap"><table><thead><tr><th>Đặt ở đâu</th><th>Chạy khi nào</th><th>Dùng cho</th></tr></thead><tbody><tr><td><code>Awake()</code></td><td>Một lần, khi Instantiate</td><td>Cache component (<code>GetComponent</code>)</td></tr><tr><td><code>OnEnable()</code> / <code>OnSpawned()</code></td><td><strong>Mỗi lần lấy ra</strong> khỏi pool</td><td>Reset máu, timer, velocity, màu, trail</td></tr><tr><td><code>OnDisable()</code> / <code>OnDespawned()</code></td><td><strong>Mỗi lần trả về</strong></td><td>Dừng coroutine, hủy đăng ký event</td></tr><tr><td><code>OnDestroy()</code></td><td>Một lần, khi pool thật sự hủy</td><td>Giải phóng tài nguyên</td></tr></tbody></table></div>
-<p><strong>Bước 4: thay <code>Destroy(gameObject, t)</code> bằng timer tự quản lý</strong> (hoặc coroutine được dừng khi trả về).</p>
-<p><strong>Bước 5: đo lại.</strong> So sánh Profiler trước và sau: GC Alloc mỗi frame về 0 (hoặc gần 0), spike biến mất.</p>
-<blockquote><p><strong>Vì sao không tách thành interface ngay từ đầu?</strong> Pool là pattern về <strong>vòng đời object</strong>, không phải về đa hình. Phần &quot;interface&quot; ở đây là <em>hợp đồng reset</em> (<code>IPoolable</code> hoặc callback <code>actionOnGet/Release</code>): pool cần biết cách <strong>đưa object về trạng thái sạch</strong> mà không cần biết đó là đạn hay VFX.</p>
-</blockquote>
+<p><strong>Bước 3: chuyển code khởi tạo sang hàm reset.</strong> <strong>Dễ sai nhất:</strong> <code>Start()</code> chỉ chạy <strong>một lần</strong>, còn object trong pool &quot;sống lại&quot; nhiều lần.</p>
+<div class="table-wrap"><table><thead><tr><th>Đặt ở đâu</th><th>Chạy khi nào</th><th>Dùng cho</th></tr></thead><tbody><tr><td><code>Awake()</code></td><td>Một lần, khi Instantiate</td><td>Cache component</td></tr><tr><td><code>OnEnable()</code> / <code>OnSpawned()</code></td><td><strong>Mỗi lần lấy ra</strong></td><td>Reset máu, timer, velocity, màu, trail</td></tr><tr><td><code>OnDisable()</code> / <code>OnDespawned()</code></td><td><strong>Mỗi lần trả về</strong></td><td>Dừng coroutine, hủy đăng ký event</td></tr><tr><td><code>OnDestroy()</code></td><td>Một lần, khi hủy thật</td><td>Giải phóng tài nguyên</td></tr></tbody></table></div>
+<p><strong>Bước 4: thay <code>Destroy(gameObject, t)</code></strong> bằng timer tự quản lý.</p>
+<p><strong>Bước 5: đo lại.</strong> GC Alloc mỗi frame về gần 0, spike biến mất.</p>
+<details>
+<summary>Vì sao không bắt đầu từ interface?</summary>
+
+<p>Pool là pattern về <strong>vòng đời object</strong>, không phải đa hình. Thứ cần thống nhất là <em>hợp đồng reset</em> (<code>IPoolable</code> hoặc callback): pool đưa được object về trạng thái sạch mà không cần biết đó là đạn hay VFX.</p>
+</details>
+
 <h3 id="7-examples-vi-du-minh-hoa"><a class="anchor" href="#7-examples-vi-du-minh-hoa" aria-hidden="true">#</a>7. Examples: ví dụ minh họa</h3>
-<h4 id="vi-du-co-ban-vfx-no-tu-tra-ve-khi-chay-xong"><a class="anchor" href="#vi-du-co-ban-vfx-no-tu-tra-ve-khi-chay-xong" aria-hidden="true">#</a>Ví dụ cơ bản: VFX nổ tự trả về khi chạy xong</h4>
+<h4 id="vi-du-co-ban-vfx-no-tu-tra-ve"><a class="anchor" href="#vi-du-co-ban-vfx-no-tu-tra-ve" aria-hidden="true">#</a>Ví dụ cơ bản: VFX nổ tự trả về</h4>
 <div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp">[<span class="hljs-meta">RequireComponent(typeof(ParticleSystem))</span>]
 <span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title">PooledVfx</span> : <span class="hljs-title">MonoBehaviour</span>
 {
@@ -336,8 +347,8 @@
     <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">void</span> <span class="hljs-title">Play</span>(<span class="hljs-params">Vector3 pos</span>)</span> { transform.position = pos; _ps.Play(); }
     <span class="hljs-function"><span class="hljs-keyword">void</span> <span class="hljs-title">OnParticleSystemStopped</span>()</span> =&gt; _pool.Release(<span class="hljs-keyword">this</span>);
 }</code></pre></div>
-<h4 id="vi-du-thuc-te-1-pool-manager-theo-prefab-nhieu-loai-object"><a class="anchor" href="#vi-du-thuc-te-1-pool-manager-theo-prefab-nhieu-loai-object" aria-hidden="true">#</a>Ví dụ thực tế 1: Pool Manager theo prefab (nhiều loại object)</h4>
-<div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title">PoolManager</span> : <span class="hljs-title">MonoBehaviour</span>
+<h4 id="vi-du-thuc-te-1-pool-manager-theo-prefab"><a class="anchor" href="#vi-du-thuc-te-1-pool-manager-theo-prefab" aria-hidden="true">#</a>Ví dụ thực tế 1: Pool Manager theo prefab</h4>
+<div class="code-block long" data-lines="29"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title">PoolManager</span> : <span class="hljs-title">MonoBehaviour</span>
 {
     <span class="hljs-keyword">private</span> <span class="hljs-keyword">readonly</span> Dictionary&lt;GameObject, IObjectPool&lt;GameObject&gt;&gt; _pools = <span class="hljs-keyword">new</span>();
     <span class="hljs-keyword">private</span> <span class="hljs-keyword">readonly</span> Dictionary&lt;GameObject, IObjectPool&lt;GameObject&gt;&gt; _owner = <span class="hljs-keyword">new</span>();   <span class="hljs-comment">// instance → pool của nó</span>
@@ -367,10 +378,10 @@
     }
 }</code></pre></div>
 <h4 id="vi-du-thuc-te-2-damage-number-trong-rpg"><a class="anchor" href="#vi-du-thuc-te-2-damage-number-trong-rpg" aria-hidden="true">#</a>Ví dụ thực tế 2: damage number trong RPG</h4>
-<p>Một đòn AoE trúng 30 enemy tạo ra 30 text bay lên cùng lúc. Với <code>Instantiate</code>, mỗi text là một GameObject có <code>TextMeshPro</code>, khởi tạo mesh và material, nên spike rất rõ. Với pool 50 text dùng lại, đặt lại chuỗi và màu bằng <code>SetText</code>, frame mượt.</p>
-<div class="callout callout-tip"><div class="callout-title">💡 Mẹo từ senior</div><p>Với TextMeshPro, dùng <code>tmp.SetText(&quot;{0}&quot;, damage)</code> thay vì <code>tmp.text = damage.ToString()</code> để tránh tạo string mới (GC alloc) mỗi lần.</p>
+<p>Đòn AoE trúng 30 enemy là 30 text <code>TextMeshPro</code> cùng lúc, khởi tạo mesh và material nên spike rất rõ. Dùng lại từ pool 50 text thì frame mượt.</p>
+<div class="callout callout-tip"><div class="callout-title">💡 Mẹo từ senior</div><p>Dùng <code>tmp.SetText(&quot;{0}&quot;, damage)</code> thay cho <code>tmp.text = damage.ToString()</code> để không tạo string mới.</p>
 </div>
-<h4 id="vi-du-thuc-te-3-listpool-cho-truy-van-vat-ly-moi-frame"><a class="anchor" href="#vi-du-thuc-te-3-listpool-cho-truy-van-vat-ly-moi-frame" aria-hidden="true">#</a>Ví dụ thực tế 3: <code>ListPool</code> cho truy vấn vật lý mỗi frame</h4>
+<h4 id="vi-du-thuc-te-3-listpool-cho-truy-van-moi-frame"><a class="anchor" href="#vi-du-thuc-te-3-listpool-cho-truy-van-moi-frame" aria-hidden="true">#</a>Ví dụ thực tế 3: <code>ListPool</code> cho truy vấn mỗi frame</h4>
 <div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-function"><span class="hljs-keyword">void</span> <span class="hljs-title">Update</span>()</span>
 {
     <span class="hljs-keyword">using</span> (ListPool&lt;Collider&gt;.Get(<span class="hljs-keyword">out</span> <span class="hljs-keyword">var</span> hits))   <span class="hljs-comment">// mượn list, tự trả khi ra khỏi using</span>
@@ -379,61 +390,113 @@
         <span class="hljs-keyword">foreach</span> (<span class="hljs-keyword">var</span> h <span class="hljs-keyword">in</span> hits) { <span class="hljs-comment">/* ... */</span> }
     }
 }</code></pre></div>
-<div class="callout callout-note"><div class="callout-title">ℹ️ Ghi chú</div><p>Với truy vấn vật lý, Unity có sẵn các API <strong>NonAlloc</strong> (<code>Physics.OverlapSphereNonAlloc</code>, <code>RaycastNonAlloc</code>) nhận một mảng bạn cấp phát sẵn. Bản chất đây cũng là ý tưởng của pooling: dùng lại bộ nhớ thay vì cấp phát mới.</p>
+<div class="callout callout-note"><div class="callout-title">ℹ️ Ghi chú</div><p>Các API <strong>NonAlloc</strong> (<code>Physics.OverlapSphereNonAlloc</code>, <code>RaycastNonAlloc</code>) cùng ý tưởng: dùng lại mảng bạn cấp phát sẵn.</p>
 </div>
-<hr>
-<h2 id="giai-doan-3-trade-offs"><a class="anchor" href="#giai-doan-3-trade-offs" aria-hidden="true">#</a>Giai đoạn 3 — Trade-offs</h2>
+<button type="button" class="btn next-tab" data-tab="2">Tiếp theo: Đánh đổi</button></section>
+<section class="panel" role="tabpanel" id="panel-2" aria-labelledby="tab-2"><h2 id="giai-doan-3-trade-offs"><a class="anchor" href="#giai-doan-3-trade-offs" aria-hidden="true">#</a>Giai đoạn 3 — Trade-offs</h2>
 <h3 id="8-pros-cons"><a class="anchor" href="#8-pros-cons" aria-hidden="true">#</a>8. Pros &amp; Cons</h3>
-<div class="table-wrap"><table><thead><tr><th>✅ Ưu điểm</th><th>❌ Nhược điểm</th></tr></thead><tbody><tr><td><strong>Loại bỏ GC spike</strong> do tạo và hủy liên tục</td><td><strong>Tốn bộ nhớ</strong> cho object không dùng tới</td></tr><tr><td><strong>Thời gian frame ổn định</strong>: chi phí dồn về lúc loading</td><td><strong>Bug &quot;trạng thái cũ sót lại&quot;</strong> khi reset thiếu (đạn sống lại vẫn mang màu đỏ, vẫn đang cháy)</td></tr><tr><td>Giảm chi phí <code>Instantiate</code>/<code>Destroy</code></td><td><strong>Vòng đời phức tạp hơn</strong>: <code>Start</code> chỉ chạy một lần, phải tách logic reset riêng</td></tr><tr><td>Kiểm soát được số lượng tối đa (giới hạn đạn, giới hạn VFX)</td><td><strong>Lỗi trả 2 lần / dùng sau khi trả</strong>: object đang được người khác dùng lại bị client cũ sửa</td></tr><tr><td>Có sẵn trong Unity (<code>UnityEngine.Pool</code>)</td><td>Pool không giới hạn có thể <strong>rò bộ nhớ</strong> (lớn mãi không co lại)</td></tr></tbody></table></div>
+<div class="table-wrap"><table><thead><tr><th>✅ Ưu điểm</th><th>❌ Nhược điểm</th></tr></thead><tbody><tr><td><strong>Hết GC spike</strong> do tạo và hủy liên tục</td><td><strong>Tốn bộ nhớ</strong> cho object đang rảnh</td></tr><tr><td><strong>Frame ổn định</strong>, chi phí dồn về loading</td><td><strong>Trạng thái cũ sót lại</strong> khi reset thiếu</td></tr><tr><td>Giảm chi phí <code>Instantiate</code>/<code>Destroy</code></td><td>Vòng đời phức tạp: <code>Start</code> chỉ chạy một lần</td></tr><tr><td>Giới hạn được số đạn, số VFX</td><td>Trả 2 lần, hoặc dùng sau khi đã trả</td></tr><tr><td>Có sẵn trong Unity</td><td>Pool không giới hạn có thể lớn mãi</td></tr></tbody></table></div>
 <h3 id="9-common-mistakes-loi-thuong-gap"><a class="anchor" href="#9-common-mistakes-loi-thuong-gap" aria-hidden="true">#</a>9. Common Mistakes: lỗi thường gặp</h3>
-<p><strong>❌ 1. Reset trong <code>Start()</code> thay vì <code>OnEnable()</code>/<code>OnSpawned()</code></strong></p>
+<details>
+<summary>1. Reset trong <code>Start()</code> thay vì <code>OnEnable()</code>/<code>OnSpawned()</code></summary>
+
 <div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-function"><span class="hljs-keyword">void</span> <span class="hljs-title">Start</span>()</span> { hp = maxHp; }   <span class="hljs-comment">// ❌ enemy từ pool lần 2 xuất hiện với hp = 0</span></code></pre></div>
 <p>✅ Mọi thứ phải reset mỗi lần dùng thì đặt trong <code>OnEnable</code> hoặc hàm spawn riêng.</p>
-<p><strong>❌ 2. Quên dừng coroutine / Invoke / tween khi trả về</strong></p>
+</details>
+
+<details>
+<summary>2. Quên dừng coroutine / Invoke / tween khi trả về</summary>
+
 <p>Đạn có <code>StartCoroutine(BlinkThenDie())</code>. Đạn bị trả về giữa chừng, rồi được lấy ra lại, và coroutine cũ... thật ra Unity <strong>tự dừng coroutine khi GameObject bị deactivate</strong>, nhưng <code>Invoke()</code> đã lên lịch thì <strong>vẫn có thể chạy</strong> dù object đã tắt, và tween của DOTween <strong>vẫn chạy</strong>. ✅ <code>CancelInvoke()</code>, <code>transform.DOKill()</code> trong <code>OnDisable</code>.</p>
-<p><strong>❌ 3. Giữ tham chiếu sau khi đã trả về (use-after-release)</strong></p>
+</details>
+
+<details>
+<summary>3. Giữ tham chiếu sau khi đã trả về (use-after-release)</summary>
+
 <div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-keyword">var</span> fx = pool.Get();
 pool.Release(fx);
 fx.transform.position = ...;   <span class="hljs-comment">// ❌ fx có thể đã được người khác lấy ra dùng</span></code></pre></div>
 <p>Lỗi này gây bug &quot;ma&quot;: hiệu ứng nhảy lung tung. ✅ Sau khi trả thì gán tham chiếu = <code>null</code>. Có thể kèm một <code>generation id</code> để phát hiện tham chiếu cũ.</p>
-<p><strong>❌ 4. Trả về 2 lần</strong></p>
+</details>
+
+<details>
+<summary>4. Trả về 2 lần</summary>
+
 <p>Đạn trúng 2 collider trong cùng frame, nên <code>Release</code> 2 lần, và pool có 2 bản ghi của cùng một object. Hai lần <code>Get</code> sau đó trả về <strong>cùng một viên đạn</strong>. ✅ Cờ <code>_released</code> (như ví dụ ở mục 5), và bật <code>collectionCheck</code> khi dev.</p>
-<p><strong>❌ 5. Event đăng ký trong <code>OnEnable</code> nhưng không hủy trong <code>OnDisable</code></strong></p>
+</details>
+
+<details>
+<summary>5. Event đăng ký trong <code>OnEnable</code> nhưng không hủy trong <code>OnDisable</code></summary>
+
 <p>Mỗi lần lấy ra lại <code>+=</code> thêm một lần, nên sau 10 lần dùng, một sự kiện gọi handler 10 lần. ✅ Luôn đi cặp <code>OnEnable/OnDisable</code> (nhớ lại bài Observer).</p>
-<p><strong>❌ 6. Pool mọi thứ, kể cả thứ không cần</strong></p>
+</details>
+
+<details>
+<summary>6. Pool mọi thứ, kể cả thứ không cần</summary>
+
 <p>Pool cho boss xuất hiện 1 lần, cho UI settings mở 1 lần. Code phức tạp hơn mà không đổi lấy được gì. ✅ Đo trước, chỉ pool những thứ có tần suất cao.</p>
-<p><strong>❌ 7. Đổi parent / scale / material rồi không trả lại</strong></p>
+</details>
+
+<details>
+<summary>7. Đổi parent / scale / material rồi không trả lại</summary>
+
 <p>Đạn bị gắn làm con của enemy (dính vào người), rồi enemy bị Destroy, và <strong>đạn bị Destroy theo</strong> trong khi pool vẫn giữ tham chiếu tới nó (giờ là null). ✅ Khi trả về, <code>SetParent(poolRoot)</code>. Reset scale và material (dùng <code>MaterialPropertyBlock</code> thay vì sửa <code>material</code> để không tạo material instance mới).</p>
+</details>
+
 <h3 id="10-design-principles-nguyen-ly-thiet-ke-lien-quan"><a class="anchor" href="#10-design-principles-nguyen-ly-thiet-ke-lien-quan" aria-hidden="true">#</a>10. Design Principles: nguyên lý thiết kế liên quan</h3>
-<div class="table-wrap"><table><thead><tr><th>Nguyên lý</th><th>Object Pool thể hiện nó thế nào</th></tr></thead><tbody><tr><td><strong>Single Responsibility (S)</strong></td><td>Pool lo vòng đời. Object lo hành vi và cách tự reset</td></tr><tr><td><strong>Encapsulation</strong></td><td>Client không biết object được tạo mới hay lấy lại từ kho</td></tr><tr><td><strong>Optimize for the common case</strong></td><td>Tối ưu cho trường hợp xảy ra hàng nghìn lần (bắn đạn), chấp nhận chi phí ở trường hợp hiếm (loading)</td></tr><tr><td><strong>Measure before optimizing</strong></td><td>&quot;Premature optimization is the root of all evil&quot; (Knuth). Pool là tối ưu, nên phải có số liệu chứng minh</td></tr><tr><td><strong>Resource Acquisition (RAII-like)</strong></td><td><code>using (ListPool&lt;T&gt;.Get(out var list))</code> đảm bảo luôn trả về</td></tr></tbody></table></div>
-<hr>
-<h2 id="giai-doan-4-advanced"><a class="anchor" href="#giai-doan-4-advanced" aria-hidden="true">#</a>Giai đoạn 4 — Advanced</h2>
+<div class="table-wrap"><table><thead><tr><th>Nguyên lý</th><th>Thể hiện ở Object Pool</th></tr></thead><tbody><tr><td><strong>Single Responsibility</strong></td><td>Pool lo vòng đời, object lo hành vi và cách reset</td></tr><tr><td><strong>Encapsulation</strong></td><td>Client không biết object mới tạo hay lấy lại</td></tr><tr><td><strong>Optimize for the common case</strong></td><td>Nhanh ở việc xảy ra hàng nghìn lần, chịu tốn lúc loading</td></tr><tr><td><strong>Measure before optimizing</strong></td><td>&quot;Premature optimization is the root of all evil&quot; (Knuth)</td></tr><tr><td><strong>RAII-like</strong></td><td><code>using (ListPool&lt;T&gt;.Get(out var list))</code> luôn trả về</td></tr></tbody></table></div>
+<button type="button" class="btn next-tab" data-tab="3">Tiếp theo: Nâng cao</button></section>
+<section class="panel" role="tabpanel" id="panel-3" aria-labelledby="tab-3"><h2 id="giai-doan-4-advanced"><a class="anchor" href="#giai-doan-4-advanced" aria-hidden="true">#</a>Giai đoạn 4 — Advanced</h2>
 <h3 id="11-variations-cac-bien-the"><a class="anchor" href="#11-variations-cac-bien-the" aria-hidden="true">#</a>11. Variations: các biến thể</h3>
-<p><strong>a) Fixed-size pool + tái chế object cũ nhất.</strong> Pool cố định 100 viên đạn. Hết thì lấy viên <strong>đã bay lâu nhất</strong> (dùng queue/ring buffer). Hợp với thứ &quot;mất đi cũng không ai để ý&quot; như vết đạn trên tường hay decal.</p>
-<p><strong>b) Growable pool với giới hạn trên.</strong> Mặc định của <code>ObjectPool&lt;T&gt;</code>: hết thì tạo thêm, trả về khi pool đã chứa <code>maxSize</code> object rảnh thì Destroy.</p>
-<p><strong>c) Pool có pre-warm theo từng frame.</strong> Tạo 500 object trong một frame lúc loading cũng gây khựng. Rải ra nhiều frame bằng coroutine (<code>yield return null</code> sau mỗi 20 object).</p>
-<p><strong>d) Pool cho class C# thuần</strong> (<code>GenericPool&lt;T&gt;</code>, <code>ListPool&lt;T&gt;</code>). Không chỉ GameObject. Command object, event args, list tạm… đều có thể pool để tránh GC.</p>
-<p><strong>e) Pool theo ID / handle.</strong> Thay vì trả tham chiếu trực tiếp, trả về <code>struct Handle { int index; int generation; }</code>. Dùng handle cũ sẽ bị phát hiện vì generation không khớp. Đây là kỹ thuật trong ECS và engine C++.</p>
-<p><strong>f) Free list nhúng (embedded free list).</strong> Trong pool mảng cố định, object rảnh dùng chính vùng nhớ của mình để trỏ tới object rảnh tiếp theo, nên lấy và trả đều O(1) mà không cần thêm bộ nhớ. Kỹ thuật này được mô tả trong <em>Game Programming Patterns</em>, chủ yếu dùng với struct hoặc mảng.</p>
-<p><strong>g) Addressables + pool.</strong> Với asset load qua Addressables, pool giữ instance để tránh <code>InstantiateAsync</code>/<code>ReleaseInstance</code> liên tục.</p>
+<details>
+<summary>a) Fixed-size pool + tái chế object cũ nhất</summary>
+
+<p>Pool cố định 100 viên đạn. Hết thì lấy viên <strong>đã bay lâu nhất</strong> (dùng queue/ring buffer). Hợp với thứ &quot;mất đi cũng không ai để ý&quot; như vết đạn trên tường hay decal.</p>
+</details>
+
+<details>
+<summary>b) Growable pool với giới hạn trên</summary>
+
+<p>Mặc định của <code>ObjectPool&lt;T&gt;</code>: hết thì tạo thêm, trả về khi pool đã chứa <code>maxSize</code> object rảnh thì Destroy.</p>
+</details>
+
+<details>
+<summary>c) Pool có pre-warm theo từng frame</summary>
+
+<p>Tạo 500 object trong một frame lúc loading cũng gây khựng. Rải ra nhiều frame bằng coroutine (<code>yield return null</code> sau mỗi 20 object).</p>
+</details>
+
+<details>
+<summary>d) Pool cho class C# thuần</summary>
+
+<p>(<code>GenericPool&lt;T&gt;</code>, <code>ListPool&lt;T&gt;</code>). Không chỉ GameObject. Command object, event args, list tạm… đều có thể pool để tránh GC.</p>
+</details>
+
+<details>
+<summary>e) Pool theo ID / handle</summary>
+
+<p>Thay vì trả tham chiếu trực tiếp, trả về <code>struct Handle { int index; int generation; }</code>. Dùng handle cũ sẽ bị phát hiện vì generation không khớp. Đây là kỹ thuật trong ECS và engine C++.</p>
+</details>
+
+<details>
+<summary>f) Free list nhúng (embedded free list)</summary>
+
+<p>Trong pool mảng cố định, object rảnh dùng chính vùng nhớ của mình để trỏ tới object rảnh tiếp theo, nên lấy và trả đều O(1) mà không cần thêm bộ nhớ. Kỹ thuật này được mô tả trong <em>Game Programming Patterns</em>, chủ yếu dùng với struct hoặc mảng.</p>
+</details>
+
+<details>
+<summary>g) Addressables + pool</summary>
+
+<p>Với asset load qua Addressables, pool giữ instance để tránh <code>InstantiateAsync</code>/<code>ReleaseInstance</code> liên tục.</p>
+</details>
+
 <h3 id="12-related-patterns-phan-biet-theo-intent"><a class="anchor" href="#12-related-patterns-phan-biet-theo-intent" aria-hidden="true">#</a>12. Related Patterns: phân biệt theo Intent</h3>
-<h4 id="object-pool-vs-flyweight-hay-bi-nham-vi-ca-hai-deu-de-tiet-kiem"><a class="anchor" href="#object-pool-vs-flyweight-hay-bi-nham-vi-ca-hai-deu-de-tiet-kiem" aria-hidden="true">#</a>Object Pool vs Flyweight: hay bị nhầm vì cả hai đều để &quot;tiết kiệm&quot;</h4>
-<div class="table-wrap"><table><thead><tr><th>Tiêu chí</th><th>Object Pool</th><th>Flyweight</th></tr></thead><tbody><tr><td><strong>Intent</strong></td><td>Tiết kiệm <strong>thời gian tạo và hủy</strong> bằng cách tái sử dụng object theo thời gian</td><td>Tiết kiệm <strong>bộ nhớ</strong> bằng cách chia sẻ dữ liệu chung giữa nhiều object <strong>cùng lúc</strong></td></tr><tr><td><strong>Chia sẻ thế nào</strong></td><td><strong>Tuần tự</strong>: tại một thời điểm, một object chỉ có <strong>một người dùng</strong></td><td><strong>Đồng thời</strong>: một flyweight được <strong>nhiều object dùng cùng lúc</strong></td></tr><tr><td><strong>Trạng thái</strong></td><td>Object có trạng thái riêng, <strong>phải reset</strong> khi tái sử dụng</td><td>Flyweight chứa trạng thái <strong>bất biến dùng chung</strong> (intrinsic), không reset</td></tr><tr><td><strong>Ví dụ</strong></td><td>200 viên đạn được dùng đi dùng lại</td><td>10.000 cái cây dùng chung một mesh và material</td></tr></tbody></table></div>
-<h4 id="object-pool-vs-prototype"><a class="anchor" href="#object-pool-vs-prototype" aria-hidden="true">#</a>Object Pool vs Prototype</h4>
-<p><strong>Prototype</strong> tạo object mới <strong>bằng cách clone</strong> một mẫu (<code>Instantiate(prefab)</code> chính là Prototype). <strong>Pool</strong> <strong>tránh tạo mới</strong>. Chúng thường đi cùng nhau: pool dùng Prototype (<code>Instantiate</code>) trong <code>createFunc</code> để tạo object khi kho trống.</p>
-<h4 id="object-pool-vs-factory"><a class="anchor" href="#object-pool-vs-factory" aria-hidden="true">#</a>Object Pool vs Factory</h4>
-<p><strong>Factory</strong> quyết định <strong>tạo cái gì</strong> (loại nào). <strong>Pool</strong> quyết định <strong>tạo mới hay dùng lại</strong>. Một factory có thể dùng pool ở bên trong, và client không cần biết.</p>
-<h4 id="object-pool-vs-singleton"><a class="anchor" href="#object-pool-vs-singleton" aria-hidden="true">#</a>Object Pool vs Singleton</h4>
-<p>Pool thường được truy cập toàn cục (<code>PoolManager.Instance</code>). Đây là quyết định <em>truy cập</em>, không phải bản chất của pool. Xem bài 06 về cái giá của Singleton.</p>
+<h4 id="object-pool-vs-flyweight-deu-de-tiet-kiem"><a class="anchor" href="#object-pool-vs-flyweight-deu-de-tiet-kiem" aria-hidden="true">#</a>Object Pool vs Flyweight: đều để &quot;tiết kiệm&quot;</h4>
+<div class="table-wrap"><table><thead><tr><th></th><th>Object Pool</th><th>Flyweight</th></tr></thead><tbody><tr><td><strong>Tiết kiệm</strong></td><td><strong>Thời gian</strong> tạo và hủy</td><td><strong>Bộ nhớ</strong></td></tr><tr><td><strong>Chia sẻ</strong></td><td><strong>Tuần tự</strong>: mỗi lúc một người dùng</td><td><strong>Đồng thời</strong>: nhiều object dùng cùng lúc</td></tr><tr><td><strong>Trạng thái</strong></td><td>Riêng, <strong>phải reset</strong></td><td><strong>Bất biến</strong>, dùng chung</td></tr><tr><td><strong>Ví dụ</strong></td><td>200 viên đạn dùng đi dùng lại</td><td>10.000 cây chung mesh và material</td></tr></tbody></table></div>
+<h4 id="cac-pattern-khac"><a class="anchor" href="#cac-pattern-khac" aria-hidden="true">#</a>Các pattern khác</h4>
+<div class="table-wrap"><table><thead><tr><th>Pattern</th><th>Khác Object Pool ở đâu</th></tr></thead><tbody><tr><td><strong>Prototype</strong></td><td>Tạo mới <strong>bằng cách clone</strong> (<code>Instantiate</code>). Pool <strong>tránh tạo mới</strong>, nhưng hay dùng Prototype trong <code>createFunc</code></td></tr><tr><td><strong>Factory</strong></td><td>Quyết định <strong>tạo cái gì</strong>. Pool quyết định <strong>tạo mới hay dùng lại</strong>. Factory có thể dùng pool bên trong</td></tr><tr><td><strong>Singleton</strong></td><td><code>PoolManager.Instance</code> chỉ là cách <em>truy cập</em>, không phải bản chất của pool (xem <a href="singleton.html">bài 06</a>)</td></tr></tbody></table></div>
 <h3 id="13-pattern-combination-ket-hop-voi-pattern-khac"><a class="anchor" href="#13-pattern-combination-ket-hop-voi-pattern-khac" aria-hidden="true">#</a>13. Pattern Combination: kết hợp với pattern khác</h3>
-<ul>
-<li><strong>Pool + Factory:</strong> <code>EnemyFactory.Create(type)</code> bên trong lấy từ pool tương ứng. Client chỉ biết factory.</li>
-<li><strong>Pool + Prototype:</strong> pool clone prefab (prototype) khi cần thêm object.</li>
-<li><strong>Pool + Observer:</strong> object phát event <code>Despawned</code>. Lưu ý <strong>hủy đăng ký</strong> khi object về pool.</li>
-<li><strong>Pool + Command:</strong> pool các command object trong hệ thống replay hoặc input buffer có tần suất cao.</li>
-<li><strong>Pool + Flyweight:</strong> đạn được pool (trạng thái riêng: vị trí, vận tốc), nhưng dùng chung <code>BulletData</code> ScriptableObject (flyweight: sprite, damage, speed).</li>
-<li><strong>Pool + State:</strong> enemy trong wave được lấy từ pool thì FSM phải được reset về state ban đầu trong <code>OnSpawned()</code>.</li>
-</ul>
+<div class="table-wrap"><table><thead><tr><th>Kết hợp</th><th>Để làm gì</th></tr></thead><tbody><tr><td><strong>+ Factory</strong></td><td><code>EnemyFactory.Create(type)</code> lấy từ pool, client không cần biết</td></tr><tr><td><strong>+ Prototype</strong></td><td>Pool clone prefab khi cần thêm</td></tr><tr><td><strong>+ Observer</strong></td><td>Object phát <code>Despawned</code>. Nhớ <strong>hủy đăng ký</strong> khi về pool</td></tr><tr><td><strong>+ Command</strong></td><td>Pool command trong replay, input buffer</td></tr><tr><td><strong>+ Flyweight</strong></td><td>Đạn có vị trí, vận tốc riêng nhưng chung <code>BulletData</code> SO</td></tr><tr><td><strong>+ State</strong></td><td>Enemy lấy từ pool phải reset FSM trong <code>OnSpawned()</code></td></tr></tbody></table></div>
 <div class="diagram"><pre class="mermaid" data-src="flowchart LR
     S[WaveSpawner] --&gt;|Create type| F[EnemyFactory]
     F --&gt;|Get| P[(Pool theo type)]
@@ -447,37 +510,38 @@ fx.transform.position = ...;   <span class="hljs-comment">// ❌ fx có thể đ
     F --&gt;|OnSpawned: reset FSM, HP| E[Enemy]
     E --&gt;|chết: Release| P
     E -. dùng chung .-&gt; D[EnemyDataSO&lt;br/&gt;Flyweight]</pre></div>
-<hr>
+<button type="button" class="btn next-tab" data-tab="4">Tiếp theo: Luyện tập</button></section>
+<section class="panel" role="tabpanel" id="panel-4" aria-labelledby="tab-4"><h2 id="tom-tat-5-cau-hoi-cot-loi"><a class="anchor" href="#tom-tat-5-cau-hoi-cot-loi" aria-hidden="true">#</a>Tóm tắt: 5 câu hỏi cốt lõi</h2>
+<div class="flashcards"><details class="flash"><summary><b>Why</b> Vì sao cần nó?</summary><div><code>Instantiate</code>/<code>Destroy</code> liên tục gây spike CPU và GC, giật nhất trên mobile và VR</div></details><details class="flash"><summary><b>What</b> Nó là gì?</summary><div>Tái sử dụng object từ kho có sẵn thay vì tạo và hủy</div></details><details class="flash"><summary><b>How</b> Làm thế nào?</summary><div><code>Get()</code> bật và reset, <code>Release()</code> tắt và cất. Unity có <code>UnityEngine.Pool.ObjectPool&lt;T&gt;</code></div></details><details class="flash"><summary><b>When</b> Khi nào dùng?</summary><div>Object sinh ra và chết đi thường xuyên, Profiler xác nhận. Không dùng cho object hiếm, rẻ, khó reset</div></details><details class="flash"><summary><b>Trade-off</b> Được gì, mất gì?</summary><div>Được: frame mượt. Mất: bộ nhớ, vòng đời phức tạp, bug trạng thái sót lại và dùng sau khi trả</div></details></div>
 <h2 id="bai-tap-thuc-hanh"><a class="anchor" href="#bai-tap-thuc-hanh" aria-hidden="true">#</a>Bài tập thực hành</h2>
-<p><strong>Bài 1: tự triển khai.</strong> Không dùng <code>UnityEngine.Pool</code>. Tự viết <code>GameObjectPool&lt;T&gt;</code> có: pre-warm, <code>maxSize</code>, chống trả 2 lần, và callback <code>OnSpawned/OnDespawned</code> qua interface <code>IPoolable</code>. Viết test: lấy 10, trả 10, lấy lại 10. Đếm số lần <code>Instantiate</code> được gọi (phải là 10, không phải 20).</p>
+<p><strong>Bài 1: tự triển khai.</strong> Không dùng <code>UnityEngine.Pool</code>, viết <code>GameObjectPool&lt;T&gt;</code> có pre-warm, <code>maxSize</code>, chống trả 2 lần, và <code>IPoolable</code>. Test: lấy 10, trả 10, lấy lại 10 thì <code>Instantiate</code> phải chạy 10 lần, không phải 20.</p>
 <details>
 <summary>Xem gợi ý</summary>
 
 <ul>
-<li>Chống trả 2 lần: <code>HashSet&lt;T&gt; _inPool</code>. Nếu <code>Release</code> một object đã có trong set thì log lỗi.</li>
-<li>Đếm Instantiate: tăng một biến đếm trong hàm <code>Create()</code>.</li>
+<li>Chống trả 2 lần: <code>HashSet&lt;T&gt; _inPool</code>, <code>Release</code> object đã có trong set thì log lỗi.</li>
+<li>Đếm Instantiate: tăng biến đếm trong <code>Create()</code>.</li>
 </ul>
 </details>
 
-<p><strong>Bài 2: refactor.</strong> Có một <code>CoinSpawner</code> mỗi lần enemy chết thì <code>Instantiate</code> 5–15 coin, coin bay vào người chơi rồi <code>Destroy</code>. Hãy pool hóa. Chú ý: coin có <code>TrailRenderer</code>. Lấy ra lại từ pool thì trail vẽ một vệt dài từ vị trí cũ tới vị trí mới. Làm sao sửa?</p>
+<p><strong>Bài 2: refactor.</strong> <code>CoinSpawner</code> <code>Instantiate</code> 5–15 coin mỗi lần enemy chết, coin bay vào người chơi rồi <code>Destroy</code>. Hãy pool hóa. Coin có <code>TrailRenderer</code>: lấy lại từ pool thì trail vẽ một vệt dài từ vị trí cũ. Sửa thế nào?</p>
 <details>
 <summary>Xem gợi ý</summary>
 
-<p>Gọi <code>trail.Clear()</code> sau khi đặt vị trí mới (trong <code>OnSpawned</code>). Hoặc <code>trail.emitting = false</code> khi trả về và bật lại sau khi đặt vị trí. Đây là ví dụ điển hình của lỗi &quot;trạng thái cũ sót lại&quot;.</p>
+<p>Gọi <code>trail.Clear()</code> sau khi đặt vị trí mới (trong <code>OnSpawned</code>), hoặc tắt <code>trail.emitting</code> khi trả về rồi bật lại sau. Đây là lỗi &quot;trạng thái cũ sót lại&quot; điển hình.</p>
 </details>
 
-<p><strong>Bài 3: kiểm tra khả năng mở rộng.</strong> Mở rộng <code>PoolManager</code> (mục 7) để hỗ trợ <strong>pre-warm theo cấu hình</strong>: một ScriptableObject liệt kê <code>{prefab, count}</code> cho mỗi level. Load level thì tạo sẵn đúng số lượng, rải trên nhiều frame.</p>
-<p><strong>Bài 4: giải bằng cách khác và đo.</strong> Tạo scene bắn 300 viên/giây trong 30 giây. Đo bằng Profiler 3 phiên bản: (1) Instantiate/Destroy, (2) pool tự viết, (3) <code>UnityEngine.Pool</code>. Ghi lại: GC Alloc/frame, số lần GC.Collect, thời gian frame tối đa. Bạn rút ra điều gì?</p>
-<p><strong>Bài 5: tìm trong dự án của bạn.</strong> Mở Profiler, chơi 2 phút, sắp xếp theo <strong>GC Alloc</strong>. Top 3 nguồn cấp phát là gì? Có cái nào giải quyết được bằng pool không, hay nguyên nhân là chuyện khác (string concat, LINQ, boxing)?</p>
-<hr>
-<h2 id="tom-tat-5-cau-hoi-cot-loi"><a class="anchor" href="#tom-tat-5-cau-hoi-cot-loi" aria-hidden="true">#</a>Tóm tắt: 5 câu hỏi cốt lõi</h2>
-<div class="table-wrap"><table><thead><tr><th>Câu hỏi</th><th>Trả lời</th></tr></thead><tbody><tr><td><strong>Why</strong></td><td>Vì <code>Instantiate</code>/<code>Destroy</code> với tần suất cao gây spike CPU và GC, làm game giật, nhất là trên mobile và VR</td></tr><tr><td><strong>What</strong></td><td>Tái sử dụng object từ một kho có sẵn thay vì tạo và hủy liên tục</td></tr><tr><td><strong>How</strong></td><td>Pool giữ object inactive. <code>Get()</code> bật và reset, <code>Release()</code> tắt và cất. Trong Unity dùng <code>UnityEngine.Pool.ObjectPool&lt;T&gt;</code></td></tr><tr><td><strong>When</strong></td><td>Object sinh ra và chết đi thường xuyên, Profiler xác nhận là vấn đề. <strong>Không</strong> dùng cho object hiếm, rẻ, hoặc khó reset</td></tr><tr><td><strong>Trade-off</strong></td><td>Được: frame mượt, không GC spike. Mất: tốn bộ nhớ, vòng đời phức tạp, nguy cơ bug &quot;trạng thái sót lại&quot; và use-after-release</td></tr></tbody></table></div>
-</article><nav class="pager"><a class="pager-prev" href="command.html"><span class="pager-label">← Bài trước</span><span class="pager-title">Command</span></a><a class="pager-next" href="singleton.html"><span class="pager-label">Bài tiếp →</span><span class="pager-title">Singleton</span></a></nav>
+<p><strong>Bài 3: mở rộng.</strong> Cho <code>PoolManager</code> (mục 7) <strong>pre-warm theo cấu hình</strong>: một ScriptableObject liệt kê <code>{prefab, count}</code> cho mỗi level, tạo rải trên nhiều frame.</p>
+<p><strong>Bài 4: giải cách khác và đo.</strong> Bắn 300 viên/giây trong 30 giây với Instantiate/Destroy, pool tự viết, và <code>UnityEngine.Pool</code>. Ghi GC Alloc/frame, số lần GC.Collect, frame dài nhất.</p>
+<p><strong>Bài 5: dự án của bạn.</strong> Chơi 2 phút với Profiler, sắp theo <strong>GC Alloc</strong>. Top 3 là gì? Pool giải quyết được không, hay do string concat, LINQ, boxing?</p>
+<button type="button" class="btn primary done-btn" data-slug="object-pool" aria-pressed="false">Đánh dấu đã học</button></section></article><nav class="pager"><a class="pager-prev" href="command.html"><span class="pager-label">← Bài trước</span><span class="pager-title">Command</span></a><a class="pager-next" href="singleton.html"><span class="pager-label">Bài tiếp →</span><span class="pager-title">Singleton</span></a></nav>
   <footer class="page-foot">Nguồn markdown: <code>content/05-object-pool.md</code></footer></main>
-  <aside class="toc" aria-label="Mục lục"><div class="toc-title">Trong bài này</div><ul><li class="toc-d2"><a href="#giai-doan-1-why-what">Giai đoạn 1 — Why &amp; What</a></li><li class="toc-d3"><a href="#1-problem-van-de-dat-ra">1. Problem: vấn đề đặt ra</a></li><li class="toc-d3"><a href="#2-solution-intent-y-tuong-giai-quyet">2. Solution &amp; Intent: ý tưởng giải quyết</a></li><li class="toc-d3"><a href="#3-applicability-khi-nao-nen-va-khong-nen-dung">3. Applicability: khi nào nên và không nên dùng</a></li><li class="toc-d2"><a href="#giai-doan-2-how">Giai đoạn 2 — How</a></li><li class="toc-d3"><a href="#4-structure-cau-truc-tong-quat">4. Structure: cấu trúc tổng quát</a></li><li class="toc-d3"><a href="#5-implementation-trien-khai-trong-unity">5. Implementation: triển khai trong Unity</a></li><li class="toc-d3"><a href="#6-refactoring-tu-instantiate-destroy-sang-pool">6. Refactoring: từ Instantiate/Destroy sang Pool</a></li><li class="toc-d3"><a href="#7-examples-vi-du-minh-hoa">7. Examples: ví dụ minh họa</a></li><li class="toc-d2"><a href="#giai-doan-3-trade-offs">Giai đoạn 3 — Trade-offs</a></li><li class="toc-d3"><a href="#8-pros-cons">8. Pros &amp; Cons</a></li><li class="toc-d3"><a href="#9-common-mistakes-loi-thuong-gap">9. Common Mistakes: lỗi thường gặp</a></li><li class="toc-d3"><a href="#10-design-principles-nguyen-ly-thiet-ke-lien-quan">10. Design Principles: nguyên lý thiết kế liên quan</a></li><li class="toc-d2"><a href="#giai-doan-4-advanced">Giai đoạn 4 — Advanced</a></li><li class="toc-d3"><a href="#11-variations-cac-bien-the">11. Variations: các biến thể</a></li><li class="toc-d3"><a href="#12-related-patterns-phan-biet-theo-intent">12. Related Patterns: phân biệt theo Intent</a></li><li class="toc-d3"><a href="#13-pattern-combination-ket-hop-voi-pattern-khac">13. Pattern Combination: kết hợp với pattern khác</a></li><li class="toc-d2"><a href="#bai-tap-thuc-hanh">Bài tập thực hành</a></li><li class="toc-d2"><a href="#tom-tat-5-cau-hoi-cot-loi">Tóm tắt: 5 câu hỏi cốt lõi</a></li></ul></aside>
+  <aside class="toc" aria-label="Mục lục"><div class="toc-title">Trong bài này</div><ul><li class="toc-d2"><a href="#giai-doan-1-why-what">Giai đoạn 1 — Why &amp; What</a></li><li class="toc-d3"><a href="#1-problem-van-de-dat-ra">1. Problem: vấn đề đặt ra</a></li><li class="toc-d3"><a href="#2-solution-intent-y-tuong-giai-quyet">2. Solution &amp; Intent: ý tưởng giải quyết</a></li><li class="toc-d3"><a href="#3-applicability-khi-nao-nen-va-khong-nen-dung">3. Applicability: khi nào nên và không nên dùng</a></li><li class="toc-d2"><a href="#giai-doan-2-how">Giai đoạn 2 — How</a></li><li class="toc-d3"><a href="#4-structure-cau-truc-tong-quat">4. Structure: cấu trúc tổng quát</a></li><li class="toc-d3"><a href="#5-implementation-trien-khai-trong-unity">5. Implementation: triển khai trong Unity</a></li><li class="toc-d3"><a href="#6-refactoring-tu-instantiate-destroy-sang-pool">6. Refactoring: từ Instantiate/Destroy sang Pool</a></li><li class="toc-d3"><a href="#7-examples-vi-du-minh-hoa">7. Examples: ví dụ minh họa</a></li><li class="toc-d2"><a href="#giai-doan-3-trade-offs">Giai đoạn 3 — Trade-offs</a></li><li class="toc-d3"><a href="#8-pros-cons">8. Pros &amp; Cons</a></li><li class="toc-d3"><a href="#9-common-mistakes-loi-thuong-gap">9. Common Mistakes: lỗi thường gặp</a></li><li class="toc-d3"><a href="#10-design-principles-nguyen-ly-thiet-ke-lien-quan">10. Design Principles: nguyên lý thiết kế liên quan</a></li><li class="toc-d2"><a href="#giai-doan-4-advanced">Giai đoạn 4 — Advanced</a></li><li class="toc-d3"><a href="#11-variations-cac-bien-the">11. Variations: các biến thể</a></li><li class="toc-d3"><a href="#12-related-patterns-phan-biet-theo-intent">12. Related Patterns: phân biệt theo Intent</a></li><li class="toc-d3"><a href="#13-pattern-combination-ket-hop-voi-pattern-khac">13. Pattern Combination: kết hợp với pattern khác</a></li><li class="toc-d2"><a href="#tom-tat-5-cau-hoi-cot-loi">Tóm tắt: 5 câu hỏi cốt lõi</a></li><li class="toc-d2"><a href="#bai-tap-thuc-hanh">Bài tập thực hành</a></li></ul></aside>
 </div>
 <div class="scrim" hidden></div>
 <script src="assets/vendor/mermaid.min.js"></script>
 <script src="assets/app.js"></script>
+<script src="assets/demo.js"></script>
+<script src="assets/demos/object-pool.js"></script>
 </body>
 </html>

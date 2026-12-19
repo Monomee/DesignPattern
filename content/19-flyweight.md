@@ -7,19 +7,18 @@ stage: Chặng 5 — Bộ GoF còn lại
 category: Structural
 difficulty: 3
 frequency: Trung bình (trong game cao hơn bạn nghĩ)
+hook: Chia sẻ dữ liệu chung, tiết kiệm bộ nhớ
 tagline: Chia sẻ phần trạng thái chung giữa rất nhiều object để tiết kiệm bộ nhớ.
 unity: ScriptableObject làm dữ liệu dùng chung, sharedMaterial/sharedMesh, GPU instancing, tile map, đạn và hạt
 ---
 
 # Flyweight Pattern
 
-> **Intent:** Dùng **chia sẻ** để hỗ trợ **số lượng rất lớn** object nhỏ một cách hiệu quả, bằng cách tách trạng thái thành phần **dùng chung** (intrinsic) và phần **riêng của từng object** (extrinsic).
-
 <div class="key-box">
 
-**Một câu để nhớ:** *"Một vạn con zombie không cần một vạn bản sao của bảng chỉ số, mesh và âm thanh. Chúng chỉ cần một vạn vị trí và lượng máu, và cùng trỏ tới **một** bản mô tả 'Zombie'."*
+**Một vạn zombie không cần một vạn bản sao bảng chỉ số.** Mỗi con chỉ giữ vị trí và máu, rồi cùng trỏ tới **một** bản mô tả "Zombie".
 
-**Ẩn dụ đời thường:** Font chữ. Văn bản có 1 triệu chữ "a" nhưng máy tính chỉ lưu **một** hình dạng chữ "a" (glyph, dùng chung). Mỗi lần xuất hiện chỉ lưu **vị trí, cỡ, màu** (riêng).
+**Ví dụ đời thường:** văn bản có 1 triệu chữ "a" nhưng máy chỉ lưu **một** hình dạng chữ "a". Mỗi lần xuất hiện chỉ lưu **vị trí, cỡ, màu**.
 
 </div>
 
@@ -29,7 +28,7 @@ unity: ScriptableObject làm dữ liệu dùng chung, sharedMaterial/sharedMesh,
 
 ### 1. Problem: vấn đề đặt ra
 
-Game sinh tồn có **20.000 cái cây** trên bản đồ và **5.000 viên đạn** trong một trận đấu trùm. Bạn viết:
+**20.000 cây** trên bản đồ, **5.000 viên đạn** trong trận boss:
 
 ```csharp
 public class Bullet                // mỗi viên đạn
@@ -47,32 +46,30 @@ public class Bullet                // mỗi viên đạn
 }
 ```
 
-Và tệ hơn: mỗi viên đạn **tự tạo** `AnimationCurve` mới, `Dictionary` mới, đọc config từ JSON và tạo chuỗi mới. 5.000 viên đạn thì 5.000 bản sao của cùng dữ liệu. RAM phình to, GC chạy liên tục, game khựng.
+Tệ hơn, mỗi viên **tự tạo** `AnimationCurve`, `Dictionary` mới. Còn cây thì gọi `renderer.material.color = …`, Unity **clone một material cho từng cây**: 20.000 material, draw call tăng vọt.
 
-Với cây: mỗi cái cây `Instantiate` từ prefab nhưng script lại gọi `renderer.material.color = …`. Unity **tạo một material mới cho từng cây** (vì `.material` tự clone). 20.000 material, **batching bị phá**, draw call tăng vọt.
+**Gãy ở đâu?**
 
-**Code thông thường gãy ở đâu?**
-
-| Vấn đề | Hậu quả thực tế |
+| Vấn đề | Hậu quả |
 |---|---|
-| **Dữ liệu giống nhau bị nhân bản** theo số lượng object | Bộ nhớ tăng tuyến tính với dữ liệu không cần thiết |
-| **Cấp phát lúc spawn** | GC spike, khựng hình khi spawn hàng loạt |
-| **Batching và cache CPU kém** | Material riêng mỗi object làm hỏng batching; dữ liệu phân tán làm cache miss |
-| **Sửa số liệu khó** | Muốn chỉnh damage của Đạn lửa phải sửa dữ liệu ở mọi instance hoặc mọi nơi khởi tạo |
+| **Dữ liệu giống nhau bị nhân bản** | RAM tăng theo số object |
+| **Cấp phát lúc spawn** | GC spike, khựng hình |
+| **Batching, cache CPU kém** | Material riêng phá batching, dữ liệu phân tán gây cache miss |
+| **Khó chỉnh số liệu** | Đổi damage Đạn lửa phải sửa ở mọi instance |
 
 > [!NOTE]
-> Mùi code cần nhận ra: **rất nhiều** object (hàng trăm trở lên) mà **phần lớn field có giá trị giống nhau** giữa các object cùng "loại".
+> Mùi code: **rất nhiều** object (hàng trăm trở lên) mà **phần lớn field giống nhau** giữa các object cùng loại.
 
 ### 2. Solution & Intent: ý tưởng giải quyết
 
-Chia trạng thái của object thành hai phần:
+Chia trạng thái thành hai phần:
 
-| | **Intrinsic** (nội tại, dùng chung) | **Extrinsic** (ngoại lai, riêng) |
+| | **Intrinsic** (dùng chung) | **Extrinsic** (riêng) |
 |---|---|---|
-| **Là gì** | Dữ liệu **giống nhau** giữa mọi object cùng loại, **không đổi** theo ngữ cảnh | Dữ liệu **riêng** của từng object, phụ thuộc ngữ cảnh |
-| **Ví dụ đạn** | tên, icon, damage gốc, tốc độ, âm thanh, curve | vị trí, vận tốc, thời gian sống còn lại |
-| **Ví dụ cây** | mesh, material, LOD, loại gỗ rơi ra | vị trí, góc xoay, scale, máu (khi chặt) |
-| **Lưu ở đâu** | **Flyweight**: một object duy nhất cho mỗi loại | Ở **context** (object nhỏ) hoặc do client truyền vào |
+| **Là gì** | **Giống nhau** ở mọi object cùng loại | **Riêng** từng object |
+| **Đạn** | Tên, icon, damage gốc, tốc độ, âm thanh, curve | Vị trí, vận tốc, thời gian sống |
+| **Cây** | Mesh, material, LOD, loại gỗ | Vị trí, góc xoay, scale, máu |
+| **Lưu ở** | **Flyweight**: một object mỗi loại | **Context**, hoặc client truyền vào |
 
 ```mermaid
 flowchart LR
@@ -92,29 +89,37 @@ flowchart LR
     B4 --> F
 ```
 
-**Quy tắc sống còn:** Flyweight phải **bất biến (immutable)**, hoặc ít nhất **không bị sửa lúc chạy** bởi từng object. Vì nó được chia sẻ, một object sửa thì **mọi object khác** đều bị ảnh hưởng.
+**Quy tắc sống còn:** Flyweight phải **bất biến**. Một object sửa thì **mọi object khác** đều bị ảnh hưởng.
 
 > [!IMPORTANT]
-> **Bạn đã dùng Flyweight mỗi ngày trong Unity**: ScriptableObject chứa dữ liệu dùng chung, `renderer.sharedMaterial`, `meshFilter.sharedMesh`, prefab asset, `Sprite` trong atlas. Bài này giúp bạn dùng nó **có chủ đích** và tránh những cái bẫy phá vỡ việc chia sẻ.
+> **Bạn đã dùng Flyweight mỗi ngày**: ScriptableObject dữ liệu, `sharedMaterial`, `sharedMesh`, prefab asset, `Sprite` trong atlas. Bài này giúp bạn dùng có chủ đích và tránh bẫy phá vỡ việc chia sẻ.
 
 ### 3. Applicability: khi nào nên và không nên dùng
 
-**✅ Nên dùng khi:**
+<div class="cols">
+<div>
 
-- Có **số lượng lớn** object (hàng trăm, hàng nghìn trở lên).
-- Phần lớn trạng thái có thể **tách ra làm extrinsic**.
-- Nhiều nhóm object có thể **thay bằng ít object dùng chung** sau khi tách trạng thái.
-- Profiler cho thấy **bộ nhớ** hoặc **GC** là vấn đề thật.
-- Muốn **một nơi chỉnh số liệu** cho mọi instance cùng loại (lợi ích thiết kế, không chỉ hiệu năng).
+**✅ Nên dùng**
 
-**❌ Không nên dùng khi:**
+- **Số lượng lớn**: hàng trăm, hàng nghìn trở lên
+- Tách được phần lớn trạng thái riêng ra ngoài
+- Profiler xác nhận **bộ nhớ** hoặc **GC** là vấn đề
+- Muốn **một nơi chỉnh số liệu** cho mọi instance
 
-- Chỉ có **vài chục** object. Tiết kiệm không đáng kể so với độ phức tạp.
-- Dữ liệu "chung" thực ra **thường xuyên bị sửa riêng** cho từng object.
-- Việc truyền extrinsic state qua lại làm code **rối hơn** mà không đem lại lợi ích đo được.
+</div>
+<div>
+
+**❌ Không nên**
+
+- Chỉ **vài chục** object
+- Dữ liệu "chung" thật ra **hay bị sửa riêng**
+- Truyền trạng thái riêng qua lại làm code **rối** mà không đo được lợi ích
+
+</div>
+</div>
 
 > [!TIP]
-> **"Chỉ có 1–2 loại object với vài chục cái thì có cần Flyweight không?"** Về hiệu năng thì **không**. Nhưng tách dữ liệu cấu hình ra ScriptableObject vẫn đáng làm vì lý do **thiết kế**: designer chỉnh một chỗ, không sợ prefab nào đó bị lệch số. Lợi ích hiệu năng là phần thưởng thêm khi số lượng tăng.
+> Vài chục object thì không cần vì hiệu năng. Nhưng tách cấu hình ra ScriptableObject vẫn đáng làm vì **thiết kế**: designer chỉnh một chỗ, không sợ prefab lệch số.
 
 ---
 
@@ -147,14 +152,14 @@ classDiagram
 
 | Vai trò | Trách nhiệm | Trong Unity |
 |---|---|---|
-| **Flyweight** | Chứa intrinsic state (bất biến). Thao tác nhận extrinsic state làm tham số | `BulletTypeSO`, `TreeTypeSO`, `Mesh`, `Material` |
-| **Flyweight Factory** | Đảm bảo **mỗi loại chỉ có một instance**: trả cái có sẵn hoặc tạo mới rồi cache | Asset database (SO là asset duy nhất), `Dictionary` cache |
-| **Context** | Chứa extrinsic state + tham chiếu tới flyweight | `Bullet` (struct nhỏ), `TreeInstance` |
-| **Client** | Tính hoặc lưu extrinsic state, gọi flyweight | `BulletSystem`, `ForestRenderer` |
+| **Flyweight** | Giữ phần dùng chung (bất biến), nhận phần riêng làm tham số | `BulletType` (SO), `Mesh`, `Material` |
+| **Flyweight Factory** | **Mỗi loại chỉ một instance**: trả cái có sẵn hoặc tạo rồi cache | Asset (vốn là duy nhất), `Dictionary` cache |
+| **Context** | Phần riêng + tham chiếu tới flyweight | `Bullet` (struct nhỏ) |
+| **Client** | Giữ phần riêng, gọi flyweight | `BulletSystem` |
 
 ### 5. Implementation: triển khai trong Unity
 
-#### A. Flyweight bằng ScriptableObject (cách Unity nhất)
+#### A. Flyweight bằng ScriptableObject
 
 ```csharp
 // Flyweight: intrinsic state, một asset cho mỗi loại đạn
@@ -183,9 +188,9 @@ public struct Bullet
 }
 ```
 
-Mỗi `Bullet` giờ chỉ còn khoảng **40 byte** thay vì hàng KB. 5.000 viên đạn chỉ còn khoảng 200KB, cộng **vài** asset `BulletType`.
+Mỗi `Bullet` còn khoảng **40 byte**. 5.000 viên khoảng 200KB, cộng **vài** asset `BulletType`.
 
-#### B. Client: hệ thống quản lý và vẽ hàng loạt
+#### B. Client: quản lý và vẽ hàng loạt
 
 ```csharp
 public class BulletSystem : MonoBehaviour
@@ -235,11 +240,9 @@ public class BulletSystem : MonoBehaviour
 ```
 
 > [!NOTE]
-> Ví dụ dùng `GetRange` cho ngắn gọn (nó cấp phát list mới). Bản production nên dùng mảng `Matrix4x4[1023]` tái sử dụng hoặc `Graphics.RenderMeshInstanced` (Unity 2022+), và material phải bật **Enable GPU Instancing**. Ý chính: **mesh và material dùng chung (flyweight)** cho phép GPU vẽ hàng nghìn object bằng **một** draw call. Đó là Flyweight ở tầng phần cứng.
+> `GetRange` viết cho gọn, có cấp phát list mới. Bản production dùng mảng `Matrix4x4[1023]` tái sử dụng hoặc `Graphics.RenderMeshInstanced`, material phải bật **Enable GPU Instancing**. Ý chính: **mesh và material dùng chung** cho phép GPU vẽ cả nghìn object trong một lần gọi.
 
-#### C. Flyweight Factory khi dữ liệu được tạo lúc chạy
-
-Khi flyweight không phải asset (VD: tạo từ config server hoặc procedural), cần factory để đảm bảo không trùng:
+#### C. Flyweight Factory khi dữ liệu tạo lúc chạy
 
 ```csharp
 public sealed class GlyphStyle    // immutable
@@ -261,7 +264,7 @@ public static class GlyphStyleFactory
 // 100.000 đoạn chữ trong log chat nhưng chỉ khoảng 20 GlyphStyle khác nhau
 ```
 
-#### D. Cái bẫy kinh điển: `.material` vs `.sharedMaterial`
+#### D. Bẫy kinh điển: `.material` vs `.sharedMaterial`
 
 ```csharp
 // ❌ Truy cập .material lần đầu sẽ CLONE material cho riêng renderer này
@@ -279,28 +282,28 @@ mpb.SetColor("_BaseColor", Color.red);       // tên property tùy shader (URP L
 renderer.SetPropertyBlock(mpb);
 ```
 
-`MaterialPropertyBlock` chính là **extrinsic state cho material**: material (flyweight) giữ nguyên, phần riêng (màu) đi kèm từng renderer.
+`MaterialPropertyBlock` chính là **phần riêng của material**: material giữ nguyên, màu đi kèm từng renderer.
 
 > [!WARNING]
-> `MaterialPropertyBlock` **phá SRP Batcher** của URP/HDRP (object có MPB không được SRP Batcher gom). Với URP, cân nhắc: nhiều material variant (vài loại màu), hoặc truyền dữ liệu riêng qua per-instance data của GPU instancing. Tối ưu đồ họa luôn cần **đo bằng Frame Debugger**.
+> Trong URP/HDRP, `MaterialPropertyBlock` làm object **không được SRP Batcher gom**. Cân nhắc vài material variant, hoặc per-instance data của GPU instancing. Luôn **đo bằng Frame Debugger**.
 
 ### 6. Refactoring: từ dữ liệu nhân bản sang Flyweight
 
-**Bước 0: đo.** Memory Profiler: hàng nghìn instance `AnimationCurve`, `string` giống nhau. Frame Debugger: hàng nghìn draw call cho cây.
+**Bước 0: đo.** Memory Profiler thấy hàng nghìn `AnimationCurve`, `string` giống nhau. Frame Debugger thấy hàng nghìn draw call.
 
-**Bước 1: phân loại từng field** của class bị nhân bản: *field này có giống nhau giữa các object cùng loại không? có bị sửa riêng lúc chạy không?*
+**Bước 1: phân loại từng field:**
 
 | Field | Giống nhau? | Sửa lúc chạy? | Kết luận |
 |---|---|---|---|
 | position, velocity, age | Không | Có | **Extrinsic** |
 | damage, speed, icon, sounds, curve | Có | Không | **Intrinsic** |
-| damage sau buff | Không | Có | **Extrinsic** (tính từ intrinsic + buff) |
+| damage sau buff | Không | Có | **Extrinsic** (tính từ gốc + buff) |
 
-**Bước 2: tạo flyweight** (`BulletType` SO) chứa intrinsic, **chỉ đọc** (getter only).
+**Bước 2: tạo flyweight** `BulletType`, **chỉ đọc**.
 
-**Bước 3: thay field trong context** bằng **một tham chiếu** tới flyweight.
+**Bước 3: thay các field đó** bằng **một tham chiếu** tới flyweight.
 
-**Bước 4: đổi thao tác** để nhận extrinsic làm tham số (`DamageAt(traveled)`).
+**Bước 4: đổi thao tác** để nhận phần riêng làm tham số (`DamageAt(traveled)`).
 
 **Bước 5: đo lại.**
 
@@ -340,9 +343,13 @@ struct Bullet {
 </div>
 </div>
 
-> **Vì sao tách dữ liệu ra class riêng mà không chỉ dùng `static`?** `static` cho **một** bộ dữ liệu cho cả class. Flyweight cho **mỗi loại một bộ** (Lửa, Băng, Độc), chọn được qua Inspector, thêm loại mới không cần code.
+<details>
+<summary>Vì sao không dùng static? Vì sao phải bất biến?</summary>
 
-> **Vì sao flyweight phải bất biến?** Nếu một viên đạn sửa `type.BaseDamage *= 2` để áp buff, **mọi viên đạn cùng loại** (và cả asset trong Editor) đều bị buff. Phần thay đổi theo từng object phải nằm ở extrinsic.
+- **`static`** chỉ có **một** bộ dữ liệu cho cả class. Flyweight có **mỗi loại một bộ** (Lửa, Băng, Độc), chọn trong Inspector, thêm loại không cần code.
+- **Bất biến** vì nếu một viên sửa `type.BaseDamage *= 2`, **mọi viên cùng loại** (và cả asset trong Editor) đều bị buff.
+
+</details>
 
 ### 7. Examples: ví dụ minh họa
 
@@ -360,9 +367,9 @@ public class Grid2D
 }
 ```
 
-`Tilemap` của Unity hoạt động y như vậy: mỗi ô tham chiếu tới **một** `TileBase` asset dùng chung.
+`Tilemap` của Unity cũng vậy: mỗi ô trỏ tới **một** `TileBase` dùng chung.
 
-#### Ví dụ thực tế 1: quái vật dùng chung chỉ số gốc
+#### Ví dụ thực tế 1: quái dùng chung chỉ số gốc
 
 ```csharp
 [CreateAssetMenu] public class EnemyArchetype : ScriptableObject
@@ -380,13 +387,13 @@ public class Enemy : MonoBehaviour
 
 #### Ví dụ thực tế 2: cỏ và cây trên Terrain
 
-`Terrain` lưu cây dưới dạng `TreeInstance` (struct: vị trí, scale, màu, chỉ số prototype) và một mảng nhỏ `TreePrototype` (prefab/mesh dùng chung). Cỏ (`DetailPrototype`) cũng vậy. Đó là lý do Terrain vẽ được hàng trăm nghìn cây và cỏ.
+`Terrain` lưu mỗi cây là một `TreeInstance` (struct: vị trí, scale, màu, chỉ số prototype), cộng một mảng nhỏ `TreePrototype` dùng chung. Cỏ (`DetailPrototype`) cũng vậy, nên mới vẽ được hàng trăm nghìn cây.
 
-#### Flyweight có sẵn trong Unity / .NET
+#### Có sẵn trong Unity / .NET
 
-- **Prefab asset, ScriptableObject, `sharedMesh`, `sharedMaterial`, `Sprite` atlas**.
-- **String interning** của .NET: chuỗi literal giống nhau dùng chung một instance.
-- **ECS/DOTS**: `SharedComponentData` và *chunk* gom entity theo dữ liệu chung. Flyweight ở cấp kiến trúc.
+- **Prefab asset, ScriptableObject, `sharedMesh`, `sharedMaterial`, `Sprite` atlas**
+- **String interning**: chuỗi literal giống nhau dùng chung một instance
+- **ECS/DOTS**: `SharedComponentData` gom entity theo dữ liệu chung
 
 ---
 
@@ -396,32 +403,57 @@ public class Enemy : MonoBehaviour
 
 | ✅ Ưu điểm | ❌ Nhược điểm |
 |---|---|
-| **Tiết kiệm bộ nhớ** đáng kể khi số lượng lớn | **Phức tạp hơn**: phải truyền extrinsic state, phân tách dữ liệu |
-| Giảm cấp phát, **giảm GC** | Có thể **tốn CPU hơn** nếu extrinsic phải tính lại mỗi lần |
-| **Batching / instancing** tốt hơn (dùng chung mesh và material) | Flyweight **phải bất biến**: dễ bị ai đó sửa nhầm |
-| **Một nơi chỉnh số liệu** cho mọi instance | Khó debug khi một thay đổi ảnh hưởng hàng nghìn object |
-| Dữ liệu context nhỏ, liền mạch, **thân thiện cache CPU** | Cache trong factory có thể **giữ object mãi** (rò rỉ) nếu không dọn |
+| **Tiết kiệm bộ nhớ** khi số lượng lớn | Phải tách dữ liệu, truyền phần riêng |
+| **Giảm GC** | Tốn CPU hơn nếu phần riêng phải tính lại |
+| **Batching, instancing** tốt hơn | **Phải bất biến**, dễ bị sửa nhầm |
+| **Một nơi chỉnh số liệu** | Một thay đổi ảnh hưởng hàng nghìn object |
+| Context nhỏ, liền mạch, **hợp cache CPU** | Cache trong factory có thể rò rỉ nếu không dọn |
 
 ### 9. Common Mistakes: lỗi thường gặp
 
-**❌ 1. Sửa flyweight lúc chạy.** `archetype.maxHp += 50` để làm quái "elite" làm mọi quái cùng loại thành elite. Trong Editor, giá trị **ghi vào asset và giữ lại sau khi thoát Play Mode**. ✅ Phần thay đổi để ở extrinsic (`_hpMultiplier`), hoặc `Instantiate(archetype)` để có **bản sao riêng** (khi đó không còn là flyweight nữa, phải có chủ đích).
+<details>
+<summary>1. Sửa flyweight lúc chạy</summary>
 
-**❌ 2. Vô tình clone bằng `.material` / `.mesh`.** ✅ Dùng `sharedMaterial`/`sharedMesh` khi chỉ đọc. Dùng `MaterialPropertyBlock` hoặc variant khi cần riêng. Nhớ `Destroy` material đã clone khi object bị hủy.
+`archetype.maxHp += 50` để làm quái "elite" làm mọi quái cùng loại thành elite. Trong Editor, giá trị **ghi vào asset và giữ lại sau khi thoát Play Mode**. ✅ Phần thay đổi để ở extrinsic (`_hpMultiplier`), hoặc `Instantiate(archetype)` để có **bản sao riêng** (khi đó không còn là flyweight nữa, phải có chủ đích).
 
-**❌ 3. Áp dụng khi số lượng ít.** 30 object không cần `DrawMeshInstanced` tự viết. ✅ Đo trước.
+</details>
 
-**❌ 4. Để extrinsic lọt vào flyweight.** `TreeType.currentHp` thì chặt một cây, mọi cây cùng loại mất máu. ✅ Hỏi: "giá trị này có giống nhau ở mọi instance mọi lúc không?"
+<details>
+<summary>2. Vô tình clone bằng <code>.material</code> / <code>.mesh</code></summary>
 
-**❌ 5. Factory cache không bao giờ dọn.** Tạo flyweight theo key động (VD: theo màu RGB bất kỳ) và cache vĩnh viễn → rò rỉ. ✅ Giới hạn tập key, hoặc dùng cache có hạn mức.
+✅ Dùng `sharedMaterial`/`sharedMesh` khi chỉ đọc. Dùng `MaterialPropertyBlock` hoặc variant khi cần riêng. Nhớ `Destroy` material đã clone khi object bị hủy.
+
+</details>
+
+<details>
+<summary>3. Áp dụng khi số lượng ít</summary>
+
+30 object không cần `DrawMeshInstanced` tự viết. ✅ Đo trước.
+
+</details>
+
+<details>
+<summary>4. Để extrinsic lọt vào flyweight</summary>
+
+`TreeType.currentHp` thì chặt một cây, mọi cây cùng loại mất máu. ✅ Hỏi: "giá trị này có giống nhau ở mọi instance mọi lúc không?"
+
+</details>
+
+<details>
+<summary>5. Factory cache không bao giờ dọn</summary>
+
+Tạo flyweight theo key động (VD: theo màu RGB bất kỳ) và cache vĩnh viễn → rò rỉ. ✅ Giới hạn tập key, hoặc dùng cache có hạn mức.
+
+</details>
 
 ### 10. Design Principles: nguyên lý thiết kế liên quan
 
-| Nguyên lý | Flyweight thể hiện nó thế nào |
+| Nguyên lý | Thể hiện ở Flyweight |
 |---|---|
-| **Tách dữ liệu và trạng thái** | Dữ liệu cấu hình (bất biến) tách khỏi trạng thái chạy (thay đổi) |
-| **Immutability** | Flyweight an toàn để chia sẻ vì không đổi |
-| **Single Source of Truth** | Mỗi loại có đúng một bản dữ liệu |
-| **Data-Oriented Design** | Context nhỏ, liền mạch trong mảng, xử lý hàng loạt |
+| **Tách dữ liệu và trạng thái** | Cấu hình bất biến tách khỏi trạng thái chạy |
+| **Immutability** | An toàn để chia sẻ vì không đổi |
+| **Single Source of Truth** | Mỗi loại đúng một bản dữ liệu |
+| **Data-Oriented Design** | Context nhỏ, liền mạch trong mảng |
 
 ---
 
@@ -429,47 +461,65 @@ public class Enemy : MonoBehaviour
 
 ### 11. Variations: các biến thể
 
-**a) Shared vs Unshared flyweight.** GoF cho phép một số "flyweight" **không** dùng chung (VD: một node đặc biệt có dữ liệu riêng) nhưng cùng interface, để client đối xử đồng nhất.
+<details>
+<summary>a) Shared vs Unshared flyweight</summary>
 
-**b) Flyweight + "override".** `EnemyArchetype` dùng chung, còn instance có thể có `overrides` (một vài field riêng). Đây là cách **Prefab Variant** của Unity hoạt động: kế thừa từ prefab gốc, chỉ lưu những gì khác.
+GoF cho phép một số "flyweight" **không** dùng chung (VD: một node đặc biệt có dữ liệu riêng) nhưng cùng interface, để client đối xử đồng nhất.
 
-**c) Struct-of-Arrays (SoA).** Đẩy Flyweight đến cực điểm: thay vì mảng `Bullet` struct, dùng các mảng riêng `positions[]`, `velocities[]`, `typeIds[]`. Đây là bước đầu tiên của DOTS/ECS.
+</details>
 
-**d) Type Object (Game Programming Patterns).** Robert Nystrom mô tả "Type Object": một class đại diện cho **loại** (BulletType) thay vì dùng kế thừa để tạo loại. Rất gần Flyweight nhưng mục tiêu là **linh hoạt dữ liệu** (thêm loại không cần code), còn Flyweight nhấn mạnh **bộ nhớ**. Trong Unity, SO thường phục vụ cả hai.
+<details>
+<summary>b) Flyweight + "override"</summary>
+
+`EnemyArchetype` dùng chung, còn instance có thể có `overrides` (một vài field riêng). Đây là cách **Prefab Variant** của Unity hoạt động: kế thừa từ prefab gốc, chỉ lưu những gì khác.
+
+</details>
+
+<details>
+<summary>c) Struct-of-Arrays (SoA)</summary>
+
+Đẩy Flyweight đến cực điểm: thay vì mảng `Bullet` struct, dùng các mảng riêng `positions[]`, `velocities[]`, `typeIds[]`. Đây là bước đầu tiên của DOTS/ECS.
+
+</details>
+
+<details>
+<summary>d) Type Object (Game Programming Patterns)</summary>
+
+Robert Nystrom mô tả "Type Object": một class đại diện cho **loại** (BulletType) thay vì dùng kế thừa để tạo loại. Rất gần Flyweight nhưng mục tiêu là **linh hoạt dữ liệu** (thêm loại không cần code), còn Flyweight nhấn mạnh **bộ nhớ**. Trong Unity, SO thường phục vụ cả hai.
+
+</details>
 
 ### 12. Related Patterns: phân biệt theo Intent
 
-#### Flyweight vs Object Pool (so sánh chi tiết, rất hay nhầm)
+#### Flyweight vs Object Pool: rất hay nhầm
 
-| Tiêu chí | Flyweight | Object Pool |
+| | Flyweight | Object Pool |
 |---|---|---|
-| **Intent** | **Chia sẻ** dữ liệu chung giữa nhiều object **cùng lúc** | **Tái sử dụng** object để tránh tạo/hủy |
-| **Một instance được dùng bởi** | **Nhiều** client **đồng thời** | **Một** client tại một thời điểm (mượn, trả) |
-| **Trạng thái** | Bất biến (intrinsic) | Có thể thay đổi, phải reset khi trả |
-| **Giải quyết** | Bộ nhớ do dữ liệu **trùng lặp** | Chi phí **khởi tạo/hủy** và GC |
+| **Intent** | **Chia sẻ** dữ liệu **cùng lúc** | **Tái sử dụng** để khỏi tạo/hủy |
+| **Người dùng** | **Nhiều** client **đồng thời** | **Một** client mỗi lúc (mượn, trả) |
+| **Trạng thái** | Bất biến | Thay đổi, phải reset |
+| **Giải quyết** | Dữ liệu **trùng lặp** | Chi phí **tạo/hủy** và GC |
 | **Ví dụ** | `BulletType` SO | Pool các GameObject đạn |
 
-Chúng **bổ sung** cho nhau: pool các viên đạn (context), mỗi viên trỏ tới flyweight `BulletType`.
+**Bổ sung** cho nhau: pool các viên đạn, mỗi viên trỏ tới một `BulletType`.
 
-#### Flyweight vs Singleton
+#### Các pattern khác
 
-Singleton: **một** instance cho **cả class**. Flyweight: **một** instance cho **mỗi loại/key**, và có nhiều loại.
-
-#### Flyweight vs Prototype
-
-Prototype **copy** object để tạo object mới **độc lập**. Flyweight **không copy**, mà **chia sẻ**. Hay dùng cùng nhau: clone prototype để tạo context, context trỏ tới flyweight.
-
-#### Flyweight + Composite
-
-Composite có nhiều lá giống nhau (cây cảnh, ký tự trong văn bản) thì lá có thể là flyweight. Cha truyền extrinsic (vị trí) khi duyệt.
+| Pattern | Khác Flyweight ở đâu |
+|---|---|
+| **Singleton** | **Một** instance cho cả class. Flyweight có **một cho mỗi loại** |
+| **Prototype** | **Copy** ra object độc lập. Flyweight **chia sẻ**, không copy |
+| **Composite** | Nhiều lá giống nhau thì lá có thể là flyweight, cha truyền vị trí khi duyệt |
 
 ### 13. Pattern Combination: kết hợp với pattern khác
 
-- **Flyweight + Object Pool:** context được pool, flyweight dùng chung.
-- **Flyweight + Factory:** factory đảm bảo không tạo flyweight trùng.
-- **Flyweight + State:** state object không có field riêng có thể là flyweight dùng chung giữa nhiều máy trạng thái (VD: `IdleState.Instance` cho 1.000 NPC).
-- **Flyweight + Strategy:** strategy không trạng thái là flyweight tự nhiên.
-- **Flyweight + Proxy:** smart proxy đếm số người dùng flyweight nặng (asset) để unload.
+| Kết hợp | Để làm gì |
+|---|---|
+| **+ Object Pool** | Context được pool, flyweight dùng chung |
+| **+ Factory** | Không tạo flyweight trùng |
+| **+ State** | `IdleState.Instance` dùng chung cho 1.000 NPC (nếu state không có field riêng) |
+| **+ Strategy** | Strategy không trạng thái là flyweight tự nhiên |
+| **+ Proxy** | Đếm số người dùng asset nặng để unload |
 
 ```mermaid
 flowchart LR
@@ -483,22 +533,22 @@ flowchart LR
 
 ## Bài tập thực hành
 
-**Bài 1: tự triển khai.** Tạo hệ thống **thẻ bài** (card game) với 10.000 lá trong mọi bộ bài của mọi người chơi trên server, gồm khoảng 300 loại thẻ. Thiết kế `CardDefinition` (flyweight) và `CardInstance` (context). Instance cần lưu những gì? Không nhìn code mẫu.
+**Bài 1: tự triển khai.** **Card game** có 10.000 lá trên server, khoảng 300 loại thẻ. Thiết kế `CardDefinition` (flyweight) và `CardInstance` (context). Instance cần lưu gì?
 
 <details>
 <summary>Xem gợi ý</summary>
 
-`CardDefinition`: tên, art, chi phí, mô tả, hiệu ứng gốc. `CardInstance`: id duy nhất, owner, vị trí (bài trên tay/mộ/sân), buff tạm thời, đã dùng trong lượt chưa. Chi phí hiện tại = `def.cost + instance.costModifier`.
+`CardDefinition`: tên, art, chi phí, mô tả, hiệu ứng gốc. `CardInstance`: id, owner, vị trí (tay/mộ/sân), buff tạm thời, đã dùng trong lượt chưa. Chi phí hiện tại = `def.cost + instance.costModifier`.
 
 </details>
 
-**Bài 2: refactor.** Cho script `Tree : MonoBehaviour` có field `woodAmount, hp, regrowTime, chopSound, leafColor` và `Start()` gọi `GetComponent<Renderer>().material.color = leafColor`. Refactor để 20.000 cây không tạo 20.000 material, và `woodAmount`/`regrowTime` chỉnh được ở một chỗ.
+**Bài 2: refactor.** `Tree : MonoBehaviour` có `woodAmount, hp, regrowTime, chopSound, leafColor`, `Start()` gọi `GetComponent<Renderer>().material.color = leafColor`. Sửa để 20.000 cây không tạo 20.000 material, và `woodAmount`/`regrowTime` chỉnh ở một chỗ.
 
-**Bài 3: kiểm tra khả năng mở rộng.** Thêm yêu cầu: quái "elite" có máu ×2 và màu đỏ. Làm sao không phá flyweight `EnemyArchetype`? So sánh 3 cách: (a) tạo asset `GoblinElite` riêng; (b) field `isElite` + hệ số ở instance; (c) `EliteModifier` SO áp lên archetype.
+**Bài 3: mở rộng.** Quái "elite" máu ×2, màu đỏ, mà không phá `EnemyArchetype`. So sánh: (a) asset `GoblinElite` riêng; (b) `isElite` + hệ số ở instance; (c) `EliteModifier` SO áp lên archetype.
 
-**Bài 4: giải bằng cách khác.** Thay vì Flyweight, chỉ dùng **Object Pool** cho đạn. Bộ nhớ và GC thay đổi thế nào? Pool giải quyết được vấn đề "5.000 curve trùng lặp" không? Vì sao hai pattern này bổ sung chứ không thay thế nhau?
+**Bài 4: giải cách khác.** Chỉ dùng **Object Pool** cho đạn. Có giải quyết được "5.000 curve trùng lặp" không? Vì sao hai pattern bổ sung chứ không thay thế nhau?
 
-**Bài 5: tìm trong dự án của bạn.** Mở Frame Debugger ở cảnh đông object nhất. Có object nào lẽ ra batch được nhưng không batch vì "different material"? Tìm `.material` (không phải `sharedMaterial`) trong code. Có ai đang sửa ScriptableObject lúc chạy không?
+**Bài 5: dự án của bạn.** Mở Frame Debugger ở cảnh đông nhất: object nào không batch vì "different material"? Tìm `.material` trong code. Có ai sửa ScriptableObject lúc chạy không?
 
 ---
 
@@ -506,8 +556,8 @@ flowchart LR
 
 | Câu hỏi | Trả lời |
 |---|---|
-| **Why** | Vì rất nhiều object cùng loại nhân bản cùng một dữ liệu, gây tốn RAM, tăng GC, phá batching |
-| **What** | Tách trạng thái thành intrinsic (dùng chung, bất biến) và extrinsic (riêng), chia sẻ phần intrinsic |
-| **How** | Flyweight chứa intrinsic (SO, mesh, material); context nhỏ giữ extrinsic + tham chiếu; factory đảm bảo không trùng |
-| **When** | Số lượng lớn, phần lớn dữ liệu giống nhau, profiler xác nhận vấn đề. **Không** cần khi ít object |
-| **Trade-off** | Được: bộ nhớ, GC, batching, một nơi chỉnh số liệu. Mất: phức tạp hơn, phải giữ bất biến, sửa một chỗ ảnh hưởng tất cả |
+| **Why** | Rất nhiều object cùng loại nhân bản cùng dữ liệu: tốn RAM, tăng GC, phá batching |
+| **What** | Tách thành intrinsic (chung, bất biến) và extrinsic (riêng), chia sẻ phần chung |
+| **How** | Flyweight giữ phần chung (SO, mesh, material), context nhỏ giữ phần riêng + tham chiếu |
+| **When** | Số lượng lớn, dữ liệu phần lớn giống nhau, profiler xác nhận. Không cần khi ít object |
+| **Trade-off** | Được: bộ nhớ, GC, batching, một nơi chỉnh. Mất: phức tạp hơn, phải giữ bất biến |

@@ -6,7 +6,7 @@
 <title>Decorator — Design Patterns cho Unity Dev</title>
 <meta name="description" content="Gắn thêm hành vi cho object một cách động bằng cách bọc nó trong các lớp vỏ có cùng interface.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧩</text></svg>">
-<script>try{var t=localStorage.getItem('dp-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.dataset.theme=t;}catch(e){}</script>
+<script>try{var t=localStorage.getItem('dp-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.dataset.theme=t;}catch(e){}document.documentElement.classList.add("js")</script>
 <link rel="stylesheet" href="assets/style.css">
 </head>
 <body class="has-toc">
@@ -21,25 +21,24 @@
   <button class="theme-btn" type="button" aria-label="Đổi giao diện sáng/tối">🌓</button>
 </header>
 <div class="layout">
-  <aside class="sidebar"><nav class="sidebar-nav" aria-label="Danh sách bài học"><div class="nav-group"><div class="nav-group-title">Bắt đầu</div><ul><li><a href="index.html" class="">🏠 Trang chủ</a></li><li><a href="cach-hoc.html" class="">📖 Cách học &amp; kiến thức nền</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Chặng 1 — Gameplay hằng ngày</div><ul><li><a href="strategy.html" class=""><span class="num">01</span>Strategy</a></li><li><a href="state.html" class=""><span class="num">02</span>State</a></li><li><a href="observer.html" class=""><span class="num">03</span>Observer</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Chặng 2 — Xương sống của game</div><ul><li><a href="command.html" class=""><span class="num">04</span>Command</a></li><li><a href="object-pool.html" class=""><span class="num">05</span>Object Pool</a></li><li><a href="singleton.html" class=""><span class="num">06</span>Singleton</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Chặng 3 — Tạo và bọc object</div><ul><li><a href="factory-method.html" class=""><span class="num">07</span>Factory Method</a></li><li><a href="abstract-factory.html" class=""><span class="num">08</span>Abstract Factory</a></li><li><a href="decorator.html" class="active"><span class="num">09</span>Decorator</a></li><li><a href="adapter.html" class=""><span class="num">10</span>Adapter</a></li><li><a href="facade.html" class=""><span class="num">11</span>Facade</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Chặng 4 — Tổ chức hệ thống lớn</div><ul><li><a href="mediator.html" class=""><span class="num">12</span>Mediator</a></li><li><a href="composite.html" class=""><span class="num">13</span>Composite</a></li><li><a href="template-method.html" class=""><span class="num">14</span>Template Method</a></li><li><a href="builder.html" class=""><span class="num">15</span>Builder</a></li><li><a href="prototype.html" class=""><span class="num">16</span>Prototype</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Chặng 5 — Bộ GoF còn lại</div><ul><li><a href="proxy.html" class=""><span class="num">17</span>Proxy</a></li><li><a href="bridge.html" class=""><span class="num">18</span>Bridge</a></li><li><a href="flyweight.html" class=""><span class="num">19</span>Flyweight</a></li><li><a href="chain-of-responsibility.html" class=""><span class="num">20</span>Chain of Responsibility</a></li><li><a href="iterator.html" class=""><span class="num">21</span>Iterator</a></li><li><a href="memento.html" class=""><span class="num">22</span>Memento</a></li><li><a href="visitor.html" class=""><span class="num">23</span>Visitor</a></li><li><a href="interpreter.html" class=""><span class="num">24</span>Interpreter</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Tổng hợp</div><ul><li><a href="so-sanh.html" class="">📊 Bảng so sánh tổng hợp</a></li></ul></div></nav></aside>
-  <main id="main" class="content"><article class="prose"><div class="page-meta">
+  <aside class="sidebar"><nav class="sidebar-nav" aria-label="Danh sách bài học"><div class="nav-group"><div class="nav-group-title">Bắt đầu</div><ul><li><a href="index.html" class="">🏠 Trang chủ</a></li><li><a href="cach-hoc.html" class="">📖 Cách học &amp; kiến thức nền</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Chặng 1 — Gameplay hằng ngày</div><ul><li><a href="strategy.html" data-slug="strategy" class=""><span class="num">01</span>Strategy</a></li><li><a href="state.html" data-slug="state" class=""><span class="num">02</span>State</a></li><li><a href="observer.html" data-slug="observer" class=""><span class="num">03</span>Observer</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Chặng 2 — Xương sống của game</div><ul><li><a href="command.html" data-slug="command" class=""><span class="num">04</span>Command</a></li><li><a href="object-pool.html" data-slug="object-pool" class=""><span class="num">05</span>Object Pool</a></li><li><a href="singleton.html" data-slug="singleton" class=""><span class="num">06</span>Singleton</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Chặng 3 — Tạo và bọc object</div><ul><li><a href="factory-method.html" data-slug="factory-method" class=""><span class="num">07</span>Factory Method</a></li><li><a href="abstract-factory.html" data-slug="abstract-factory" class=""><span class="num">08</span>Abstract Factory</a></li><li><a href="decorator.html" data-slug="decorator" class="active"><span class="num">09</span>Decorator</a></li><li><a href="adapter.html" data-slug="adapter" class=""><span class="num">10</span>Adapter</a></li><li><a href="facade.html" data-slug="facade" class=""><span class="num">11</span>Facade</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Chặng 4 — Tổ chức hệ thống lớn</div><ul><li><a href="mediator.html" data-slug="mediator" class=""><span class="num">12</span>Mediator</a></li><li><a href="composite.html" data-slug="composite" class=""><span class="num">13</span>Composite</a></li><li><a href="template-method.html" data-slug="template-method" class=""><span class="num">14</span>Template Method</a></li><li><a href="builder.html" data-slug="builder" class=""><span class="num">15</span>Builder</a></li><li><a href="prototype.html" data-slug="prototype" class=""><span class="num">16</span>Prototype</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Chặng 5 — Bộ GoF còn lại</div><ul><li><a href="proxy.html" data-slug="proxy" class=""><span class="num">17</span>Proxy</a></li><li><a href="bridge.html" data-slug="bridge" class=""><span class="num">18</span>Bridge</a></li><li><a href="flyweight.html" data-slug="flyweight" class=""><span class="num">19</span>Flyweight</a></li><li><a href="chain-of-responsibility.html" data-slug="chain-of-responsibility" class=""><span class="num">20</span>Chain of Responsibility</a></li><li><a href="iterator.html" data-slug="iterator" class=""><span class="num">21</span>Iterator</a></li><li><a href="memento.html" data-slug="memento" class=""><span class="num">22</span>Memento</a></li><li><a href="visitor.html" data-slug="visitor" class=""><span class="num">23</span>Visitor</a></li><li><a href="interpreter.html" data-slug="interpreter" class=""><span class="num">24</span>Interpreter</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Tổng hợp</div><ul><li><a href="so-sanh.html" class="">📊 Bảng so sánh tổng hợp</a></li></ul></div></nav></aside>
+  <main id="main" class="content"><article class="prose lesson"><div class="page-meta">
     <span class="lesson-no">Bài 09 / 24</span>
     <span class="badge cat-structural" title="Structural">Cấu trúc</span>
     <span class="difficulty" title="Độ khó">●●●○○</span>
-    <span class="freq">Tần suất dùng trong Unity: <b>Trung bình</b></span>
+    <span class="freq">Mức dùng: <b>Trung bình</b></span>
   </div><h1 id="decorator-pattern">Decorator Pattern</h1>
-<blockquote><p><strong>Intent:</strong> <strong>Gắn thêm trách nhiệm (hành vi) cho một object một cách động.</strong> Decorator là giải pháp linh hoạt thay cho kế thừa để mở rộng chức năng.</p>
-</blockquote>
 <div class="key-box">
 
-<p><strong>Một câu để nhớ:</strong> <em>&quot;Bọc thêm lớp áo, không phẫu thuật cơ thể.&quot; Mỗi decorator là một lớp vỏ <strong>có cùng hình dạng</strong> với vật bên trong, làm thêm chút việc rồi chuyển tiếp vào trong.</em></p>
-<p><strong>Ẩn dụ đời thường:</strong> Ly trà sữa. Trà sữa cơ bản, thêm trân châu, thêm pudding, thêm kem cheese. Mỗi topping &quot;bọc&quot; ly trước đó: giá cộng thêm, mô tả dài thêm. Bạn có thể kết hợp topping theo bất kỳ thứ tự và số lượng nào mà quán không cần có món &quot;TràSữaTrânChâuPuddingKemCheese&quot; trong menu.</p>
+<p><strong>Bọc thêm lớp áo, không phẫu thuật cơ thể.</strong> Mỗi decorator là lớp vỏ <strong>cùng hình dạng</strong> với vật bên trong: làm thêm chút việc rồi chuyển tiếp vào trong.</p>
+<p><strong>Ví dụ đời thường:</strong> trà sữa thêm trân châu, thêm pudding, thêm kem cheese. Mỗi topping &quot;bọc&quot; ly trước đó, cộng thêm giá. Quán không cần món &quot;TràSữaTrânChâuPuddingKemCheese&quot; trong menu.</p>
 </div>
 
-<hr>
-<h2 id="giai-doan-1-why-what"><a class="anchor" href="#giai-doan-1-why-what" aria-hidden="true">#</a>Giai đoạn 1 — Why &amp; What</h2>
+<section class="demo" id="demo" aria-label="Demo tương tác"></section>
+  <div class="tabs" role="tablist" aria-label="Các phần của bài"><button type="button" role="tab" id="tab-0" aria-controls="panel-0">Vì sao</button><button type="button" role="tab" id="tab-1" aria-controls="panel-1">Cách làm</button><button type="button" role="tab" id="tab-2" aria-controls="panel-2">Đánh đổi</button><button type="button" role="tab" id="tab-3" aria-controls="panel-3">Nâng cao</button><button type="button" role="tab" id="tab-4" aria-controls="panel-4">Luyện tập</button></div>
+  <section class="panel" role="tabpanel" id="panel-0" aria-labelledby="tab-0"><h2 id="giai-doan-1-why-what"><a class="anchor" href="#giai-doan-1-why-what" aria-hidden="true">#</a>Giai đoạn 1 — Why &amp; What</h2>
 <h3 id="1-problem-van-de-dat-ra"><a class="anchor" href="#1-problem-van-de-dat-ra" aria-hidden="true">#</a>1. Problem: vấn đề đặt ra</h3>
-<p>Game roguelite: sau mỗi màn, người chơi chọn <strong>nâng cấp</strong> cho vũ khí: <em>Bắn đôi</em>, <em>Đạn lửa</em> (gây cháy), <em>Xuyên thấu</em>, <em>Tốc độ bắn +20%</em>, <em>Đạn nảy</em>… Các nâng cấp <strong>chồng được lên nhau</strong>, và có thể lấy <strong>cùng một nâng cấp nhiều lần</strong>.</p>
+<p>Game roguelite, sau mỗi màn chọn <strong>nâng cấp</strong> vũ khí: <em>Bắn đôi</em>, <em>Đạn lửa</em>, <em>Xuyên thấu</em>, <em>Tốc độ bắn +20%</em>… <strong>Chồng lên nhau</strong> được, lấy <strong>trùng</strong> cũng được.</p>
 <p><strong>Cách 1: kế thừa</strong> (bùng nổ class)</p>
 <div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-keyword">class</span> <span class="hljs-title">Pistol</span> : <span class="hljs-title">Weapon</span> { }
 <span class="hljs-keyword">class</span> <span class="hljs-title">FirePistol</span> : <span class="hljs-title">Pistol</span> { }
@@ -47,7 +46,7 @@
 <span class="hljs-keyword">class</span> <span class="hljs-title">FireDoubleShotPistol</span> : <span class="hljs-title">Pistol</span> { }          <span class="hljs-comment">// lửa + đôi</span>
 <span class="hljs-keyword">class</span> <span class="hljs-title">PiercingFireDoubleShotPistol</span> : <span class="hljs-title">Pistol</span> { }  <span class="hljs-comment">// lửa + đôi + xuyên</span>
 <span class="hljs-comment">// 5 nâng cấp → 2^5 = 32 class cho mỗi vũ khí. 4 vũ khí → 128 class. Chưa tính lấy trùng.</span></code></pre></div>
-<p><strong>Cách 2: một class với đủ thứ cờ</strong> (God class)</p>
+<p><strong>Cách 2: một class đủ thứ cờ</strong> (God class)</p>
 <div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title">Weapon</span> : <span class="hljs-title">MonoBehaviour</span>
 {
     <span class="hljs-keyword">public</span> <span class="hljs-built_in">bool</span> hasFire, hasPiercing, hasBounce;
@@ -67,16 +66,16 @@
         }
     }
 }</code></pre></div>
-<p><strong>Code thông thường gãy ở đâu?</strong></p>
-<div class="table-wrap"><table><thead><tr><th>Vấn đề</th><th>Hậu quả thực tế</th></tr></thead><tbody><tr><td><strong>Kế thừa: bùng nổ tổ hợp</strong></td><td>2ⁿ class. Không thể làm</td></tr><tr><td><strong>Kế thừa: cố định lúc compile</strong></td><td>Không thể &quot;thêm đạn lửa&quot; cho vũ khí <em>đang tồn tại</em> lúc runtime</td></tr><tr><td><strong>God class: mỗi nâng cấp sửa class lõi</strong></td><td>Vi phạm Open/Closed. Designer muốn 40 nâng cấp thì class <code>Weapon</code> 2000 dòng</td></tr><tr><td><strong>Thứ tự và tương tác khó kiểm soát</strong></td><td>&quot;Bắn đôi&quot; áp dụng trước hay sau &quot;Xuyên thấu&quot;? Mã hóa bằng thứ tự các dòng <code>if</code></td></tr><tr><td><strong>Khó bỏ một nâng cấp</strong></td><td>Hiệu ứng tạm thời (buff 10 giây) phải nhớ tắt đúng cờ, đúng số stack</td></tr></tbody></table></div>
-<div class="callout callout-note"><div class="callout-title">ℹ️ Ghi chú</div><p>Mùi code cần nhận ra: <strong>các tính năng bổ sung có thể kết hợp tự do</strong>, làm cây kế thừa bùng nổ hoặc làm một class lõi đầy cờ <code>bool</code>/<code>if</code>. Mỗi tính năng là <strong>&quot;làm thêm&quot;</strong> quanh một hành vi gốc, chứ không thay thế nó.</p>
+<p><strong>Gãy ở đâu?</strong></p>
+<div class="table-wrap"><table><thead><tr><th>Vấn đề</th><th>Hậu quả</th></tr></thead><tbody><tr><td><strong>Kế thừa: bùng nổ tổ hợp</strong></td><td>2ⁿ class</td></tr><tr><td><strong>Kế thừa: cố định lúc compile</strong></td><td>Không thêm được &quot;đạn lửa&quot; cho khẩu súng <em>đang có</em></td></tr><tr><td><strong>God class: nâng cấp nào cũng sửa lõi</strong></td><td>40 nâng cấp là <code>Weapon</code> 2000 dòng</td></tr><tr><td><strong>Thứ tự khó kiểm soát</strong></td><td>Phụ thuộc thứ tự các dòng <code>if</code></td></tr><tr><td><strong>Khó bỏ một nâng cấp</strong></td><td>Buff 10 giây phải nhớ tắt đúng cờ, đúng số stack</td></tr></tbody></table></div>
+<div class="callout callout-note"><div class="callout-title">ℹ️ Ghi chú</div><p>Mùi code: <strong>các tính năng bổ sung kết hợp tự do</strong>, mỗi cái <strong>&quot;làm thêm&quot;</strong> quanh một hành vi gốc chứ không thay thế nó.</p>
 </div>
 <h3 id="2-solution-intent-y-tuong-giai-quyet"><a class="anchor" href="#2-solution-intent-y-tuong-giai-quyet" aria-hidden="true">#</a>2. Solution &amp; Intent: ý tưởng giải quyết</h3>
 <ol>
-<li>Có một <strong>interface chung</strong> <code>IWeapon</code> với <code>Fire(...)</code>.</li>
-<li><strong>Vũ khí gốc</strong> (<code>Pistol</code>) implement <code>IWeapon</code>.</li>
-<li>Mỗi <strong>nâng cấp</strong> là một <strong>decorator</strong>: cũng implement <code>IWeapon</code>, <strong>giữ bên trong một <code>IWeapon</code> khác</strong> (<em>wrappee</em>), và trong <code>Fire()</code> thì <strong>làm thêm việc của nó + gọi <code>inner.Fire()</code></strong>.</li>
-<li>Vì decorator <strong>có cùng interface</strong> với thứ nó bọc, nên <strong>có thể bọc decorator trong decorator</strong>, bao nhiêu lớp cũng được.</li>
+<li><strong>Interface chung</strong> <code>IWeapon</code> có <code>Fire(...)</code>.</li>
+<li><strong>Vũ khí gốc</strong> <code>Pistol</code> implement <code>IWeapon</code>.</li>
+<li>Mỗi <strong>nâng cấp</strong> là một decorator: cũng là <code>IWeapon</code>, <strong>giữ một <code>IWeapon</code> bên trong</strong>, làm việc của mình rồi gọi <code>inner.Fire()</code>.</li>
+<li>Cùng interface nên <strong>bọc chồng bao nhiêu lớp cũng được</strong>. Client chỉ thấy một <code>IWeapon</code>.</li>
 </ol>
 <div class="diagram"><pre class="mermaid" data-src="flowchart LR
     C[Player gọi&lt;br/&gt;weapon.Fire] --&gt; D3
@@ -95,27 +94,35 @@
             end
         end
     end</pre></div>
-<p>Mỗi lớp nhận lời gọi, làm phần của mình (trước và/hoặc sau), rồi chuyển vào lớp trong. Client chỉ thấy <strong>một <code>IWeapon</code></strong>, không biết bên trong có bao nhiêu lớp.</p>
-<p><strong>Bản chất:</strong> Decorator dùng <strong>composition đệ quy</strong> để mở rộng hành vi <strong>lúc runtime</strong>. Kết hợp n tính năng chỉ cần <strong>n class</strong>, không phải 2ⁿ.</p>
+<p><strong>Bản chất:</strong> <strong>composition đệ quy</strong>, mở rộng hành vi <strong>lúc runtime</strong>. n tính năng chỉ cần <strong>n class</strong>, không phải 2ⁿ.</p>
 <h3 id="3-applicability-khi-nao-nen-va-khong-nen-dung"><a class="anchor" href="#3-applicability-khi-nao-nen-va-khong-nen-dung" aria-hidden="true">#</a>3. Applicability: khi nào nên và không nên dùng</h3>
-<p><strong>✅ Nên dùng khi:</strong></p>
+<div class="cols">
+<div>
+
+<p><strong>✅ Nên dùng</strong></p>
 <ul>
-<li>Cần <strong>thêm hoặc bớt hành vi lúc runtime</strong> cho từng object riêng lẻ (buff tạm thời, nâng cấp nhặt được).</li>
-<li>Các tính năng <strong>kết hợp tự do</strong> và kế thừa sẽ gây bùng nổ class.</li>
-<li>Muốn <strong>bọc một service có sẵn</strong> để thêm việc <em>xung quanh</em> (logging, caching, retry, đo thời gian, kiểm tra quyền) mà <strong>không sửa service gốc</strong>, hoặc không sửa được (code thư viện).</li>
-<li>Muốn mỗi tính năng <strong>nằm trong một class riêng</strong> (SRP), thêm tính năng mới không sửa code cũ.</li>
+<li><strong>Thêm bớt hành vi lúc runtime</strong> cho từng object: buff, nâng cấp nhặt được</li>
+<li>Tính năng <strong>kết hợp tự do</strong></li>
+<li><strong>Bọc một service</strong> để thêm log, cache, retry mà không sửa nó (hoặc không sửa được)</li>
+<li>Mỗi tính năng nằm riêng một class</li>
 </ul>
-<p><strong>❌ Không nên dùng khi:</strong></p>
-<ul>
-<li>Tính năng <strong>không kết hợp</strong> với nhau, hoặc chỉ có 1–2 tính năng cố định. Một <code>if</code> hoặc một field là đủ.</li>
-<li>Hành vi mới cần <strong>thay ruột</strong> object (đổi cả thuật toán), chứ không phải <em>bọc</em> nó. Đó là <strong>Strategy</strong>.</li>
-<li>Bạn cần <strong>truy cập hoặc gỡ một lớp ở giữa</strong> thường xuyên. Decorator chồng nhiều lớp rất khó &quot;lấy ra cái thứ 3&quot;.</li>
-<li><strong>Chỉ thay đổi số liệu</strong> (damage +10%, tốc độ +20%). Một <strong>danh sách modifier</strong> đơn giản (mục 11b) thường dễ hơn decorator đầy đủ.</li>
-</ul>
-<div class="callout callout-tip"><div class="callout-title">💡 Mẹo từ senior</div><p><strong>&quot;Chỉ có 1–2 nâng cấp thì có cần Decorator không?&quot;</strong> Không. <code>bool hasFire</code> là đủ. Decorator thể hiện giá trị khi <strong>số tổ hợp lớn</strong> (≥ 3–4 tính năng kết hợp tự do) hoặc khi phải <strong>bọc thứ bạn không được sửa</strong> (SDK, service có sẵn).</p>
 </div>
-<hr>
-<h2 id="giai-doan-2-how"><a class="anchor" href="#giai-doan-2-how" aria-hidden="true">#</a>Giai đoạn 2 — How</h2>
+<div>
+
+<p><strong>❌ Không nên</strong></p>
+<ul>
+<li>Chỉ 1–2 tính năng cố định: một <code>if</code> là đủ</li>
+<li>Cần <strong>thay ruột</strong> object: đó là <strong>Strategy</strong></li>
+<li>Hay phải <strong>gỡ một lớp ở giữa</strong></li>
+<li><strong>Chỉ đổi số liệu</strong> (damage +10%): danh sách modifier dễ hơn (mục 11b)</li>
+</ul>
+</div>
+</div>
+
+<div class="callout callout-tip"><div class="callout-title">💡 Mẹo từ senior</div><p>1–2 nâng cấp thì <code>bool hasFire</code> là đủ. Decorator đáng giá khi có ≥ 3–4 tính năng kết hợp tự do, hoặc khi bọc <strong>thứ bạn không được sửa</strong>.</p>
+</div>
+<button type="button" class="btn next-tab" data-tab="1">Tiếp theo: Cách làm</button></section>
+<section class="panel" role="tabpanel" id="panel-1" aria-labelledby="tab-1"><h2 id="giai-doan-2-how"><a class="anchor" href="#giai-doan-2-how" aria-hidden="true">#</a>Giai đoạn 2 — How</h2>
 <h3 id="4-structure-cau-truc-tong-quat"><a class="anchor" href="#4-structure-cau-truc-tong-quat" aria-hidden="true">#</a>4. Structure: cấu trúc tổng quát</h3>
 <div class="diagram"><pre class="mermaid" data-src="classDiagram
     class IComponent {
@@ -168,10 +175,10 @@
     BaseDecorator o--&gt; IComponent : wraps
     BaseDecorator &lt;|-- ConcreteDecoratorA
     BaseDecorator &lt;|-- ConcreteDecoratorB</pre></div>
-<div class="table-wrap"><table><thead><tr><th>Vai trò</th><th>Trách nhiệm</th><th>Trong ví dụ</th></tr></thead><tbody><tr><td><strong>Component</strong> (interface)</td><td>Interface chung cho cả object gốc và decorator</td><td><code>IWeapon</code></td></tr><tr><td><strong>Concrete Component</strong></td><td>Object gốc, hành vi cơ bản</td><td><code>Pistol</code></td></tr><tr><td><strong>Base Decorator</strong></td><td>Implement interface, <strong>giữ một <code>IComponent</code> bên trong</strong>, mặc định chuyển tiếp mọi lời gọi</td><td><code>WeaponDecorator</code></td></tr><tr><td><strong>Concrete Decorator</strong></td><td>Override để <strong>thêm hành vi</strong> trước/sau khi gọi wrappee</td><td><code>FireDecorator</code>, <code>DoubleShotDecorator</code></td></tr></tbody></table></div>
-<p><strong>Hai mũi tên đặc trưng</strong> giữa Decorator và Component: decorator <strong>là</strong> một <code>IComponent</code> (implement), <strong>và</strong> decorator <strong>có</strong> một <code>IComponent</code> (aggregation). Chính hai quan hệ này cho phép bọc đệ quy.</p>
+<div class="table-wrap"><table><thead><tr><th>Vai trò</th><th>Trách nhiệm</th><th>Trong ví dụ</th></tr></thead><tbody><tr><td><strong>Component</strong></td><td>Interface chung cho gốc và decorator</td><td><code>IWeapon</code></td></tr><tr><td><strong>Concrete Component</strong></td><td>Object gốc</td><td><code>Pistol</code></td></tr><tr><td><strong>Base Decorator</strong></td><td><strong>Giữ một Component bên trong</strong>, mặc định chuyển tiếp mọi lời gọi</td><td><code>WeaponDecorator</code></td></tr><tr><td><strong>Concrete Decorator</strong></td><td><strong>Thêm hành vi</strong> trước hoặc sau khi gọi lớp trong</td><td><code>FireRoundsDecorator</code>, <code>DoubleShotDecorator</code></td></tr></tbody></table></div>
+<p><strong>Dấu hiệu nhận biết:</strong> decorator vừa <strong>là</strong> một Component (implement), vừa <strong>có</strong> một Component (giữ bên trong). Nhờ vậy mới bọc đệ quy được.</p>
 <h3 id="5-implementation-trien-khai-trong-unity"><a class="anchor" href="#5-implementation-trien-khai-trong-unity" aria-hidden="true">#</a>5. Implementation: triển khai trong Unity</h3>
-<div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-comment">// ===== Dữ liệu được truyền qua chuỗi decorator =====</span>
+<div class="code-block long" data-lines="29"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-comment">// ===== Dữ liệu được truyền qua chuỗi decorator =====</span>
 <span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title">ShotData</span>
 {
     <span class="hljs-keyword">public</span> Vector3 Origin;
@@ -200,7 +207,7 @@
     <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">void</span> <span class="hljs-title">Fire</span>(<span class="hljs-params">ShotData shot</span>)</span> =&gt; _spawner.Spawn(shot);   <span class="hljs-comment">// thực sự tạo viên đạn</span>
     <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-built_in">string</span> <span class="hljs-title">Describe</span>()</span> =&gt; <span class="hljs-string">&quot;Pistol&quot;</span>;
 }</code></pre></div>
-<div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-comment">// ===== Base Decorator: chuyển tiếp mọi thứ =====</span>
+<div class="code-block long" data-lines="55"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-comment">// ===== Base Decorator: chuyển tiếp mọi thứ =====</span>
 <span class="hljs-keyword">public</span> <span class="hljs-keyword">abstract</span> <span class="hljs-keyword">class</span> <span class="hljs-title">WeaponDecorator</span> : <span class="hljs-title">IWeapon</span>
 {
     <span class="hljs-keyword">protected</span> <span class="hljs-keyword">readonly</span> IWeapon inner;
@@ -255,7 +262,7 @@
     <span class="hljs-keyword">public</span> <span class="hljs-keyword">override</span> <span class="hljs-built_in">float</span> Cooldown =&gt; inner.Cooldown * <span class="hljs-number">0.8f</span>;   <span class="hljs-comment">// decorator cũng có thể sửa property</span>
     <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">override</span> <span class="hljs-built_in">string</span> <span class="hljs-title">Describe</span>()</span> =&gt; inner.Describe() + <span class="hljs-string">&quot; + Nhanh&quot;</span>;
 }</code></pre></div>
-<div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-comment">// ===== Client =====</span>
+<div class="code-block long" data-lines="28"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-comment">// ===== Client =====</span>
 <span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title">PlayerShooter</span> : <span class="hljs-title">MonoBehaviour</span>
 {
     [<span class="hljs-meta">SerializeField</span>] <span class="hljs-keyword">private</span> BulletSpawner spawner;
@@ -283,15 +290,18 @@
 <span class="hljs-comment">// shooter.AddUpgrade(w =&gt; new FireRoundsDecorator(w));</span>
 <span class="hljs-comment">// shooter.AddUpgrade(w =&gt; new DoubleShotDecorator(w));</span>
 <span class="hljs-comment">// shooter.AddUpgrade(w =&gt; new DoubleShotDecorator(w));   // lấy trùng: bọc thêm lần nữa → 4 tia</span></code></pre></div>
-<div class="callout callout-important"><div class="callout-title">📌 Quan trọng</div><p><strong>Thứ tự bọc có ý nghĩa.</strong> Với <code>Fire(DoubleShot(Pistol))</code>, FireDecorator chạy trước và gắn lửa vào <code>shot</code>, rồi DoubleShot clone <code>shot</code> thành 2 viên, nên <strong>cả 2 viên đều có lửa</strong>. Nếu đảo thành <code>DoubleShot(Fire(Pistol))</code>, kết quả cũng là 2 viên có lửa (vì Fire nằm trong, được gọi cho mỗi viên). Nhưng với decorator có hiệu ứng phụ (VD: &quot;mỗi lần bắn trừ 1 năng lượng&quot;), đặt ngoài hay trong DoubleShot sẽ trừ 1 hay 2 năng lượng. <strong>Hãy quyết định thứ tự có chủ đích</strong>, và nếu cần thì sắp xếp decorator theo &quot;priority&quot; khi bọc.</p>
+<div class="callout callout-important"><div class="callout-title">📌 Quan trọng</div><p><strong>Thứ tự bọc có ý nghĩa.</strong></p>
+<ul>
+<li>Lửa và Bắn đôi: đặt lớp nào ngoài cũng ra 2 viên có lửa.</li>
+<li>Decorator có hiệu ứng phụ, như &quot;mỗi lần bắn trừ 1 năng lượng&quot;: đặt <strong>ngoài</strong> Bắn đôi thì trừ 1, đặt <strong>trong</strong> thì trừ 2.</li>
+</ul>
+<p>Hãy quyết định thứ tự có chủ đích, nếu cần thì sắp theo &quot;priority&quot; khi bọc.</p>
 </div>
 <h3 id="6-refactoring-tu-co-bool-sang-decorator"><a class="anchor" href="#6-refactoring-tu-co-bool-sang-decorator" aria-hidden="true">#</a>6. Refactoring: từ cờ <code>bool</code> sang Decorator</h3>
-<p><strong>Bước 0: nhận diện.</strong> <code>Weapon.Fire()</code> có chuỗi <code>if (hasX)</code>. Mỗi <code>if</code> <strong>thêm việc</strong> quanh hành vi gốc &quot;spawn đạn&quot;, không thay thế nó. Các tính năng chồng nhau được. Đây là ứng viên Decorator.</p>
-<p><strong>Bước 1: trích interface từ những gì client dùng</strong>: <code>Fire(ShotData)</code>, <code>Cooldown</code>, <code>Describe()</code>. Tạo <code>IWeapon</code>. Cho class gốc implement, giữ <strong>chỉ</strong> phần lõi (spawn đạn), bỏ hết các <code>if</code>.</p>
-<blockquote><p><strong>Vì sao cần interface?</strong> Đây là mấu chốt của Decorator: <strong>decorator và object gốc phải có cùng kiểu</strong>. Nhờ đó (1) client không phân biệt được đang cầm vũ khí gốc hay vũ khí đã bọc 5 lớp, và (2) decorator bọc được decorator khác. Không có interface chung thì không bọc đệ quy được.</p>
-</blockquote>
-<p><strong>Bước 2: tạo <code>WeaponDecorator</code> cơ sở</strong> chuyển tiếp mọi lời gọi. Bước này chưa đổi hành vi gì, chỉ là &quot;đường ống&quot;.</p>
-<p><strong>Bước 3: chuyển từng <code>if</code> thành một decorator</strong>:</p>
+<p><strong>Bước 0: nhận diện.</strong> <code>Weapon.Fire()</code> có chuỗi <code>if (hasX)</code>, mỗi <code>if</code> <strong>thêm việc</strong> quanh &quot;spawn đạn&quot;.</p>
+<p><strong>Bước 1: trích <code>IWeapon</code></strong> từ những gì client dùng: <code>Fire(ShotData)</code>, <code>Cooldown</code>, <code>Describe()</code>. Class gốc chỉ giữ phần lõi.</p>
+<p><strong>Bước 2: tạo <code>WeaponDecorator</code></strong> chuyển tiếp mọi lời gọi, chưa đổi hành vi gì.</p>
+<p><strong>Bước 3: mỗi <code>if</code> thành một decorator:</strong></p>
 <div class="ba">
 <div class="before">
 <div class="ba-title">Before: cờ trong class lõi</div>
@@ -321,10 +331,17 @@ _weapon = <span class="hljs-keyword">new</span> FireRoundsDecorator(
 </div>
 </div>
 
-<blockquote><p><strong>Vì sao tách mỗi tính năng ra class riêng?</strong> Mỗi nâng cấp có <strong>lý do thay đổi riêng</strong> (designer chỉnh lửa thì không ảnh hưởng xuyên thấu). Mỗi class nhỏ, test riêng được (bọc một <code>FakeWeapon</code> rồi kiểm tra <code>shot</code> được sửa đúng). Thêm nâng cấp thứ 41 chỉ là thêm một file, <code>Pistol</code> không bao giờ phải sửa.</p>
-</blockquote>
-<p><strong>Bước 4: dọn dẹp.</strong> Xóa các cờ <code>hasX</code>, <code>doubleShotStacks</code> khỏi class lõi. Phần UI mô tả nâng cấp giờ chỉ cần <code>_weapon.Describe()</code>.</p>
-<p><strong>Bước 5: kiểm tra.</strong> Thêm <em>Đạn nảy</em>: tạo <code>BounceDecorator</code>. Không sửa <code>Pistol</code>, không sửa decorator nào khác.</p>
+<details>
+<summary>Vì sao cần interface và class riêng?</summary>
+
+<ul>
+<li><strong>Interface:</strong> gốc và decorator phải <strong>cùng kiểu</strong> thì client mới không phân biệt được, và decorator mới bọc được decorator khác.</li>
+<li><strong>Class riêng:</strong> mỗi nâng cấp có <strong>lý do thay đổi riêng</strong>, test riêng được (bọc một <code>FakeWeapon</code> rồi kiểm tra <code>shot</code>). Nâng cấp thứ 41 là một file mới.</li>
+</ul>
+</details>
+
+<p><strong>Bước 4: dọn dẹp.</strong> Xóa các cờ <code>hasX</code>. UI chỉ cần <code>_weapon.Describe()</code>.</p>
+<p><strong>Bước 5: thử thêm <em>Đạn nảy</em>.</strong> Tạo <code>BounceDecorator</code>, không sửa class cũ nào.</p>
 <h3 id="7-examples-vi-du-minh-hoa"><a class="anchor" href="#7-examples-vi-du-minh-hoa" aria-hidden="true">#</a>7. Examples: ví dụ minh họa</h3>
 <h4 id="vi-du-co-ban-tinh-gia-tra-sua"><a class="anchor" href="#vi-du-co-ban-tinh-gia-tra-sua" aria-hidden="true">#</a>Ví dụ cơ bản: tính giá trà sữa</h4>
 <div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-keyword">public</span> <span class="hljs-keyword">interface</span> <span class="hljs-title">IDrink</span> { <span class="hljs-built_in">int</span> Price { <span class="hljs-keyword">get</span>; } <span class="hljs-built_in">string</span> Name { <span class="hljs-keyword">get</span>; } }
@@ -337,8 +354,8 @@ _weapon = <span class="hljs-keyword">new</span> FireRoundsDecorator(
 <span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title">Pearl</span> : <span class="hljs-title">Topping</span> { <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-title">Pearl</span>(<span class="hljs-params">IDrink d</span>) : <span class="hljs-title">base</span>(<span class="hljs-params">d</span>)</span> { } <span class="hljs-keyword">public</span> <span class="hljs-keyword">override</span> <span class="hljs-built_in">int</span> Price =&gt; drink.Price + <span class="hljs-number">5000</span>; <span class="hljs-keyword">public</span> <span class="hljs-keyword">override</span> <span class="hljs-built_in">string</span> Name =&gt; drink.Name + <span class="hljs-string">&quot;, trân châu&quot;</span>; }
 <span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title">Cheese</span> : <span class="hljs-title">Topping</span> { <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-title">Cheese</span>(<span class="hljs-params">IDrink d</span>) : <span class="hljs-title">base</span>(<span class="hljs-params">d</span>)</span> { } <span class="hljs-keyword">public</span> <span class="hljs-keyword">override</span> <span class="hljs-built_in">int</span> Price =&gt; drink.Price + <span class="hljs-number">10000</span>; <span class="hljs-keyword">public</span> <span class="hljs-keyword">override</span> <span class="hljs-built_in">string</span> Name =&gt; drink.Name + <span class="hljs-string">&quot;, kem cheese&quot;</span>; }
 <span class="hljs-comment">// new Cheese(new Pearl(new Pearl(new MilkTea()))) → 50.000đ &quot;Trà sữa, trân châu, trân châu, kem cheese&quot;</span></code></pre></div>
-<h4 id="vi-du-thuc-te-1-pipeline-nhan-sat-thuong-giap-khien-bat-tu"><a class="anchor" href="#vi-du-thuc-te-1-pipeline-nhan-sat-thuong-giap-khien-bat-tu" aria-hidden="true">#</a>Ví dụ thực tế 1: pipeline nhận sát thương (giáp, khiên, bất tử)</h4>
-<div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-keyword">public</span> <span class="hljs-keyword">interface</span> <span class="hljs-title">IDamageReceiver</span> { <span class="hljs-function"><span class="hljs-keyword">void</span> <span class="hljs-title">Receive</span>(<span class="hljs-params"><span class="hljs-keyword">ref</span> DamageInfo dmg</span>)</span>; }
+<h4 id="vi-du-thuc-te-1-nhan-sat-thuong-qua-khien-va-giap"><a class="anchor" href="#vi-du-thuc-te-1-nhan-sat-thuong-qua-khien-va-giap" aria-hidden="true">#</a>Ví dụ thực tế 1: nhận sát thương qua khiên và giáp</h4>
+<div class="code-block long" data-lines="27"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-keyword">public</span> <span class="hljs-keyword">interface</span> <span class="hljs-title">IDamageReceiver</span> { <span class="hljs-function"><span class="hljs-keyword">void</span> <span class="hljs-title">Receive</span>(<span class="hljs-params"><span class="hljs-keyword">ref</span> DamageInfo dmg</span>)</span>; }
 
 <span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title">HealthReceiver</span> : <span class="hljs-title">IDamageReceiver</span>
 {
@@ -365,8 +382,8 @@ _weapon = <span class="hljs-keyword">new</span> FireRoundsDecorator(
     }
 }
 <span class="hljs-comment">// receiver = new ShieldDecorator(new ArmorDecorator(new HealthReceiver(hp), 0.3f), 50);</span></code></pre></div>
-<p>Lưu ý <code>ShieldDecorator</code> có thể <strong>không gọi</strong> lớp trong. Decorator được quyền chặn lời gọi, nhưng nếu việc chặn trở thành <em>mục đích chính</em> thì đó là <strong>Proxy</strong> (xem mục 12).</p>
-<h4 id="vi-du-thuc-te-2-boc-service-de-them-log-cache-retry-ma-khong-sua-service"><a class="anchor" href="#vi-du-thuc-te-2-boc-service-de-them-log-cache-retry-ma-khong-sua-service" aria-hidden="true">#</a>Ví dụ thực tế 2: bọc service để thêm log, cache, retry mà không sửa service</h4>
+<p><code>ShieldDecorator</code> có thể <strong>không gọi</strong> lớp trong. Được phép, nhưng nếu chặn là <em>mục đích chính</em> thì đó là <strong>Proxy</strong> (mục 12).</p>
+<h4 id="vi-du-thuc-te-2-them-log-cho-service-ma-khong-sua-no"><a class="anchor" href="#vi-du-thuc-te-2-them-log-cho-service-ma-khong-sua-no" aria-hidden="true">#</a>Ví dụ thực tế 2: thêm log cho service mà không sửa nó</h4>
 <div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-keyword">public</span> <span class="hljs-keyword">interface</span> <span class="hljs-title">ILeaderboardService</span> { System.Threading.Tasks.<span class="hljs-function">Task&lt;<span class="hljs-built_in">int</span>&gt; <span class="hljs-title">GetRankAsync</span>(<span class="hljs-params"><span class="hljs-built_in">string</span> playerId</span>)</span>; }
 
 <span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title">LoggingLeaderboard</span> : <span class="hljs-title">ILeaderboardService</span>
@@ -382,28 +399,65 @@ _weapon = <span class="hljs-keyword">new</span> FireRoundsDecorator(
     }
 }
 <span class="hljs-comment">// var svc = new LoggingLeaderboard(new RetryLeaderboard(new HttpLeaderboard(), maxRetries: 3));</span></code></pre></div>
-<h4 id="decorator-co-san-trong-net"><a class="anchor" href="#decorator-co-san-trong-net" aria-hidden="true">#</a>Decorator có sẵn trong .NET</h4>
-<p><code>Stream</code> là ví dụ kinh điển: <code>new GZipStream(new BufferedStream(new FileStream(path, FileMode.Open)), CompressionMode.Decompress)</code>. Mỗi lớp thêm một khả năng (đệm, giải nén) và có cùng kiểu <code>Stream</code>.</p>
-<hr>
-<h2 id="giai-doan-3-trade-offs"><a class="anchor" href="#giai-doan-3-trade-offs" aria-hidden="true">#</a>Giai đoạn 3 — Trade-offs</h2>
+<h4 id="co-san-trong-net"><a class="anchor" href="#co-san-trong-net" aria-hidden="true">#</a>Có sẵn trong .NET</h4>
+<p><code>Stream</code> là ví dụ kinh điển: <code>new GZipStream(new BufferedStream(new FileStream(path, FileMode.Open)), CompressionMode.Decompress)</code>. Mỗi lớp thêm một khả năng, đều là <code>Stream</code>.</p>
+<button type="button" class="btn next-tab" data-tab="2">Tiếp theo: Đánh đổi</button></section>
+<section class="panel" role="tabpanel" id="panel-2" aria-labelledby="tab-2"><h2 id="giai-doan-3-trade-offs"><a class="anchor" href="#giai-doan-3-trade-offs" aria-hidden="true">#</a>Giai đoạn 3 — Trade-offs</h2>
 <h3 id="8-pros-cons"><a class="anchor" href="#8-pros-cons" aria-hidden="true">#</a>8. Pros &amp; Cons</h3>
-<div class="table-wrap"><table><thead><tr><th>✅ Ưu điểm</th><th>❌ Nhược điểm</th></tr></thead><tbody><tr><td><strong>Thêm hoặc bớt hành vi lúc runtime</strong> cho từng object</td><td><strong>Khó gỡ một lớp ở giữa</strong> (VD: buff hết hạn nằm ở lớp thứ 3)</td></tr><tr><td><strong>Kết hợp tự do</strong>: n tính năng = n class (thay vì 2ⁿ)</td><td><strong>Thứ tự bọc ảnh hưởng kết quả</strong>: dễ gây bug khó thấy</td></tr><tr><td><strong>Single Responsibility</strong>: mỗi tính năng một class</td><td><strong>Nhiều object nhỏ</strong>: debug phải đi qua nhiều lớp (stack trace dài)</td></tr><tr><td><strong>Open/Closed</strong>: không sửa class gốc, kể cả class của thư viện</td><td><strong>Danh tính object bị che</strong> (<code>weapon is Pistol</code> trả về <code>false</code> khi đã bọc)</td></tr><tr><td>Có thể bọc thứ <strong>không sửa được</strong> (SDK, sealed class)</td><td>Interface lớn thì base decorator phải chuyển tiếp rất nhiều method</td></tr><tr><td></td><td>Cấu hình chuỗi decorator có thể rối (cần Factory/Builder)</td></tr></tbody></table></div>
+<div class="table-wrap"><table><thead><tr><th>✅ Ưu điểm</th><th>❌ Nhược điểm</th></tr></thead><tbody><tr><td><strong>Thêm bớt hành vi lúc runtime</strong></td><td><strong>Khó gỡ một lớp ở giữa</strong></td></tr><tr><td><strong>n tính năng = n class</strong>, thay vì 2ⁿ</td><td><strong>Thứ tự bọc ảnh hưởng kết quả</strong></td></tr><tr><td>Mỗi tính năng một class (SRP)</td><td>Nhiều object nhỏ, stack trace dài</td></tr><tr><td>Không sửa class gốc (OCP)</td><td><code>weapon is Pistol</code> trả về <code>false</code> khi đã bọc</td></tr><tr><td>Bọc được cả SDK, sealed class</td><td>Interface lớn thì phải chuyển tiếp rất nhiều method</td></tr><tr><td></td><td>Dựng chuỗi có thể rối, cần Factory/Builder</td></tr></tbody></table></div>
 <h3 id="9-common-mistakes-loi-thuong-gap"><a class="anchor" href="#9-common-mistakes-loi-thuong-gap" aria-hidden="true">#</a>9. Common Mistakes: lỗi thường gặp</h3>
-<p><strong>❌ 1. Decorator quên chuyển tiếp lời gọi</strong></p>
+<details>
+<summary>1. Decorator quên chuyển tiếp lời gọi</summary>
+
 <div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">override</span> <span class="hljs-keyword">void</span> <span class="hljs-title">Fire</span>(<span class="hljs-params">ShotData s</span>)</span> { s.Pierce += <span class="hljs-number">2</span>; }   <span class="hljs-comment">// ❌ quên inner.Fire(s) → vũ khí &quot;câm&quot;</span></code></pre></div>
 <p>✅ Mặc định luôn gọi <code>inner</code>. Nếu cố ý không gọi thì ghi chú rõ lý do.</p>
-<p><strong>❌ 2. Kiểm tra kiểu cụ thể sau khi đã bọc.</strong> <code>if (weapon is Pistol)</code> luôn sai sau khi bọc. ✅ Thêm thông tin cần thiết vào interface (<code>WeaponType Type { get; }</code>, chuyển tiếp qua decorator).</p>
-<p><strong>❌ 3. Buff tạm thời bằng decorator nhưng không gỡ được.</strong> Buff &quot;Tốc độ bắn 10 giây&quot; bọc ngoài, rồi người chơi nhặt thêm nâng cấp vĩnh viễn (bọc tiếp ra ngoài). Hết 10 giây, buff nằm <em>ở giữa</em> chuỗi và không gỡ ra được. ✅ Với hiệu ứng có thời hạn, dùng <strong>danh sách modifier</strong> (mục 11b), hoặc <strong>dựng lại chuỗi</strong> từ danh sách nâng cấp mỗi khi danh sách thay đổi.</p>
-<p><strong>❌ 4. Decorator sửa dữ liệu dùng chung.</strong> <code>DoubleShotDecorator</code> gửi <strong>cùng một</strong> <code>ShotData</code> vào lớp trong hai lần và sửa <code>Direction</code> giữa hai lần gọi. Nếu lớp trong lưu tham chiếu, cả 2 viên đạn bay cùng hướng. ✅ <code>Clone()</code> dữ liệu khi phân nhánh, hoặc dùng struct.</p>
-<p><strong>❌ 5. Dùng Decorator để thay hẳn hành vi.</strong> Decorator mà không bao giờ gọi <code>inner</code> và làm một việc hoàn toàn khác thì thực chất là <strong>Strategy</strong> hoặc <strong>Proxy</strong> đội lốt Decorator. ✅ Chọn đúng pattern theo Intent.</p>
-<p><strong>❌ 6. Interface quá to.</strong> <code>IWeapon</code> có 15 method, nên base decorator phải chuyển tiếp cả 15, dễ quên. ✅ Giữ interface nhỏ (Interface Segregation), và luôn kế thừa từ base decorator thay vì implement trực tiếp.</p>
+</details>
+
+<details>
+<summary>2. Kiểm tra kiểu cụ thể sau khi đã bọc</summary>
+
+<p><code>if (weapon is Pistol)</code> luôn sai sau khi bọc. ✅ Thêm thông tin cần thiết vào interface (<code>WeaponType Type { get; }</code>, chuyển tiếp qua decorator).</p>
+</details>
+
+<details>
+<summary>3. Buff tạm thời bằng decorator nhưng không gỡ được</summary>
+
+<p>Buff &quot;Tốc độ bắn 10 giây&quot; bọc ngoài, rồi người chơi nhặt thêm nâng cấp vĩnh viễn (bọc tiếp ra ngoài). Hết 10 giây, buff nằm <em>ở giữa</em> chuỗi và không gỡ ra được. ✅ Với hiệu ứng có thời hạn, dùng <strong>danh sách modifier</strong> (mục 11b), hoặc <strong>dựng lại chuỗi</strong> từ danh sách nâng cấp mỗi khi danh sách thay đổi.</p>
+</details>
+
+<details>
+<summary>4. Decorator sửa dữ liệu dùng chung</summary>
+
+<p><code>DoubleShotDecorator</code> gửi <strong>cùng một</strong> <code>ShotData</code> vào lớp trong hai lần và sửa <code>Direction</code> giữa hai lần gọi. Nếu lớp trong lưu tham chiếu, cả 2 viên đạn bay cùng hướng. ✅ <code>Clone()</code> dữ liệu khi phân nhánh, hoặc dùng struct.</p>
+</details>
+
+<details>
+<summary>5. Dùng Decorator để thay hẳn hành vi</summary>
+
+<p>Decorator mà không bao giờ gọi <code>inner</code> và làm một việc hoàn toàn khác thì thực chất là <strong>Strategy</strong> hoặc <strong>Proxy</strong> đội lốt Decorator. ✅ Chọn đúng pattern theo Intent.</p>
+</details>
+
+<details>
+<summary>6. Interface quá to</summary>
+
+<p><code>IWeapon</code> có 15 method, nên base decorator phải chuyển tiếp cả 15, dễ quên. ✅ Giữ interface nhỏ (Interface Segregation), và luôn kế thừa từ base decorator thay vì implement trực tiếp.</p>
+</details>
+
 <h3 id="10-design-principles-nguyen-ly-thiet-ke-lien-quan"><a class="anchor" href="#10-design-principles-nguyen-ly-thiet-ke-lien-quan" aria-hidden="true">#</a>10. Design Principles: nguyên lý thiết kế liên quan</h3>
-<div class="table-wrap"><table><thead><tr><th>Nguyên lý</th><th>Decorator thể hiện nó thế nào</th></tr></thead><tbody><tr><td><strong>Open/Closed (O)</strong></td><td>Ví dụ kinh điển: mở rộng hành vi mà không sửa class gốc</td></tr><tr><td><strong>Single Responsibility (S)</strong></td><td>Mỗi decorator một tính năng</td></tr><tr><td><strong>Composition over inheritance</strong></td><td>Thay cây kế thừa 2ⁿ bằng các lớp vỏ ghép lại</td></tr><tr><td><strong>Liskov Substitution (L)</strong></td><td>Decorator phải thay thế được component. Client không được phân biệt</td></tr><tr><td><strong>Program to an interface</strong></td><td>Mọi thứ đều làm việc qua <code>IWeapon</code></td></tr></tbody></table></div>
-<hr>
-<h2 id="giai-doan-4-advanced"><a class="anchor" href="#giai-doan-4-advanced" aria-hidden="true">#</a>Giai đoạn 4 — Advanced</h2>
+<div class="table-wrap"><table><thead><tr><th>Nguyên lý</th><th>Thể hiện ở Decorator</th></tr></thead><tbody><tr><td><strong>Open/Closed</strong></td><td>Ví dụ kinh điển: mở rộng mà không sửa class gốc</td></tr><tr><td><strong>Single Responsibility</strong></td><td>Mỗi decorator một tính năng</td></tr><tr><td><strong>Composition over inheritance</strong></td><td>Các lớp vỏ ghép lại thay cho cây 2ⁿ class</td></tr><tr><td><strong>Liskov Substitution</strong></td><td>Decorator thay thế được component, client không phân biệt</td></tr><tr><td><strong>Program to an interface</strong></td><td>Mọi thứ làm việc qua <code>IWeapon</code></td></tr></tbody></table></div>
+<button type="button" class="btn next-tab" data-tab="3">Tiếp theo: Nâng cao</button></section>
+<section class="panel" role="tabpanel" id="panel-3" aria-labelledby="tab-3"><h2 id="giai-doan-4-advanced"><a class="anchor" href="#giai-doan-4-advanced" aria-hidden="true">#</a>Giai đoạn 4 — Advanced</h2>
 <h3 id="11-variations-cac-bien-the"><a class="anchor" href="#11-variations-cac-bien-the" aria-hidden="true">#</a>11. Variations: các biến thể</h3>
-<p><strong>a) Decorator dạng MonoBehaviour component.</strong> Mỗi nâng cấp là một component gắn lên GameObject vũ khí. Một <code>WeaponPipeline</code> lấy <code>GetComponents&lt;IShotModifier&gt;()</code> theo thứ tự và áp dụng. Dễ thấy trong Inspector, dễ bật/tắt, nhưng thực chất đây là biến thể (b).</p>
-<p><strong>b) Modifier list / Pipeline (biến thể phổ biến nhất trong game).</strong> Thay vì bọc lồng nhau, giữ một <strong>danh sách phẳng</strong> các modifier và áp dụng lần lượt:</p>
+<details>
+<summary>a) Decorator dạng MonoBehaviour component</summary>
+
+<p>Mỗi nâng cấp là một component gắn lên GameObject vũ khí. Một <code>WeaponPipeline</code> lấy <code>GetComponents&lt;IShotModifier&gt;()</code> theo thứ tự và áp dụng. Dễ thấy trong Inspector, dễ bật/tắt, nhưng thực chất đây là biến thể (b).</p>
+</details>
+
+<details>
+<summary>b) Modifier list / Pipeline (biến thể phổ biến nhất trong game)</summary>
+
+<p>Thay vì bọc lồng nhau, giữ một <strong>danh sách phẳng</strong> các modifier và áp dụng lần lượt:</p>
 <div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-keyword">public</span> <span class="hljs-keyword">interface</span> <span class="hljs-title">IShotModifier</span> { <span class="hljs-built_in">int</span> Order { <span class="hljs-keyword">get</span>; } <span class="hljs-function"><span class="hljs-keyword">void</span> <span class="hljs-title">Modify</span>(<span class="hljs-params">List&lt;ShotData&gt; shots</span>)</span>; }
 
 <span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title">WeaponPipeline</span>
@@ -420,31 +474,36 @@ _weapon = <span class="hljs-keyword">new</span> FireRoundsDecorator(
     }
 }</code></pre></div>
 <p>Giữ được tinh thần của Decorator (mỗi tính năng một class, kết hợp tự do), đồng thời giải quyết hai điểm yếu: <strong>gỡ lớp ở giữa</strong> và <strong>thứ tự</strong> (sắp theo <code>Order</code>). Hệ thống stat kiểu <code>Stat</code> + <code>StatModifier</code> (Flat, PercentAdd, PercentMult) trong nhiều game RPG cũng thuộc dạng này.</p>
-<p><strong>c) Decorator có thể bị gỡ bằng cách dựng lại.</strong> Lưu <code>List&lt;Func&lt;IWeapon,IWeapon&gt;&gt;</code> các nâng cấp. Khi danh sách đổi thì dựng lại chuỗi từ vũ khí gốc. Đơn giản và chính xác.</p>
-<p><strong>d) Transparent vs semi-transparent.</strong> Decorator <strong>trong suốt</strong> chỉ dùng interface chung. Decorator <strong>bán trong suốt</strong> thêm method mới (VD: <code>FireRoundsDecorator.BurnDuration</code>), nhưng client phải biết kiểu cụ thể mới gọi được, nên mất tính trong suốt.</p>
-<p><strong>e) Decorator dạng delegate / middleware.</strong> <code>Func&lt;ShotData, ShotData&gt;</code> ghép lại bằng LINQ <code>Aggregate</code>. Đây là mô hình middleware của ASP.NET Core.</p>
+</details>
+
+<details>
+<summary>c) Decorator có thể bị gỡ bằng cách dựng lại</summary>
+
+<p>Lưu <code>List&lt;Func&lt;IWeapon,IWeapon&gt;&gt;</code> các nâng cấp. Khi danh sách đổi thì dựng lại chuỗi từ vũ khí gốc. Đơn giản và chính xác.</p>
+</details>
+
+<details>
+<summary>d) Transparent vs semi-transparent</summary>
+
+<p>Decorator <strong>trong suốt</strong> chỉ dùng interface chung. Decorator <strong>bán trong suốt</strong> thêm method mới (VD: <code>FireRoundsDecorator.BurnDuration</code>), nhưng client phải biết kiểu cụ thể mới gọi được, nên mất tính trong suốt.</p>
+</details>
+
+<details>
+<summary>e) Decorator dạng delegate / middleware</summary>
+
+<p><code>Func&lt;ShotData, ShotData&gt;</code> ghép lại bằng LINQ <code>Aggregate</code>. Đây là mô hình middleware của ASP.NET Core.</p>
+</details>
+
 <h3 id="12-related-patterns-phan-biet-theo-intent"><a class="anchor" href="#12-related-patterns-phan-biet-theo-intent" aria-hidden="true">#</a>12. Related Patterns: phân biệt theo Intent</h3>
 <h4 id="decorator-vs-proxy-cap-de-nham-nhat"><a class="anchor" href="#decorator-vs-proxy-cap-de-nham-nhat" aria-hidden="true">#</a>Decorator vs Proxy: cặp dễ nhầm nhất</h4>
-<p>Cả hai <strong>có cấu trúc gần như giống hệt nhau</strong>: một object có cùng interface, bọc object khác và chuyển tiếp lời gọi.</p>
-<div class="table-wrap"><table><thead><tr><th>Tiêu chí</th><th>Decorator</th><th>Proxy</th></tr></thead><tbody><tr><td><strong>Intent</strong></td><td><strong>Bổ sung hành vi</strong> cho object</td><td><strong>Kiểm soát truy cập</strong> tới object</td></tr><tr><td><strong>Ai tạo và gắn wrapper?</strong></td><td><strong>Client</strong> tự bọc, thường theo cấu hình hoặc lúc runtime</td><td>Thường <strong>được tạo sẵn</strong> và trao cho client thay cho object thật. Client không biết đó là proxy</td></tr><tr><td><strong>Số lớp</strong></td><td>Thường <strong>chồng nhiều lớp</strong></td><td>Thường <strong>một</strong> proxy</td></tr><tr><td><strong>Vòng đời object thật</strong></td><td>Client tạo object thật rồi mới bọc</td><td>Proxy có thể <strong>tự tạo</strong> object thật khi cần (lazy), hoặc object thật nằm ở xa (remote)</td></tr><tr><td><strong>Câu hỏi</strong></td><td>&quot;Tôi muốn object này <strong>làm thêm</strong> gì?&quot;</td><td>&quot;Tôi muốn <strong>kiểm soát</strong> ai, khi nào, có được dùng object này không?&quot;</td></tr><tr><td><strong>Ví dụ Unity</strong></td><td>Đạn lửa, bắn đôi, giáp, khiên</td><td>Lazy load asset Addressables, kiểm tra quyền admin, cache kết quả server</td></tr></tbody></table></div>
-<div class="callout callout-tip"><div class="callout-title">💡 Mẹo từ senior</div><p>Mẹo phân biệt: <strong>bỏ wrapper đi thì chương trình còn đúng không?</strong> Bỏ decorator thì vẫn đúng, chỉ mất tính năng. Bỏ proxy thì có thể sai (asset chưa load, không check quyền, gọi server quá nhiều).</p>
+<p>Cấu trúc gần như giống hệt, khác ở <strong>Intent</strong>:</p>
+<div class="table-wrap"><table><thead><tr><th></th><th>Decorator</th><th>Proxy</th></tr></thead><tbody><tr><td><strong>Intent</strong></td><td><strong>Bổ sung hành vi</strong></td><td><strong>Kiểm soát truy cập</strong></td></tr><tr><td><strong>Ai gắn?</strong></td><td><strong>Client</strong> tự bọc, thường lúc runtime</td><td>Được <strong>trao sẵn</strong> cho client, client không biết</td></tr><tr><td><strong>Số lớp</strong></td><td>Thường <strong>nhiều</strong></td><td>Thường <strong>một</strong></td></tr><tr><td><strong>Object thật</strong></td><td>Client tạo rồi mới bọc</td><td>Proxy có thể <strong>tự tạo</strong> khi cần, hoặc object ở xa</td></tr><tr><td><strong>Ví dụ</strong></td><td>Đạn lửa, giáp, khiên</td><td>Lazy load asset, kiểm tra quyền, cache server</td></tr></tbody></table></div>
+<div class="callout callout-tip"><div class="callout-title">💡 Mẹo từ senior</div><p><strong>Bỏ lớp vỏ đi thì chương trình còn đúng không?</strong> Bỏ decorator vẫn đúng, chỉ mất tính năng. Bỏ proxy thì có thể sai: asset chưa load, không check quyền.</p>
 </div>
-<h4 id="decorator-vs-strategy"><a class="anchor" href="#decorator-vs-strategy" aria-hidden="true">#</a>Decorator vs Strategy</h4>
-<p><strong>Decorator</strong> đổi <strong>lớp vỏ</strong> (thêm việc quanh hành vi gốc, hành vi gốc vẫn chạy). <strong>Strategy</strong> đổi <strong>ruột</strong> (thay hẳn thuật toán). <em>&quot;Bắn như cũ nhưng thêm lửa&quot;</em> là Decorator. <em>&quot;Đổi từ bắn thẳng sang bắn vòng cung&quot;</em> là Strategy.</p>
-<h4 id="decorator-vs-composite"><a class="anchor" href="#decorator-vs-composite" aria-hidden="true">#</a>Decorator vs Composite</h4>
-<p>Cả hai đều dùng composition đệ quy. <strong>Decorator</strong> có <strong>một</strong> con và thêm hành vi. <strong>Composite</strong> có <strong>nhiều</strong> con và gom kết quả của chúng (&quot;cả nhóm&quot;). Decorator có thể xem như một Composite suy biến chỉ có một con.</p>
-<h4 id="decorator-vs-adapter"><a class="anchor" href="#decorator-vs-adapter" aria-hidden="true">#</a>Decorator vs Adapter</h4>
-<p><strong>Adapter</strong> <strong>đổi interface</strong> (bọc A để trông giống B). <strong>Decorator</strong> <strong>giữ nguyên interface</strong> và thêm hành vi.</p>
-<h4 id="decorator-vs-chain-of-responsibility"><a class="anchor" href="#decorator-vs-chain-of-responsibility" aria-hidden="true">#</a>Decorator vs Chain of Responsibility</h4>
-<p>Cấu trúc cũng là một chuỗi object chuyển tiếp lời gọi. <strong>Chain of Responsibility</strong>: mỗi handler quyết định <strong>xử lý hay chuyển tiếp</strong>, và thường <strong>chỉ một</strong> handler xử lý. <strong>Decorator</strong>: <strong>mọi</strong> lớp đều làm phần của mình và chuyển tiếp.</p>
+<h4 id="cac-pattern-khac"><a class="anchor" href="#cac-pattern-khac" aria-hidden="true">#</a>Các pattern khác</h4>
+<div class="table-wrap"><table><thead><tr><th>Pattern</th><th>Khác Decorator ở đâu</th></tr></thead><tbody><tr><td><strong>Strategy</strong></td><td>Đổi <strong>ruột</strong> (bắn thẳng thành bắn vòng cung). Decorator đổi <strong>vỏ</strong> (bắn như cũ, thêm lửa)</td></tr><tr><td><strong>Composite</strong></td><td>Có <strong>nhiều</strong> con và gom kết quả. Decorator có <strong>một</strong> con và thêm hành vi</td></tr><tr><td><strong>Adapter</strong></td><td><strong>Đổi interface</strong>. Decorator <strong>giữ nguyên</strong></td></tr><tr><td><strong>Chain of Responsibility</strong></td><td>Mỗi handler chọn <strong>xử lý hay chuyển tiếp</strong>, thường chỉ một cái xử lý. Decorator thì <strong>mọi</strong> lớp đều làm phần mình</td></tr></tbody></table></div>
 <h3 id="13-pattern-combination-ket-hop-voi-pattern-khac"><a class="anchor" href="#13-pattern-combination-ket-hop-voi-pattern-khac" aria-hidden="true">#</a>13. Pattern Combination: kết hợp với pattern khác</h3>
-<ul>
-<li><strong>Decorator + Factory / Builder:</strong> dựng chuỗi decorator từ dữ liệu (danh sách nâng cấp đã chọn), gom logic bọc về một chỗ.</li>
-<li><strong>Decorator + Strategy:</strong> bọc một strategy (<code>new BurningAttack(new MeleeAttack())</code>, như bài 01).</li>
-<li><strong>Decorator + Composite:</strong> decorator bọc một composite (bọc cả nhóm vũ khí).</li>
-<li><strong>Decorator + Proxy:</strong> một proxy cache bọc ngoài một chuỗi decorator logging.</li>
-<li><strong>Decorator + Observer:</strong> decorator phát event khi hiệu ứng kích hoạt (khiên vỡ → UI, SFX).</li>
-</ul>
+<div class="table-wrap"><table><thead><tr><th>Kết hợp</th><th>Để làm gì</th></tr></thead><tbody><tr><td><strong>+ Factory / Builder</strong></td><td>Dựng chuỗi từ danh sách nâng cấp đã chọn</td></tr><tr><td><strong>+ Strategy</strong></td><td>Bọc strategy: <code>new BurningAttack(new MeleeAttack())</code> (<a href="strategy.html">bài 01</a>)</td></tr><tr><td><strong>+ Composite</strong></td><td>Bọc cả một nhóm vũ khí</td></tr><tr><td><strong>+ Proxy</strong></td><td>Proxy cache bọc ngoài chuỗi decorator logging</td></tr><tr><td><strong>+ Observer</strong></td><td>Phát event khi khiên vỡ để UI, SFX phản ứng</td></tr></tbody></table></div>
 <div class="diagram"><pre class="mermaid" data-src="flowchart LR
     SAVE[(Save: danh sách upgrade id)] --&gt; B[WeaponBuilder]
     B --&gt;|bọc theo thứ tự priority| W[&quot;Fire( Double( Pierce( Pistol ) ) )&quot;]
@@ -452,37 +511,38 @@ _weapon = <span class="hljs-keyword">new</span> FireRoundsDecorator(
     SAVE[(Save: danh sách upgrade id)] --&gt; B[WeaponBuilder]
     B --&gt;|bọc theo thứ tự priority| W[&quot;Fire( Double( Pierce( Pistol ) ) )&quot;]
     W --&gt; SH[PlayerShooter]</pre></div>
-<hr>
+<button type="button" class="btn next-tab" data-tab="4">Tiếp theo: Luyện tập</button></section>
+<section class="panel" role="tabpanel" id="panel-4" aria-labelledby="tab-4"><h2 id="tom-tat-5-cau-hoi-cot-loi"><a class="anchor" href="#tom-tat-5-cau-hoi-cot-loi" aria-hidden="true">#</a>Tóm tắt: 5 câu hỏi cốt lõi</h2>
+<div class="flashcards"><details class="flash"><summary><b>Why</b> Vì sao cần nó?</summary><div>Tính năng kết hợp tự do làm kế thừa bùng nổ 2ⁿ class, hoặc làm class lõi đầy cờ <code>if</code></div></details><details class="flash"><summary><b>What</b> Nó là gì?</summary><div>Bọc object trong các lớp vỏ cùng interface, mỗi lớp thêm hành vi rồi chuyển tiếp</div></details><details class="flash"><summary><b>How</b> Làm thế nào?</summary><div>Decorator vừa implement <code>IComponent</code>, vừa giữ một <code>IComponent</code> bên trong</div></details><details class="flash"><summary><b>When</b> Khi nào dùng?</summary><div>Thêm bớt hành vi lúc runtime, kết hợp nhiều tính năng, bọc thứ không sửa được. Không dùng khi cần thay ruột (Strategy)</div></details><details class="flash"><summary><b>Trade-off</b> Được gì, mất gì?</summary><div>Được: linh hoạt, không sửa code cũ. Mất: khó gỡ lớp giữa, thứ tự ảnh hưởng, nhiều object nhỏ</div></details></div>
 <h2 id="bai-tap-thuc-hanh"><a class="anchor" href="#bai-tap-thuc-hanh" aria-hidden="true">#</a>Bài tập thực hành</h2>
-<p><strong>Bài 1: tự triển khai.</strong> Viết hệ thống &quot;câu thần chú&quot; cho pháp sư: <code>ISpell.Cast(target)</code>, spell gốc <code>Fireball</code>. Decorator: <code>Empowered</code> (damage ×1.5), <code>Chain</code> (nảy sang 2 mục tiêu gần nhất), <code>Lingering</code> (để lại vùng cháy), <code>Echo</code> (cast lại sau 1 giây). Không nhìn code mẫu.</p>
+<p><strong>Bài 1: tự triển khai.</strong> Thần chú cho pháp sư: <code>ISpell.Cast(target)</code>, gốc là <code>Fireball</code>. Decorator: <code>Empowered</code> (damage ×1.5), <code>Chain</code> (nảy sang 2 mục tiêu gần nhất), <code>Lingering</code> (để lại vùng cháy), <code>Echo</code> (cast lại sau 1 giây).</p>
 <details>
 <summary>Xem gợi ý</summary>
 
 <ul>
-<li><code>Chain</code> gọi <code>inner.Cast()</code> cho nhiều target. <code>Echo</code> cần coroutine, hoặc cách khác để trì hoãn. Ai chạy coroutine khi decorator không phải MonoBehaviour? (Truyền vào một <code>ICoroutineRunner</code>.)</li>
-<li>Thử đổi thứ tự <code>Echo(Chain(...))</code> và <code>Chain(Echo(...))</code>. Kết quả khác nhau thế nào?</li>
+<li><code>Chain</code> gọi <code>inner.Cast()</code> cho nhiều target. <code>Echo</code> cần trì hoãn: ai chạy coroutine khi decorator không phải MonoBehaviour? (Truyền vào một <code>ICoroutineRunner</code>.)</li>
+<li>So sánh <code>Echo(Chain(...))</code> và <code>Chain(Echo(...))</code>.</li>
 </ul>
 </details>
 
-<p><strong>Bài 2: refactor.</strong> <code>Character.CalculateDamage()</code> có: <code>dmg = base; if (hasSword) dmg += 10; if (isEnraged) dmg *= 1.5f; if (hasRing) dmg += 5; if (isWeakened) dmg *= 0.7f;</code>. Refactor thành <strong>modifier pipeline</strong> (mục 11b) với <code>Order</code> sao cho các bonus cộng luôn được tính trước các hệ số nhân. Thêm buff &quot;Enraged&quot; có thời hạn 5 giây.</p>
+<p><strong>Bài 2: refactor.</strong> <code>CalculateDamage()</code> có: <code>dmg = base; if (hasSword) dmg += 10; if (isEnraged) dmg *= 1.5f; if (hasRing) dmg += 5; if (isWeakened) dmg *= 0.7f;</code>. Đổi thành <strong>modifier pipeline</strong> (mục 11b), <code>Order</code> để cộng luôn tính trước nhân. Buff &quot;Enraged&quot; chỉ kéo dài 5 giây.</p>
 <details>
 <summary>Xem gợi ý</summary>
 
-<p><code>StatModifier { float Value; ModType Type; int Order; object Source; }</code> với <code>ModType: Flat, PercentMult</code>. Gỡ buff: <code>RemoveAllFromSource(enrageBuff)</code>. Đây là mô hình rất phổ biến cho hệ thống stat RPG.</p>
+<p><code>StatModifier { float Value; ModType Type; int Order; object Source; }</code> với <code>ModType: Flat, PercentMult</code>. Gỡ buff: <code>RemoveAllFromSource(enrageBuff)</code>. Mô hình rất phổ biến cho stat RPG.</p>
 </details>
 
-<p><strong>Bài 3: kiểm tra khả năng mở rộng.</strong> Thêm vào ví dụ ở mục 5 nâng cấp <strong>&quot;Mỗi viên đạn thứ 5 là chí mạng&quot;</strong>. Decorator này cần <strong>state</strong> (đếm số viên). Nếu nằm ngoài <code>DoubleShot</code> thì đếm theo <em>lần bóp cò</em>, còn nằm trong thì đếm theo <em>viên đạn</em>. Bạn chọn vị trí nào? Làm sao đảm bảo đúng?</p>
-<p><strong>Bài 4: giải bằng pattern khác.</strong> Làm bài 1 bằng <strong>kế thừa</strong> cho 3 decorator (đếm số class cần), rồi bằng <strong>cờ bool</strong>. So sánh khi thêm decorator thứ 5.</p>
-<p><strong>Bài 5: tìm trong dự án của bạn.</strong> Tìm các chỗ có chuỗi <code>if (hasX) ...; if (hasY) ...;</code> quanh một hành vi lõi. Có tính năng nào cần bật/tắt lúc runtime không? Có service nào bạn muốn thêm log hoặc cache mà không muốn sửa code gốc không?</p>
-<hr>
-<h2 id="tom-tat-5-cau-hoi-cot-loi"><a class="anchor" href="#tom-tat-5-cau-hoi-cot-loi" aria-hidden="true">#</a>Tóm tắt: 5 câu hỏi cốt lõi</h2>
-<div class="table-wrap"><table><thead><tr><th>Câu hỏi</th><th>Trả lời</th></tr></thead><tbody><tr><td><strong>Why</strong></td><td>Vì các tính năng kết hợp tự do làm kế thừa bùng nổ 2ⁿ class, hoặc làm class lõi đầy cờ <code>if</code></td></tr><tr><td><strong>What</strong></td><td>Bọc object trong các lớp vỏ có cùng interface. Mỗi lớp thêm hành vi rồi chuyển tiếp vào trong</td></tr><tr><td><strong>How</strong></td><td>Decorator implement <code>IComponent</code> <strong>và</strong> giữ một <code>IComponent</code>. Có thể bọc đệ quy</td></tr><tr><td><strong>When</strong></td><td>Thêm/bớt hành vi lúc runtime, kết hợp tự do nhiều tính năng, bọc thứ không sửa được. <strong>Không</strong> dùng cho 1–2 tính năng cố định hoặc khi cần thay ruột (Strategy)</td></tr><tr><td><strong>Trade-off</strong></td><td>Được: linh hoạt, Open/Closed, SRP. Mất: khó gỡ lớp giữa, thứ tự ảnh hưởng, nhiều object nhỏ, mất danh tính kiểu</td></tr></tbody></table></div>
-</article><nav class="pager"><a class="pager-prev" href="abstract-factory.html"><span class="pager-label">← Bài trước</span><span class="pager-title">Abstract Factory</span></a><a class="pager-next" href="adapter.html"><span class="pager-label">Bài tiếp →</span><span class="pager-title">Adapter</span></a></nav>
+<p><strong>Bài 3: mở rộng.</strong> Nâng cấp <strong>&quot;viên đạn thứ 5 là chí mạng&quot;</strong> cần <strong>đếm</strong>. Nằm ngoài <code>DoubleShot</code> thì đếm theo <em>lần bóp cò</em>, nằm trong thì đếm theo <em>viên đạn</em>. Chọn vị trí nào, và đảm bảo thế nào?</p>
+<p><strong>Bài 4: giải cách khác.</strong> Làm bài 1 bằng <strong>kế thừa</strong> cho 3 decorator, rồi bằng <strong>cờ bool</strong>. Thêm decorator thứ 5 thì sao?</p>
+<p><strong>Bài 5: dự án của bạn.</strong> Tìm chuỗi <code>if (hasX) ...; if (hasY) ...;</code> quanh một hành vi lõi. Có service nào muốn thêm log hay cache mà không sửa code gốc không?</p>
+<button type="button" class="btn primary done-btn" data-slug="decorator" aria-pressed="false">Đánh dấu đã học</button></section></article><nav class="pager"><a class="pager-prev" href="abstract-factory.html"><span class="pager-label">← Bài trước</span><span class="pager-title">Abstract Factory</span></a><a class="pager-next" href="adapter.html"><span class="pager-label">Bài tiếp →</span><span class="pager-title">Adapter</span></a></nav>
   <footer class="page-foot">Nguồn markdown: <code>content/09-decorator.md</code></footer></main>
-  <aside class="toc" aria-label="Mục lục"><div class="toc-title">Trong bài này</div><ul><li class="toc-d2"><a href="#giai-doan-1-why-what">Giai đoạn 1 — Why &amp; What</a></li><li class="toc-d3"><a href="#1-problem-van-de-dat-ra">1. Problem: vấn đề đặt ra</a></li><li class="toc-d3"><a href="#2-solution-intent-y-tuong-giai-quyet">2. Solution &amp; Intent: ý tưởng giải quyết</a></li><li class="toc-d3"><a href="#3-applicability-khi-nao-nen-va-khong-nen-dung">3. Applicability: khi nào nên và không nên dùng</a></li><li class="toc-d2"><a href="#giai-doan-2-how">Giai đoạn 2 — How</a></li><li class="toc-d3"><a href="#4-structure-cau-truc-tong-quat">4. Structure: cấu trúc tổng quát</a></li><li class="toc-d3"><a href="#5-implementation-trien-khai-trong-unity">5. Implementation: triển khai trong Unity</a></li><li class="toc-d3"><a href="#6-refactoring-tu-co-bool-sang-decorator">6. Refactoring: từ cờ bool sang Decorator</a></li><li class="toc-d3"><a href="#7-examples-vi-du-minh-hoa">7. Examples: ví dụ minh họa</a></li><li class="toc-d2"><a href="#giai-doan-3-trade-offs">Giai đoạn 3 — Trade-offs</a></li><li class="toc-d3"><a href="#8-pros-cons">8. Pros &amp; Cons</a></li><li class="toc-d3"><a href="#9-common-mistakes-loi-thuong-gap">9. Common Mistakes: lỗi thường gặp</a></li><li class="toc-d3"><a href="#10-design-principles-nguyen-ly-thiet-ke-lien-quan">10. Design Principles: nguyên lý thiết kế liên quan</a></li><li class="toc-d2"><a href="#giai-doan-4-advanced">Giai đoạn 4 — Advanced</a></li><li class="toc-d3"><a href="#11-variations-cac-bien-the">11. Variations: các biến thể</a></li><li class="toc-d3"><a href="#12-related-patterns-phan-biet-theo-intent">12. Related Patterns: phân biệt theo Intent</a></li><li class="toc-d3"><a href="#13-pattern-combination-ket-hop-voi-pattern-khac">13. Pattern Combination: kết hợp với pattern khác</a></li><li class="toc-d2"><a href="#bai-tap-thuc-hanh">Bài tập thực hành</a></li><li class="toc-d2"><a href="#tom-tat-5-cau-hoi-cot-loi">Tóm tắt: 5 câu hỏi cốt lõi</a></li></ul></aside>
+  <aside class="toc" aria-label="Mục lục"><div class="toc-title">Trong bài này</div><ul><li class="toc-d2"><a href="#giai-doan-1-why-what">Giai đoạn 1 — Why &amp; What</a></li><li class="toc-d3"><a href="#1-problem-van-de-dat-ra">1. Problem: vấn đề đặt ra</a></li><li class="toc-d3"><a href="#2-solution-intent-y-tuong-giai-quyet">2. Solution &amp; Intent: ý tưởng giải quyết</a></li><li class="toc-d3"><a href="#3-applicability-khi-nao-nen-va-khong-nen-dung">3. Applicability: khi nào nên và không nên dùng</a></li><li class="toc-d2"><a href="#giai-doan-2-how">Giai đoạn 2 — How</a></li><li class="toc-d3"><a href="#4-structure-cau-truc-tong-quat">4. Structure: cấu trúc tổng quát</a></li><li class="toc-d3"><a href="#5-implementation-trien-khai-trong-unity">5. Implementation: triển khai trong Unity</a></li><li class="toc-d3"><a href="#6-refactoring-tu-co-bool-sang-decorator">6. Refactoring: từ cờ bool sang Decorator</a></li><li class="toc-d3"><a href="#7-examples-vi-du-minh-hoa">7. Examples: ví dụ minh họa</a></li><li class="toc-d2"><a href="#giai-doan-3-trade-offs">Giai đoạn 3 — Trade-offs</a></li><li class="toc-d3"><a href="#8-pros-cons">8. Pros &amp; Cons</a></li><li class="toc-d3"><a href="#9-common-mistakes-loi-thuong-gap">9. Common Mistakes: lỗi thường gặp</a></li><li class="toc-d3"><a href="#10-design-principles-nguyen-ly-thiet-ke-lien-quan">10. Design Principles: nguyên lý thiết kế liên quan</a></li><li class="toc-d2"><a href="#giai-doan-4-advanced">Giai đoạn 4 — Advanced</a></li><li class="toc-d3"><a href="#11-variations-cac-bien-the">11. Variations: các biến thể</a></li><li class="toc-d3"><a href="#12-related-patterns-phan-biet-theo-intent">12. Related Patterns: phân biệt theo Intent</a></li><li class="toc-d3"><a href="#13-pattern-combination-ket-hop-voi-pattern-khac">13. Pattern Combination: kết hợp với pattern khác</a></li><li class="toc-d2"><a href="#tom-tat-5-cau-hoi-cot-loi">Tóm tắt: 5 câu hỏi cốt lõi</a></li><li class="toc-d2"><a href="#bai-tap-thuc-hanh">Bài tập thực hành</a></li></ul></aside>
 </div>
 <div class="scrim" hidden></div>
 <script src="assets/vendor/mermaid.min.js"></script>
 <script src="assets/app.js"></script>
+<script src="assets/demo.js"></script>
+<script src="assets/demos/decorator.js"></script>
 </body>
 </html>

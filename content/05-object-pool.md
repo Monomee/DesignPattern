@@ -7,24 +7,23 @@ stage: Chặng 2 — Xương sống của game
 category: Game Programming
 difficulty: 2
 frequency: Rất cao
+hook: Dùng lại object thay vì tạo rồi hủy
 tagline: Tái sử dụng một tập object đã tạo sẵn thay vì liên tục tạo mới và hủy, để tránh giật do GC và chi phí Instantiate.
 unity: Đạn, hiệu ứng nổ, số damage bay lên, enemy trong wave, item rơi, ô list UI
 ---
 
 # Object Pool Pattern
 
-> **Intent:** **Tái sử dụng** các object từ một tập (pool) đã được khởi tạo sẵn, thay vì tạo mới và hủy chúng liên tục. Object được "mượn" khi cần và "trả lại" khi dùng xong.
-
 <div class="key-box">
 
-**Một câu để nhớ:** *"Đừng vứt đi, hãy cất vào kho." Đạn bay khỏi màn hình thì không `Destroy`, chỉ tắt đi và cất lại. Lần sau cần đạn thì lấy từ kho ra.*
+**Đừng vứt đi, hãy cất vào kho.** Đạn bay khỏi màn hình thì không `Destroy`, chỉ tắt đi và cất lại. Lần sau cần thì lấy ra dùng tiếp.
 
-**Ẩn dụ đời thường:** Quán bowling cho thuê giày. Không ai sản xuất giày mới cho mỗi khách rồi đốt sau khi chơi. Giày được cho mượn, trả lại, lau sạch, rồi cho khách khác mượn.
+**Ví dụ đời thường:** quán bowling cho mượn giày, nhận lại, lau sạch, rồi cho khách khác mượn.
 
 </div>
 
 > [!NOTE]
-> Object Pool **không nằm trong 23 pattern GoF**. Đây là một pattern tối ưu hiệu năng rất phổ biến trong lập trình game (được trình bày trong *Game Programming Patterns* của Robert Nystrom), và Unity đã có sẵn API `UnityEngine.Pool` từ phiên bản 2021.
+> Không nằm trong 23 pattern GoF. Đây là pattern tối ưu hiệu năng phổ biến trong game (*Game Programming Patterns*, Robert Nystrom). Unity có sẵn `UnityEngine.Pool` từ bản 2021.
 
 ---
 
@@ -32,7 +31,7 @@ unity: Đạn, hiệu ứng nổ, số damage bay lên, enemy trong wave, item r
 
 ### 1. Problem: vấn đề đặt ra
 
-Game bullet-hell. Mỗi giây player bắn 20 viên, enemy bắn thêm 100 viên. Code "thẳng":
+Game bullet-hell: player bắn 20 viên/giây, enemy thêm 100 viên. Viết thẳng:
 
 ```csharp
 public class Gun : MonoBehaviour
@@ -48,24 +47,24 @@ public class Bullet : MonoBehaviour
 }
 ```
 
-Trên PC mạnh thì chạy ổn. Trên điện thoại tầm trung, Profiler cho thấy:
+PC mạnh thì ổn. Trên điện thoại tầm trung, Profiler cho thấy:
 
-| Vấn đề | Giải thích | Hậu quả |
+| Vấn đề | Vì sao | Hậu quả |
 |---|---|---|
-| **`Instantiate` tốn kém** | Clone toàn bộ hierarchy, khởi tạo mọi component, gọi `Awake`/`OnEnable`, đăng ký với hệ thống vật lý và render | Spike CPU mỗi khi có nhiều spawn cùng lúc (boss bắn một loạt 50 viên) |
-| **`Destroy` cũng tốn kém** | Hủy component, gỡ khỏi physics scene, giải phóng native memory | Spike tiếp theo, rơi vào cuối frame |
-| **Rác cho Garbage Collector** | Mỗi object C# phía managed (MonoBehaviour wrapper, list, string…) thành rác khi bị hủy | **GC chạy là game khựng** vài ms đến vài chục ms. Đây là kiểu "giật lag" người chơi cảm nhận rõ nhất |
-| **Phân mảnh bộ nhớ** | Cấp phát và giải phóng liên tục các khối nhỏ | Heap phình to theo thời gian |
+| **`Instantiate` đắt** | Clone hierarchy, gọi `Awake`/`OnEnable`, đăng ký vật lý và render | Spike CPU khi boss bắn một loạt 50 viên |
+| **`Destroy` cũng đắt** | Hủy component, gỡ khỏi physics, giải phóng native memory | Thêm spike cuối frame |
+| **Rác cho GC** | Phần managed của object thành rác | **GC chạy là game khựng** vài đến vài chục ms |
+| **Phân mảnh bộ nhớ** | Cấp phát, giải phóng liên tục | Heap phình dần |
 
 > [!NOTE]
-> Mùi hiệu năng cần nhận ra: trong Profiler có cột **GC Alloc** khác 0 mỗi frame, có spike **GC.Collect**, và hàm `Instantiate`/`Destroy` xuất hiện nhiều trong frame có spike. Đối tượng thường là thứ **sinh ra và chết đi với tần suất cao, vòng đời ngắn**.
+> Dấu hiệu trong Profiler: **GC Alloc** khác 0 mỗi frame, spike **GC.Collect**, nhiều `Instantiate`/`Destroy`. Thủ phạm thường là thứ **sinh ra nhiều, sống ngắn**.
 
 ### 2. Solution & Intent: ý tưởng giải quyết
 
-1. Lúc load level, **tạo sẵn** N viên đạn và **tắt** chúng (`SetActive(false)`).
-2. Khi cần bắn, **lấy** một viên đang rảnh, đặt vị trí, bật lên, và reset trạng thái.
-3. Khi đạn trúng hoặc hết giờ, **không Destroy**. Tắt nó đi và **trả về pool**.
-4. Pool hết đạn rảnh thì **tạo thêm** (pool tự lớn) hoặc **từ chối / tái chế viên cũ nhất** (pool cố định).
+1. Lúc load level, **tạo sẵn** N viên đạn và tắt chúng.
+2. Khi bắn, **lấy** một viên rảnh, đặt vị trí, bật lên, reset.
+3. Trúng hoặc hết giờ thì tắt và **trả về pool**.
+4. Pool rỗng thì **tạo thêm**, hoặc **từ chối / tái chế viên cũ nhất** nếu pool cố định.
 
 ```mermaid
 flowchart LR
@@ -77,27 +76,36 @@ flowchart LR
     E[Pool rỗng?] -. "tạo thêm (có giới hạn)" .-> Pool
 ```
 
-**Bản chất:** đánh đổi **bộ nhớ** (giữ sẵn object không dùng tới) lấy **thời gian CPU ổn định** (không cấp phát, không hủy, không có GC spike). Chi phí `Instantiate` được dồn về **lúc loading**, khi người chơi không để ý.
+**Bản chất:** đổi **bộ nhớ** lấy **thời gian CPU ổn định**. Chi phí `Instantiate` dồn về lúc loading, khi người chơi không để ý.
 
 ### 3. Applicability: khi nào nên và không nên dùng
 
-**✅ Nên dùng khi:**
+<div class="cols">
+<div>
 
-- Object được **tạo và hủy với tần suất cao**: đạn, VFX, damage number, mảnh vỡ, coin rơi, âm thanh one-shot.
-- **Profiler** cho thấy `Instantiate`/`Destroy`/GC là nguyên nhân gây spike.
-- Object **tốn kém để khởi tạo** (nhiều component, nhiều child, mesh phức tạp).
-- Số lượng tối đa tại một thời điểm **có thể ước lượng được** (tối đa ~200 viên đạn trên màn hình).
-- Nền tảng nhạy cảm với GC: mobile, VR (khựng 1 frame trong VR gây chóng mặt).
+**✅ Nên dùng**
 
-**❌ Không nên dùng khi:**
+- Tạo và hủy liên tục: đạn, VFX, damage number, coin, âm thanh one-shot
+- **Profiler** xác nhận `Instantiate`/`Destroy`/GC gây spike
+- Object khởi tạo đắt: nhiều component, nhiều child
+- Ước lượng được số lượng tối đa
+- Nền tảng nhạy với GC: mobile, VR
 
-- Object **hiếm khi** được tạo: boss xuất hiện 1 lần, popup mở 1 lần, cái rương ở cuối màn.
-- Object **rẻ** và số lượng ít. Chưa đo bằng Profiler thì đừng tối ưu.
-- Object có **trạng thái phức tạp khó reset** (nhiều coroutine, nhiều tham chiếu, đã bị sửa material, scale, parent…). Rủi ro bug "dữ liệu cũ sót lại" lớn hơn lợi ích.
-- Bộ nhớ là tài nguyên khan hiếm hơn CPU (giữ 500 object nặng không dùng tới cũng tốn).
+</div>
+<div>
+
+**❌ Không nên**
+
+- Hiếm khi tạo: boss, popup, rương cuối màn
+- Object rẻ, số lượng ít, chưa đo bằng Profiler
+- Trạng thái khó reset: coroutine, material, parent bị đổi
+- Bộ nhớ khan hiếm hơn CPU
+
+</div>
+</div>
 
 > [!TIP]
-> **"Game chỉ bắn 1–2 viên/giây thì có cần pool không?"** Thường là **không cần**. Một `Instantiate` mỗi 0.5 giây không gây vấn đề gì đáng kể. Nguyên tắc của mình: **đo trước, tối ưu sau**. Tuy nhiên, với những thứ *chắc chắn* sinh ra nhiều (đạn trong shooter, damage number trong RPG), làm pool ngay từ đầu cũng hợp lý. Với `UnityEngine.Pool`, chi phí làm pool giờ chỉ vài dòng.
+> Bắn 1–2 viên/giây thì **không cần pool**: đo trước, tối ưu sau. Với thứ *chắc chắn* sinh ra nhiều (đạn trong shooter), làm ngay cũng hợp lý vì chỉ tốn vài dòng.
 
 ---
 
@@ -129,19 +137,20 @@ classDiagram
 
 | Vai trò | Trách nhiệm | Trong ví dụ |
 |---|---|---|
-| **Pool** | Giữ danh sách object rảnh. `Get()` lấy ra (hoặc tạo mới), `Release()` nhận lại | `ObjectPool<Bullet>` |
-| **Pooled Object (Reusable)** | Object được tái sử dụng. Phải **reset được** về trạng thái sạch | `Bullet` |
-| **Client** | Mượn object và **chịu trách nhiệm trả lại** | `Gun` (mượn), `Bullet` tự trả khi trúng |
+| **Pool** | Giữ object rảnh. `Get()` lấy ra hoặc tạo mới, `Release()` nhận lại | `ObjectPool<Bullet>` |
+| **Pooled Object** | Được tái sử dụng, phải **reset được** | `Bullet` |
+| **Client** | Mượn và **chịu trách nhiệm trả lại** | `Gun`; `Bullet` tự trả khi trúng |
 
-**Các quyết định thiết kế quan trọng:**
-- **Kích thước ban đầu** (pre-warm): tạo sẵn bao nhiêu lúc loading?
-- **Khi hết:** tạo thêm (growable), trả về `null`, hay tái chế object cũ nhất?
-- **Giới hạn trên** (`maxSize`): trả về khi pool đã đầy thì Destroy luôn, để không giữ quá nhiều.
-- **Ai trả về:** object tự trả, hay client trả?
+**Bốn điều phải quyết định:**
+
+- **Pre-warm** bao nhiêu lúc loading?
+- **Khi hết:** tạo thêm, trả `null`, hay tái chế cái cũ nhất?
+- **`maxSize`:** vượt thì Destroy luôn, khỏi giữ quá nhiều
+- **Ai trả về:** object tự trả hay client trả?
 
 ### 5. Implementation: triển khai trong Unity
 
-#### Cách A: dùng `UnityEngine.Pool.ObjectPool<T>` (Unity 2021.1+, khuyên dùng)
+#### Cách A: `UnityEngine.Pool.ObjectPool<T>` (2021.1+, khuyên dùng)
 
 ```csharp
 using UnityEngine;
@@ -232,18 +241,15 @@ public class Bullet : MonoBehaviour
 ```
 
 > [!WARNING]
-> **`collectionCheck: true`** giúp bắt lỗi "Release hai lần" ngay khi dev, nhưng mỗi lần `Release` phải kiểm tra xem object đã có trong pool chưa (chi phí O(n) theo số object đang rảnh). Có thể tắt trong bản build release, nhưng **đừng tắt khi đang phát triển**.
+> **`collectionCheck: true`** bắt lỗi Release hai lần, nhưng mỗi lần `Release` tốn O(n) theo số object rảnh. Bật khi phát triển, có thể tắt ở bản release.
 
-**Các pool khác có sẵn trong `UnityEngine.Pool`:**
-
-| Class | Dùng cho |
+| Pool có sẵn khác | Dùng cho |
 |---|---|
-| `ObjectPool<T>` | Pool tổng quát dựa trên Stack |
-| `LinkedPool<T>` | Giống trên nhưng dùng linked list (ít cấp phát khi pool co giãn) |
-| `ListPool<T>`, `HashSetPool<T>`, `DictionaryPool<K,V>` | Mượn collection tạm thời: `using (ListPool<Collider>.Get(out var list)) { ... }` (tránh `new List` mỗi frame) |
+| `LinkedPool<T>` | Như `ObjectPool` nhưng dùng linked list |
+| `ListPool<T>`, `HashSetPool<T>`, `DictionaryPool<K,V>` | Mượn collection tạm, tránh `new List` mỗi frame |
 | `GenericPool<T>` | Pool static cho class C# thuần có constructor mặc định |
 
-#### Cách B: tự viết một pool đơn giản (để hiểu bên trong)
+#### Cách B: tự viết để hiểu bên trong
 
 ```csharp
 public class SimplePool<T> where T : Component
@@ -275,7 +281,7 @@ public class SimplePool<T> where T : Component
 }
 ```
 
-Chỉ khoảng 25 dòng. Nhưng thiếu: giới hạn `maxSize`, chống trả 2 lần, và callback. Trong production nên dùng `UnityEngine.Pool`.
+Còn thiếu `maxSize`, chống trả 2 lần và callback. Production nên dùng `UnityEngine.Pool`.
 
 #### Interface cho object tự reset
 
@@ -290,11 +296,11 @@ public interface IPoolable
 
 ### 6. Refactoring: từ Instantiate/Destroy sang Pool
 
-**Bước 0: đo.** Mở Profiler (Deep Profile nếu cần), quay lại cảnh boss bắn. Xác nhận spike đến từ `Instantiate`, `Destroy`, `GC.Collect`. **Không có số liệu thì không tối ưu.**
+**Bước 0: đo.** Mở Profiler, xác nhận spike đến từ `Instantiate`, `Destroy`, `GC.Collect`. **Không có số liệu thì không tối ưu.**
 
-**Bước 1: tìm mọi chỗ tạo và hủy.** Tìm `Instantiate(bulletPrefab` và `Destroy(gameObject` trong `Bullet`. Lưu ý các dạng ẩn như `Destroy(gameObject, 3f)`.
+**Bước 1: tìm mọi chỗ tạo và hủy**, kể cả dạng ẩn như `Destroy(gameObject, 3f)`.
 
-**Bước 2: thêm pool ở nơi tạo**, thay `Instantiate` bằng `_pool.Get()`:
+**Bước 2: thay `Instantiate` bằng `_pool.Get()`:**
 
 <div class="ba">
 <div class="before">
@@ -341,24 +347,29 @@ void OnTriggerEnter2D(Collider2D c)
 </div>
 </div>
 
-**Bước 3: chuyển code khởi tạo từ `Start`/`Awake` sang hàm reset.** Đây là **bước dễ sai nhất.** `Start()` chỉ chạy **một lần** trong đời object. Với pool, object "sống lại" nhiều lần, nên mọi thứ cần reset mỗi lần dùng phải chuyển vào `OnEnable()` hoặc `Launch()` / `OnSpawned()`.
+**Bước 3: chuyển code khởi tạo sang hàm reset.** **Dễ sai nhất:** `Start()` chỉ chạy **một lần**, còn object trong pool "sống lại" nhiều lần.
 
 | Đặt ở đâu | Chạy khi nào | Dùng cho |
 |---|---|---|
-| `Awake()` | Một lần, khi Instantiate | Cache component (`GetComponent`) |
-| `OnEnable()` / `OnSpawned()` | **Mỗi lần lấy ra** khỏi pool | Reset máu, timer, velocity, màu, trail |
+| `Awake()` | Một lần, khi Instantiate | Cache component |
+| `OnEnable()` / `OnSpawned()` | **Mỗi lần lấy ra** | Reset máu, timer, velocity, màu, trail |
 | `OnDisable()` / `OnDespawned()` | **Mỗi lần trả về** | Dừng coroutine, hủy đăng ký event |
-| `OnDestroy()` | Một lần, khi pool thật sự hủy | Giải phóng tài nguyên |
+| `OnDestroy()` | Một lần, khi hủy thật | Giải phóng tài nguyên |
 
-**Bước 4: thay `Destroy(gameObject, t)` bằng timer tự quản lý** (hoặc coroutine được dừng khi trả về).
+**Bước 4: thay `Destroy(gameObject, t)`** bằng timer tự quản lý.
 
-**Bước 5: đo lại.** So sánh Profiler trước và sau: GC Alloc mỗi frame về 0 (hoặc gần 0), spike biến mất.
+**Bước 5: đo lại.** GC Alloc mỗi frame về gần 0, spike biến mất.
 
-> **Vì sao không tách thành interface ngay từ đầu?** Pool là pattern về **vòng đời object**, không phải về đa hình. Phần "interface" ở đây là *hợp đồng reset* (`IPoolable` hoặc callback `actionOnGet/Release`): pool cần biết cách **đưa object về trạng thái sạch** mà không cần biết đó là đạn hay VFX.
+<details>
+<summary>Vì sao không bắt đầu từ interface?</summary>
+
+Pool là pattern về **vòng đời object**, không phải đa hình. Thứ cần thống nhất là *hợp đồng reset* (`IPoolable` hoặc callback): pool đưa được object về trạng thái sạch mà không cần biết đó là đạn hay VFX.
+
+</details>
 
 ### 7. Examples: ví dụ minh họa
 
-#### Ví dụ cơ bản: VFX nổ tự trả về khi chạy xong
+#### Ví dụ cơ bản: VFX nổ tự trả về
 
 ```csharp
 [RequireComponent(typeof(ParticleSystem))]
@@ -380,7 +391,7 @@ public class PooledVfx : MonoBehaviour
 }
 ```
 
-#### Ví dụ thực tế 1: Pool Manager theo prefab (nhiều loại object)
+#### Ví dụ thực tế 1: Pool Manager theo prefab
 
 ```csharp
 public class PoolManager : MonoBehaviour
@@ -416,12 +427,12 @@ public class PoolManager : MonoBehaviour
 
 #### Ví dụ thực tế 2: damage number trong RPG
 
-Một đòn AoE trúng 30 enemy tạo ra 30 text bay lên cùng lúc. Với `Instantiate`, mỗi text là một GameObject có `TextMeshPro`, khởi tạo mesh và material, nên spike rất rõ. Với pool 50 text dùng lại, đặt lại chuỗi và màu bằng `SetText`, frame mượt.
+Đòn AoE trúng 30 enemy là 30 text `TextMeshPro` cùng lúc, khởi tạo mesh và material nên spike rất rõ. Dùng lại từ pool 50 text thì frame mượt.
 
 > [!TIP]
-> Với TextMeshPro, dùng `tmp.SetText("{0}", damage)` thay vì `tmp.text = damage.ToString()` để tránh tạo string mới (GC alloc) mỗi lần.
+> Dùng `tmp.SetText("{0}", damage)` thay cho `tmp.text = damage.ToString()` để không tạo string mới.
 
-#### Ví dụ thực tế 3: `ListPool` cho truy vấn vật lý mỗi frame
+#### Ví dụ thực tế 3: `ListPool` cho truy vấn mỗi frame
 
 ```csharp
 void Update()
@@ -435,7 +446,7 @@ void Update()
 ```
 
 > [!NOTE]
-> Với truy vấn vật lý, Unity có sẵn các API **NonAlloc** (`Physics.OverlapSphereNonAlloc`, `RaycastNonAlloc`) nhận một mảng bạn cấp phát sẵn. Bản chất đây cũng là ý tưởng của pooling: dùng lại bộ nhớ thay vì cấp phát mới.
+> Các API **NonAlloc** (`Physics.OverlapSphereNonAlloc`, `RaycastNonAlloc`) cùng ý tưởng: dùng lại mảng bạn cấp phát sẵn.
 
 ---
 
@@ -445,15 +456,16 @@ void Update()
 
 | ✅ Ưu điểm | ❌ Nhược điểm |
 |---|---|
-| **Loại bỏ GC spike** do tạo và hủy liên tục | **Tốn bộ nhớ** cho object không dùng tới |
-| **Thời gian frame ổn định**: chi phí dồn về lúc loading | **Bug "trạng thái cũ sót lại"** khi reset thiếu (đạn sống lại vẫn mang màu đỏ, vẫn đang cháy) |
-| Giảm chi phí `Instantiate`/`Destroy` | **Vòng đời phức tạp hơn**: `Start` chỉ chạy một lần, phải tách logic reset riêng |
-| Kiểm soát được số lượng tối đa (giới hạn đạn, giới hạn VFX) | **Lỗi trả 2 lần / dùng sau khi trả**: object đang được người khác dùng lại bị client cũ sửa |
-| Có sẵn trong Unity (`UnityEngine.Pool`) | Pool không giới hạn có thể **rò bộ nhớ** (lớn mãi không co lại) |
+| **Hết GC spike** do tạo và hủy liên tục | **Tốn bộ nhớ** cho object đang rảnh |
+| **Frame ổn định**, chi phí dồn về loading | **Trạng thái cũ sót lại** khi reset thiếu |
+| Giảm chi phí `Instantiate`/`Destroy` | Vòng đời phức tạp: `Start` chỉ chạy một lần |
+| Giới hạn được số đạn, số VFX | Trả 2 lần, hoặc dùng sau khi đã trả |
+| Có sẵn trong Unity | Pool không giới hạn có thể lớn mãi |
 
 ### 9. Common Mistakes: lỗi thường gặp
 
-**❌ 1. Reset trong `Start()` thay vì `OnEnable()`/`OnSpawned()`**
+<details>
+<summary>1. Reset trong <code>Start()</code> thay vì <code>OnEnable()</code>/<code>OnSpawned()</code></summary>
 
 ```csharp
 void Start() { hp = maxHp; }   // ❌ enemy từ pool lần 2 xuất hiện với hp = 0
@@ -461,11 +473,17 @@ void Start() { hp = maxHp; }   // ❌ enemy từ pool lần 2 xuất hiện vớ
 
 ✅ Mọi thứ phải reset mỗi lần dùng thì đặt trong `OnEnable` hoặc hàm spawn riêng.
 
-**❌ 2. Quên dừng coroutine / Invoke / tween khi trả về**
+</details>
+
+<details>
+<summary>2. Quên dừng coroutine / Invoke / tween khi trả về</summary>
 
 Đạn có `StartCoroutine(BlinkThenDie())`. Đạn bị trả về giữa chừng, rồi được lấy ra lại, và coroutine cũ... thật ra Unity **tự dừng coroutine khi GameObject bị deactivate**, nhưng `Invoke()` đã lên lịch thì **vẫn có thể chạy** dù object đã tắt, và tween của DOTween **vẫn chạy**. ✅ `CancelInvoke()`, `transform.DOKill()` trong `OnDisable`.
 
-**❌ 3. Giữ tham chiếu sau khi đã trả về (use-after-release)**
+</details>
+
+<details>
+<summary>3. Giữ tham chiếu sau khi đã trả về (use-after-release)</summary>
 
 ```csharp
 var fx = pool.Get();
@@ -475,31 +493,45 @@ fx.transform.position = ...;   // ❌ fx có thể đã được người khác 
 
 Lỗi này gây bug "ma": hiệu ứng nhảy lung tung. ✅ Sau khi trả thì gán tham chiếu = `null`. Có thể kèm một `generation id` để phát hiện tham chiếu cũ.
 
-**❌ 4. Trả về 2 lần**
+</details>
+
+<details>
+<summary>4. Trả về 2 lần</summary>
 
 Đạn trúng 2 collider trong cùng frame, nên `Release` 2 lần, và pool có 2 bản ghi của cùng một object. Hai lần `Get` sau đó trả về **cùng một viên đạn**. ✅ Cờ `_released` (như ví dụ ở mục 5), và bật `collectionCheck` khi dev.
 
-**❌ 5. Event đăng ký trong `OnEnable` nhưng không hủy trong `OnDisable`**
+</details>
+
+<details>
+<summary>5. Event đăng ký trong <code>OnEnable</code> nhưng không hủy trong <code>OnDisable</code></summary>
 
 Mỗi lần lấy ra lại `+=` thêm một lần, nên sau 10 lần dùng, một sự kiện gọi handler 10 lần. ✅ Luôn đi cặp `OnEnable/OnDisable` (nhớ lại bài Observer).
 
-**❌ 6. Pool mọi thứ, kể cả thứ không cần**
+</details>
+
+<details>
+<summary>6. Pool mọi thứ, kể cả thứ không cần</summary>
 
 Pool cho boss xuất hiện 1 lần, cho UI settings mở 1 lần. Code phức tạp hơn mà không đổi lấy được gì. ✅ Đo trước, chỉ pool những thứ có tần suất cao.
 
-**❌ 7. Đổi parent / scale / material rồi không trả lại**
+</details>
+
+<details>
+<summary>7. Đổi parent / scale / material rồi không trả lại</summary>
 
 Đạn bị gắn làm con của enemy (dính vào người), rồi enemy bị Destroy, và **đạn bị Destroy theo** trong khi pool vẫn giữ tham chiếu tới nó (giờ là null). ✅ Khi trả về, `SetParent(poolRoot)`. Reset scale và material (dùng `MaterialPropertyBlock` thay vì sửa `material` để không tạo material instance mới).
 
+</details>
+
 ### 10. Design Principles: nguyên lý thiết kế liên quan
 
-| Nguyên lý | Object Pool thể hiện nó thế nào |
+| Nguyên lý | Thể hiện ở Object Pool |
 |---|---|
-| **Single Responsibility (S)** | Pool lo vòng đời. Object lo hành vi và cách tự reset |
-| **Encapsulation** | Client không biết object được tạo mới hay lấy lại từ kho |
-| **Optimize for the common case** | Tối ưu cho trường hợp xảy ra hàng nghìn lần (bắn đạn), chấp nhận chi phí ở trường hợp hiếm (loading) |
-| **Measure before optimizing** | "Premature optimization is the root of all evil" (Knuth). Pool là tối ưu, nên phải có số liệu chứng minh |
-| **Resource Acquisition (RAII-like)** | `using (ListPool<T>.Get(out var list))` đảm bảo luôn trả về |
+| **Single Responsibility** | Pool lo vòng đời, object lo hành vi và cách reset |
+| **Encapsulation** | Client không biết object mới tạo hay lấy lại |
+| **Optimize for the common case** | Nhanh ở việc xảy ra hàng nghìn lần, chịu tốn lúc loading |
+| **Measure before optimizing** | "Premature optimization is the root of all evil" (Knuth) |
+| **RAII-like** | `using (ListPool<T>.Get(out var list))` luôn trả về |
 
 ---
 
@@ -507,51 +539,84 @@ Pool cho boss xuất hiện 1 lần, cho UI settings mở 1 lần. Code phức t
 
 ### 11. Variations: các biến thể
 
-**a) Fixed-size pool + tái chế object cũ nhất.** Pool cố định 100 viên đạn. Hết thì lấy viên **đã bay lâu nhất** (dùng queue/ring buffer). Hợp với thứ "mất đi cũng không ai để ý" như vết đạn trên tường hay decal.
+<details>
+<summary>a) Fixed-size pool + tái chế object cũ nhất</summary>
 
-**b) Growable pool với giới hạn trên.** Mặc định của `ObjectPool<T>`: hết thì tạo thêm, trả về khi pool đã chứa `maxSize` object rảnh thì Destroy.
+Pool cố định 100 viên đạn. Hết thì lấy viên **đã bay lâu nhất** (dùng queue/ring buffer). Hợp với thứ "mất đi cũng không ai để ý" như vết đạn trên tường hay decal.
 
-**c) Pool có pre-warm theo từng frame.** Tạo 500 object trong một frame lúc loading cũng gây khựng. Rải ra nhiều frame bằng coroutine (`yield return null` sau mỗi 20 object).
+</details>
 
-**d) Pool cho class C# thuần** (`GenericPool<T>`, `ListPool<T>`). Không chỉ GameObject. Command object, event args, list tạm… đều có thể pool để tránh GC.
+<details>
+<summary>b) Growable pool với giới hạn trên</summary>
 
-**e) Pool theo ID / handle.** Thay vì trả tham chiếu trực tiếp, trả về `struct Handle { int index; int generation; }`. Dùng handle cũ sẽ bị phát hiện vì generation không khớp. Đây là kỹ thuật trong ECS và engine C++.
+Mặc định của `ObjectPool<T>`: hết thì tạo thêm, trả về khi pool đã chứa `maxSize` object rảnh thì Destroy.
 
-**f) Free list nhúng (embedded free list).** Trong pool mảng cố định, object rảnh dùng chính vùng nhớ của mình để trỏ tới object rảnh tiếp theo, nên lấy và trả đều O(1) mà không cần thêm bộ nhớ. Kỹ thuật này được mô tả trong *Game Programming Patterns*, chủ yếu dùng với struct hoặc mảng.
+</details>
 
-**g) Addressables + pool.** Với asset load qua Addressables, pool giữ instance để tránh `InstantiateAsync`/`ReleaseInstance` liên tục.
+<details>
+<summary>c) Pool có pre-warm theo từng frame</summary>
+
+Tạo 500 object trong một frame lúc loading cũng gây khựng. Rải ra nhiều frame bằng coroutine (`yield return null` sau mỗi 20 object).
+
+</details>
+
+<details>
+<summary>d) Pool cho class C# thuần</summary>
+
+(`GenericPool<T>`, `ListPool<T>`). Không chỉ GameObject. Command object, event args, list tạm… đều có thể pool để tránh GC.
+
+</details>
+
+<details>
+<summary>e) Pool theo ID / handle</summary>
+
+Thay vì trả tham chiếu trực tiếp, trả về `struct Handle { int index; int generation; }`. Dùng handle cũ sẽ bị phát hiện vì generation không khớp. Đây là kỹ thuật trong ECS và engine C++.
+
+</details>
+
+<details>
+<summary>f) Free list nhúng (embedded free list)</summary>
+
+Trong pool mảng cố định, object rảnh dùng chính vùng nhớ của mình để trỏ tới object rảnh tiếp theo, nên lấy và trả đều O(1) mà không cần thêm bộ nhớ. Kỹ thuật này được mô tả trong *Game Programming Patterns*, chủ yếu dùng với struct hoặc mảng.
+
+</details>
+
+<details>
+<summary>g) Addressables + pool</summary>
+
+Với asset load qua Addressables, pool giữ instance để tránh `InstantiateAsync`/`ReleaseInstance` liên tục.
+
+</details>
 
 ### 12. Related Patterns: phân biệt theo Intent
 
-#### Object Pool vs Flyweight: hay bị nhầm vì cả hai đều để "tiết kiệm"
+#### Object Pool vs Flyweight: đều để "tiết kiệm"
 
-| Tiêu chí | Object Pool | Flyweight |
+| | Object Pool | Flyweight |
 |---|---|---|
-| **Intent** | Tiết kiệm **thời gian tạo và hủy** bằng cách tái sử dụng object theo thời gian | Tiết kiệm **bộ nhớ** bằng cách chia sẻ dữ liệu chung giữa nhiều object **cùng lúc** |
-| **Chia sẻ thế nào** | **Tuần tự**: tại một thời điểm, một object chỉ có **một người dùng** | **Đồng thời**: một flyweight được **nhiều object dùng cùng lúc** |
-| **Trạng thái** | Object có trạng thái riêng, **phải reset** khi tái sử dụng | Flyweight chứa trạng thái **bất biến dùng chung** (intrinsic), không reset |
-| **Ví dụ** | 200 viên đạn được dùng đi dùng lại | 10.000 cái cây dùng chung một mesh và material |
+| **Tiết kiệm** | **Thời gian** tạo và hủy | **Bộ nhớ** |
+| **Chia sẻ** | **Tuần tự**: mỗi lúc một người dùng | **Đồng thời**: nhiều object dùng cùng lúc |
+| **Trạng thái** | Riêng, **phải reset** | **Bất biến**, dùng chung |
+| **Ví dụ** | 200 viên đạn dùng đi dùng lại | 10.000 cây chung mesh và material |
 
-#### Object Pool vs Prototype
+#### Các pattern khác
 
-**Prototype** tạo object mới **bằng cách clone** một mẫu (`Instantiate(prefab)` chính là Prototype). **Pool** **tránh tạo mới**. Chúng thường đi cùng nhau: pool dùng Prototype (`Instantiate`) trong `createFunc` để tạo object khi kho trống.
-
-#### Object Pool vs Factory
-
-**Factory** quyết định **tạo cái gì** (loại nào). **Pool** quyết định **tạo mới hay dùng lại**. Một factory có thể dùng pool ở bên trong, và client không cần biết.
-
-#### Object Pool vs Singleton
-
-Pool thường được truy cập toàn cục (`PoolManager.Instance`). Đây là quyết định *truy cập*, không phải bản chất của pool. Xem bài 06 về cái giá của Singleton.
+| Pattern | Khác Object Pool ở đâu |
+|---|---|
+| **Prototype** | Tạo mới **bằng cách clone** (`Instantiate`). Pool **tránh tạo mới**, nhưng hay dùng Prototype trong `createFunc` |
+| **Factory** | Quyết định **tạo cái gì**. Pool quyết định **tạo mới hay dùng lại**. Factory có thể dùng pool bên trong |
+| **Singleton** | `PoolManager.Instance` chỉ là cách *truy cập*, không phải bản chất của pool (xem [bài 06](singleton.html)) |
 
 ### 13. Pattern Combination: kết hợp với pattern khác
 
-- **Pool + Factory:** `EnemyFactory.Create(type)` bên trong lấy từ pool tương ứng. Client chỉ biết factory.
-- **Pool + Prototype:** pool clone prefab (prototype) khi cần thêm object.
-- **Pool + Observer:** object phát event `Despawned`. Lưu ý **hủy đăng ký** khi object về pool.
-- **Pool + Command:** pool các command object trong hệ thống replay hoặc input buffer có tần suất cao.
-- **Pool + Flyweight:** đạn được pool (trạng thái riêng: vị trí, vận tốc), nhưng dùng chung `BulletData` ScriptableObject (flyweight: sprite, damage, speed).
-- **Pool + State:** enemy trong wave được lấy từ pool thì FSM phải được reset về state ban đầu trong `OnSpawned()`.
+| Kết hợp | Để làm gì |
+|---|---|
+| **+ Factory** | `EnemyFactory.Create(type)` lấy từ pool, client không cần biết |
+| **+ Prototype** | Pool clone prefab khi cần thêm |
+| **+ Observer** | Object phát `Despawned`. Nhớ **hủy đăng ký** khi về pool |
+| **+ Command** | Pool command trong replay, input buffer |
+| **+ Flyweight** | Đạn có vị trí, vận tốc riêng nhưng chung `BulletData` SO |
+| **+ State** | Enemy lấy từ pool phải reset FSM trong `OnSpawned()` |
 
 ```mermaid
 flowchart LR
@@ -567,30 +632,30 @@ flowchart LR
 
 ## Bài tập thực hành
 
-**Bài 1: tự triển khai.** Không dùng `UnityEngine.Pool`. Tự viết `GameObjectPool<T>` có: pre-warm, `maxSize`, chống trả 2 lần, và callback `OnSpawned/OnDespawned` qua interface `IPoolable`. Viết test: lấy 10, trả 10, lấy lại 10. Đếm số lần `Instantiate` được gọi (phải là 10, không phải 20).
+**Bài 1: tự triển khai.** Không dùng `UnityEngine.Pool`, viết `GameObjectPool<T>` có pre-warm, `maxSize`, chống trả 2 lần, và `IPoolable`. Test: lấy 10, trả 10, lấy lại 10 thì `Instantiate` phải chạy 10 lần, không phải 20.
 
 <details>
 <summary>Xem gợi ý</summary>
 
-- Chống trả 2 lần: `HashSet<T> _inPool`. Nếu `Release` một object đã có trong set thì log lỗi.
-- Đếm Instantiate: tăng một biến đếm trong hàm `Create()`.
+- Chống trả 2 lần: `HashSet<T> _inPool`, `Release` object đã có trong set thì log lỗi.
+- Đếm Instantiate: tăng biến đếm trong `Create()`.
 
 </details>
 
-**Bài 2: refactor.** Có một `CoinSpawner` mỗi lần enemy chết thì `Instantiate` 5–15 coin, coin bay vào người chơi rồi `Destroy`. Hãy pool hóa. Chú ý: coin có `TrailRenderer`. Lấy ra lại từ pool thì trail vẽ một vệt dài từ vị trí cũ tới vị trí mới. Làm sao sửa?
+**Bài 2: refactor.** `CoinSpawner` `Instantiate` 5–15 coin mỗi lần enemy chết, coin bay vào người chơi rồi `Destroy`. Hãy pool hóa. Coin có `TrailRenderer`: lấy lại từ pool thì trail vẽ một vệt dài từ vị trí cũ. Sửa thế nào?
 
 <details>
 <summary>Xem gợi ý</summary>
 
-Gọi `trail.Clear()` sau khi đặt vị trí mới (trong `OnSpawned`). Hoặc `trail.emitting = false` khi trả về và bật lại sau khi đặt vị trí. Đây là ví dụ điển hình của lỗi "trạng thái cũ sót lại".
+Gọi `trail.Clear()` sau khi đặt vị trí mới (trong `OnSpawned`), hoặc tắt `trail.emitting` khi trả về rồi bật lại sau. Đây là lỗi "trạng thái cũ sót lại" điển hình.
 
 </details>
 
-**Bài 3: kiểm tra khả năng mở rộng.** Mở rộng `PoolManager` (mục 7) để hỗ trợ **pre-warm theo cấu hình**: một ScriptableObject liệt kê `{prefab, count}` cho mỗi level. Load level thì tạo sẵn đúng số lượng, rải trên nhiều frame.
+**Bài 3: mở rộng.** Cho `PoolManager` (mục 7) **pre-warm theo cấu hình**: một ScriptableObject liệt kê `{prefab, count}` cho mỗi level, tạo rải trên nhiều frame.
 
-**Bài 4: giải bằng cách khác và đo.** Tạo scene bắn 300 viên/giây trong 30 giây. Đo bằng Profiler 3 phiên bản: (1) Instantiate/Destroy, (2) pool tự viết, (3) `UnityEngine.Pool`. Ghi lại: GC Alloc/frame, số lần GC.Collect, thời gian frame tối đa. Bạn rút ra điều gì?
+**Bài 4: giải cách khác và đo.** Bắn 300 viên/giây trong 30 giây với Instantiate/Destroy, pool tự viết, và `UnityEngine.Pool`. Ghi GC Alloc/frame, số lần GC.Collect, frame dài nhất.
 
-**Bài 5: tìm trong dự án của bạn.** Mở Profiler, chơi 2 phút, sắp xếp theo **GC Alloc**. Top 3 nguồn cấp phát là gì? Có cái nào giải quyết được bằng pool không, hay nguyên nhân là chuyện khác (string concat, LINQ, boxing)?
+**Bài 5: dự án của bạn.** Chơi 2 phút với Profiler, sắp theo **GC Alloc**. Top 3 là gì? Pool giải quyết được không, hay do string concat, LINQ, boxing?
 
 ---
 
@@ -598,8 +663,8 @@ Gọi `trail.Clear()` sau khi đặt vị trí mới (trong `OnSpawned`). Hoặc
 
 | Câu hỏi | Trả lời |
 |---|---|
-| **Why** | Vì `Instantiate`/`Destroy` với tần suất cao gây spike CPU và GC, làm game giật, nhất là trên mobile và VR |
-| **What** | Tái sử dụng object từ một kho có sẵn thay vì tạo và hủy liên tục |
-| **How** | Pool giữ object inactive. `Get()` bật và reset, `Release()` tắt và cất. Trong Unity dùng `UnityEngine.Pool.ObjectPool<T>` |
-| **When** | Object sinh ra và chết đi thường xuyên, Profiler xác nhận là vấn đề. **Không** dùng cho object hiếm, rẻ, hoặc khó reset |
-| **Trade-off** | Được: frame mượt, không GC spike. Mất: tốn bộ nhớ, vòng đời phức tạp, nguy cơ bug "trạng thái sót lại" và use-after-release |
+| **Why** | `Instantiate`/`Destroy` liên tục gây spike CPU và GC, giật nhất trên mobile và VR |
+| **What** | Tái sử dụng object từ kho có sẵn thay vì tạo và hủy |
+| **How** | `Get()` bật và reset, `Release()` tắt và cất. Unity có `UnityEngine.Pool.ObjectPool<T>` |
+| **When** | Object sinh ra và chết đi thường xuyên, Profiler xác nhận. Không dùng cho object hiếm, rẻ, khó reset |
+| **Trade-off** | Được: frame mượt. Mất: bộ nhớ, vòng đời phức tạp, bug trạng thái sót lại và dùng sau khi trả |
