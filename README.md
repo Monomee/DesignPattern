@@ -29,7 +29,9 @@ Ngoài ra có trang [Cách học](content/00-cach-hoc.md) (nền tảng OOP/SOLI
 
 ```
 content/        # Nội dung gốc dạng Markdown (mỗi pattern một file)
-site/           # Bộ build tĩnh: build.mjs, CSS, JS
+site/           # Bộ build tĩnh: build.mjs, check.mjs, CSS, JS
+site/assets/demo.js     # Khung chung cho demo (nút, nhật ký, các ô vẽ sẵn)
+site/assets/demos/  # Demo tương tác, mỗi file tên theo slug của bài
 docs/           # Website đã build (GitHub Pages phục vụ thư mục này)
 ```
 
@@ -43,6 +45,10 @@ npm install
 
 ```bash
 npm run build
+```
+
+```bash
+npm run check
 ```
 
 ```bash
@@ -77,14 +83,18 @@ category: Behavioral    # Creational | Structural | Behavioral | Game Programmin
 difficulty: 2           # 1–5
 frequency: Rất cao
 tagline: Mô tả ngắn
+hook: Một câu dưới 10 từ   # hiện trên thẻ ở trang chủ
 ---
 ```
+
+Bài có `kind: pattern` phải có đủ 6 mục `##` (4 giai đoạn, bài tập, tóm tắt): bản build chia chúng thành 5 tab và đổi bảng tóm tắt thành thẻ ôn tập. Muốn có demo, thêm `site/assets/demos/<slug>.js` gọi `demo({ hint, init, controls, on, view })`; xem `site/assets/demo.js` và một demo có sẵn làm mẫu. `npm run check` tự bấm ngẫu nhiên mọi demo.
 
 Markdown hỗ trợ thêm:
 
 - Callout kiểu GitHub: `> [!NOTE]`, `> [!TIP]`, `> [!IMPORTANT]`, `> [!WARNING]`, `> [!CAUTION]`
 - Sơ đồ Mermaid: khối code ` ```mermaid `
 - Hộp Before/After: `<div class="ba"><div class="before">…</div><div class="after">…</div></div>`
+- Hai cột nên/không nên: `<div class="cols"><div>…</div><div>…</div></div>`
 - Hộp tóm tắt: `<div class="key-box">…</div>`
 - Gợi ý ẩn: `<details><summary>Xem gợi ý</summary>…</details>`
 

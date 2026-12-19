@@ -6,7 +6,7 @@
 <title>Mediator — Design Patterns cho Unity Dev</title>
 <meta name="description" content="Gom các tương tác phức tạp giữa nhiều object về một object điều phối, để các object không tham chiếu trực tiếp tới nhau.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧩</text></svg>">
-<script>try{var t=localStorage.getItem('dp-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.dataset.theme=t;}catch(e){}</script>
+<script>try{var t=localStorage.getItem('dp-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.dataset.theme=t;}catch(e){}document.documentElement.classList.add("js")</script>
 <link rel="stylesheet" href="assets/style.css">
 </head>
 <body class="has-toc">
@@ -21,34 +21,26 @@
   <button class="theme-btn" type="button" aria-label="Đổi giao diện sáng/tối">🌓</button>
 </header>
 <div class="layout">
-  <aside class="sidebar"><nav class="sidebar-nav" aria-label="Danh sách bài học"><div class="nav-group"><div class="nav-group-title">Bắt đầu</div><ul><li><a href="index.html" class="">🏠 Trang chủ</a></li><li><a href="cach-hoc.html" class="">📖 Cách học &amp; kiến thức nền</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Chặng 1 — Gameplay hằng ngày</div><ul><li><a href="strategy.html" class=""><span class="num">01</span>Strategy</a></li><li><a href="state.html" class=""><span class="num">02</span>State</a></li><li><a href="observer.html" class=""><span class="num">03</span>Observer</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Chặng 2 — Xương sống của game</div><ul><li><a href="command.html" class=""><span class="num">04</span>Command</a></li><li><a href="object-pool.html" class=""><span class="num">05</span>Object Pool</a></li><li><a href="singleton.html" class=""><span class="num">06</span>Singleton</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Chặng 3 — Tạo và bọc object</div><ul><li><a href="factory-method.html" class=""><span class="num">07</span>Factory Method</a></li><li><a href="abstract-factory.html" class=""><span class="num">08</span>Abstract Factory</a></li><li><a href="decorator.html" class=""><span class="num">09</span>Decorator</a></li><li><a href="adapter.html" class=""><span class="num">10</span>Adapter</a></li><li><a href="facade.html" class=""><span class="num">11</span>Facade</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Chặng 4 — Tổ chức hệ thống lớn</div><ul><li><a href="mediator.html" class="active"><span class="num">12</span>Mediator</a></li><li><a href="composite.html" class=""><span class="num">13</span>Composite</a></li><li><a href="template-method.html" class=""><span class="num">14</span>Template Method</a></li><li><a href="builder.html" class=""><span class="num">15</span>Builder</a></li><li><a href="prototype.html" class=""><span class="num">16</span>Prototype</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Chặng 5 — Bộ GoF còn lại</div><ul><li><a href="proxy.html" class=""><span class="num">17</span>Proxy</a></li><li><a href="bridge.html" class=""><span class="num">18</span>Bridge</a></li><li><a href="flyweight.html" class=""><span class="num">19</span>Flyweight</a></li><li><a href="chain-of-responsibility.html" class=""><span class="num">20</span>Chain of Responsibility</a></li><li><a href="iterator.html" class=""><span class="num">21</span>Iterator</a></li><li><a href="memento.html" class=""><span class="num">22</span>Memento</a></li><li><a href="visitor.html" class=""><span class="num">23</span>Visitor</a></li><li><a href="interpreter.html" class=""><span class="num">24</span>Interpreter</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Tổng hợp</div><ul><li><a href="so-sanh.html" class="">📊 Bảng so sánh tổng hợp</a></li></ul></div></nav></aside>
-  <main id="main" class="content"><article class="prose"><div class="page-meta">
+  <aside class="sidebar"><nav class="sidebar-nav" aria-label="Danh sách bài học"><div class="nav-group"><div class="nav-group-title">Bắt đầu</div><ul><li><a href="index.html" class="">🏠 Trang chủ</a></li><li><a href="cach-hoc.html" class="">📖 Cách học &amp; kiến thức nền</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Chặng 1 — Gameplay hằng ngày</div><ul><li><a href="strategy.html" data-slug="strategy" class=""><span class="num">01</span>Strategy</a></li><li><a href="state.html" data-slug="state" class=""><span class="num">02</span>State</a></li><li><a href="observer.html" data-slug="observer" class=""><span class="num">03</span>Observer</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Chặng 2 — Xương sống của game</div><ul><li><a href="command.html" data-slug="command" class=""><span class="num">04</span>Command</a></li><li><a href="object-pool.html" data-slug="object-pool" class=""><span class="num">05</span>Object Pool</a></li><li><a href="singleton.html" data-slug="singleton" class=""><span class="num">06</span>Singleton</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Chặng 3 — Tạo và bọc object</div><ul><li><a href="factory-method.html" data-slug="factory-method" class=""><span class="num">07</span>Factory Method</a></li><li><a href="abstract-factory.html" data-slug="abstract-factory" class=""><span class="num">08</span>Abstract Factory</a></li><li><a href="decorator.html" data-slug="decorator" class=""><span class="num">09</span>Decorator</a></li><li><a href="adapter.html" data-slug="adapter" class=""><span class="num">10</span>Adapter</a></li><li><a href="facade.html" data-slug="facade" class=""><span class="num">11</span>Facade</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Chặng 4 — Tổ chức hệ thống lớn</div><ul><li><a href="mediator.html" data-slug="mediator" class="active"><span class="num">12</span>Mediator</a></li><li><a href="composite.html" data-slug="composite" class=""><span class="num">13</span>Composite</a></li><li><a href="template-method.html" data-slug="template-method" class=""><span class="num">14</span>Template Method</a></li><li><a href="builder.html" data-slug="builder" class=""><span class="num">15</span>Builder</a></li><li><a href="prototype.html" data-slug="prototype" class=""><span class="num">16</span>Prototype</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Chặng 5 — Bộ GoF còn lại</div><ul><li><a href="proxy.html" data-slug="proxy" class=""><span class="num">17</span>Proxy</a></li><li><a href="bridge.html" data-slug="bridge" class=""><span class="num">18</span>Bridge</a></li><li><a href="flyweight.html" data-slug="flyweight" class=""><span class="num">19</span>Flyweight</a></li><li><a href="chain-of-responsibility.html" data-slug="chain-of-responsibility" class=""><span class="num">20</span>Chain of Responsibility</a></li><li><a href="iterator.html" data-slug="iterator" class=""><span class="num">21</span>Iterator</a></li><li><a href="memento.html" data-slug="memento" class=""><span class="num">22</span>Memento</a></li><li><a href="visitor.html" data-slug="visitor" class=""><span class="num">23</span>Visitor</a></li><li><a href="interpreter.html" data-slug="interpreter" class=""><span class="num">24</span>Interpreter</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Tổng hợp</div><ul><li><a href="so-sanh.html" class="">📊 Bảng so sánh tổng hợp</a></li></ul></div></nav></aside>
+  <main id="main" class="content"><article class="prose lesson"><div class="page-meta">
     <span class="lesson-no">Bài 12 / 24</span>
     <span class="badge cat-behavioral" title="Behavioral">Hành vi</span>
     <span class="difficulty" title="Độ khó">●●●○○</span>
-    <span class="freq">Tần suất dùng trong Unity: <b>Trung bình</b></span>
+    <span class="freq">Mức dùng: <b>Trung bình</b></span>
   </div><h1 id="mediator-pattern">Mediator Pattern</h1>
-<blockquote><p><strong>Intent:</strong> Định nghĩa một object <strong>đóng gói cách một tập object tương tác với nhau</strong>. Mediator thúc đẩy <strong>loose coupling</strong> bằng cách <strong>ngăn các object tham chiếu trực tiếp tới nhau</strong>, và cho phép thay đổi cách chúng tương tác một cách độc lập.</p>
-</blockquote>
 <div class="key-box">
 
-<p><strong>Một câu để nhớ:</strong> <em>&quot;Đừng nói chuyện với nhau, hãy nói với điều phối viên.&quot; Thay vì N component nối dây chằng chịt N×(N−1), mỗi component chỉ nối với một trung tâm.</em></p>
-<p><strong>Ẩn dụ đời thường:</strong> Đài kiểm soát không lưu. Máy bay không gọi nhau để hỏi &quot;tôi hạ cánh được chưa?&quot;. Tất cả báo cho đài, và đài điều phối ai hạ cánh, ai chờ, ai cất cánh.</p>
+<p><strong>Đừng nói chuyện với nhau, hãy nói với điều phối viên.</strong> Thay vì N component nối chéo N×(N−1) đường, mỗi component chỉ nối với một trung tâm.</p>
+<p><strong>Ví dụ đời thường:</strong> máy bay không gọi nhau hỏi &quot;tôi hạ cánh được chưa?&quot;. Tất cả báo cho đài không lưu, đài điều phối.</p>
 </div>
 
-<hr>
-<h2 id="giai-doan-1-why-what"><a class="anchor" href="#giai-doan-1-why-what" aria-hidden="true">#</a>Giai đoạn 1 — Why &amp; What</h2>
+<section class="demo" id="demo" aria-label="Demo tương tác"></section>
+  <div class="tabs" role="tablist" aria-label="Các phần của bài"><button type="button" role="tab" id="tab-0" aria-controls="panel-0">Vì sao</button><button type="button" role="tab" id="tab-1" aria-controls="panel-1">Cách làm</button><button type="button" role="tab" id="tab-2" aria-controls="panel-2">Đánh đổi</button><button type="button" role="tab" id="tab-3" aria-controls="panel-3">Nâng cao</button><button type="button" role="tab" id="tab-4" aria-controls="panel-4">Luyện tập</button></div>
+  <section class="panel" role="tabpanel" id="panel-0" aria-labelledby="tab-0"><h2 id="giai-doan-1-why-what"><a class="anchor" href="#giai-doan-1-why-what" aria-hidden="true">#</a>Giai đoạn 1 — Why &amp; What</h2>
 <h3 id="1-problem-van-de-dat-ra"><a class="anchor" href="#1-problem-van-de-dat-ra" aria-hidden="true">#</a>1. Problem: vấn đề đặt ra</h3>
-<p>Màn hình <strong>Tạo nhân vật</strong>:</p>
-<ul>
-<li><strong>Dropdown Class</strong> (Warrior/Mage/Rogue): đổi class thì <strong>lọc lại danh sách vũ khí</strong>, <strong>đổi preview 3D</strong>, <strong>reset điểm chỉ số</strong>.</li>
-<li><strong>Danh sách vũ khí</strong>: chọn vũ khí thì <strong>cập nhật preview</strong> và <strong>bảng chỉ số</strong>.</li>
-<li><strong>Các slider chỉ số</strong> (STR/INT/AGI): còn điểm thì mới cộng được, đổi thì <strong>cập nhật bảng chỉ số</strong> và <strong>nhãn &quot;Điểm còn lại&quot;</strong>.</li>
-<li><strong>Ô nhập tên</strong>: tên hợp lệ <strong>và</strong> đã tiêu hết điểm thì mới <strong>bật nút Confirm</strong>.</li>
-<li><strong>Nút Random</strong>: random tất cả các thứ trên.</li>
-</ul>
-<p>Code &quot;tự nhiên&quot;:</p>
-<div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title">ClassDropdown</span> : <span class="hljs-title">MonoBehaviour</span>
+<p>Màn hình <strong>Tạo nhân vật</strong>, đụng vào đâu cũng kéo theo chỗ khác:</p>
+<div class="table-wrap"><table><thead><tr><th>Widget</th><th>Khi thay đổi thì</th></tr></thead><tbody><tr><td><strong>Dropdown Class</strong></td><td>Lọc vũ khí, đổi preview 3D, reset điểm chỉ số</td></tr><tr><td><strong>Danh sách vũ khí</strong></td><td>Cập nhật preview và bảng chỉ số</td></tr><tr><td><strong>Slider chỉ số</strong></td><td>Cập nhật bảng chỉ số và nhãn &quot;Điểm còn lại&quot;</td></tr><tr><td><strong>Ô nhập tên</strong></td><td>Tên hợp lệ <strong>và</strong> tiêu hết điểm thì <strong>bật nút Confirm</strong></td></tr><tr><td><strong>Nút Random</strong></td><td>Random tất cả</td></tr></tbody></table></div>
+<div class="code-block long" data-lines="31"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title">ClassDropdown</span> : <span class="hljs-title">MonoBehaviour</span>
 {
     <span class="hljs-keyword">public</span> WeaponList weaponList; <span class="hljs-keyword">public</span> CharacterPreview preview;
     <span class="hljs-keyword">public</span> StatSliders stats; <span class="hljs-keyword">public</span> ConfirmButton confirm; <span class="hljs-keyword">public</span> StatPanel statPanel;
@@ -104,16 +96,15 @@
     NI[NameInput] --&gt; CF
     RB[RandomButton] --&gt; CD &amp; WL &amp; SS &amp; NI
     CD --&gt; SP</pre></div>
-<p><strong>Code thông thường gãy ở đâu?</strong></p>
-<div class="table-wrap"><table><thead><tr><th>Vấn đề</th><th>Hậu quả thực tế</th></tr></thead><tbody><tr><td><strong>Mạng nhện phụ thuộc</strong></td><td>8 widget, mỗi cái biết 3–5 cái khác. Thêm một widget mới (chọn giới tính) phải sửa nhiều widget cũ</td></tr><tr><td><strong>Widget không tái sử dụng được</strong></td><td><code>WeaponList</code> biết <code>ClassDropdown</code> và <code>StatPanel</code>, không mang sang màn hình Shop được</td></tr><tr><td><strong>Logic &quot;luật của màn hình&quot; bị rải rác</strong></td><td>&quot;Khi nào nút Confirm bật?&quot; Câu trả lời nằm ở 3 file khác nhau</td></tr><tr><td><strong>Vòng lặp cập nhật</strong></td><td>Dropdown đổi → WeaponList đổi → gọi ngược Dropdown → …</td></tr><tr><td><strong>Inspector kéo thả chằng chịt</strong></td><td>Mỗi widget có 4–5 field tham chiếu. Đổi prefab là mất liên kết</td></tr></tbody></table></div>
-<div class="callout callout-note"><div class="callout-title">ℹ️ Ghi chú</div><p>Mùi code cần nhận ra: <strong>một nhóm object tham chiếu chéo lẫn nhau</strong>, và <strong>logic tương tác giữa chúng</strong> (luật &quot;khi A đổi thì B, C phải thế nào&quot;) <strong>bị rải ra trong từng object</strong>.</p>
+<p><strong>Gãy ở đâu?</strong></p>
+<div class="table-wrap"><table><thead><tr><th>Vấn đề</th><th>Hậu quả</th></tr></thead><tbody><tr><td><strong>Mạng nhện phụ thuộc</strong></td><td>Thêm widget &quot;chọn giới tính&quot; phải sửa nhiều widget cũ</td></tr><tr><td><strong>Widget không tái sử dụng được</strong></td><td><code>WeaponList</code> dính <code>ClassDropdown</code>, không mang sang Shop được</td></tr><tr><td><strong>Luật bị rải rác</strong></td><td>&quot;Khi nào nút Confirm bật?&quot; Câu trả lời nằm ở 3 file</td></tr><tr><td><strong>Vòng lặp cập nhật</strong></td><td>Dropdown → WeaponList → gọi ngược Dropdown → …</td></tr><tr><td><strong>Inspector chằng chịt</strong></td><td>Mỗi widget 4–5 field, đổi prefab là mất liên kết</td></tr></tbody></table></div>
+<div class="callout callout-note"><div class="callout-title">ℹ️ Ghi chú</div><p>Mùi code: <strong>một nhóm object tham chiếu chéo nhau</strong>, và luật &quot;A đổi thì B, C phải thế nào&quot; <strong>rải trong từng object</strong>.</p>
 </div>
 <h3 id="2-solution-intent-y-tuong-giai-quyet"><a class="anchor" href="#2-solution-intent-y-tuong-giai-quyet" aria-hidden="true">#</a>2. Solution &amp; Intent: ý tưởng giải quyết</h3>
 <ol>
-<li>Tạo một <strong>Mediator</strong> (<code>CharacterCreationScreen</code>) biết <strong>tất cả</strong> widget.</li>
-<li>Mỗi widget <strong>chỉ biết mediator</strong> (hoặc chỉ phát event), và <strong>không biết widget nào khác</strong>.</li>
-<li>Khi có chuyện xảy ra, widget <strong>báo cho mediator</strong>: &quot;tôi vừa đổi giá trị&quot;.</li>
-<li><strong>Mediator chứa toàn bộ luật tương tác</strong>: &quot;class đổi thì lọc vũ khí, đổi preview, reset điểm, kiểm tra nút Confirm&quot;.</li>
+<li>Tạo <strong>Mediator</strong> (<code>CharacterCreationScreen</code>) biết <strong>tất cả</strong> widget.</li>
+<li>Widget <strong>không biết widget nào khác</strong>, chỉ <strong>báo</strong>: &quot;tôi vừa đổi&quot;.</li>
+<li><strong>Mediator chứa toàn bộ luật</strong> và ra lệnh cho các widget.</li>
 </ol>
 <div class="diagram"><pre class="mermaid" data-src="flowchart LR
     CD[ClassDropdown] &lt;--&gt; M
@@ -138,25 +129,34 @@
     M --&gt; PL[PointsLabel]
     M --&gt; CF[Confirm]
     style M fill:#f1ebfd,stroke:#7a4fd6,color:#1f2937</pre></div>
-<p>Từ N×(N−1) đường nối thành N đường nối. Widget trở nên <strong>ngu ngơ và tái sử dụng được</strong>: <code>WeaponList</code> chỉ biết hiển thị danh sách và báo &quot;đã chọn&quot;. Ai muốn làm gì với lựa chọn đó là việc của mediator.</p>
-<p><strong>Bản chất:</strong> Mediator <strong>di chuyển logic tương tác</strong> từ &quot;giữa các object&quot; vào &quot;một object trung tâm&quot;. Phức tạp không biến mất, nhưng <strong>nằm một chỗ</strong>.</p>
+<p>Giờ chỉ còn N đường nối. <code>WeaponList</code> chỉ biết hiển thị và báo &quot;đã chọn&quot;, nên dùng lại được ở nơi khác.</p>
+<p><strong>Bản chất:</strong> <strong>dời luật tương tác</strong> từ &quot;giữa các object&quot; vào &quot;một object trung tâm&quot;. Phức tạp không biến mất, nhưng <strong>nằm một chỗ</strong>.</p>
 <h3 id="3-applicability-khi-nao-nen-va-khong-nen-dung"><a class="anchor" href="#3-applicability-khi-nao-nen-va-khong-nen-dung" aria-hidden="true">#</a>3. Applicability: khi nào nên và không nên dùng</h3>
-<p><strong>✅ Nên dùng khi:</strong></p>
+<div class="cols">
+<div>
+
+<p><strong>✅ Nên dùng</strong></p>
 <ul>
-<li>Một nhóm object <strong>giao tiếp phức tạp, chéo nhau</strong>, và các phụ thuộc trở nên khó hiểu.</li>
-<li>Muốn <strong>tái sử dụng</strong> các component (widget UI) ở nhiều ngữ cảnh khác nhau. Mỗi ngữ cảnh có mediator riêng với luật riêng.</li>
-<li><strong>Luật tương tác</strong> hay thay đổi và nên nằm ở <strong>một chỗ</strong> để dễ đọc và dễ sửa (form UI, phòng chờ multiplayer, điều phối lượt trong turn-based).</li>
+<li>Một nhóm object <strong>giao tiếp chéo, phức tạp</strong></li>
+<li>Muốn <strong>tái sử dụng</strong> widget, mỗi màn hình có mediator riêng</li>
+<li><strong>Luật tương tác</strong> hay đổi: form UI, phòng chờ multiplayer, lượt đánh turn-based</li>
 </ul>
-<p><strong>❌ Không nên dùng khi:</strong></p>
-<ul>
-<li>Chỉ có <strong>2–3 object</strong> với tương tác đơn giản. Nối trực tiếp hoặc dùng event là đủ.</li>
-<li>Tương tác là <strong>một-nhiều đơn giản</strong> (một bên phát, nhiều bên nghe, không có luật phối hợp). Đó là <strong>Observer</strong>.</li>
-<li>Mediator bắt đầu <strong>làm thay</strong> việc của các component (tự tính toán chỉ số, tự render preview). Nó đang thành <strong>God Object</strong>.</li>
-</ul>
-<div class="callout callout-tip"><div class="callout-title">💡 Mẹo từ senior</div><p><strong>&quot;Màn hình chỉ có 2 nút và 1 label thì có cần Mediator không?&quot;</strong> Không. Một <code>MonoBehaviour</code> của màn hình đăng ký <code>onClick</code> của 2 nút và cập nhật label là đủ. Thật ra, <strong>script quản lý màn hình đó đã là một mediator ở dạng đơn giản nhất</strong>. Pattern chỉ trở nên quan trọng khi bạn chủ động <strong>cấm các widget biết nhau</strong> và gom luật về đó.</p>
 </div>
-<hr>
-<h2 id="giai-doan-2-how"><a class="anchor" href="#giai-doan-2-how" aria-hidden="true">#</a>Giai đoạn 2 — How</h2>
+<div>
+
+<p><strong>❌ Không nên</strong></p>
+<ul>
+<li>Chỉ <strong>2–3 object</strong> đơn giản: nối thẳng hoặc dùng event</li>
+<li>Một bên phát, nhiều bên nghe, không có luật phối hợp: đó là <strong>Observer</strong></li>
+<li>Mediator <strong>làm thay</strong> component: đang thành <strong>God Object</strong></li>
+</ul>
+</div>
+</div>
+
+<div class="callout callout-tip"><div class="callout-title">💡 Mẹo từ senior</div><p>2 nút và 1 label thì không cần. Thật ra <strong>script quản lý màn hình đã là mediator đơn giản nhất</strong>. Pattern có ý nghĩa khi bạn chủ động <strong>cấm widget biết nhau</strong> và gom luật về đó.</p>
+</div>
+<button type="button" class="btn next-tab" data-tab="1">Tiếp theo: Cách làm</button></section>
+<section class="panel" role="tabpanel" id="panel-1" aria-labelledby="tab-1"><h2 id="giai-doan-2-how"><a class="anchor" href="#giai-doan-2-how" aria-hidden="true">#</a>Giai đoạn 2 — How</h2>
 <h3 id="4-structure-cau-truc-tong-quat"><a class="anchor" href="#4-structure-cau-truc-tong-quat" aria-hidden="true">#</a>4. Structure: cấu trúc tổng quát</h3>
 <div class="diagram"><pre class="mermaid" data-src="classDiagram
     class IMediator {
@@ -211,15 +211,15 @@
     ConcreteMediator --&gt; ComponentA : ra lệnh
     ConcreteMediator --&gt; ComponentB
     ConcreteMediator --&gt; ComponentC</pre></div>
-<div class="table-wrap"><table><thead><tr><th>Vai trò</th><th>Trách nhiệm</th><th>Trong ví dụ</th></tr></thead><tbody><tr><td><strong>Mediator</strong> (interface)</td><td>Khai báo cách component báo sự kiện</td><td><code>ICreationMediator</code> (tùy chọn)</td></tr><tr><td><strong>Concrete Mediator</strong></td><td>Biết mọi component. <strong>Chứa luật phối hợp</strong></td><td><code>CharacterCreationScreen</code></td></tr><tr><td><strong>Component (Colleague)</strong></td><td>Làm việc riêng của mình. <strong>Chỉ báo cho mediator</strong>, không biết component khác</td><td><code>ClassDropdown</code>, <code>WeaponList</code>…</td></tr></tbody></table></div>
-<p><strong>Hai cách component &quot;báo&quot; cho mediator:</strong></p>
+<div class="table-wrap"><table><thead><tr><th>Vai trò</th><th>Trách nhiệm</th><th>Trong ví dụ</th></tr></thead><tbody><tr><td><strong>Mediator</strong></td><td>Khai báo cách component báo sự kiện</td><td><code>ICreationMediator</code> (tùy chọn)</td></tr><tr><td><strong>Concrete Mediator</strong></td><td>Biết mọi component, <strong>chứa luật phối hợp</strong></td><td><code>CharacterCreationScreen</code></td></tr><tr><td><strong>Component</strong></td><td>Làm việc riêng, <strong>chỉ báo cho mediator</strong></td><td><code>ClassDropdown</code>, <code>WeaponList</code></td></tr></tbody></table></div>
+<p><strong>Hai cách báo cho mediator:</strong></p>
 <ol>
-<li><strong>Gọi trực tiếp</strong> <code>mediator.Notify(this, &quot;changed&quot;)</code>, theo kiểu GoF. Component biết mediator (qua interface).</li>
-<li><strong>Phát event</strong> (<code>event Action&lt;T&gt; Changed</code>), và mediator đăng ký nghe. Component <strong>không biết cả mediator</strong>, nên tái sử dụng tốt nhất. Trong Unity và C#, đây là cách phổ biến hơn.</li>
+<li><strong>Gọi trực tiếp</strong> <code>mediator.Notify(this, &quot;changed&quot;)</code> (kiểu GoF), component biết mediator qua interface.</li>
+<li><strong>Phát event</strong>, mediator đăng ký nghe. Component <strong>không biết cả mediator</strong>, dễ tái sử dụng nhất và phổ biến hơn trong Unity.</li>
 </ol>
 <h3 id="5-implementation-trien-khai-trong-unity"><a class="anchor" href="#5-implementation-trien-khai-trong-unity" aria-hidden="true">#</a>5. Implementation: triển khai trong Unity</h3>
-<h4 id="components-ngu-ngo-chi-phat-event-va-nhan-lenh"><a class="anchor" href="#components-ngu-ngo-chi-phat-event-va-nhan-lenh" aria-hidden="true">#</a>Components: &quot;ngu ngơ&quot;, chỉ phát event và nhận lệnh</h4>
-<div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title">OptionDropdown</span>&lt;<span class="hljs-title">T</span>&gt; : <span class="hljs-title">MonoBehaviour</span>
+<h4 id="component-chi-phat-event-va-nhan-lenh"><a class="anchor" href="#component-chi-phat-event-va-nhan-lenh" aria-hidden="true">#</a>Component: chỉ phát event và nhận lệnh</h4>
+<div class="code-block long" data-lines="37"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title">OptionDropdown</span>&lt;<span class="hljs-title">T</span>&gt; : <span class="hljs-title">MonoBehaviour</span>
 {
     [<span class="hljs-meta">SerializeField</span>] <span class="hljs-keyword">private</span> TMPro.TMP_Dropdown dropdown;
     <span class="hljs-keyword">private</span> IReadOnlyList&lt;T&gt; _options;
@@ -256,8 +256,8 @@
     <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">void</span> <span class="hljs-title">SetInteractable</span>(<span class="hljs-params"><span class="hljs-built_in">bool</span> <span class="hljs-keyword">on</span></span>)</span> =&gt; button.interactable = <span class="hljs-keyword">on</span>;
 }
 <span class="hljs-comment">// WeaponList, NameInput, CharacterPreview, StatPanel, PointsLabel: tương tự, không ai biết ai.</span></code></pre></div>
-<h4 id="mediator-chua-toan-bo-luat-cua-man-hinh"><a class="anchor" href="#mediator-chua-toan-bo-luat-cua-man-hinh" aria-hidden="true">#</a>Mediator: chứa toàn bộ &quot;luật của màn hình&quot;</h4>
-<div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title">CharacterCreationScreen</span> : <span class="hljs-title">MonoBehaviour</span>
+<h4 id="mediator-chua-toan-bo-luat-cua-man-hinh"><a class="anchor" href="#mediator-chua-toan-bo-luat-cua-man-hinh" aria-hidden="true">#</a>Mediator: chứa toàn bộ luật của màn hình</h4>
+<div class="code-block long" data-lines="70"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title">CharacterCreationScreen</span> : <span class="hljs-title">MonoBehaviour</span>
 {
     [<span class="hljs-meta">Header(<span class="hljs-string">&quot;Components&quot;</span>)</span>]
     [<span class="hljs-meta">SerializeField</span>] <span class="hljs-keyword">private</span> ClassDropdown classDropdown;
@@ -327,14 +327,14 @@
 
     <span class="hljs-function"><span class="hljs-keyword">private</span> <span class="hljs-keyword">void</span> <span class="hljs-title">OnConfirm</span>()</span> { <span class="hljs-comment">/* tạo nhân vật, chuyển scene */</span> }
 }</code></pre></div>
-<div class="callout callout-important"><div class="callout-title">📌 Quan trọng</div><p>Câu hỏi <strong>&quot;khi nào nút Confirm được bật?&quot;</strong> giờ có câu trả lời ở <strong>đúng một chỗ</strong>: <code>RefreshDerived()</code>. Đây là lợi ích lớn nhất của Mediator: <strong>luật tương tác đọc được như một tài liệu</strong>.</p>
+<div class="callout callout-important"><div class="callout-title">📌 Quan trọng</div><p><strong>&quot;Khi nào nút Confirm được bật?&quot;</strong> Giờ chỉ có <strong>một chỗ</strong> trả lời: <code>RefreshDerived()</code>. Luật tương tác <strong>đọc được như tài liệu</strong>.</p>
 </div>
-<div class="callout callout-warning"><div class="callout-title">⚠️ Cẩn thận</div><p><strong>Tránh vòng lặp vô hạn:</strong> khi mediator set giá trị cho widget bằng code (<code>dropdown.value = x</code>), widget <strong>không nên</strong> phát lại event <code>Changed</code>, nếu không mediator lại phản ứng và lại set… Unity UI có sẵn <code>SetValueWithoutNotify</code> cho <code>Dropdown</code>, <code>Slider</code>, <code>Toggle</code>, <code>InputField</code>, <code>TMP_Dropdown</code>. Hãy dùng chúng.</p>
+<div class="callout callout-warning"><div class="callout-title">⚠️ Cẩn thận</div><p><strong>Tránh vòng lặp vô hạn:</strong> mediator set giá trị bằng code thì widget <strong>không nên</strong> phát lại <code>Changed</code>. Hãy dùng <code>SetValueWithoutNotify</code>, có sẵn cho <code>Dropdown</code>, <code>Slider</code>, <code>Toggle</code>, <code>InputField</code>, <code>TMP_Dropdown</code>.</p>
 </div>
 <h3 id="6-refactoring-tu-mang-nhen-sang-mediator"><a class="anchor" href="#6-refactoring-tu-mang-nhen-sang-mediator" aria-hidden="true">#</a>6. Refactoring: từ mạng nhện sang Mediator</h3>
-<p><strong>Bước 0: vẽ sơ đồ phụ thuộc.</strong> Liệt kê mọi field tham chiếu giữa các widget (như sơ đồ mạng nhện ở mục 1). Đếm số đường nối.</p>
-<p><strong>Bước 1: tạo mediator</strong> (script của màn hình) và cho nó tham chiếu tới <strong>tất cả</strong> widget.</p>
-<p><strong>Bước 2: với mỗi widget, đổi &quot;gọi widget khác&quot; thành &quot;phát event&quot;.</strong></p>
+<p><strong>Bước 0: vẽ sơ đồ phụ thuộc</strong> giữa các widget, đếm số đường nối.</p>
+<p><strong>Bước 1: tạo mediator</strong> (script của màn hình), tham chiếu tới <strong>tất cả</strong> widget.</p>
+<p><strong>Bước 2: đổi &quot;gọi widget khác&quot; thành &quot;phát event&quot;:</strong></p>
 <div class="ba">
 <div class="before">
 <div class="ba-title">Before: widget biết 5 widget khác</div>
@@ -375,14 +375,19 @@
 </div>
 </div>
 
-<blockquote><p><strong>Vì sao widget phát event thay vì gọi mediator trực tiếp?</strong> Để widget <strong>không biết cả mediator</strong>. Như vậy <code>WeaponList</code> có thể dùng lại nguyên vẹn trong màn hình Shop với <code>ShopScreen</code> làm mediator. Nếu cần cách GoF (gọi <code>mediator.Notify</code>), hãy để widget phụ thuộc <strong>interface</strong> <code>IMediator</code> chứ không phải class cụ thể.</p>
-</blockquote>
-<blockquote><p><strong>Vì sao tách luật vào mediator?</strong> Vì &quot;luật của màn hình Tạo nhân vật&quot; là <strong>một trách nhiệm</strong>, thay đổi khi game design thay đổi. Còn &quot;cách hiển thị một dropdown&quot; là trách nhiệm khác, ổn định hơn. Tách ra thì hai thứ thay đổi độc lập.</p>
-</blockquote>
-<p><strong>Bước 3: xóa mọi field tham chiếu chéo</strong> giữa các widget. Mỗi widget chỉ còn tham chiếu tới <strong>các thành phần UI con của chính nó</strong>.</p>
-<p><strong>Bước 4: kiểm tra.</strong> Thêm widget <strong>&quot;Chọn giới tính&quot;</strong> (đổi preview, một số class bị giới hạn vũ khí theo giới tính): tạo widget, phát event, thêm luật vào mediator. <strong>Không sửa widget cũ nào.</strong></p>
+<details>
+<summary>Vì sao phát event và tách luật ra?</summary>
+
+<ul>
+<li><strong>Phát event</strong> để widget <strong>không biết cả mediator</strong>: <code>WeaponList</code> dùng nguyên vẹn trong Shop. Nếu theo kiểu GoF, hãy phụ thuộc <strong>interface</strong> <code>IMediator</code>.</li>
+<li><strong>Tách luật</strong> vì &quot;luật của màn hình&quot; đổi theo game design, còn &quot;cách hiển thị dropdown&quot; ổn định hơn. Hai trách nhiệm, hai chỗ.</li>
+</ul>
+</details>
+
+<p><strong>Bước 3: xóa mọi tham chiếu chéo.</strong> Widget chỉ còn biết <strong>UI con của chính nó</strong>.</p>
+<p><strong>Bước 4: thử thêm &quot;Chọn giới tính&quot;.</strong> Tạo widget, phát event, thêm luật vào mediator. <strong>Không sửa widget cũ nào.</strong></p>
 <h3 id="7-examples-vi-du-minh-hoa"><a class="anchor" href="#7-examples-vi-du-minh-hoa" aria-hidden="true">#</a>7. Examples: ví dụ minh họa</h3>
-<h4 id="vi-du-co-ban-chat-room-vi-du-kinh-dien"><a class="anchor" href="#vi-du-co-ban-chat-room-vi-du-kinh-dien" aria-hidden="true">#</a>Ví dụ cơ bản: chat room (ví dụ kinh điển)</h4>
+<h4 id="vi-du-co-ban-chat-room"><a class="anchor" href="#vi-du-co-ban-chat-room" aria-hidden="true">#</a>Ví dụ cơ bản: chat room</h4>
 <div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title">ChatRoom</span>   <span class="hljs-comment">// Mediator</span>
 {
     <span class="hljs-keyword">private</span> <span class="hljs-keyword">readonly</span> List&lt;ChatUser&gt; _users = <span class="hljs-keyword">new</span>();
@@ -401,8 +406,8 @@
     <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">void</span> <span class="hljs-title">Say</span>(<span class="hljs-params"><span class="hljs-built_in">string</span> m</span>)</span> =&gt; Room.Broadcast(m, <span class="hljs-keyword">this</span>);
     <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">void</span> <span class="hljs-title">Receive</span>(<span class="hljs-params"><span class="hljs-built_in">string</span> <span class="hljs-keyword">from</span>, <span class="hljs-built_in">string</span> m</span>)</span> =&gt; UnityEngine.Debug.Log(<span class="hljs-string">$&quot;[<span class="hljs-subst">{Name}</span>] <span class="hljs-subst">{<span class="hljs-keyword">from</span>}</span>: <span class="hljs-subst">{m}</span>&quot;</span>);
 }</code></pre></div>
-<h4 id="vi-du-thuc-te-1-dieu-phoi-luot-trong-game-turn-based"><a class="anchor" href="#vi-du-thuc-te-1-dieu-phoi-luot-trong-game-turn-based" aria-hidden="true">#</a>Ví dụ thực tế 1: điều phối lượt trong game turn-based</h4>
-<div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title">BattleMediator</span> : <span class="hljs-title">MonoBehaviour</span>
+<h4 id="vi-du-thuc-te-1-dieu-phoi-luot-turn-based"><a class="anchor" href="#vi-du-thuc-te-1-dieu-phoi-luot-turn-based" aria-hidden="true">#</a>Ví dụ thực tế 1: điều phối lượt turn-based</h4>
+<div class="code-block long" data-lines="28"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title">BattleMediator</span> : <span class="hljs-title">MonoBehaviour</span>
 {
     [<span class="hljs-meta">SerializeField</span>] <span class="hljs-keyword">private</span> TurnOrderUI turnUI;
     [<span class="hljs-meta">SerializeField</span>] <span class="hljs-keyword">private</span> ActionMenu actionMenu;
@@ -430,53 +435,99 @@
     <span class="hljs-function"><span class="hljs-keyword">private</span> <span class="hljs-keyword">void</span> <span class="hljs-title">OnTargetChosen</span>(<span class="hljs-params">Unit t</span>)</span> { targetSelector.End(); battleCam.Frame(_current.transform, t.transform); StartCoroutine(Resolve(_pendingAction, t)); }
     <span class="hljs-function"><span class="hljs-keyword">private</span> IEnumerator <span class="hljs-title">Resolve</span>(<span class="hljs-params">BattleAction a, Unit t</span>)</span> { <span class="hljs-keyword">yield</span> <span class="hljs-keyword">return</span> a.Execute(_current, t); <span class="hljs-comment">/* sang lượt tiếp */</span> }
 }</code></pre></div>
-<p><code>ActionMenu</code>, <code>TargetSelector</code>, <code>TurnOrderUI</code> không biết nhau. Muốn thêm &quot;Combo&quot; (chọn 2 hành động liên tiếp) thì chỉ sửa luật trong <code>BattleMediator</code>.</p>
+<p><code>ActionMenu</code>, <code>TargetSelector</code>, <code>TurnOrderUI</code> không biết nhau. Thêm &quot;Combo&quot; thì chỉ sửa <code>BattleMediator</code>.</p>
 <h4 id="vi-du-thuc-te-2-phong-cho-multiplayer"><a class="anchor" href="#vi-du-thuc-te-2-phong-cho-multiplayer" aria-hidden="true">#</a>Ví dụ thực tế 2: phòng chờ multiplayer</h4>
-<p>Danh sách người chơi, trạng thái &quot;Sẵn sàng&quot;, chọn đội, chọn map, nút Start (chỉ host, khi mọi người đã sẵn sàng và hai đội cân bằng). Mọi luật nằm trong <code>LobbyMediator</code>, các panel UI chỉ hiển thị và phát event.</p>
-<h4 id="mediator-co-san-trong-unity"><a class="anchor" href="#mediator-co-san-trong-unity" aria-hidden="true">#</a>Mediator có sẵn trong Unity</h4>
+<p>Danh sách người chơi, &quot;Sẵn sàng&quot;, chọn đội, chọn map, nút Start (chỉ host, khi mọi người sẵn sàng và hai đội cân bằng). Luật nằm trong <code>LobbyMediator</code>, panel chỉ hiển thị và phát event.</p>
+<h4 id="co-san-trong-unity"><a class="anchor" href="#co-san-trong-unity" aria-hidden="true">#</a>Có sẵn trong Unity</h4>
 <ul>
-<li><strong><code>EventSystem</code></strong> của Unity UI điều phối input giữa các UI element (ai được focus, ai nhận click), nên các <code>Selectable</code> không cần biết nhau.</li>
-<li><strong><code>Animator</code></strong> điều phối các state và layer animation. Các clip không biết nhau.</li>
+<li><strong><code>EventSystem</code></strong>: điều phối focus và click, các <code>Selectable</code> không cần biết nhau</li>
+<li><strong><code>Animator</code></strong>: điều phối state và layer, các clip không biết nhau</li>
 </ul>
-<hr>
-<h2 id="giai-doan-3-trade-offs"><a class="anchor" href="#giai-doan-3-trade-offs" aria-hidden="true">#</a>Giai đoạn 3 — Trade-offs</h2>
+<button type="button" class="btn next-tab" data-tab="2">Tiếp theo: Đánh đổi</button></section>
+<section class="panel" role="tabpanel" id="panel-2" aria-labelledby="tab-2"><h2 id="giai-doan-3-trade-offs"><a class="anchor" href="#giai-doan-3-trade-offs" aria-hidden="true">#</a>Giai đoạn 3 — Trade-offs</h2>
 <h3 id="8-pros-cons"><a class="anchor" href="#8-pros-cons" aria-hidden="true">#</a>8. Pros &amp; Cons</h3>
-<div class="table-wrap"><table><thead><tr><th>✅ Ưu điểm</th><th>❌ Nhược điểm</th></tr></thead><tbody><tr><td><strong>Giảm coupling</strong>: component không biết nhau</td><td><strong>Mediator có thể thành God Object</strong>: biết mọi thứ, làm mọi thứ</td></tr><tr><td><strong>Component tái sử dụng được</strong> ở ngữ cảnh khác</td><td><strong>Điểm tập trung độ phức tạp</strong>: mediator to và khó đọc nếu không tổ chức tốt</td></tr><tr><td><strong>Luật tương tác nằm một chỗ</strong>, đọc như tài liệu</td><td>Mediator <strong>khó tái sử dụng</strong> (gắn chặt với một màn hình hoặc ngữ cảnh)</td></tr><tr><td><strong>Single Responsibility</strong>: tách &quot;làm việc&quot; khỏi &quot;phối hợp&quot;</td><td>Thêm một tầng gián tiếp. Đọc luồng phải đi qua mediator</td></tr><tr><td><strong>Open/Closed với component</strong>: thêm component mới không sửa component cũ</td><td>(Mediator thì vẫn phải sửa khi luật đổi, nhưng đó là chủ đích)</td></tr></tbody></table></div>
+<div class="table-wrap"><table><thead><tr><th>✅ Ưu điểm</th><th>❌ Nhược điểm</th></tr></thead><tbody><tr><td>Component <strong>không biết nhau</strong></td><td>Mediator dễ thành <strong>God Object</strong></td></tr><tr><td>Component <strong>tái sử dụng được</strong></td><td>Độ phức tạp dồn vào một chỗ</td></tr><tr><td><strong>Luật nằm một chỗ</strong>, đọc như tài liệu</td><td>Bản thân mediator <strong>khó tái sử dụng</strong></td></tr><tr><td>Tách &quot;làm việc&quot; khỏi &quot;phối hợp&quot; (SRP)</td><td>Đọc luồng phải đi qua một tầng nữa</td></tr><tr><td>Thêm component không sửa component cũ</td><td>Luật đổi thì vẫn sửa mediator (có chủ đích)</td></tr></tbody></table></div>
 <h3 id="9-common-mistakes-loi-thuong-gap"><a class="anchor" href="#9-common-mistakes-loi-thuong-gap" aria-hidden="true">#</a>9. Common Mistakes: lỗi thường gặp</h3>
-<p><strong>❌ 1. Mediator làm luôn việc của component.</strong> Mediator tự tính chỉ số, tự set sprite cho preview, tự format text… ✅ Mediator <strong>ra lệnh</strong> (<code>preview.SetClass(c)</code>), component <strong>thực hiện</strong>.</p>
-<p><strong>❌ 2. Component vẫn giữ tham chiếu tới nhau &quot;cho tiện&quot;.</strong> Một widget còn sót <code>public StatPanel statPanel</code> là mạng nhện bắt đầu mọc lại. ✅ Kỷ luật: component <strong>chỉ</strong> phát event và nhận lệnh từ mediator.</p>
-<p><strong>❌ 3. Vòng lặp event.</strong> Mediator set giá trị cho widget → widget phát <code>Changed</code> → mediator phản ứng → set lại… ✅ <code>SetValueWithoutNotify</code>, hoặc cờ <code>_isUpdating</code>.</p>
-<p><strong>❌ 4. Một mediator cho cả game.</strong> <code>GameMediator</code> điều phối UI, combat, audio, quest… Đây là God Object. ✅ Mỗi <strong>ngữ cảnh</strong> (màn hình, trận đấu, phòng chờ) một mediator.</p>
-<p><strong>❌ 5. Nhầm Mediator với Event Bus.</strong> Event bus chỉ <strong>chuyển tin</strong>, không có luật. Mediator <strong>chứa luật</strong> &quot;khi A thì B và C&quot;. Nếu &quot;mediator&quot; của bạn chỉ <code>Publish/Subscribe</code> mà không có logic phối hợp thì đó là event bus (Observer).</p>
+<details>
+<summary>1. Mediator làm luôn việc của component</summary>
+
+<p>Mediator tự tính chỉ số, tự set sprite cho preview, tự format text… ✅ Mediator <strong>ra lệnh</strong> (<code>preview.SetClass(c)</code>), component <strong>thực hiện</strong>.</p>
+</details>
+
+<details>
+<summary>2. Component vẫn giữ tham chiếu tới nhau "cho tiện"</summary>
+
+<p>Một widget còn sót <code>public StatPanel statPanel</code> là mạng nhện bắt đầu mọc lại. ✅ Kỷ luật: component <strong>chỉ</strong> phát event và nhận lệnh từ mediator.</p>
+</details>
+
+<details>
+<summary>3. Vòng lặp event</summary>
+
+<p>Mediator set giá trị cho widget → widget phát <code>Changed</code> → mediator phản ứng → set lại… ✅ <code>SetValueWithoutNotify</code>, hoặc cờ <code>_isUpdating</code>.</p>
+</details>
+
+<details>
+<summary>4. Một mediator cho cả game</summary>
+
+<p><code>GameMediator</code> điều phối UI, combat, audio, quest… Đây là God Object. ✅ Mỗi <strong>ngữ cảnh</strong> (màn hình, trận đấu, phòng chờ) một mediator.</p>
+</details>
+
+<details>
+<summary>5. Nhầm Mediator với Event Bus</summary>
+
+<p>Event bus chỉ <strong>chuyển tin</strong>, không có luật. Mediator <strong>chứa luật</strong> &quot;khi A thì B và C&quot;. Nếu &quot;mediator&quot; của bạn chỉ <code>Publish/Subscribe</code> mà không có logic phối hợp thì đó là event bus (Observer).</p>
+</details>
+
 <h3 id="10-design-principles-nguyen-ly-thiet-ke-lien-quan"><a class="anchor" href="#10-design-principles-nguyen-ly-thiet-ke-lien-quan" aria-hidden="true">#</a>10. Design Principles: nguyên lý thiết kế liên quan</h3>
-<div class="table-wrap"><table><thead><tr><th>Nguyên lý</th><th>Mediator thể hiện nó thế nào</th></tr></thead><tbody><tr><td><strong>Loose coupling</strong></td><td>Từ N×(N−1) phụ thuộc xuống còn N</td></tr><tr><td><strong>Single Responsibility (S)</strong></td><td>Component lo việc riêng, mediator lo phối hợp</td></tr><tr><td><strong>Open/Closed (O)</strong></td><td>Thêm hoặc đổi luật tương tác ở một nơi. Component không đổi</td></tr><tr><td><strong>Law of Demeter</strong></td><td>Component không &quot;với tay&quot; qua component khác</td></tr><tr><td><strong>Encapsulate what varies</strong></td><td>Luật tương tác (hay thay đổi theo game design) được gom vào mediator</td></tr></tbody></table></div>
-<hr>
-<h2 id="giai-doan-4-advanced"><a class="anchor" href="#giai-doan-4-advanced" aria-hidden="true">#</a>Giai đoạn 4 — Advanced</h2>
+<div class="table-wrap"><table><thead><tr><th>Nguyên lý</th><th>Thể hiện ở Mediator</th></tr></thead><tbody><tr><td><strong>Loose coupling</strong></td><td>Từ N×(N−1) phụ thuộc còn N</td></tr><tr><td><strong>Single Responsibility</strong></td><td>Component lo việc riêng, mediator lo phối hợp</td></tr><tr><td><strong>Open/Closed</strong></td><td>Đổi luật ở một nơi, component không đổi</td></tr><tr><td><strong>Law of Demeter</strong></td><td>Component không &quot;với tay&quot; qua component khác</td></tr><tr><td><strong>Encapsulate what varies</strong></td><td>Luật hay đổi được gom vào mediator</td></tr></tbody></table></div>
+<button type="button" class="btn next-tab" data-tab="3">Tiếp theo: Nâng cao</button></section>
+<section class="panel" role="tabpanel" id="panel-3" aria-labelledby="tab-3"><h2 id="giai-doan-4-advanced"><a class="anchor" href="#giai-doan-4-advanced" aria-hidden="true">#</a>Giai đoạn 4 — Advanced</h2>
 <h3 id="11-variations-cac-bien-the"><a class="anchor" href="#11-variations-cac-bien-the" aria-hidden="true">#</a>11. Variations: các biến thể</h3>
-<p><strong>a) Mediator qua event (C#-style).</strong> Component phát event, mediator nghe, và component không biết mediator. Đây là cách phổ biến nhất trong Unity (như ví dụ ở mục 5).</p>
-<p><strong>b) Mediator với <code>Notify(sender, eventName)</code> (GoF-style).</strong> Component gọi <code>mediator.Notify(this, &quot;changed&quot;)</code>. Ít type-safe hơn, nhưng một method xử lý được mọi sự kiện.</p>
-<p><strong>c) Message-based mediator.</strong> Component gửi message có kiểu (<code>struct ClassChanged { CharClass value; }</code>), mediator dispatch theo kiểu. Gần với event bus, nhưng <strong>cục bộ</strong> trong một ngữ cảnh.</p>
-<p><strong>d) Presenter (MVP) là một dạng Mediator.</strong> Presenter đứng giữa View (các widget) và Model (dữ liệu), điều phối hai bên. Đây là ứng dụng Mediator phổ biến nhất trong kiến trúc UI.</p>
-<p><strong>e) Mediator phân cấp.</strong> Màn hình lớn có nhiều panel, mỗi panel có mediator riêng (điều phối widget trong panel), và một mediator cấp màn hình điều phối các panel. Cách này giúp tránh God Object.</p>
-<p><strong>f) Controller / Director trong game.</strong> <code>BattleDirector</code>, <code>LevelDirector</code>, <code>CutsceneDirector</code> thường là mediator điều phối nhiều hệ thống trong một ngữ cảnh.</p>
+<details>
+<summary>a) Mediator qua event (C#-style)</summary>
+
+<p>Component phát event, mediator nghe, và component không biết mediator. Đây là cách phổ biến nhất trong Unity (như ví dụ ở mục 5).</p>
+</details>
+
+<details>
+<summary>b) Mediator với <code>Notify(sender, eventName)</code> (GoF-style)</summary>
+
+<p>Component gọi <code>mediator.Notify(this, &quot;changed&quot;)</code>. Ít type-safe hơn, nhưng một method xử lý được mọi sự kiện.</p>
+</details>
+
+<details>
+<summary>c) Message-based mediator</summary>
+
+<p>Component gửi message có kiểu (<code>struct ClassChanged { CharClass value; }</code>), mediator dispatch theo kiểu. Gần với event bus, nhưng <strong>cục bộ</strong> trong một ngữ cảnh.</p>
+</details>
+
+<details>
+<summary>d) Presenter (MVP) là một dạng Mediator</summary>
+
+<p>Presenter đứng giữa View (các widget) và Model (dữ liệu), điều phối hai bên. Đây là ứng dụng Mediator phổ biến nhất trong kiến trúc UI.</p>
+</details>
+
+<details>
+<summary>e) Mediator phân cấp</summary>
+
+<p>Màn hình lớn có nhiều panel, mỗi panel có mediator riêng (điều phối widget trong panel), và một mediator cấp màn hình điều phối các panel. Cách này giúp tránh God Object.</p>
+</details>
+
+<details>
+<summary>f) Controller / Director trong game</summary>
+
+<p><code>BattleDirector</code>, <code>LevelDirector</code>, <code>CutsceneDirector</code> thường là mediator điều phối nhiều hệ thống trong một ngữ cảnh.</p>
+</details>
+
 <h3 id="12-related-patterns-phan-biet-theo-intent"><a class="anchor" href="#12-related-patterns-phan-biet-theo-intent" aria-hidden="true">#</a>12. Related Patterns: phân biệt theo Intent</h3>
-<h4 id="mediator-vs-observer-so-sanh-chi-tiet"><a class="anchor" href="#mediator-vs-observer-so-sanh-chi-tiet" aria-hidden="true">#</a>Mediator vs Observer (so sánh chi tiết)</h4>
-<div class="table-wrap"><table><thead><tr><th>Tiêu chí</th><th>Mediator</th><th>Observer</th></tr></thead><tbody><tr><td><strong>Intent</strong></td><td><strong>Điều phối</strong> tương tác nhiều-nhiều, gom luật về một chỗ</td><td><strong>Thông báo</strong> một-nhiều. Mỗi observer tự phản ứng</td></tr><tr><td><strong>Logic phối hợp nằm ở</strong></td><td><strong>Mediator</strong></td><td><strong>Rải ở từng observer</strong></td></tr><tr><td><strong>Biết nhau?</strong></td><td>Mediator biết cụ thể từng component</td><td>Subject không biết observer là ai</td></tr><tr><td><strong>Mục tiêu</strong></td><td>Giảm phụ thuộc <strong>chéo giữa các ngang hàng</strong></td><td>Đảo phụ thuộc <strong>giữa các tầng</strong> (gameplay ↛ UI)</td></tr><tr><td><strong>Khi thêm một bên mới</strong></td><td>Sửa luật trong mediator</td><td>Thêm observer, subject không đổi</td></tr></tbody></table></div>
-<p>Hai pattern thường <strong>đi cùng</strong>: component báo mediator <strong>bằng event</strong> (Observer), mediator <strong>ra lệnh</strong> cho component. Câu hỏi quyết định: <em>&quot;có một bộ luật phối hợp cần nằm một chỗ không?&quot;</em> Có thì dùng Mediator, không thì dùng Observer.</p>
-<h4 id="mediator-vs-facade"><a class="anchor" href="#mediator-vs-facade" aria-hidden="true">#</a>Mediator vs Facade</h4>
-<p>(Xem bài 11.) <strong>Facade</strong> đơn giản hóa việc <strong>dùng</strong> một hệ thống con, theo một chiều từ ngoài vào. <strong>Mediator</strong> điều phối việc các thành phần <strong>nói chuyện với nhau</strong>, theo hai chiều.</p>
-<h4 id="mediator-vs-command"><a class="anchor" href="#mediator-vs-command" aria-hidden="true">#</a>Mediator vs Command</h4>
-<p>Mediator có thể nhận <strong>command</strong> từ các component (thay vì event) và quyết định thực thi hay chuyển tiếp. Command đóng gói <em>yêu cầu</em>, Mediator quyết định <em>ai xử lý và hệ quả là gì</em>.</p>
-<h4 id="mediator-vs-chain-of-responsibility"><a class="anchor" href="#mediator-vs-chain-of-responsibility" aria-hidden="true">#</a>Mediator vs Chain of Responsibility</h4>
-<p>Chain chuyển request <strong>tuần tự</strong> qua các handler cho tới khi có một handler xử lý. Mediator nhận request và <strong>quyết định tập trung</strong> ai làm gì.</p>
+<h4 id="mediator-vs-observer"><a class="anchor" href="#mediator-vs-observer" aria-hidden="true">#</a>Mediator vs Observer</h4>
+<p><strong>Có bộ luật phối hợp cần nằm một chỗ không?</strong> Có thì Mediator, không thì Observer.</p>
+<div class="table-wrap"><table><thead><tr><th></th><th>Mediator</th><th>Observer</th></tr></thead><tbody><tr><td><strong>Intent</strong></td><td><strong>Điều phối</strong> nhiều-nhiều</td><td><strong>Thông báo</strong> một-nhiều</td></tr><tr><td><strong>Luật nằm ở</strong></td><td><strong>Mediator</strong></td><td><strong>Từng observer</strong></td></tr><tr><td><strong>Biết nhau?</strong></td><td>Mediator biết từng component</td><td>Subject không biết observer</td></tr><tr><td><strong>Mục tiêu</strong></td><td>Bỏ phụ thuộc <strong>chéo giữa ngang hàng</strong></td><td>Đảo phụ thuộc <strong>giữa các tầng</strong></td></tr><tr><td><strong>Thêm một bên</strong></td><td>Sửa luật trong mediator</td><td>Thêm observer, subject không đổi</td></tr></tbody></table></div>
+<p>Hai pattern hay <strong>đi cùng</strong>: component báo <strong>bằng event</strong>, mediator <strong>ra lệnh</strong> lại.</p>
+<h4 id="cac-pattern-khac"><a class="anchor" href="#cac-pattern-khac" aria-hidden="true">#</a>Các pattern khác</h4>
+<div class="table-wrap"><table><thead><tr><th>Pattern</th><th>Khác Mediator ở đâu</th></tr></thead><tbody><tr><td><strong>Facade</strong></td><td>Đơn giản hóa việc <strong>dùng</strong> hệ thống con, <strong>một chiều</strong>. Mediator điều phối <strong>hai chiều</strong> (<a href="facade.html">bài 11</a>)</td></tr><tr><td><strong>Command</strong></td><td>Đóng gói <em>yêu cầu</em>. Mediator quyết định <em>ai xử lý, hệ quả là gì</em></td></tr><tr><td><strong>Chain of Responsibility</strong></td><td>Chuyển request <strong>tuần tự</strong> qua handler. Mediator <strong>quyết định tập trung</strong></td></tr></tbody></table></div>
 <h3 id="13-pattern-combination-ket-hop-voi-pattern-khac"><a class="anchor" href="#13-pattern-combination-ket-hop-voi-pattern-khac" aria-hidden="true">#</a>13. Pattern Combination: kết hợp với pattern khác</h3>
-<ul>
-<li><strong>Mediator + Observer:</strong> component phát event, mediator nghe (cách chuẩn trong C#).</li>
-<li><strong>Mediator + Command:</strong> component gửi command lên mediator, hỗ trợ undo (VD: undo thao tác trong màn hình tạo nhân vật).</li>
-<li><strong>Mediator + State:</strong> mediator có các state (BattleMediator: ChoosingAction → ChoosingTarget → Resolving), mỗi state có luật riêng.</li>
-<li><strong>Mediator + Strategy:</strong> luật tính toán (<code>Calc.FinalStats</code>) là một strategy mà mediator gọi.</li>
-<li><strong>Mediator + Facade:</strong> mediator gọi các facade (<code>AudioService</code>, <code>SaveService</code>) để thực hiện hệ quả.</li>
-</ul>
+<div class="table-wrap"><table><thead><tr><th>Kết hợp</th><th>Để làm gì</th></tr></thead><tbody><tr><td><strong>+ Observer</strong></td><td>Component phát event, mediator nghe (cách chuẩn trong C#)</td></tr><tr><td><strong>+ Command</strong></td><td>Component gửi command lên mediator, hỗ trợ undo</td></tr><tr><td><strong>+ State</strong></td><td>ChoosingAction → ChoosingTarget → Resolving, mỗi state luật riêng</td></tr><tr><td><strong>+ Strategy</strong></td><td>Luật tính toán (<code>Calc.FinalStats</code>) là một strategy</td></tr><tr><td><strong>+ Facade</strong></td><td>Gọi <code>AudioService</code>, <code>SaveService</code> để thực hiện hệ quả</td></tr></tbody></table></div>
 <div class="diagram"><pre class="mermaid" data-src="flowchart LR
     W1[Widgets] -- events --&gt; M((Mediator))
     M --&gt; FSM{{Screen State}}
@@ -488,37 +539,38 @@
     M -- lệnh --&gt; W2[Widgets]
     M --&gt; S[SaveService - Facade]
     M --&gt; A[AudioService - Facade]</pre></div>
-<hr>
+<button type="button" class="btn next-tab" data-tab="4">Tiếp theo: Luyện tập</button></section>
+<section class="panel" role="tabpanel" id="panel-4" aria-labelledby="tab-4"><h2 id="tom-tat-5-cau-hoi-cot-loi"><a class="anchor" href="#tom-tat-5-cau-hoi-cot-loi" aria-hidden="true">#</a>Tóm tắt: 5 câu hỏi cốt lõi</h2>
+<div class="flashcards"><details class="flash"><summary><b>Why</b> Vì sao cần nó?</summary><div>Tham chiếu chéo tạo mạng nhện, luật bị rải rác, component không tái sử dụng được</div></details><details class="flash"><summary><b>What</b> Nó là gì?</summary><div>Một object trung tâm đóng gói cách cả nhóm tương tác, các object không biết nhau</div></details><details class="flash"><summary><b>How</b> Làm thế nào?</summary><div>Component phát event (hoặc <code>mediator.Notify</code>). Mediator nghe, áp luật, ra lệnh</div></details><details class="flash"><summary><b>When</b> Khi nào dùng?</summary><div>Tương tác nhiều-nhiều, cần tái sử dụng component, luật hay đổi. Không dùng cho 2–3 object hoặc thông báo một-nhiều</div></details><details class="flash"><summary><b>Trade-off</b> Được gì, mất gì?</summary><div>Được: ít phụ thuộc, luật một chỗ. Mất: dễ thành God Object, mediator khó tái sử dụng</div></details></div>
 <h2 id="bai-tap-thuc-hanh"><a class="anchor" href="#bai-tap-thuc-hanh" aria-hidden="true">#</a>Bài tập thực hành</h2>
-<p><strong>Bài 1: tự triển khai.</strong> Màn hình <strong>Shop</strong>: danh sách item, panel chi tiết item, nhãn tiền hiện có, nút Mua (chỉ bật khi đủ tiền và chưa sở hữu), bộ lọc theo loại (Vũ khí/Giáp/Tiêu hao). Viết các widget không biết nhau và một <code>ShopScreen</code> làm mediator. Không nhìn code mẫu.</p>
+<p><strong>Bài 1: tự triển khai.</strong> Màn hình <strong>Shop</strong>: danh sách item, chi tiết item, nhãn tiền, nút Mua (chỉ bật khi đủ tiền và chưa sở hữu), bộ lọc theo loại. Các widget không biết nhau, <code>ShopScreen</code> làm mediator.</p>
 <details>
 <summary>Xem gợi ý</summary>
 
 <ul>
-<li>Thử dùng lại <code>ItemList</code> từ bài tập khác (inventory). Nếu không dùng lại được, nó đang biết quá nhiều.</li>
-<li>Mua xong: trừ tiền (model), cập nhật label tiền, đánh dấu &quot;đã sở hữu&quot; trong list, bật hoặc tắt nút Mua. Tất cả nằm trong một method của mediator.</li>
+<li>Thử dùng lại <code>ItemList</code> ở màn hình khác (inventory). Không được thì nó đang biết quá nhiều.</li>
+<li>Mua xong: trừ tiền (model), cập nhật label, đánh dấu &quot;đã sở hữu&quot;, bật hoặc tắt nút Mua. Tất cả trong một method của mediator.</li>
 </ul>
 </details>
 
-<p><strong>Bài 2: refactor.</strong> Có 4 panel Settings (Audio, Graphics, Controls, Account) gọi chéo nhau: &quot;Graphics chọn preset Low thì Audio tắt reverb&quot;, &quot;Account đăng xuất thì Controls reset về mặc định&quot;, &quot;bấm Apply ở bất kỳ panel nào thì mọi panel lưu&quot;. Refactor bằng một <code>SettingsScreen</code> mediator.</p>
+<p><strong>Bài 2: refactor.</strong> 4 panel Settings gọi chéo nhau: preset Low thì Audio tắt reverb, Account đăng xuất thì Controls về mặc định, bấm Apply ở đâu thì mọi panel đều lưu. Dùng <code>SettingsScreen</code> mediator.</p>
 <details>
 <summary>Xem gợi ý</summary>
 
-<p>Mỗi panel phát event <code>Changed(SettingKey, value)</code> và có method <code>Apply()</code>, <code>Revert()</code>. Các luật chéo (&quot;preset Low thì tắt reverb&quot;) chuyển vào mediator. Thêm nút &quot;Revert&quot; cho toàn màn hình là một method của mediator, không phải sửa 4 panel.</p>
+<p>Mỗi panel phát <code>Changed(SettingKey, value)</code>, có <code>Apply()</code> và <code>Revert()</code>. Luật chéo chuyển vào mediator. &quot;Revert&quot; toàn màn hình là một method của mediator, không phải sửa 4 panel.</p>
 </details>
 
-<p><strong>Bài 3: kiểm tra khả năng mở rộng.</strong> Thêm vào màn hình Tạo nhân vật (mục 5) một widget <strong>&quot;Chọn màu tóc&quot;</strong> chỉ hiện khi class là Mage hoặc Rogue, và đổi preview. Đếm số file cũ bị sửa (đáp án mong đợi: chỉ có mediator).</p>
-<p><strong>Bài 4: giải bằng pattern khác.</strong> Làm màn hình Shop bằng <strong>chỉ Observer</strong> (mỗi widget tự nghe event của widget khác, không có mediator). Luật &quot;nút Mua bật khi nào&quot; nằm ở đâu? Khi luật thay đổi, bạn phải sửa bao nhiêu chỗ?</p>
-<p><strong>Bài 5: tìm trong dự án của bạn.</strong> Tìm một màn hình UI có widget tham chiếu chéo nhau (field kiểu widget khác trong Inspector). Vẽ sơ đồ phụ thuộc. Có bao nhiêu đường nối? Mediator giảm được còn bao nhiêu?</p>
-<hr>
-<h2 id="tom-tat-5-cau-hoi-cot-loi"><a class="anchor" href="#tom-tat-5-cau-hoi-cot-loi" aria-hidden="true">#</a>Tóm tắt: 5 câu hỏi cốt lõi</h2>
-<div class="table-wrap"><table><thead><tr><th>Câu hỏi</th><th>Trả lời</th></tr></thead><tbody><tr><td><strong>Why</strong></td><td>Vì nhiều object tham chiếu chéo tạo mạng nhện phụ thuộc, luật tương tác bị rải rác, component không tái sử dụng được</td></tr><tr><td><strong>What</strong></td><td>Một object trung tâm đóng gói cách một nhóm object tương tác. Các object không tham chiếu trực tiếp tới nhau</td></tr><tr><td><strong>How</strong></td><td>Component phát event (hoặc gọi <code>mediator.Notify</code>). Mediator nghe, áp luật, rồi ra lệnh cho các component khác</td></tr><tr><td><strong>When</strong></td><td>Tương tác nhiều-nhiều phức tạp, cần tái sử dụng component, luật hay thay đổi. <strong>Không</strong> dùng cho 2–3 object đơn giản hoặc thông báo một-nhiều (Observer)</td></tr><tr><td><strong>Trade-off</strong></td><td>Được: loose coupling, luật nằm một chỗ, component tái sử dụng. Mất: mediator dễ thành God Object, khó tái sử dụng chính mediator</td></tr></tbody></table></div>
-</article><nav class="pager"><a class="pager-prev" href="facade.html"><span class="pager-label">← Bài trước</span><span class="pager-title">Facade</span></a><a class="pager-next" href="composite.html"><span class="pager-label">Bài tiếp →</span><span class="pager-title">Composite</span></a></nav>
+<p><strong>Bài 3: mở rộng.</strong> Thêm <strong>&quot;Chọn màu tóc&quot;</strong>, chỉ hiện khi class là Mage hoặc Rogue, có đổi preview. Đếm số file cũ bị sửa (mong đợi: chỉ mediator).</p>
+<p><strong>Bài 4: giải cách khác.</strong> Làm Shop <strong>chỉ bằng Observer</strong>. Luật &quot;nút Mua bật khi nào&quot; nằm ở đâu? Luật đổi thì sửa bao nhiêu chỗ?</p>
+<p><strong>Bài 5: dự án của bạn.</strong> Tìm một màn hình có widget tham chiếu chéo. Vẽ sơ đồ, đếm số đường nối. Mediator giảm còn bao nhiêu?</p>
+<button type="button" class="btn primary done-btn" data-slug="mediator" aria-pressed="false">Đánh dấu đã học</button></section></article><nav class="pager"><a class="pager-prev" href="facade.html"><span class="pager-label">← Bài trước</span><span class="pager-title">Facade</span></a><a class="pager-next" href="composite.html"><span class="pager-label">Bài tiếp →</span><span class="pager-title">Composite</span></a></nav>
   <footer class="page-foot">Nguồn markdown: <code>content/12-mediator.md</code></footer></main>
-  <aside class="toc" aria-label="Mục lục"><div class="toc-title">Trong bài này</div><ul><li class="toc-d2"><a href="#giai-doan-1-why-what">Giai đoạn 1 — Why &amp; What</a></li><li class="toc-d3"><a href="#1-problem-van-de-dat-ra">1. Problem: vấn đề đặt ra</a></li><li class="toc-d3"><a href="#2-solution-intent-y-tuong-giai-quyet">2. Solution &amp; Intent: ý tưởng giải quyết</a></li><li class="toc-d3"><a href="#3-applicability-khi-nao-nen-va-khong-nen-dung">3. Applicability: khi nào nên và không nên dùng</a></li><li class="toc-d2"><a href="#giai-doan-2-how">Giai đoạn 2 — How</a></li><li class="toc-d3"><a href="#4-structure-cau-truc-tong-quat">4. Structure: cấu trúc tổng quát</a></li><li class="toc-d3"><a href="#5-implementation-trien-khai-trong-unity">5. Implementation: triển khai trong Unity</a></li><li class="toc-d3"><a href="#6-refactoring-tu-mang-nhen-sang-mediator">6. Refactoring: từ mạng nhện sang Mediator</a></li><li class="toc-d3"><a href="#7-examples-vi-du-minh-hoa">7. Examples: ví dụ minh họa</a></li><li class="toc-d2"><a href="#giai-doan-3-trade-offs">Giai đoạn 3 — Trade-offs</a></li><li class="toc-d3"><a href="#8-pros-cons">8. Pros &amp; Cons</a></li><li class="toc-d3"><a href="#9-common-mistakes-loi-thuong-gap">9. Common Mistakes: lỗi thường gặp</a></li><li class="toc-d3"><a href="#10-design-principles-nguyen-ly-thiet-ke-lien-quan">10. Design Principles: nguyên lý thiết kế liên quan</a></li><li class="toc-d2"><a href="#giai-doan-4-advanced">Giai đoạn 4 — Advanced</a></li><li class="toc-d3"><a href="#11-variations-cac-bien-the">11. Variations: các biến thể</a></li><li class="toc-d3"><a href="#12-related-patterns-phan-biet-theo-intent">12. Related Patterns: phân biệt theo Intent</a></li><li class="toc-d3"><a href="#13-pattern-combination-ket-hop-voi-pattern-khac">13. Pattern Combination: kết hợp với pattern khác</a></li><li class="toc-d2"><a href="#bai-tap-thuc-hanh">Bài tập thực hành</a></li><li class="toc-d2"><a href="#tom-tat-5-cau-hoi-cot-loi">Tóm tắt: 5 câu hỏi cốt lõi</a></li></ul></aside>
+  <aside class="toc" aria-label="Mục lục"><div class="toc-title">Trong bài này</div><ul><li class="toc-d2"><a href="#giai-doan-1-why-what">Giai đoạn 1 — Why &amp; What</a></li><li class="toc-d3"><a href="#1-problem-van-de-dat-ra">1. Problem: vấn đề đặt ra</a></li><li class="toc-d3"><a href="#2-solution-intent-y-tuong-giai-quyet">2. Solution &amp; Intent: ý tưởng giải quyết</a></li><li class="toc-d3"><a href="#3-applicability-khi-nao-nen-va-khong-nen-dung">3. Applicability: khi nào nên và không nên dùng</a></li><li class="toc-d2"><a href="#giai-doan-2-how">Giai đoạn 2 — How</a></li><li class="toc-d3"><a href="#4-structure-cau-truc-tong-quat">4. Structure: cấu trúc tổng quát</a></li><li class="toc-d3"><a href="#5-implementation-trien-khai-trong-unity">5. Implementation: triển khai trong Unity</a></li><li class="toc-d3"><a href="#6-refactoring-tu-mang-nhen-sang-mediator">6. Refactoring: từ mạng nhện sang Mediator</a></li><li class="toc-d3"><a href="#7-examples-vi-du-minh-hoa">7. Examples: ví dụ minh họa</a></li><li class="toc-d2"><a href="#giai-doan-3-trade-offs">Giai đoạn 3 — Trade-offs</a></li><li class="toc-d3"><a href="#8-pros-cons">8. Pros &amp; Cons</a></li><li class="toc-d3"><a href="#9-common-mistakes-loi-thuong-gap">9. Common Mistakes: lỗi thường gặp</a></li><li class="toc-d3"><a href="#10-design-principles-nguyen-ly-thiet-ke-lien-quan">10. Design Principles: nguyên lý thiết kế liên quan</a></li><li class="toc-d2"><a href="#giai-doan-4-advanced">Giai đoạn 4 — Advanced</a></li><li class="toc-d3"><a href="#11-variations-cac-bien-the">11. Variations: các biến thể</a></li><li class="toc-d3"><a href="#12-related-patterns-phan-biet-theo-intent">12. Related Patterns: phân biệt theo Intent</a></li><li class="toc-d3"><a href="#13-pattern-combination-ket-hop-voi-pattern-khac">13. Pattern Combination: kết hợp với pattern khác</a></li><li class="toc-d2"><a href="#tom-tat-5-cau-hoi-cot-loi">Tóm tắt: 5 câu hỏi cốt lõi</a></li><li class="toc-d2"><a href="#bai-tap-thuc-hanh">Bài tập thực hành</a></li></ul></aside>
 </div>
 <div class="scrim" hidden></div>
 <script src="assets/vendor/mermaid.min.js"></script>
 <script src="assets/app.js"></script>
+<script src="assets/demo.js"></script>
+<script src="assets/demos/mediator.js"></script>
 </body>
 </html>

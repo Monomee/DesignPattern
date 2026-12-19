@@ -7,19 +7,18 @@ stage: Chặng 5 — Bộ GoF còn lại
 category: Structural
 difficulty: 4
 frequency: Thấp–Trung bình
+hook: Tách hai chiều thay đổi độc lập
 tagline: Tách một khái niệm lớn thành hai hệ phân cấp độc lập (abstraction và implementation) để mỗi bên phát triển riêng.
 unity: Vũ khí × hiệu ứng bắn, UI × nền tảng input, điều khiển nhân vật × nguồn input (người/AI/replay)
 ---
 
 # Bridge Pattern
 
-> **Intent:** **Tách abstraction khỏi implementation** để cả hai có thể **thay đổi độc lập**. Thay vì một cây kế thừa phình theo cấp số nhân, ta có **hai cây nhỏ** nối với nhau bằng **composition** (cây cầu).
-
 <div class="key-box">
 
-**Một câu để nhớ:** *"Khi bạn thấy tên class kiểu `MobileXboxFireTurret`, tức là đang có 2–3 chiều thay đổi bị nhét vào một cây kế thừa. Hãy chặt nó thành nhiều cây và nối chúng bằng một field."*
+**Thấy tên class kiểu `MobileXboxFireTurret`?** Đó là 2–3 chiều thay đổi bị nhét vào một cây kế thừa. Hãy chặt thành nhiều cây và nối chúng bằng **một field**.
 
-**Ẩn dụ đời thường:** Điều khiển từ xa (abstraction) và TV (implementation). Có điều khiển cơ bản, điều khiển cao cấp (thêm nút mute, thêm giọng nói). Có TV Sony, TV LG, máy chiếu. Bạn không cần sản xuất "điều khiển cao cấp dành riêng cho LG". Điều khiển nào cũng nói chuyện với TV qua một **giao thức chung** (cây cầu).
+**Ví dụ đời thường:** điều khiển từ xa và TV. Không ai sản xuất "điều khiển cao cấp dành riêng cho LG". Điều khiển nào cũng nói chuyện với TV nào qua một **giao thức chung**.
 
 </div>
 
@@ -29,9 +28,7 @@ unity: Vũ khí × hiệu ứng bắn, UI × nền tảng input, điều khiển
 
 ### 1. Problem: vấn đề đặt ra
 
-Game tower defense có **tháp phòng thủ**. Ban đầu có 2 loại tháp theo **cách nhắm**: `SingleTargetTower` và `AreaTower`. Rồi designer thêm **kiểu sát thương**: Lửa, Băng, Điện.
-
-Cách tự nhiên nhất là kế thừa:
+Tower defense có tháp theo **cách nhắm**: `SingleTargetTower`, `AreaTower`. Rồi thêm **kiểu sát thương**: Lửa, Băng, Điện. Dùng kế thừa:
 
 ```mermaid
 classDiagram
@@ -45,7 +42,7 @@ classDiagram
     AreaTower <|-- ElectricAreaTower
 ```
 
-6 class. Thêm một cách nhắm (`ChainTower`, bắn lan) cần thêm 3 class. Thêm một nguyên tố (`Poison`) cần thêm 3 class nữa. **N cách nhắm × M nguyên tố = N×M class.** Và code "gây sát thương lửa" bị **copy** trong `FireSingleTower`, `FireAreaTower`, `FireChainTower`.
+**N cách nhắm × M nguyên tố = N×M class.** Thêm `ChainTower` là 3 class nữa, thêm `Poison` lại 3 class nữa, và code "sát thương lửa" bị **copy** ở mọi nhánh:
 
 ```csharp
 public class FireAreaTower : AreaTower
@@ -59,26 +56,26 @@ public class FireAreaTower : AreaTower
 }
 ```
 
-**Code thông thường gãy ở đâu?**
+**Gãy ở đâu?**
 
-| Vấn đề | Hậu quả thực tế |
+| Vấn đề | Hậu quả |
 |---|---|
-| **Bùng nổ số class** (N×M) | 4 cách nhắm × 5 nguyên tố = 20 class, phần lớn chỉ khác nhau vài dòng |
-| **Trùng lặp code** | Sửa hiệu ứng Burn phải sửa ở N chỗ, dễ sót |
-| **Hai chiều thay đổi bị khóa vào nhau** | Người làm "cách nhắm" và người làm "nguyên tố" đụng cùng file |
-| **Không đổi được lúc runtime** | Muốn "nâng cấp tháp từ Lửa sang Điện" thì phải hủy object, tạo class khác |
+| **Bùng nổ số class** | 4 cách nhắm × 5 nguyên tố = 20 class, chỉ khác nhau vài dòng |
+| **Trùng lặp code** | Sửa Burn ở N chỗ, dễ sót |
+| **Hai chiều khóa vào nhau** | Người làm "cách nhắm" và "nguyên tố" đụng cùng file |
+| **Không đổi được lúc runtime** | Nâng tháp Lửa lên Điện phải hủy object, tạo class khác |
 
 > [!NOTE]
-> Mùi code cần nhận ra: tên class là **tích Đề-các của nhiều tính từ** (`FireAreaTower`, `IceSingleTower`…), và cây kế thừa có **hai lý do thay đổi độc lập** ở hai tầng.
+> Mùi code: tên class **ghép từ nhiều tính từ** (`FireAreaTower`, `IceSingleTower`), cây kế thừa có **hai lý do thay đổi độc lập**.
 
 ### 2. Solution & Intent: ý tưởng giải quyết
 
-Tách thành **hai hệ phân cấp**:
+Tách thành **hai cây**:
 
-- **Abstraction** (phần "cao", điều khiển): *tháp nhắm thế nào*: `SingleTargetTower`, `AreaTower`, `ChainTower`.
-- **Implementation** (phần "thấp", làm việc cụ thể): *trúng đích thì gây hiệu ứng gì*: `FireElement`, `IceElement`, `ElectricElement`.
+- **Abstraction** (điều khiển): tháp *nhắm* thế nào
+- **Implementation** (việc cụ thể): *trúng đích* thì gây hiệu ứng gì
 
-Abstraction **giữ một tham chiếu** tới implementation (đó là "cây cầu") và **ủy quyền** phần việc cụ thể cho nó.
+Tháp **giữ một field** trỏ tới hiệu ứng (đó là "cây cầu") và **ủy quyền** cho nó.
 
 ```mermaid
 classDiagram
@@ -101,28 +98,37 @@ classDiagram
     IElement <|.. ElectricElement
 ```
 
-**N + M class thay vì N × M.** Thêm `ChainTower` thì chỉ thêm 1 class, và nó tự dùng được với mọi nguyên tố. Thêm `PoisonElement` cũng chỉ 1 class, dùng được với mọi tháp.
+**N + M class thay vì N × M.** `ChainTower` hay `PoisonElement` đều chỉ thêm 1 class, và dùng được với mọi bên kia.
 
 > [!IMPORTANT]
-> **"Implementation" trong Bridge không có nghĩa là "class implement interface".** Nó là thuật ngữ của GoF cho **tầng thấp hơn mà abstraction dựa vào**: nền tảng, driver, renderer, phần việc cụ thể. Đừng để từ ngữ đánh lừa.
+> **"Implementation" ở đây không phải là "class implement interface".** GoF dùng từ này cho **tầng thấp hơn mà abstraction dựa vào**: nền tảng, driver, renderer, phần việc cụ thể.
 
 ### 3. Applicability: khi nào nên và không nên dùng
 
-**✅ Nên dùng khi:**
+<div class="cols">
+<div>
 
-- Có **hai (hoặc nhiều) chiều thay đổi độc lập** và đang hoặc sắp bị bùng nổ class.
-- Muốn **đổi implementation lúc runtime** (đổi nguyên tố của tháp, đổi renderer, đổi nguồn input).
-- Muốn **chia việc**: team A làm abstraction, team B làm implementation, chỉ thống nhất interface ở giữa.
-- Làm **đa nền tảng**: logic game (abstraction) độc lập với API của nền tảng (implementation).
+**✅ Nên dùng**
 
-**❌ Không nên dùng khi:**
+- **Hai chiều thay đổi độc lập**, sắp bùng nổ class
+- **Đổi implementation lúc runtime**: nguyên tố, renderer, nguồn input
+- **Chia việc** hai team, chỉ thống nhất interface ở giữa
+- **Đa nền tảng**: logic game tách khỏi API nền tảng
 
-- Chỉ có **một chiều** thay đổi: dùng Strategy hoặc kế thừa đơn giản là đủ.
-- Hai chiều **không thật sự độc lập** (VD: chỉ có tháp Lửa mới bắn lan). Khi đó có ràng buộc giữa hai cây, Bridge sẽ cho phép những tổ hợp không hợp lệ.
-- Số tổ hợp nhỏ và cố định (2×2 mà không bao giờ tăng).
+</div>
+<div>
+
+**❌ Không nên**
+
+- Chỉ **một chiều** thay đổi: Strategy hoặc kế thừa đơn giản
+- Hai chiều **ràng buộc nhau** (chỉ tháp Lửa mới bắn lan): Bridge sẽ cho ghép cả tổ hợp sai
+- Tổ hợp nhỏ, cố định (2×2, không tăng)
+
+</div>
+</div>
 
 > [!TIP]
-> **"Chỉ có 2 loại tháp × 2 nguyên tố thì có cần Bridge không?"** 4 class là chấp nhận được. Nhưng hãy hỏi: *designer có định thêm không?* Trong game, câu trả lời gần như luôn là "có". Dấu hiệu nên tách là **lần đầu bạn phải copy code** giữa hai class anh em (FireSingle và FireArea có cùng đoạn Burn).
+> 2 tháp × 2 nguyên tố là 4 class, chấp nhận được. Nhưng trong game thì gần như luôn thêm. Dấu hiệu nên tách: **lần đầu bạn phải copy code** giữa hai class anh em.
 
 ---
 
@@ -157,17 +163,17 @@ classDiagram
 
 | Vai trò | Trách nhiệm | Trong ví dụ |
 |---|---|---|
-| **Abstraction** | Logic điều khiển cấp cao, giữ tham chiếu tới implementation | `Tower` |
+| **Abstraction** | Điều khiển cấp cao, giữ tham chiếu implementation | `Tower` |
 | **Refined Abstraction** | Biến thể của abstraction | `SingleTargetTower`, `AreaTower`, `ChainTower` |
-| **Implementation** (interface) | Các thao tác **nguyên thủy** mà abstraction cần | `IElement.OnHit` |
+| **Implementation** | Thao tác **nguyên thủy** mà abstraction cần | `IElement.OnHit` |
 | **Concrete Implementation** | Cài đặt cụ thể | `FireElement`, `IceElement` |
-| **Client** | Ghép abstraction với implementation | `TowerBuilder`, Inspector |
+| **Client** | Ghép hai bên | Inspector, màn hình nâng cấp |
 
-Nguyên tắc thiết kế interface Implementation: nó nên chứa **thao tác nguyên thủy**, còn abstraction **ghép** chúng thành hành vi cấp cao. Như vậy abstraction có thể làm những việc phức tạp mà implementation không cần biết.
+**Nguyên tắc:** implementation chỉ có **thao tác nguyên thủy**, abstraction **ghép** chúng thành hành vi cấp cao.
 
 ### 5. Implementation: triển khai trong Unity
 
-#### Implementation side: nguyên tố
+#### Cây 1: nguyên tố (implementation)
 
 ```csharp
 public interface IElement
@@ -215,7 +221,7 @@ public class ElectricElement : IElement
 }
 ```
 
-#### Abstraction side: tháp
+#### Cây 2: tháp (abstraction)
 
 ```csharp
 public abstract class Tower : MonoBehaviour
@@ -283,9 +289,9 @@ public class ChainTower : Tower
 ```
 
 > [!NOTE]
-> `[SerializeReference]` cho phép Inspector lưu field kiểu interface với giá trị là class `[Serializable]` bất kỳ. Unity **không có sẵn** dropdown chọn class con. `SubclassSelector` ở trên là attribute từ thư viện mã nguồn mở phổ biến (hoặc bạn tự viết PropertyDrawer). Không có nó thì vẫn chạy, chỉ là gán bằng code. Ngoài ra có thể làm implementation là **ScriptableObject** (`ElementSO`) để designer kéo thả.
+> `[SerializeReference]` lưu được field kiểu interface, nhưng Unity **không có sẵn** dropdown chọn class con. `SubclassSelector` là attribute từ thư viện mã nguồn mở (hoặc tự viết PropertyDrawer). Cũng có thể dùng **ScriptableObject** (`ElementSO`) để kéo thả.
 
-Ghép tổ hợp:
+Đổi tổ hợp lúc runtime:
 
 ```csharp
 // Nâng cấp tháp đang có từ Lửa sang Điện: không hủy object, không đổi class.
@@ -294,15 +300,15 @@ selectedTower.SetElement(new ElectricElement());
 
 ### 6. Refactoring: từ N×M class sang Bridge
 
-**Bước 1: nhận diện hai chiều.** Liệt kê tên class: `{Fire, Ice, Electric} × {Single, Area}`. Chiều 1 là *cách nhắm* (thuật toán chọn mục tiêu). Chiều 2 là *hiệu ứng khi trúng*.
+**Bước 1: nhận diện hai chiều** từ tên class: `{Fire, Ice, Electric} × {Single, Area}`.
 
-**Bước 2: chọn chiều nào là abstraction.** Chiều **điều khiển luồng** (quyết định khi nào gọi cái gì) là abstraction. Ở đây tháp quyết định khi nào bắn, bắn ai, rồi *mới* gọi hiệu ứng. Vậy tháp là abstraction, nguyên tố là implementation.
+**Bước 2: chọn abstraction.** Là chiều **điều khiển luồng**. Tháp quyết định khi nào bắn, bắn ai, rồi mới gọi hiệu ứng, nên tháp là abstraction.
 
-**Bước 3: trích interface cho implementation** từ đoạn code bị trùng (`HitTarget` trong các class Fire*). Ra `IElement.OnHit`.
+**Bước 3: trích interface** từ đoạn code bị trùng (`HitTarget`), ra `IElement.OnHit`.
 
-**Bước 4: chuyển code trùng vào các Concrete Implementation** (`FireElement`…), mỗi nguyên tố đúng **một** chỗ.
+**Bước 4: dồn code trùng** vào `FireElement`…, mỗi nguyên tố đúng **một** chỗ.
 
-**Bước 5: tháp giữ field `IElement`** và gọi `element.OnHit(...)`. Xóa các class tổ hợp.
+**Bước 5: tháp giữ field `IElement`**, xóa các class tổ hợp.
 
 <div class="ba">
 <div class="before">
@@ -339,13 +345,17 @@ class ElectricElement : IElement { ... }
 </div>
 </div>
 
-> **Vì sao cần interface `IElement`?** Để tháp **không phụ thuộc** vào nguyên tố cụ thể nào. Đó là điều kiện để hai cây phát triển độc lập: thêm nguyên tố không phải mở file tháp và ngược lại.
+<details>
+<summary>Vì sao cần interface và hai cây riêng?</summary>
 
-> **Vì sao tách thành hai cây thay vì một cây sâu hơn?** Kế thừa chỉ cho phép **một** trục phân loại. Khi có hai trục độc lập, kế thừa buộc bạn chọn một trục làm cha rồi **lặp lại** trục kia ở mọi nhánh. Composition cho phép **mỗi trục có cây riêng**, và tổ hợp được tạo **lúc chạy** thay vì lúc viết code.
+- **Interface `IElement`:** tháp không phụ thuộc nguyên tố cụ thể nào. Thêm nguyên tố không phải mở file tháp, và ngược lại.
+- **Hai cây:** kế thừa chỉ có **một** trục phân loại, trục kia phải lặp ở mọi nhánh. Composition cho **mỗi trục một cây**, ghép **lúc chạy**.
+
+</details>
 
 ### 7. Examples: ví dụ minh họa
 
-#### Ví dụ cơ bản: Shape × Renderer (ví dụ kinh điển)
+#### Ví dụ cơ bản: Shape × Renderer (kinh điển)
 
 ```csharp
 public interface IRenderer { void DrawCircle(Vector2 c, float r); void DrawRect(Rect r); }
@@ -357,10 +367,9 @@ public class Circle : Shape { Vector2 c; float rad; public Circle(IRenderer r, V
 // Thêm Shape mới hoặc Renderer mới đều chỉ cần 1 class.
 ```
 
-#### Ví dụ thực tế 1: Character controller × nguồn điều khiển
+#### Ví dụ thực tế 1: nhân vật × nguồn điều khiển
 
-Abstraction: `CharacterMotor` (Humanoid, Vehicle, Flyer), những thứ biết *di chuyển* thế nào.
-Implementation: `IControlSource` (PlayerInput, AIBrain, ReplayPlayback, NetworkInput), những thứ quyết định *muốn đi đâu*.
+`CharacterMotor` (Humanoid, Vehicle, Flyer) biết *di chuyển* thế nào. `IControlSource` (PlayerInput, AIBrain, ReplayPlayback, NetworkInput) quyết định *muốn đi đâu*.
 
 ```csharp
 public interface IControlSource { Vector2 Move { get; } bool JumpPressed { get; } }
@@ -371,16 +380,16 @@ public abstract class CharacterMotor : MonoBehaviour
 }
 ```
 
-Một Vehicle có thể do người lái, do AI lái hoặc phát lại từ replay, mà không cần class `AIVehicle`, `ReplayVehicle`.
+Một chiếc xe do người lái, AI lái hay phát lại replay đều được, khỏi cần `AIVehicle`, `ReplayVehicle`.
 
-#### Ví dụ thực tế 2: UI thông báo × kênh hiển thị
+#### Ví dụ thực tế 2: thông báo × kênh hiển thị
 
-`Notification` (Reward, Warning, FriendRequest) × `INotifyChannel` (Toast trong game, Push notification của OS, Popup modal). Thêm kênh "hiển thị trên Steam overlay" không động tới các loại thông báo.
+`Notification` (Reward, Warning, FriendRequest) × `INotifyChannel` (Toast, Push, Popup). Thêm kênh "Steam overlay" không động tới các loại thông báo.
 
-#### Bridge có sẵn trong Unity
+#### Có sẵn trong Unity
 
-- **Scriptable Render Pipeline**: code game (abstraction) gọi `Graphics`/`CommandBuffer`, còn **graphics API** (DirectX, Vulkan, Metal, OpenGL) là implementation do engine chọn theo nền tảng.
-- **Input System**: `InputAction` (abstraction "Jump") tách khỏi **binding/device** (bàn phím, gamepad, touch).
+- **Scriptable Render Pipeline**: code gọi `CommandBuffer`, engine chọn DirectX, Vulkan, Metal theo nền tảng
+- **Input System**: `InputAction` ("Jump") tách khỏi binding (bàn phím, gamepad, touch)
 
 ---
 
@@ -390,33 +399,58 @@ Một Vehicle có thể do người lái, do AI lái hoặc phát lại từ rep
 
 | ✅ Ưu điểm | ❌ Nhược điểm |
 |---|---|
-| **N + M thay vì N × M** class | **Khó nhận ra** cần dùng lúc đầu; thường áp dụng khi refactor |
-| Hai chiều **phát triển độc lập** (Open/Closed ở cả hai phía) | Thêm tầng gián tiếp; đọc code phải nhảy qua lại |
-| **Đổi implementation lúc runtime** | Thiết kế interface Implementation **đúng** là khó: quá hẹp thì abstraction mới không làm được, quá rộng thì implementation khổ |
-| Ẩn chi tiết nền tảng khỏi client | Cho phép cả **tổ hợp không hợp lệ** nếu hai chiều có ràng buộc |
-| Chia việc theo team dễ | Over-engineering nếu chỉ có một chiều |
+| **N + M thay vì N × M** class | **Khó nhận ra** từ đầu, thường áp dụng khi refactor |
+| Hai chiều **mở rộng độc lập** | Thêm tầng gián tiếp |
+| **Đổi implementation lúc runtime** | Interface khó thiết kế: hẹp quá hay rộng quá đều khổ |
+| Ẩn chi tiết nền tảng | Cho cả **tổ hợp không hợp lệ** |
+| Dễ chia việc | Thừa nếu chỉ có một chiều |
 
 ### 9. Common Mistakes: lỗi thường gặp
 
-**❌ 1. Dùng Bridge khi chỉ có một chiều thay đổi.** Một `Tower` với `IElement` mà **chỉ có một loại tháp** thì đó là **Strategy**, gọi là Bridge chỉ gây rối. ✅ Bridge cần **cả hai phía đều có hệ phân cấp**.
+<details>
+<summary>1. Dùng Bridge khi chỉ có một chiều thay đổi</summary>
 
-**❌ 2. Implementation interface "biết" về abstraction.** `IElement.OnHit(AreaTower tower, ...)` khiến hai cây lại dính nhau. ✅ Implementation chỉ nhận dữ liệu nguyên thủy nó cần.
+Một `Tower` với `IElement` mà **chỉ có một loại tháp** thì đó là **Strategy**, gọi là Bridge chỉ gây rối. ✅ Bridge cần **cả hai phía đều có hệ phân cấp**.
 
-**❌ 3. Chọn sai chiều làm abstraction.** Nếu để nguyên tố điều khiển việc chọn mục tiêu, mọi nguyên tố phải copy logic nhắm. ✅ Chiều **điều phối luồng** là abstraction.
+</details>
 
-**❌ 4. Bỏ qua ràng buộc giữa hai chiều.** "Tháp Băng không được bắn lan" mà Bridge vẫn cho ghép. ✅ Kiểm tra ở nơi ghép (factory hoặc validator), hoặc cân nhắc hai chiều có thật sự độc lập không.
+<details>
+<summary>2. Implementation interface "biết" về abstraction</summary>
 
-**❌ 5. Đặt tên gây nhầm.** Gọi `ElementImplementation` khiến người mới tưởng là "class implement interface". ✅ Đặt tên theo miền: `IElement`, `IRenderer`, `IControlSource`.
+`IElement.OnHit(AreaTower tower, ...)` khiến hai cây lại dính nhau. ✅ Implementation chỉ nhận dữ liệu nguyên thủy nó cần.
+
+</details>
+
+<details>
+<summary>3. Chọn sai chiều làm abstraction</summary>
+
+Nếu để nguyên tố điều khiển việc chọn mục tiêu, mọi nguyên tố phải copy logic nhắm. ✅ Chiều **điều phối luồng** là abstraction.
+
+</details>
+
+<details>
+<summary>4. Bỏ qua ràng buộc giữa hai chiều</summary>
+
+"Tháp Băng không được bắn lan" mà Bridge vẫn cho ghép. ✅ Kiểm tra ở nơi ghép (factory hoặc validator), hoặc cân nhắc hai chiều có thật sự độc lập không.
+
+</details>
+
+<details>
+<summary>5. Đặt tên gây nhầm</summary>
+
+Gọi `ElementImplementation` khiến người mới tưởng là "class implement interface". ✅ Đặt tên theo miền: `IElement`, `IRenderer`, `IControlSource`.
+
+</details>
 
 ### 10. Design Principles: nguyên lý thiết kế liên quan
 
-| Nguyên lý | Bridge thể hiện nó thế nào |
+| Nguyên lý | Thể hiện ở Bridge |
 |---|---|
-| **Composition over Inheritance** | Thay một trục kế thừa bằng một field. Đây là bài học trung tâm của Bridge |
-| **Single Responsibility (S)** | Tháp lo nhắm, nguyên tố lo hiệu ứng |
-| **Open/Closed (O)** | Mở rộng cả hai phía độc lập |
-| **Dependency Inversion (D)** | Abstraction phụ thuộc interface Implementation, không phụ thuộc class cụ thể |
-| **DRY** | Mỗi hiệu ứng chỉ viết một lần |
+| **Composition over Inheritance** | Thay một trục kế thừa bằng một field. Bài học trung tâm của Bridge |
+| **Single Responsibility** | Tháp lo nhắm, nguyên tố lo hiệu ứng |
+| **Open/Closed** | Mở rộng hai phía độc lập |
+| **Dependency Inversion** | Tháp phụ thuộc `IElement`, không phụ thuộc class cụ thể |
+| **DRY** | Mỗi hiệu ứng viết một lần |
 
 ---
 
@@ -424,53 +458,71 @@ Một Vehicle có thể do người lái, do AI lái hoặc phát lại từ rep
 
 ### 11. Variations: các biến thể
 
-**a) Implementation chọn lúc compile hoặc lúc khởi động** (đa nền tảng): `#if UNITY_ANDROID` chọn `AndroidHaptics : IHaptics`, gắn một lần rồi không đổi.
+<details>
+<summary>a) Implementation chọn lúc compile hoặc lúc khởi động</summary>
 
-**b) Implementation đổi lúc runtime:** nâng cấp tháp, possess nhân vật.
+(đa nền tảng): `#if UNITY_ANDROID` chọn `AndroidHaptics : IHaptics`, gắn một lần rồi không đổi.
 
-**c) Nhiều cầu (hơn hai chiều):** `Tower` giữ cả `IElement` lẫn `ITargetingPriority` (gần nhất, máu thấp nhất, mạnh nhất). Khi đó tháp là abstraction với hai implementation độc lập, gần với **"component-based"** của Unity.
+</details>
 
-**d) Implementation dạng ScriptableObject:** `ElementSO` làm implementation. Designer tạo asset "Fire Lv3" với số liệu riêng, nhiều tháp dùng chung (cũng là Flyweight).
+<details>
+<summary>b) Implementation đổi lúc runtime:</summary>
 
-**e) Pimpl idiom (C++):** abstraction công khai giữ con trỏ tới implementation ẩn để giữ ổn định ABI. Đây là Bridge trong vai trò ẩn chi tiết.
+Nâng cấp tháp, possess nhân vật.
+
+</details>
+
+<details>
+<summary>c) Nhiều cầu (hơn hai chiều):</summary>
+
+`Tower` giữ cả `IElement` lẫn `ITargetingPriority` (gần nhất, máu thấp nhất, mạnh nhất). Khi đó tháp là abstraction với hai implementation độc lập, gần với **"component-based"** của Unity.
+
+</details>
+
+<details>
+<summary>d) Implementation dạng ScriptableObject:</summary>
+
+`ElementSO` làm implementation. Designer tạo asset "Fire Lv3" với số liệu riêng, nhiều tháp dùng chung (cũng là Flyweight).
+
+</details>
+
+<details>
+<summary>e) Pimpl idiom (C++):</summary>
+
+Abstraction công khai giữ con trỏ tới implementation ẩn để giữ ổn định ABI. Đây là Bridge trong vai trò ẩn chi tiết.
+
+</details>
 
 ### 12. Related Patterns: phân biệt theo Intent
 
-#### Bridge vs Strategy (so sánh chi tiết)
+#### Bridge vs Strategy
 
-Cấu trúc **gần như giống hệt**: một class giữ interface và ủy quyền. Khác biệt nằm ở **Intent và quy mô**:
+Cấu trúc gần như giống hệt. **Bridge là "Strategy ở cả hai đầu"**: khi class context của Strategy có nhiều class con, bạn đang có Bridge.
 
-| Tiêu chí | Bridge | Strategy |
+| | Bridge | Strategy |
 |---|---|---|
-| **Intent** | Tách **hai hệ phân cấp** để tránh bùng nổ tổ hợp | Đóng gói **thuật toán hoán đổi được** |
-| **Phía "context"** | **Cũng là một hệ phân cấp** (Single/Area/Chain) | Thường là **một class** |
-| **Thời điểm thiết kế** | Thường **lên kế hoạch từ đầu** (kiến trúc, nền tảng) | Thường thêm vào khi cần biến thể thuật toán |
-| **Quy mô** | Cấp kiến trúc: renderer, platform, input | Cấp hành vi: cách tính sát thương, AI chọn mục tiêu |
+| **Intent** | Tách **hai hệ phân cấp**, tránh bùng nổ | Đóng gói **thuật toán hoán đổi được** |
+| **Phía context** | **Cũng là một cây** (Single/Area/Chain) | Thường **một class** |
+| **Khi nào** | Thường **lên kế hoạch từ đầu** | Thêm vào khi cần biến thể |
+| **Quy mô** | Kiến trúc: renderer, platform, input | Hành vi: công thức, AI chọn mục tiêu |
 
-> Nói đơn giản: **Bridge là "Strategy ở cả hai đầu"**. Nếu bạn có Strategy và class context bắt đầu có nhiều class con, bạn đang có Bridge.
+#### Các pattern khác
 
-#### Bridge vs Adapter
-
-| | Bridge | Adapter |
-|---|---|---|
-| **Khi nào** | **Thiết kế trước** để hai phía phát triển độc lập | **Vá sau** để hai thứ có sẵn không tương thích làm việc được với nhau |
-| **Interface** | Do bạn thiết kế cho cả hai phía | Interface đích đã có, adaptee đã có |
-
-#### Bridge vs Abstract Factory
-
-Abstract Factory thường dùng để **tạo và ghép** đúng implementation cho abstraction (VD: `PlatformFactory` trả về đúng `IHaptics`, `IStorage` cho nền tảng hiện tại).
-
-#### Bridge vs State
-
-State cũng giữ một interface và đổi lúc runtime, nhưng **chính State tự quyết định chuyển sang state khác**. Implementation của Bridge **không** biết và không thay đổi abstraction.
+| Pattern | Khác Bridge ở đâu |
+|---|---|
+| **Adapter** | **Vá sau** để nối hai thứ có sẵn không khớp. Bridge **thiết kế trước** cho cả hai phía |
+| **Abstract Factory** | Dùng để **tạo và ghép** đúng implementation theo nền tảng |
+| **State** | Cũng giữ interface và đổi lúc runtime, nhưng **state tự chuyển**. Implementation của Bridge không biết abstraction |
 
 ### 13. Pattern Combination: kết hợp với pattern khác
 
-- **Bridge + Abstract Factory:** factory tạo bộ implementation phù hợp nền tảng.
-- **Bridge + Builder:** builder ghép tháp: chọn loại nhắm, nguyên tố, ưu tiên mục tiêu.
-- **Bridge + Decorator:** bọc implementation: `CritChance(FireElement)` thêm chí mạng cho bất kỳ nguyên tố nào.
-- **Bridge + Flyweight:** implementation dạng SO được nhiều abstraction dùng chung.
-- **Bridge + Composite:** `ComboElement : IElement` chứa nhiều element (Lửa + Điện), vẫn là một `IElement`.
+| Kết hợp | Để làm gì |
+|---|---|
+| **+ Abstract Factory** | Tạo bộ implementation đúng nền tảng |
+| **+ Builder** | Ghép tháp: cách nhắm, nguyên tố, ưu tiên mục tiêu |
+| **+ Decorator** | `CritChance(FireElement)`: thêm chí mạng cho mọi nguyên tố |
+| **+ Flyweight** | Implementation dạng SO được nhiều tháp dùng chung |
+| **+ Composite** | `ComboElement : IElement` chứa Lửa + Điện |
 
 ```mermaid
 flowchart LR
@@ -494,29 +546,29 @@ flowchart LR
 
 ## Bài tập thực hành
 
-**Bài 1: tự triển khai.** Thiết kế hệ thống **thông báo**: 3 loại (`RewardNotice`, `WarningNotice`, `SocialNotice`) × 3 kênh (`ToastChannel`, `PopupChannel`, `LogChannel`). Mỗi loại có cách định dạng nội dung riêng (abstraction), mỗi kênh có cách hiển thị riêng (implementation). Không nhìn code mẫu.
+**Bài 1: tự triển khai.** **Thông báo**: 3 loại (`RewardNotice`, `WarningNotice`, `SocialNotice`) × 3 kênh (`ToastChannel`, `PopupChannel`, `LogChannel`). Loại lo định dạng, kênh lo hiển thị.
 
 <details>
 <summary>Xem gợi ý</summary>
 
-`INotifyChannel { void Show(string title, string body, Sprite icon, Priority p); }`: chỉ nhận dữ liệu nguyên thủy. Loại thông báo lo việc *tạo* title, body, icon và chọn priority.
+`INotifyChannel { void Show(string title, string body, Sprite icon, Priority p); }` chỉ nhận dữ liệu nguyên thủy. Loại thông báo lo *tạo* title, body, icon và chọn priority.
 
 </details>
 
-**Bài 2: refactor.** Cho các class `KeyboardPlayerController`, `GamepadPlayerController`, `KeyboardVehicleController`, `GamepadVehicleController`, `TouchPlayerController`, `TouchVehicleController`. Refactor bằng Bridge.
+**Bài 2: refactor.** `KeyboardPlayerController`, `GamepadPlayerController`, `TouchPlayerController`, `KeyboardVehicleController`, `GamepadVehicleController`, `TouchVehicleController`. Dùng Bridge.
 
-**Bài 3: kiểm tra khả năng mở rộng.** Ở hệ tháp của mục 5, thêm: (a) `PoisonElement` cộng dồn độc; (b) `BeamTower` bắn tia liên tục (gọi `Hit` mỗi frame với damage × deltaTime). Bạn sửa bao nhiêu file có sẵn? Có vấn đề gì với `FireElement` khi bị gọi mỗi frame (spawn VFX mỗi frame)? Sửa interface thế nào?
+**Bài 3: mở rộng.** Thêm (a) `PoisonElement` cộng dồn độc; (b) `BeamTower` bắn tia liên tục, gọi `Hit` mỗi frame với damage × deltaTime. `FireElement` gặp vấn đề gì khi spawn VFX mỗi frame? Sửa interface thế nào?
 
 <details>
 <summary>Xem gợi ý</summary>
 
-Đây là lúc interface Implementation lộ ra là **quá hẹp**. Có thể tách `OnHit` thành `ApplyDamage` + `ApplyEffect` + `PlayHitVfx`, để abstraction (`BeamTower`) quyết định gọi VFX bao lâu một lần. Thiết kế interface Bridge là việc lặp đi lặp lại.
+Interface đang **quá hẹp**. Có thể tách `OnHit` thành `ApplyDamage` + `ApplyEffect` + `PlayHitVfx`, để `BeamTower` quyết định bao lâu gọi VFX một lần. Thiết kế interface Bridge là việc phải lặp lại nhiều lần.
 
 </details>
 
-**Bài 4: giải bằng cách khác.** Giải hệ tháp bằng **Decorator** (`new FireDecorator(new AreaTower())`) hoặc bằng **component** (gắn `FireEffect` MonoBehaviour cạnh `AreaTower`). So sánh với Bridge: cách nào cho phép 2 nguyên tố cùng lúc? Cách nào dễ cho designer? Cách nào kiểm soát thứ tự tốt nhất?
+**Bài 4: giải cách khác.** Dùng **Decorator** (`new FireDecorator(new AreaTower())`) hoặc **component** (gắn `FireEffect` cạnh `AreaTower`). Cách nào cho 2 nguyên tố cùng lúc? Dễ cho designer? Kiểm soát thứ tự tốt?
 
-**Bài 5: tìm trong dự án của bạn.** Tìm cây kế thừa có tên class ghép từ hai tính từ trở lên, hoặc chỗ bạn từng copy một đoạn code giữa hai class "anh em". Đó là ứng viên cho Bridge.
+**Bài 5: dự án của bạn.** Tìm class có tên ghép từ hai tính từ, hoặc chỗ từng copy code giữa hai class "anh em".
 
 ---
 
@@ -524,8 +576,8 @@ flowchart LR
 
 | Câu hỏi | Trả lời |
 |---|---|
-| **Why** | Vì khi có hai chiều thay đổi độc lập, kế thừa gây bùng nổ N×M class và trùng lặp code |
-| **What** | Tách thành hai hệ phân cấp (abstraction và implementation) nối bằng composition |
-| **How** | Abstraction giữ field kiểu interface Implementation và ủy quyền thao tác nguyên thủy cho nó; mỗi bên có cây con riêng |
-| **When** | Có ≥ 2 chiều độc lập đang hoặc sắp bùng nổ; cần đổi implementation lúc runtime; đa nền tảng. **Không** dùng khi chỉ một chiều (dùng Strategy) |
-| **Trade-off** | Được: N+M class, mở rộng độc lập, đổi lúc runtime. Mất: khó thiết kế interface đúng, thêm gián tiếp, có thể cho phép tổ hợp không hợp lệ |
+| **Why** | Hai chiều thay đổi độc lập làm kế thừa bùng nổ N×M class và trùng lặp code |
+| **What** | Tách thành hai hệ phân cấp nối bằng composition |
+| **How** | Abstraction giữ field kiểu Implementation và ủy quyền thao tác nguyên thủy, mỗi bên một cây con |
+| **When** | Từ 2 chiều độc lập, cần đổi lúc runtime, đa nền tảng. Không dùng khi chỉ một chiều (Strategy) |
+| **Trade-off** | Được: N+M class, mở rộng độc lập. Mất: khó thiết kế interface, có thể ghép tổ hợp không hợp lệ |

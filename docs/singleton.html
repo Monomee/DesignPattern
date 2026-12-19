@@ -6,7 +6,7 @@
 <title>Singleton — Design Patterns cho Unity Dev</title>
 <meta name="description" content="Đảm bảo một class chỉ có đúng một instance và cung cấp một điểm truy cập toàn cục tới nó.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧩</text></svg>">
-<script>try{var t=localStorage.getItem('dp-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.dataset.theme=t;}catch(e){}</script>
+<script>try{var t=localStorage.getItem('dp-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.dataset.theme=t;}catch(e){}document.documentElement.classList.add("js")</script>
 <link rel="stylesheet" href="assets/style.css">
 </head>
 <body class="has-toc">
@@ -21,46 +21,44 @@
   <button class="theme-btn" type="button" aria-label="Đổi giao diện sáng/tối">🌓</button>
 </header>
 <div class="layout">
-  <aside class="sidebar"><nav class="sidebar-nav" aria-label="Danh sách bài học"><div class="nav-group"><div class="nav-group-title">Bắt đầu</div><ul><li><a href="index.html" class="">🏠 Trang chủ</a></li><li><a href="cach-hoc.html" class="">📖 Cách học &amp; kiến thức nền</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Chặng 1 — Gameplay hằng ngày</div><ul><li><a href="strategy.html" class=""><span class="num">01</span>Strategy</a></li><li><a href="state.html" class=""><span class="num">02</span>State</a></li><li><a href="observer.html" class=""><span class="num">03</span>Observer</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Chặng 2 — Xương sống của game</div><ul><li><a href="command.html" class=""><span class="num">04</span>Command</a></li><li><a href="object-pool.html" class=""><span class="num">05</span>Object Pool</a></li><li><a href="singleton.html" class="active"><span class="num">06</span>Singleton</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Chặng 3 — Tạo và bọc object</div><ul><li><a href="factory-method.html" class=""><span class="num">07</span>Factory Method</a></li><li><a href="abstract-factory.html" class=""><span class="num">08</span>Abstract Factory</a></li><li><a href="decorator.html" class=""><span class="num">09</span>Decorator</a></li><li><a href="adapter.html" class=""><span class="num">10</span>Adapter</a></li><li><a href="facade.html" class=""><span class="num">11</span>Facade</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Chặng 4 — Tổ chức hệ thống lớn</div><ul><li><a href="mediator.html" class=""><span class="num">12</span>Mediator</a></li><li><a href="composite.html" class=""><span class="num">13</span>Composite</a></li><li><a href="template-method.html" class=""><span class="num">14</span>Template Method</a></li><li><a href="builder.html" class=""><span class="num">15</span>Builder</a></li><li><a href="prototype.html" class=""><span class="num">16</span>Prototype</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Chặng 5 — Bộ GoF còn lại</div><ul><li><a href="proxy.html" class=""><span class="num">17</span>Proxy</a></li><li><a href="bridge.html" class=""><span class="num">18</span>Bridge</a></li><li><a href="flyweight.html" class=""><span class="num">19</span>Flyweight</a></li><li><a href="chain-of-responsibility.html" class=""><span class="num">20</span>Chain of Responsibility</a></li><li><a href="iterator.html" class=""><span class="num">21</span>Iterator</a></li><li><a href="memento.html" class=""><span class="num">22</span>Memento</a></li><li><a href="visitor.html" class=""><span class="num">23</span>Visitor</a></li><li><a href="interpreter.html" class=""><span class="num">24</span>Interpreter</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Tổng hợp</div><ul><li><a href="so-sanh.html" class="">📊 Bảng so sánh tổng hợp</a></li></ul></div></nav></aside>
-  <main id="main" class="content"><article class="prose"><div class="page-meta">
+  <aside class="sidebar"><nav class="sidebar-nav" aria-label="Danh sách bài học"><div class="nav-group"><div class="nav-group-title">Bắt đầu</div><ul><li><a href="index.html" class="">🏠 Trang chủ</a></li><li><a href="cach-hoc.html" class="">📖 Cách học &amp; kiến thức nền</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Chặng 1 — Gameplay hằng ngày</div><ul><li><a href="strategy.html" data-slug="strategy" class=""><span class="num">01</span>Strategy</a></li><li><a href="state.html" data-slug="state" class=""><span class="num">02</span>State</a></li><li><a href="observer.html" data-slug="observer" class=""><span class="num">03</span>Observer</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Chặng 2 — Xương sống của game</div><ul><li><a href="command.html" data-slug="command" class=""><span class="num">04</span>Command</a></li><li><a href="object-pool.html" data-slug="object-pool" class=""><span class="num">05</span>Object Pool</a></li><li><a href="singleton.html" data-slug="singleton" class="active"><span class="num">06</span>Singleton</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Chặng 3 — Tạo và bọc object</div><ul><li><a href="factory-method.html" data-slug="factory-method" class=""><span class="num">07</span>Factory Method</a></li><li><a href="abstract-factory.html" data-slug="abstract-factory" class=""><span class="num">08</span>Abstract Factory</a></li><li><a href="decorator.html" data-slug="decorator" class=""><span class="num">09</span>Decorator</a></li><li><a href="adapter.html" data-slug="adapter" class=""><span class="num">10</span>Adapter</a></li><li><a href="facade.html" data-slug="facade" class=""><span class="num">11</span>Facade</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Chặng 4 — Tổ chức hệ thống lớn</div><ul><li><a href="mediator.html" data-slug="mediator" class=""><span class="num">12</span>Mediator</a></li><li><a href="composite.html" data-slug="composite" class=""><span class="num">13</span>Composite</a></li><li><a href="template-method.html" data-slug="template-method" class=""><span class="num">14</span>Template Method</a></li><li><a href="builder.html" data-slug="builder" class=""><span class="num">15</span>Builder</a></li><li><a href="prototype.html" data-slug="prototype" class=""><span class="num">16</span>Prototype</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Chặng 5 — Bộ GoF còn lại</div><ul><li><a href="proxy.html" data-slug="proxy" class=""><span class="num">17</span>Proxy</a></li><li><a href="bridge.html" data-slug="bridge" class=""><span class="num">18</span>Bridge</a></li><li><a href="flyweight.html" data-slug="flyweight" class=""><span class="num">19</span>Flyweight</a></li><li><a href="chain-of-responsibility.html" data-slug="chain-of-responsibility" class=""><span class="num">20</span>Chain of Responsibility</a></li><li><a href="iterator.html" data-slug="iterator" class=""><span class="num">21</span>Iterator</a></li><li><a href="memento.html" data-slug="memento" class=""><span class="num">22</span>Memento</a></li><li><a href="visitor.html" data-slug="visitor" class=""><span class="num">23</span>Visitor</a></li><li><a href="interpreter.html" data-slug="interpreter" class=""><span class="num">24</span>Interpreter</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Tổng hợp</div><ul><li><a href="so-sanh.html" class="">📊 Bảng so sánh tổng hợp</a></li></ul></div></nav></aside>
+  <main id="main" class="content"><article class="prose lesson"><div class="page-meta">
     <span class="lesson-no">Bài 06 / 24</span>
     <span class="badge cat-creational" title="Creational">Khởi tạo</span>
     <span class="difficulty" title="Độ khó">●●○○○</span>
-    <span class="freq">Tần suất dùng trong Unity: <b>Rất cao (và hay bị lạm dụng nhất)</b></span>
+    <span class="freq">Mức dùng: <b>Rất cao (và hay bị lạm dụng nhất)</b></span>
   </div><h1 id="singleton-pattern">Singleton Pattern</h1>
-<blockquote><p><strong>Intent:</strong> Đảm bảo một class <strong>chỉ có duy nhất một instance</strong>, và cung cấp <strong>một điểm truy cập toàn cục</strong> tới instance đó.</p>
-</blockquote>
 <div class="key-box">
 
-<p><strong>Một câu để nhớ:</strong> <em>&quot;Chỉ có một, và ai cũng gọi được.&quot; Nhưng đó là <strong>hai</strong> lời hứa khác nhau, và phần lớn rắc rối của Singleton đến từ lời hứa thứ hai.</em></p>
-<p><strong>Ẩn dụ đời thường:</strong> Một quốc gia chỉ có một chính phủ chính thức, và ai cũng biết &quot;chính phủ&quot; là ai mà không cần ai giới thiệu. Nhưng nếu <em>mọi</em> công dân đều gọi điện trực tiếp cho thủ tướng mỗi khi có chuyện, hệ thống sẽ rối loạn.</p>
+<p><strong>&quot;Chỉ có một, và ai cũng gọi được.&quot;</strong> Đó là <strong>hai</strong> lời hứa khác nhau, và phần lớn rắc rối đến từ lời hứa thứ hai.</p>
+<p><strong>Ví dụ đời thường:</strong> một nước có một chính phủ, ai cũng biết là ai. Nhưng nếu mọi người dân đều gọi thẳng cho thủ tướng thì hệ thống rối loạn.</p>
 </div>
 
-<div class="callout callout-important"><div class="callout-title">📌 Quan trọng</div><p>Bài này hơi khác các bài khác: mình sẽ dạy bạn <strong>cách viết Singleton đúng trong Unity</strong>, nhưng cũng dành nhiều thời gian nói về <strong>cái giá của nó</strong> và <strong>các lựa chọn thay thế</strong>. Singleton là pattern intern học nhanh nhất, dùng nhiều nhất, và gây nợ kỹ thuật nhiều nhất. Nó <strong>không xấu</strong>, nhưng thường được dùng <strong>sai chỗ</strong>.</p>
+<div class="callout callout-important"><div class="callout-title">📌 Quan trọng</div><p>Đây là pattern học nhanh nhất, dùng nhiều nhất và gây nợ kỹ thuật nhiều nhất. Nó <strong>không xấu</strong>, nhưng hay bị dùng <strong>sai chỗ</strong>. Bài này dạy cả cách viết đúng lẫn các lựa chọn thay thế.</p>
 </div>
-<hr>
-<h2 id="giai-doan-1-why-what"><a class="anchor" href="#giai-doan-1-why-what" aria-hidden="true">#</a>Giai đoạn 1 — Why &amp; What</h2>
+<section class="demo" id="demo" aria-label="Demo tương tác"></section>
+  <div class="tabs" role="tablist" aria-label="Các phần của bài"><button type="button" role="tab" id="tab-0" aria-controls="panel-0">Vì sao</button><button type="button" role="tab" id="tab-1" aria-controls="panel-1">Cách làm</button><button type="button" role="tab" id="tab-2" aria-controls="panel-2">Đánh đổi</button><button type="button" role="tab" id="tab-3" aria-controls="panel-3">Nâng cao</button><button type="button" role="tab" id="tab-4" aria-controls="panel-4">Luyện tập</button></div>
+  <section class="panel" role="tabpanel" id="panel-0" aria-labelledby="tab-0"><h2 id="giai-doan-1-why-what"><a class="anchor" href="#giai-doan-1-why-what" aria-hidden="true">#</a>Giai đoạn 1 — Why &amp; What</h2>
 <h3 id="1-problem-van-de-dat-ra"><a class="anchor" href="#1-problem-van-de-dat-ra" aria-hidden="true">#</a>1. Problem: vấn đề đặt ra</h3>
-<p>Game cần một <code>AudioManager</code> để phát nhạc nền và hiệu ứng âm thanh. Rất nhiều nơi cần gọi nó: nút UI, đạn nổ, nhân vật nhảy, nhặt coin…</p>
-<p><strong>Cách 1: kéo thả tham chiếu vào mọi nơi</strong></p>
+<p>Nút UI, đạn nổ, nhân vật nhảy, nhặt coin: rất nhiều nơi cần <code>AudioManager</code>.</p>
+<p><strong>Cách 1: kéo thả tham chiếu</strong></p>
 <div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title">Coin</span> : <span class="hljs-title">MonoBehaviour</span>
 {
     [<span class="hljs-meta">SerializeField</span>] <span class="hljs-keyword">private</span> AudioManager audioManager;   <span class="hljs-comment">// kéo thả vào… 500 cái coin trong 30 level?</span>
     <span class="hljs-function"><span class="hljs-keyword">void</span> <span class="hljs-title">OnTriggerEnter2D</span>(<span class="hljs-params">Collider2D c</span>)</span> =&gt; audioManager.Play(<span class="hljs-string">&quot;coin&quot;</span>);
 }</code></pre></div>
-<p>Coin được spawn lúc runtime thì không kéo thả được. Mỗi prefab cần một tham chiếu tới object trong scene, mà prefab <strong>không thể tham chiếu tới object trong scene</strong>.</p>
-<p><strong>Cách 2: tìm kiếm mỗi lần cần</strong></p>
+<p>Prefab <strong>không tham chiếu được object trong scene</strong>, nên coin spawn lúc runtime chịu thua.</p>
+<p><strong>Cách 2: tìm mỗi lần cần</strong></p>
 <div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-function"><span class="hljs-keyword">void</span> <span class="hljs-title">OnTriggerEnter2D</span>(<span class="hljs-params">Collider2D c</span>)</span> =&gt; FindObjectOfType&lt;AudioManager&gt;().Play(<span class="hljs-string">&quot;coin&quot;</span>);</code></pre></div>
-<p><code>FindObjectOfType</code> duyệt <strong>toàn bộ</strong> object trong scene, rất chậm nếu gọi thường xuyên. (Unity 2023+ có <code>FindAnyObjectByType</code>, nhanh hơn, nhưng vẫn không nên gọi mỗi frame.)</p>
-<p><strong>Cách 3: mỗi nơi tự <code>new</code> / tự <code>AddComponent</code></strong></p>
+<p>Duyệt <strong>toàn bộ</strong> object trong scene, rất chậm. (Unity bản mới có <code>FindAnyObjectByType</code> nhanh hơn, nhưng vẫn đừng gọi mỗi frame.)</p>
+<p><strong>Cách 3: mỗi nơi tự tạo</strong></p>
 <div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-keyword">var</span> audio = gameObject.AddComponent&lt;AudioManager&gt;();   <span class="hljs-comment">// ❌ 500 AudioManager, 500 bản nhạc nền chồng lên nhau</span></code></pre></div>
-<p><strong>Vấn đề thật sự:</strong></p>
-<div class="table-wrap"><table><thead><tr><th>Yêu cầu</th><th>Vì sao các cách trên thất bại</th></tr></thead><tbody><tr><td><strong>Chỉ có một</strong> AudioManager (một nhạc nền, một mixer, một nơi giữ setting âm lượng)</td><td>Cách 3 tạo ra nhiều instance</td></tr><tr><td><strong>Ai cũng truy cập được</strong>, kể cả object spawn lúc runtime</td><td>Cách 1 không làm được với prefab</td></tr><tr><td><strong>Truy cập nhanh</strong></td><td>Cách 2 chậm</td></tr><tr><td><strong>Sống qua việc đổi scene</strong> (nhạc nền không bị ngắt)</td><td>Object trong scene bị hủy khi load scene mới</td></tr></tbody></table></div>
+<div class="table-wrap"><table><thead><tr><th>Yêu cầu</th><th>Cách nào thất bại</th></tr></thead><tbody><tr><td><strong>Chỉ có một</strong> AudioManager</td><td>Cách 3 tạo ra nhiều</td></tr><tr><td><strong>Ai cũng truy cập được</strong>, kể cả object spawn lúc runtime</td><td>Cách 1</td></tr><tr><td><strong>Truy cập nhanh</strong></td><td>Cách 2</td></tr><tr><td><strong>Sống qua đổi scene</strong></td><td>Object trong scene bị hủy khi load scene mới</td></tr></tbody></table></div>
 <h3 id="2-solution-intent-y-tuong-giai-quyet"><a class="anchor" href="#2-solution-intent-y-tuong-giai-quyet" aria-hidden="true">#</a>2. Solution &amp; Intent: ý tưởng giải quyết</h3>
 <ol>
-<li>Class tự giữ <strong>một tham chiếu static</strong> tới instance duy nhất của nó.</li>
-<li>Cung cấp <strong>một property static</strong> (<code>Instance</code>) để mọi nơi truy cập.</li>
-<li><strong>Ngăn tạo instance thứ hai</strong>: trong C# thuần thì dùng constructor <code>private</code>; trong Unity thì tự hủy bản trùng.</li>
+<li>Class giữ <strong>một tham chiếu static</strong> tới instance của nó.</li>
+<li><strong>Property static <code>Instance</code></strong> để mọi nơi truy cập.</li>
+<li><strong>Ngăn bản thứ hai</strong>: C# thuần dùng constructor <code>private</code>, Unity thì tự hủy bản trùng.</li>
 </ol>
 <div class="diagram"><pre class="mermaid" data-src="flowchart LR
     A[Coin] --&gt; I((AudioManager.Instance))
@@ -75,31 +73,40 @@
     D[Enemy] --&gt; I
     I --- S[(static _instance&lt;br/&gt;duy nhất)]
     X[Bản thứ 2 trong scene khác] -. &quot;Awake: phát hiện trùng → Destroy&quot; .-&gt; S</pre></div>
-<p><strong>Bản chất:</strong> Singleton giải quyết <strong>hai</strong> việc cùng lúc:</p>
+<p><strong>Bản chất:</strong> giải quyết <strong>hai</strong> việc cùng lúc:</p>
 <ol>
-<li><strong>Kiểm soát số lượng instance</strong> (chỉ một). Đây là mục đích gốc của GoF.</li>
-<li><strong>Truy cập toàn cục</strong>. Đây là thứ khiến mọi người <em>thích</em> nó, và cũng là thứ gây hại.</li>
+<li><strong>Kiểm soát số lượng.</strong> Mục đích gốc của GoF.</li>
+<li><strong>Truy cập toàn cục.</strong> Thứ mọi người <em>thích</em>, và cũng là thứ gây hại.</li>
 </ol>
-<div class="callout callout-warning"><div class="callout-title">⚠️ Cẩn thận</div><p>Đây chính là lý do Singleton bị phê bình là <strong>vi phạm Single Responsibility</strong>: một class vừa lo nghiệp vụ của nó (phát âm thanh) vừa lo quản lý vòng đời và số lượng của chính nó. Phần lớn người dùng Singleton thực ra chỉ cần lời hứa số 2 (truy cập dễ), nhưng lại nhận thêm mọi nhược điểm của <strong>biến toàn cục</strong>.</p>
+<div class="callout callout-warning"><div class="callout-title">⚠️ Cẩn thận</div><p>Vì vậy Singleton bị xem là <strong>vi phạm Single Responsibility</strong>: vừa lo nghiệp vụ vừa lo vòng đời của mình. Đa số chỉ cần lời hứa số 2, nhưng nhận luôn mọi nhược điểm của <strong>biến toàn cục</strong>.</p>
 </div>
 <h3 id="3-applicability-khi-nao-nen-va-khong-nen-dung"><a class="anchor" href="#3-applicability-khi-nao-nen-va-khong-nen-dung" aria-hidden="true">#</a>3. Applicability: khi nào nên và không nên dùng</h3>
-<p><strong>✅ Có thể dùng khi:</strong></p>
+<div class="cols">
+<div>
+
+<p><strong>✅ Có thể dùng</strong></p>
 <ul>
-<li>Thực sự <strong>chỉ được phép có một</strong> instance, và có hai cái sẽ gây <strong>sai</strong>: một kết nối tới phần cứng, một audio mixer, một bộ ghi log ra file, một <code>SaveSystem</code> ghi vào cùng file.</li>
-<li>Đó là <strong>dịch vụ hạ tầng</strong> dùng ở rất nhiều nơi, <strong>không mang logic gameplay</strong>, và <strong>không phụ thuộc vào nhiều thứ khác</strong>: audio, logging, analytics, scene loader.</li>
-<li>Dự án <strong>nhỏ</strong> (game jam, prototype, game hyper-casual vài màn chơi), nơi tốc độ làm quan trọng hơn kiến trúc lâu dài.</li>
+<li>Có hai cái là <strong>sai</strong>: audio mixer, kết nối phần cứng, ghi log, <code>SaveSystem</code></li>
+<li><strong>Hạ tầng</strong> dùng khắp nơi, không mang logic gameplay, ít phụ thuộc</li>
+<li>Dự án <strong>nhỏ</strong>: game jam, prototype, hyper-casual</li>
 </ul>
-<p><strong>❌ Không nên dùng khi:</strong></p>
-<ul>
-<li>Bạn chỉ dùng Singleton vì <strong>lười truyền tham chiếu</strong>. Đây là lý do phổ biến nhất, và là lý do tệ nhất.</li>
-<li>Đối tượng <strong>có thể có nhiều hơn một</strong> trong tương lai: <code>Player.Instance</code> → rồi game thêm co-op 2 người. <code>Camera.Instance</code> → rồi thêm split-screen.</li>
-<li>Đối tượng chứa <strong>trạng thái gameplay</strong> mà nhiều hệ thống đọc <strong>và ghi</strong>: <code>GameManager.Instance.score</code>, <code>.hp</code>, <code>.level</code>, <code>.isPaused</code>… dần dần thành một &quot;God Object&quot; toàn cục.</li>
-<li>Bạn cần <strong>unit test</strong> class dùng nó (Singleton rất khó thay bằng mock).</li>
-</ul>
-<div class="callout callout-tip"><div class="callout-title">💡 Mẹo từ senior</div><p><strong>&quot;Game nhỏ, chỉ có 1–2 manager thì dùng Singleton được không?&quot;</strong> <strong>Được</strong>, và mình cũng làm vậy trong game jam. Vấn đề không phải <em>có</em> Singleton, mà là <em>bao nhiêu</em> class phụ thuộc vào nó và nó <em>giữ gì</em>. Một <code>AudioManager.Instance.Play(&quot;sfx&quot;)</code> ở 50 chỗ thì ổn. Còn một <code>GameManager.Instance</code> chứa 40 field được 200 class đọc và ghi thì sẽ là cơn ác mộng khi dự án lớn lên.</p>
 </div>
-<hr>
-<h2 id="giai-doan-2-how"><a class="anchor" href="#giai-doan-2-how" aria-hidden="true">#</a>Giai đoạn 2 — How</h2>
+<div>
+
+<p><strong>❌ Không nên</strong></p>
+<ul>
+<li>Chỉ vì <strong>lười truyền tham chiếu</strong> (lý do phổ biến và tệ nhất)</li>
+<li>Sau này <strong>có thể có nhiều</strong>: <code>Player.Instance</code> rồi thêm co-op</li>
+<li>Chứa <strong>state gameplay</strong> nhiều nơi đọc <strong>và ghi</strong></li>
+<li>Cần <strong>unit test</strong> class dùng nó</li>
+</ul>
+</div>
+</div>
+
+<div class="callout callout-tip"><div class="callout-title">💡 Mẹo từ senior</div><p>Game nhỏ 1–2 manager thì <strong>dùng được</strong>. Vấn đề là <em>bao nhiêu</em> class phụ thuộc và nó <em>giữ gì</em>. <code>AudioManager.Instance.Play()</code> ở 50 chỗ thì ổn; <code>GameManager.Instance</code> 40 field cho 200 class đọc ghi là ác mộng.</p>
+</div>
+<button type="button" class="btn next-tab" data-tab="1">Tiếp theo: Cách làm</button></section>
+<section class="panel" role="tabpanel" id="panel-1" aria-labelledby="tab-1"><h2 id="giai-doan-2-how"><a class="anchor" href="#giai-doan-2-how" aria-hidden="true">#</a>Giai đoạn 2 — How</h2>
 <h3 id="4-structure-cau-truc-tong-quat"><a class="anchor" href="#4-structure-cau-truc-tong-quat" aria-hidden="true">#</a>4. Structure: cấu trúc tổng quát</h3>
 <div class="diagram"><pre class="mermaid" data-src="classDiagram
     class Singleton {
@@ -120,9 +127,9 @@
     class Client
     Client --&gt; Singleton : Singleton.Instance.BusinessLogic()
     Singleton --&gt; Singleton : giữ instance của chính nó</pre></div>
-<div class="table-wrap"><table><thead><tr><th>Thành phần</th><th>Trách nhiệm</th></tr></thead><tbody><tr><td><strong>Field <code>static instance</code></strong></td><td>Giữ tham chiếu tới instance duy nhất</td></tr><tr><td><strong>Constructor <code>private</code></strong> (C# thuần)</td><td>Ngăn bên ngoài <code>new</code></td></tr><tr><td><strong>Property <code>static Instance</code></strong></td><td>Điểm truy cập toàn cục. Có thể tạo instance khi gọi lần đầu (lazy)</td></tr><tr><td><strong>Client</strong></td><td>Gọi <code>Singleton.Instance.X()</code> ở bất kỳ đâu</td></tr></tbody></table></div>
+<div class="table-wrap"><table><thead><tr><th>Thành phần</th><th>Trách nhiệm</th></tr></thead><tbody><tr><td><strong><code>static instance</code></strong></td><td>Giữ instance duy nhất</td></tr><tr><td><strong>Constructor <code>private</code></strong> (C# thuần)</td><td>Không cho bên ngoài <code>new</code></td></tr><tr><td><strong><code>static Instance</code></strong></td><td>Điểm truy cập toàn cục, có thể tạo khi gọi lần đầu (lazy)</td></tr><tr><td><strong>Client</strong></td><td>Gọi <code>Singleton.Instance.X()</code></td></tr></tbody></table></div>
 <h3 id="5-implementation-trien-khai-trong-unity"><a class="anchor" href="#5-implementation-trien-khai-trong-unity" aria-hidden="true">#</a>5. Implementation: triển khai trong Unity</h3>
-<h4 id="phien-ban-1-singleton-cho-class-c-thuan-khong-phai-monobehaviour"><a class="anchor" href="#phien-ban-1-singleton-cho-class-c-thuan-khong-phai-monobehaviour" aria-hidden="true">#</a>Phiên bản 1: Singleton cho class C# thuần (không phải MonoBehaviour)</h4>
+<h4 id="phien-ban-1-class-c-thuan"><a class="anchor" href="#phien-ban-1-class-c-thuan" aria-hidden="true">#</a>Phiên bản 1: class C# thuần</h4>
 <div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-keyword">public</span> <span class="hljs-keyword">sealed</span> <span class="hljs-keyword">class</span> <span class="hljs-title">SaveSystem</span>
 {
     <span class="hljs-comment">// Lazy&lt;T&gt; đảm bảo khởi tạo một lần và thread-safe</span>
@@ -135,9 +142,9 @@
     <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-built_in">string</span> <span class="hljs-title">Load</span>(<span class="hljs-params"><span class="hljs-built_in">string</span> key</span>)</span> =&gt; System.IO.File.Exists(PathFor(key)) ? System.IO.File.ReadAllText(PathFor(key)) : <span class="hljs-literal">null</span>;
     <span class="hljs-function"><span class="hljs-keyword">private</span> <span class="hljs-keyword">static</span> <span class="hljs-built_in">string</span> <span class="hljs-title">PathFor</span>(<span class="hljs-params"><span class="hljs-built_in">string</span> key</span>)</span> =&gt; System.IO.Path.Combine(UnityEngine.Application.persistentDataPath, key + <span class="hljs-string">&quot;.json&quot;</span>);
 }</code></pre></div>
-<h4 id="phien-ban-2-monobehaviour-singleton-pho-bien-nhat-trong-unity"><a class="anchor" href="#phien-ban-2-monobehaviour-singleton-pho-bien-nhat-trong-unity" aria-hidden="true">#</a>Phiên bản 2: MonoBehaviour Singleton (phổ biến nhất trong Unity)</h4>
-<p>MonoBehaviour <strong>không thể</strong> dùng <code>new</code> hay constructor private (Unity tự tạo nó). Vì vậy cách &quot;ngăn bản thứ hai&quot; là <strong>phát hiện trùng trong <code>Awake</code> và tự hủy</strong>.</p>
-<div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title">AudioManager</span> : <span class="hljs-title">MonoBehaviour</span>
+<h4 id="phien-ban-2-monobehaviour-singleton-pho-bien-nhat"><a class="anchor" href="#phien-ban-2-monobehaviour-singleton-pho-bien-nhat" aria-hidden="true">#</a>Phiên bản 2: MonoBehaviour Singleton (phổ biến nhất)</h4>
+<p>Unity tự tạo MonoBehaviour nên không chặn <code>new</code> được. Thay vào đó, <strong>phát hiện trùng trong <code>Awake</code> và tự hủy</strong>.</p>
+<div class="code-block long" data-lines="26"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title">AudioManager</span> : <span class="hljs-title">MonoBehaviour</span>
 {
     <span class="hljs-keyword">public</span> <span class="hljs-keyword">static</span> AudioManager Instance { <span class="hljs-keyword">get</span>; <span class="hljs-keyword">private</span> <span class="hljs-keyword">set</span>; }
 
@@ -163,8 +170,8 @@
     <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">void</span> <span class="hljs-title">PlaySfx</span>(<span class="hljs-params">AudioClip clip</span>)</span> =&gt; sfxSource.PlayOneShot(clip);
     <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">void</span> <span class="hljs-title">PlayMusic</span>(<span class="hljs-params">AudioClip clip</span>)</span> { musicSource.clip = clip; musicSource.Play(); }
 }</code></pre></div>
-<h4 id="phien-ban-3-base-class-generic-dung-lai-can-than-khi-dung"><a class="anchor" href="#phien-ban-3-base-class-generic-dung-lai-can-than-khi-dung" aria-hidden="true">#</a>Phiên bản 3: base class generic dùng lại (cẩn thận khi dùng)</h4>
-<div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-keyword">public</span> <span class="hljs-keyword">abstract</span> <span class="hljs-keyword">class</span> <span class="hljs-title">Singleton</span>&lt;<span class="hljs-title">T</span>&gt; : <span class="hljs-title">MonoBehaviour</span> <span class="hljs-keyword">where</span> <span class="hljs-title">T</span> : <span class="hljs-title">MonoBehaviour</span>
+<h4 id="phien-ban-3-base-class-generic"><a class="anchor" href="#phien-ban-3-base-class-generic" aria-hidden="true">#</a>Phiên bản 3: base class generic</h4>
+<div class="code-block long" data-lines="26"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-keyword">public</span> <span class="hljs-keyword">abstract</span> <span class="hljs-keyword">class</span> <span class="hljs-title">Singleton</span>&lt;<span class="hljs-title">T</span>&gt; : <span class="hljs-title">MonoBehaviour</span> <span class="hljs-keyword">where</span> <span class="hljs-title">T</span> : <span class="hljs-title">MonoBehaviour</span>
 {
     <span class="hljs-keyword">public</span> <span class="hljs-keyword">static</span> T Instance { <span class="hljs-keyword">get</span>; <span class="hljs-keyword">private</span> <span class="hljs-keyword">set</span>; }
 
@@ -190,10 +197,10 @@
 }
 
 <span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title">SceneLoader</span> : <span class="hljs-title">PersistentSingleton</span>&lt;<span class="hljs-title">SceneLoader</span>&gt; { <span class="hljs-comment">/* ... */</span> }</code></pre></div>
-<div class="callout callout-caution"><div class="callout-title">🛑 Sai lầm hay gặp</div><p>Nhiều template trên mạng có <code>Instance</code> <strong>tự tạo GameObject</strong> nếu chưa có (<code>new GameObject().AddComponent&lt;T&gt;()</code>). Cách này rất nguy hiểm: khi thoát game hoặc đổi scene, một script nào đó gọi <code>Instance</code> trong <code>OnDestroy</code>, và Unity tạo ra một &quot;ma&quot; GameObject mới, kèm cảnh báo <em>&quot;Some objects were not cleaned up when closing the scene&quot;</em>. Nếu dùng auto-create, hãy kèm cờ <code>_applicationIsQuitting</code> (set trong <code>OnApplicationQuit</code>) để không tạo mới khi đang thoát.</p>
+<div class="callout callout-caution"><div class="callout-title">🛑 Sai lầm hay gặp</div><p>Cẩn thận với template có <code>Instance</code> <strong>tự tạo GameObject</strong>. Khi thoát game, script nào gọi <code>Instance</code> trong <code>OnDestroy</code> sẽ sinh ra object &quot;ma&quot;, kèm cảnh báo <em>&quot;Some objects were not cleaned up when closing the scene&quot;</em>. Nếu dùng, phải có cờ <code>_applicationIsQuitting</code> set trong <code>OnApplicationQuit</code>.</p>
 </div>
-<h4 id="van-de-voi-enter-play-mode-options-tat-domain-reload"><a class="anchor" href="#van-de-voi-enter-play-mode-options-tat-domain-reload" aria-hidden="true">#</a>Vấn đề với Enter Play Mode Options (tắt Domain Reload)</h4>
-<p>Khi bật <strong>Enter Play Mode Options</strong> và tắt <strong>Reload Domain</strong> (để vào Play Mode nhanh hơn), <strong>field static không được reset</strong> giữa các lần Play. <code>Instance</code> của lần trước vẫn còn, và trỏ tới một object đã bị destroy.</p>
+<h4 id="khi-tat-domain-reload"><a class="anchor" href="#khi-tat-domain-reload" aria-hidden="true">#</a>Khi tắt Domain Reload</h4>
+<p>Tắt <strong>Reload Domain</strong> trong Enter Play Mode Options thì <strong>field static không được reset</strong> giữa các lần Play: <code>Instance</code> trỏ tới object đã bị destroy.</p>
 <div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title">AudioManager</span> : <span class="hljs-title">MonoBehaviour</span>
 {
     <span class="hljs-keyword">public</span> <span class="hljs-keyword">static</span> AudioManager Instance { <span class="hljs-keyword">get</span>; <span class="hljs-keyword">private</span> <span class="hljs-keyword">set</span>; }
@@ -202,14 +209,14 @@
     <span class="hljs-function"><span class="hljs-keyword">private</span> <span class="hljs-keyword">static</span> <span class="hljs-keyword">void</span> <span class="hljs-title">ResetStatics</span>()</span> =&gt; Instance = <span class="hljs-literal">null</span>;   <span class="hljs-comment">// chạy trước khi load scene đầu tiên mỗi lần Play</span>
     <span class="hljs-comment">// ...</span>
 }</code></pre></div>
-<h4 id="thu-tu-khoi-tao-ai-awake-truoc"><a class="anchor" href="#thu-tu-khoi-tao-ai-awake-truoc" aria-hidden="true">#</a>Thứ tự khởi tạo: ai <code>Awake</code> trước?</h4>
+<h4 id="ai-awake-truoc"><a class="anchor" href="#ai-awake-truoc" aria-hidden="true">#</a>Ai <code>Awake</code> trước?</h4>
 <div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title">Enemy</span> : <span class="hljs-title">MonoBehaviour</span>
 {
     <span class="hljs-function"><span class="hljs-keyword">void</span> <span class="hljs-title">Awake</span>()</span> { AudioManager.Instance.PlaySfx(spawnClip); }   <span class="hljs-comment">// ❌ có thể null nếu AudioManager chưa Awake</span>
 }</code></pre></div>
-<p>Unity <strong>không đảm bảo thứ tự <code>Awake</code></strong> giữa các object khác nhau (trừ khi dùng <em>Script Execution Order</em>). ✅ Quy tắc: <strong>tự thiết lập bản thân trong <code>Awake</code>, truy cập object khác từ <code>Start</code></strong>. Hoặc dùng một <strong>scene Bootstrap</strong> khởi tạo mọi service trước khi load scene gameplay.</p>
+<p>Unity <strong>không đảm bảo thứ tự <code>Awake</code></strong> (trừ khi dùng <em>Script Execution Order</em>). ✅ <strong>Tự thiết lập trong <code>Awake</code>, gọi object khác từ <code>Start</code></strong>, hoặc dùng scene Bootstrap (mục 7).</p>
 <h3 id="6-refactoring-hai-chieu-before-after"><a class="anchor" href="#6-refactoring-hai-chieu-before-after" aria-hidden="true">#</a>6. Refactoring: hai chiều Before &amp; After</h3>
-<p>Bài này có <strong>hai</strong> câu chuyện refactoring: (A) từ &quot;tìm kiếm khắp nơi&quot; <strong>sang</strong> Singleton, và (B) từ Singleton bị lạm dụng <strong>sang</strong> thiết kế tốt hơn khi dự án lớn lên.</p>
+<p>Bài này có <strong>hai</strong> chiều refactor.</p>
 <h4 id="a-tu-findobjectoftype-sang-singleton"><a class="anchor" href="#a-tu-findobjectoftype-sang-singleton" aria-hidden="true">#</a>A. Từ <code>FindObjectOfType</code> sang Singleton</h4>
 <div class="ba">
 <div class="before">
@@ -229,7 +236,7 @@ AudioManager.Instance.PlaySfx(coinClip);</code></pre></div>
 </div>
 </div>
 
-<p>Đây là refactor đúng <strong>cho dự án nhỏ</strong>: nhanh, rõ, đủ dùng.</p>
+<p>Đúng <strong>cho dự án nhỏ</strong>: nhanh, rõ, đủ dùng.</p>
 <h4 id="b-tu-singleton-everywhere-sang-phu-thuoc-ro-rang"><a class="anchor" href="#b-tu-singleton-everywhere-sang-phu-thuoc-ro-rang" aria-hidden="true">#</a>B. Từ &quot;Singleton everywhere&quot; sang phụ thuộc rõ ràng</h4>
 <p>Sau một năm, dự án có:</p>
 <div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title">Enemy</span> : <span class="hljs-title">MonoBehaviour</span>
@@ -247,14 +254,13 @@ AudioManager.Instance.PlaySfx(coinClip);</code></pre></div>
             GameManager.Instance.Win();
     }
 }</code></pre></div>
-<p><strong>Các vấn đề lộ ra:</strong></p>
-<div class="table-wrap"><table><thead><tr><th>Vấn đề</th><th>Ví dụ</th></tr></thead><tbody><tr><td><strong>Phụ thuộc ẩn</strong></td><td>Nhìn chữ ký class <code>Enemy</code> không thấy nó phụ thuộc vào 7 manager. Chỉ đọc hết code mới biết</td></tr><tr><td><strong>Không test được</strong></td><td>Muốn test <code>Enemy.Die()</code> phải dựng đủ 7 singleton</td></tr><tr><td><strong>Không dùng lại được</strong></td><td>Copy <code>Enemy</code> sang project khác thì kéo theo cả 7 manager</td></tr><tr><td><strong>Ai cũng sửa được state</strong></td><td><code>score</code> bị cộng ở 12 chỗ. Bug &quot;điểm bị cộng đôi&quot; mất 2 ngày để tìm</td></tr><tr><td><strong>Thứ tự khởi tạo</strong></td><td><code>QuestManager.Awake</code> gọi <code>SaveManager.Instance</code> lúc nó chưa load, gây null ngẫu nhiên tùy máy</td></tr></tbody></table></div>
-<p><strong>Refactor theo từng bước:</strong></p>
+<div class="table-wrap"><table><thead><tr><th>Vấn đề</th><th>Ví dụ</th></tr></thead><tbody><tr><td><strong>Phụ thuộc ẩn</strong></td><td>Nhìn class <code>Enemy</code> không thấy nó cần 7 manager</td></tr><tr><td><strong>Không test được</strong></td><td>Phải dựng đủ 7 singleton</td></tr><tr><td><strong>Không dùng lại được</strong></td><td>Mang sang project khác thì kéo theo cả 7</td></tr><tr><td><strong>Ai cũng sửa được state</strong></td><td><code>score</code> bị cộng ở 12 chỗ, mất 2 ngày tìm bug cộng đôi</td></tr><tr><td><strong>Thứ tự khởi tạo</strong></td><td><code>QuestManager.Awake</code> gọi <code>SaveManager.Instance</code> khi chưa load, null ngẫu nhiên</td></tr></tbody></table></div>
+<p><strong>Từng bước:</strong></p>
 <ol>
-<li><strong>Đổi gọi trực tiếp thành event</strong> (bài Observer). <code>Enemy</code> chỉ phát <code>Died(this)</code>. Score, Quest, Achievement, Audio tự nghe. <code>Enemy</code> không còn biết đến bất kỳ manager nào.</li>
-<li><strong>Truyền phụ thuộc thay vì gọi <code>Instance</code>.</strong> Thứ mà <code>Enemy</code> thật sự cần (VD: <code>IScoreService</code>) được <strong>truyền vào</strong> qua Inspector, qua hàm <code>Init(...)</code>, hoặc qua DI container.</li>
-<li><strong>Thu hẹp state toàn cục.</strong> <code>GameManager</code> 40 field được tách thành <code>ScoreService</code>, <code>LevelProgress</code>, <code>PauseService</code>, mỗi cái chỉ có một việc.</li>
-<li><strong>Giữ lại Singleton cho hạ tầng thuần</strong> (Audio, Log) nếu muốn. Đó là chỗ nó ít gây hại nhất.</li>
+<li><strong>Gọi trực tiếp thành event</strong> (<a href="observer.html">Observer</a>). <code>Enemy</code> chỉ phát <code>Died</code>, các hệ thống tự nghe.</li>
+<li><strong>Truyền phụ thuộc</strong> thật sự cần (như <code>IScoreService</code>) qua Inspector, <code>Init(...)</code> hoặc DI.</li>
+<li><strong>Thu hẹp state toàn cục.</strong> Tách <code>GameManager</code> thành <code>ScoreService</code>, <code>LevelProgress</code>, <code>PauseService</code>.</li>
+<li><strong>Giữ Singleton cho hạ tầng thuần</strong> (Audio, Log) nếu muốn.</li>
 </ol>
 <div class="ba">
 <div class="before">
@@ -294,7 +300,7 @@ AudioManager.Instance.PlaySfx(coinClip);</code></pre></div>
     <span class="hljs-keyword">private</span> <span class="hljs-keyword">readonly</span> System.Text.StringBuilder _buffer = <span class="hljs-keyword">new</span>();
     <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">void</span> <span class="hljs-title">Info</span>(<span class="hljs-params"><span class="hljs-built_in">string</span> msg</span>)</span> { _buffer.AppendLine(<span class="hljs-string">$&quot;[<span class="hljs-subst">{UnityEngine.Time.frameCount}</span>] <span class="hljs-subst">{msg}</span>&quot;</span>); UnityEngine.Debug.Log(msg); }
 }</code></pre></div>
-<h4 id="vi-du-thuc-te-1-bootstrap-scene-khoi-tao-service-mot-cach-co-thu-tu"><a class="anchor" href="#vi-du-thuc-te-1-bootstrap-scene-khoi-tao-service-mot-cach-co-thu-tu" aria-hidden="true">#</a>Ví dụ thực tế 1: Bootstrap scene, khởi tạo service một cách có thứ tự</h4>
+<h4 id="vi-du-thuc-te-1-bootstrap-scene-khoi-tao-co-thu-tu"><a class="anchor" href="#vi-du-thuc-te-1-bootstrap-scene-khoi-tao-co-thu-tu" aria-hidden="true">#</a>Ví dụ thực tế 1: Bootstrap scene, khởi tạo có thứ tự</h4>
 <div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-comment">// Scene &quot;Bootstrap&quot; (index 0 trong Build Settings) chỉ chứa object này</span>
 <span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title">Bootstrapper</span> : <span class="hljs-title">MonoBehaviour</span>
 {
@@ -311,9 +317,9 @@ AudioManager.Instance.PlaySfx(coinClip);</code></pre></div>
         UnityEngine.SceneManagement.SceneManager.LoadScene(<span class="hljs-string">&quot;MainMenu&quot;</span>);
     }
 }</code></pre></div>
-<div class="callout callout-tip"><div class="callout-title">💡 Mẹo từ senior</div><p>Mẹo dành cho lúc dev: để nhấn Play từ bất kỳ scene nào mà vẫn có service, dùng <code>[RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]</code> để tự Instantiate prefab &quot;Systems&quot; từ <code>Resources</code> trước khi scene đầu tiên load.</p>
+<div class="callout callout-tip"><div class="callout-title">💡 Mẹo từ senior</div><p>Muốn Play từ scene bất kỳ mà vẫn có service: dùng <code>[RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]</code> để Instantiate prefab &quot;Systems&quot; từ <code>Resources</code>.</p>
 </div>
-<h4 id="vi-du-thuc-te-2-thay-the-bang-scriptableobject-khong-can-instance-static"><a class="anchor" href="#vi-du-thuc-te-2-thay-the-bang-scriptableobject-khong-can-instance-static" aria-hidden="true">#</a>Ví dụ thực tế 2: thay thế bằng ScriptableObject (không cần Instance static)</h4>
+<h4 id="vi-du-thuc-te-2-thay-bang-scriptableobject"><a class="anchor" href="#vi-du-thuc-te-2-thay-bang-scriptableobject" aria-hidden="true">#</a>Ví dụ thực tế 2: thay bằng ScriptableObject</h4>
 <div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp">[<span class="hljs-meta">CreateAssetMenu(menuName = <span class="hljs-string">&quot;Services/Audio Service&quot;</span>)</span>]
 <span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title">AudioServiceSO</span> : <span class="hljs-title">ScriptableObject</span>
 {
@@ -322,33 +328,75 @@ AudioManager.Instance.PlaySfx(coinClip);</code></pre></div>
 }
 <span class="hljs-comment">// Mọi script cần âm thanh: [SerializeField] AudioServiceSO audio; → audio.PlaySfx(clip);</span>
 <span class="hljs-comment">// Một AudioPlayer (MonoBehaviour) trong scene nghe SfxRequested và thật sự phát.</span></code></pre></div>
-<p>Vẫn là &quot;một instance dùng chung&quot; (một asset), nhưng <strong>phụ thuộc hiện rõ trong Inspector</strong> và <strong>thay được</strong> bằng asset khác khi test.</p>
-<h4 id="singleton-co-san-trong-unity"><a class="anchor" href="#singleton-co-san-trong-unity" aria-hidden="true">#</a>Singleton có sẵn trong Unity</h4>
+<p>Vẫn một asset dùng chung, nhưng <strong>phụ thuộc hiện rõ trong Inspector</strong> và <strong>thay được</strong> khi test.</p>
+<h4 id="co-san-trong-unity"><a class="anchor" href="#co-san-trong-unity" aria-hidden="true">#</a>Có sẵn trong Unity</h4>
 <ul>
-<li><code>Camera.main</code> (tìm camera có tag MainCamera; từ Unity 2020.2 đã được cache nên nhanh).</li>
-<li><code>EventSystem.current</code>, <code>Application</code>, <code>Time</code>, <code>Physics</code>, <code>Input</code>: các API static mang tính toàn cục.</li>
+<li><code>Camera.main</code>: tìm camera có tag MainCamera, được cache từ 2020.2</li>
+<li><code>EventSystem.current</code>, <code>Application</code>, <code>Time</code>, <code>Physics</code>, <code>Input</code>: API static toàn cục</li>
 </ul>
-<hr>
-<h2 id="giai-doan-3-trade-offs"><a class="anchor" href="#giai-doan-3-trade-offs" aria-hidden="true">#</a>Giai đoạn 3 — Trade-offs</h2>
+<button type="button" class="btn next-tab" data-tab="2">Tiếp theo: Đánh đổi</button></section>
+<section class="panel" role="tabpanel" id="panel-2" aria-labelledby="tab-2"><h2 id="giai-doan-3-trade-offs"><a class="anchor" href="#giai-doan-3-trade-offs" aria-hidden="true">#</a>Giai đoạn 3 — Trade-offs</h2>
 <h3 id="8-pros-cons"><a class="anchor" href="#8-pros-cons" aria-hidden="true">#</a>8. Pros &amp; Cons</h3>
-<div class="table-wrap"><table><thead><tr><th>✅ Ưu điểm</th><th>❌ Nhược điểm</th></tr></thead><tbody><tr><td><strong>Đảm bảo chỉ một instance</strong></td><td><strong>Trạng thái toàn cục</strong>: ai cũng đọc và ghi được, khó biết ai đã đổi gì</td></tr><tr><td><strong>Truy cập dễ</strong> từ mọi nơi, kể cả prefab spawn lúc runtime</td><td><strong>Phụ thuộc ẩn</strong>: nhìn API của class không thấy nó dùng singleton nào</td></tr><tr><td>Có thể <strong>khởi tạo lười</strong> (lazy): chỉ tạo khi cần</td><td><strong>Khó unit test</strong>: không thay được bằng mock (trừ khi thêm interface + setter)</td></tr><tr><td><strong>Sống qua scene</strong> với <code>DontDestroyOnLoad</code></td><td><strong>Coupling chặt</strong> với class cụ thể. Không đổi được implementation</td></tr><tr><td>Nhanh để viết, hợp với prototype</td><td><strong>Vi phạm SRP</strong> (vừa nghiệp vụ vừa quản lý vòng đời)</td></tr><tr><td></td><td><strong>Vấn đề thứ tự khởi tạo</strong> và <strong>Domain Reload</strong> trong Unity</td></tr><tr><td></td><td>Dễ phình thành <strong>God Object</strong></td></tr></tbody></table></div>
+<div class="table-wrap"><table><thead><tr><th>✅ Ưu điểm</th><th>❌ Nhược điểm</th></tr></thead><tbody><tr><td><strong>Chỉ một instance</strong></td><td><strong>State toàn cục</strong>: khó biết ai đã đổi gì</td></tr><tr><td><strong>Truy cập dễ</strong>, kể cả prefab spawn lúc runtime</td><td><strong>Phụ thuộc ẩn</strong> trong thân hàm</td></tr><tr><td>Tạo khi cần (lazy)</td><td><strong>Khó unit test</strong>, không thay được bằng mock</td></tr><tr><td><strong>Sống qua scene</strong> với <code>DontDestroyOnLoad</code></td><td><strong>Coupling chặt</strong> với class cụ thể</td></tr><tr><td>Viết nhanh, hợp prototype</td><td>Rắc rối thứ tự khởi tạo và Domain Reload</td></tr><tr><td></td><td>Vi phạm SRP, dễ phình thành <strong>God Object</strong></td></tr></tbody></table></div>
 <h3 id="9-common-mistakes-loi-thuong-gap"><a class="anchor" href="#9-common-mistakes-loi-thuong-gap" aria-hidden="true">#</a>9. Common Mistakes: lỗi thường gặp</h3>
-<p><strong>❌ 1. Singleton cho mọi thứ</strong> (<code>Player.Instance</code>, <code>Inventory.Instance</code>, <code>Shop.Instance</code>, <code>Boss.Instance</code>…). ✅ Hỏi: &quot;có hai cái thì có <em>sai</em> không?&quot; Nếu không sai mà chỉ là &quot;hiện tại có một&quot;, thì đừng dùng Singleton.</p>
-<p><strong>❌ 2. GameManager thành God Object.</strong> Một class 3000 dòng giữ score, level, pause, settings, inventory, UI reference… ✅ Tách theo trách nhiệm. Mỗi service nhỏ, có interface.</p>
-<p><strong>❌ 3. Truy cập <code>Instance</code> trong <code>Awake</code> của object khác.</strong> Thứ tự <code>Awake</code> không đảm bảo. ✅ <code>Awake</code> lo bản thân, <code>Start</code> lo người khác, hoặc dùng Bootstrap.</p>
-<p><strong>❌ 4. Quên kiểm tra bản trùng khi dùng <code>DontDestroyOnLoad</code>.</strong> Mỗi lần quay về scene Menu lại có thêm một AudioManager, và nhạc nền phát chồng 2, 3, 4 lớp. ✅ Kiểm tra <code>Instance != null &amp;&amp; Instance != this</code> thì <code>Destroy</code>.</p>
-<p><strong>❌ 5. <code>DontDestroyOnLoad</code> trên object không phải root.</strong> Unity in ra cảnh báo và không áp dụng. ✅ Gọi trên root GameObject, hoặc <code>transform.SetParent(null)</code> trước.</p>
-<p><strong>❌ 6. Truy cập singleton trong <code>OnDestroy</code>/<code>OnDisable</code> khi đang thoát game.</strong> Singleton có thể đã bị hủy trước, gây null, hoặc tệ hơn là tự tạo &quot;ma&quot; (bản auto-create). ✅ <code>if (AudioManager.Instance != null)</code> và không auto-create khi đang thoát.</p>
-<p><strong>❌ 7. Dùng <code>?.</code> với <code>Instance</code> là MonoBehaviour.</strong> <code>AudioManager.Instance?.Play()</code> <strong>không</strong> nhận ra object đã bị Destroy (Unity override <code>==</code> nhưng <code>?.</code> không đi qua <code>==</code>). ✅ Dùng <code>if (AudioManager.Instance != null)</code>.</p>
+<details>
+<summary>1. Singleton cho mọi thứ</summary>
+
+<p>(<code>Player.Instance</code>, <code>Inventory.Instance</code>, <code>Shop.Instance</code>, <code>Boss.Instance</code>…). ✅ Hỏi: &quot;có hai cái thì có <em>sai</em> không?&quot; Nếu không sai mà chỉ là &quot;hiện tại có một&quot;, thì đừng dùng Singleton.</p>
+</details>
+
+<details>
+<summary>2. GameManager thành God Object</summary>
+
+<p>Một class 3000 dòng giữ score, level, pause, settings, inventory, UI reference… ✅ Tách theo trách nhiệm. Mỗi service nhỏ, có interface.</p>
+</details>
+
+<details>
+<summary>3. Truy cập <code>Instance</code> trong <code>Awake</code> của object khác</summary>
+
+<p>Thứ tự <code>Awake</code> không đảm bảo. ✅ <code>Awake</code> lo bản thân, <code>Start</code> lo người khác, hoặc dùng Bootstrap.</p>
+</details>
+
+<details>
+<summary>4. Quên kiểm tra bản trùng khi dùng <code>DontDestroyOnLoad</code></summary>
+
+<p>Mỗi lần quay về scene Menu lại có thêm một AudioManager, và nhạc nền phát chồng 2, 3, 4 lớp. ✅ Kiểm tra <code>Instance != null &amp;&amp; Instance != this</code> thì <code>Destroy</code>.</p>
+</details>
+
+<details>
+<summary>5. <code>DontDestroyOnLoad</code> trên object không phải root</summary>
+
+<p>Unity in ra cảnh báo và không áp dụng. ✅ Gọi trên root GameObject, hoặc <code>transform.SetParent(null)</code> trước.</p>
+</details>
+
+<details>
+<summary>6. Truy cập singleton trong <code>OnDestroy</code>/<code>OnDisable</code> khi đang thoát game</summary>
+
+<p>Singleton có thể đã bị hủy trước, gây null, hoặc tệ hơn là tự tạo &quot;ma&quot; (bản auto-create). ✅ <code>if (AudioManager.Instance != null)</code> và không auto-create khi đang thoát.</p>
+</details>
+
+<details>
+<summary>7. Dùng <code>?.</code> với <code>Instance</code> là MonoBehaviour</summary>
+
+<p><code>AudioManager.Instance?.Play()</code> <strong>không</strong> nhận ra object đã bị Destroy (Unity override <code>==</code> nhưng <code>?.</code> không đi qua <code>==</code>). ✅ Dùng <code>if (AudioManager.Instance != null)</code>.</p>
+</details>
+
 <h3 id="10-design-principles-nguyen-ly-thiet-ke-lien-quan"><a class="anchor" href="#10-design-principles-nguyen-ly-thiet-ke-lien-quan" aria-hidden="true">#</a>10. Design Principles: nguyên lý thiết kế liên quan</h3>
-<div class="table-wrap"><table><thead><tr><th>Nguyên lý</th><th>Quan hệ với Singleton</th></tr></thead><tbody><tr><td><strong>Single Responsibility (S)</strong></td><td>❌ Thường bị <strong>vi phạm</strong>: class vừa làm nghiệp vụ vừa quản lý instance của chính nó</td></tr><tr><td><strong>Dependency Inversion (D)</strong></td><td>❌ Client phụ thuộc vào <strong>class cụ thể</strong> <code>AudioManager</code>, không phải abstraction</td></tr><tr><td><strong>Open/Closed (O)</strong></td><td>❌ Khó thay implementation (VD: <code>FmodAudioManager</code> thay cho <code>UnityAudioManager</code>)</td></tr><tr><td><strong>Explicit dependencies</strong></td><td>❌ Phụ thuộc bị ẩn trong thân hàm thay vì hiện rõ trong constructor hoặc Inspector</td></tr><tr><td><strong>Encapsulation</strong></td><td>✅ Giấu cách tạo instance và kiểm soát số lượng</td></tr></tbody></table></div>
-<div class="callout callout-note"><div class="callout-title">ℹ️ Ghi chú</div><p>Đây là pattern duy nhất trong bộ tài liệu mà bảng &quot;nguyên lý&quot; toàn là ❌. Không phải vì nó vô dụng, mà vì <strong>tính toàn cục</strong> đi ngược với hầu hết nguyên lý giúp code dễ thay đổi. Hãy dùng nó <strong>có ý thức</strong>, cho đúng loại việc.</p>
+<div class="table-wrap"><table><thead><tr><th>Nguyên lý</th><th>Quan hệ với Singleton</th></tr></thead><tbody><tr><td><strong>Single Responsibility</strong></td><td>❌ Vừa nghiệp vụ vừa quản lý instance của mình</td></tr><tr><td><strong>Dependency Inversion</strong></td><td>❌ Client phụ thuộc <strong>class cụ thể</strong></td></tr><tr><td><strong>Open/Closed</strong></td><td>❌ Khó thay <code>UnityAudioManager</code> bằng <code>FmodAudioManager</code></td></tr><tr><td><strong>Explicit dependencies</strong></td><td>❌ Không hiện ở constructor hay Inspector</td></tr><tr><td><strong>Encapsulation</strong></td><td>✅ Giấu cách tạo, kiểm soát số lượng</td></tr></tbody></table></div>
+<div class="callout callout-note"><div class="callout-title">ℹ️ Ghi chú</div><p>Nhiều ❌ không có nghĩa là vô dụng. <strong>Tính toàn cục</strong> đi ngược các nguyên lý giúp code dễ đổi, nên hãy dùng <strong>có ý thức</strong>, đúng loại việc.</p>
 </div>
-<hr>
-<h2 id="giai-doan-4-advanced"><a class="anchor" href="#giai-doan-4-advanced" aria-hidden="true">#</a>Giai đoạn 4 — Advanced</h2>
+<button type="button" class="btn next-tab" data-tab="3">Tiếp theo: Nâng cao</button></section>
+<section class="panel" role="tabpanel" id="panel-3" aria-labelledby="tab-3"><h2 id="giai-doan-4-advanced"><a class="anchor" href="#giai-doan-4-advanced" aria-hidden="true">#</a>Giai đoạn 4 — Advanced</h2>
 <h3 id="11-variations-cac-bien-the-va-lua-chon-thay-the"><a class="anchor" href="#11-variations-cac-bien-the-va-lua-chon-thay-the" aria-hidden="true">#</a>11. Variations: các biến thể và lựa chọn thay thế</h3>
-<p><strong>a) Eager vs Lazy.</strong> <em>Eager</em>: <code>static readonly X Instance = new X();</code>, tạo ngay khi class được dùng lần đầu. <em>Lazy</em>: <code>Lazy&lt;T&gt;</code>, tạo khi gọi <code>Instance</code> lần đầu. Với MonoBehaviour, &quot;lazy&quot; thường đồng nghĩa với auto-create (xem cảnh báo ở mục 5).</p>
-<p><strong>b) Singleton có interface (để test được).</strong></p>
+<details>
+<summary>a) Eager vs Lazy</summary>
+
+<p><em>Eager</em>: <code>static readonly X Instance = new X();</code>, tạo ngay khi class được dùng lần đầu. <em>Lazy</em>: <code>Lazy&lt;T&gt;</code>, tạo khi gọi <code>Instance</code> lần đầu. Với MonoBehaviour, &quot;lazy&quot; thường đồng nghĩa với auto-create (xem cảnh báo ở mục 5).</p>
+</details>
+
+<details>
+<summary>b) Singleton có interface (để test được)</summary>
+
 <div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-keyword">public</span> <span class="hljs-keyword">interface</span> <span class="hljs-title">IAudioService</span> { <span class="hljs-function"><span class="hljs-keyword">void</span> <span class="hljs-title">PlaySfx</span>(<span class="hljs-params">AudioClip clip</span>)</span>; }
 <span class="hljs-keyword">public</span> <span class="hljs-keyword">static</span> <span class="hljs-keyword">class</span> <span class="hljs-title">Audio</span>
 {
@@ -357,7 +405,12 @@ AudioManager.Instance.PlaySfx(coinClip);</code></pre></div>
 }
 <span class="hljs-comment">// Test: Audio.Set(new FakeAudio());   Game: Audio.Set(audioManagerInstance);</span></code></pre></div>
 <p>Đây đã gần với <strong>Service Locator</strong>.</p>
-<p><strong>c) Service Locator.</strong> Một &quot;danh bạ&quot; toàn cục: <code>Services.Get&lt;IAudioService&gt;()</code>. Vẫn là truy cập toàn cục, nhưng client phụ thuộc vào <strong>interface</strong>, và implementation <strong>đăng ký lúc khởi động</strong> (thay được khi test). Đây là bước tiến so với Singleton, nhưng phụ thuộc vẫn bị ẩn.</p>
+</details>
+
+<details>
+<summary>c) Service Locator</summary>
+
+<p>Một &quot;danh bạ&quot; toàn cục: <code>Services.Get&lt;IAudioService&gt;()</code>. Vẫn là truy cập toàn cục, nhưng client phụ thuộc vào <strong>interface</strong>, và implementation <strong>đăng ký lúc khởi động</strong> (thay được khi test). Đây là bước tiến so với Singleton, nhưng phụ thuộc vẫn bị ẩn.</p>
 <div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-keyword">public</span> <span class="hljs-keyword">static</span> <span class="hljs-keyword">class</span> <span class="hljs-title">Services</span>
 {
     <span class="hljs-keyword">private</span> <span class="hljs-keyword">static</span> <span class="hljs-keyword">readonly</span> Dictionary&lt;System.Type, <span class="hljs-built_in">object</span>&gt; _map = <span class="hljs-keyword">new</span>();
@@ -366,34 +419,36 @@ AudioManager.Instance.PlaySfx(coinClip);</code></pre></div>
     [<span class="hljs-meta">RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)</span>]
     <span class="hljs-function"><span class="hljs-keyword">private</span> <span class="hljs-keyword">static</span> <span class="hljs-keyword">void</span> <span class="hljs-title">Reset</span>()</span> =&gt; _map.Clear();
 }</code></pre></div>
-<p><strong>d) Dependency Injection (DI).</strong> Phụ thuộc được <strong>truyền vào</strong> class (qua constructor, method <code>Construct</code>, hoặc field có <code>[Inject]</code>), không có ai tự đi lấy. Trong Unity có các thư viện <strong>VContainer</strong>, <strong>Zenject/Extenject</strong>, <strong>Reflex</strong>. &quot;Single instance&quot; lúc này là <strong>cấu hình của container</strong> (<code>Lifetime.Singleton</code>), không phải trách nhiệm của class. Class sạch, test dễ, phụ thuộc hiện rõ.</p>
-<p><strong>e) ScriptableObject làm shared service/data.</strong> Xem ví dụ ở mục 7. Một asset, nhiều nơi tham chiếu qua Inspector.</p>
-<p><strong>f) Static class.</strong> Không có state hoặc state đơn giản? <code>static class MathUtil</code> là đủ, không cần Singleton. Khác biệt: static class không implement interface được, không truyền đi như object được, và không có vòng đời Unity.</p>
+</details>
+
+<details>
+<summary>d) Dependency Injection (DI)</summary>
+
+<p>Phụ thuộc được <strong>truyền vào</strong> class (qua constructor, method <code>Construct</code>, hoặc field có <code>[Inject]</code>), không có ai tự đi lấy. Trong Unity có các thư viện <strong>VContainer</strong>, <strong>Zenject/Extenject</strong>, <strong>Reflex</strong>. &quot;Single instance&quot; lúc này là <strong>cấu hình của container</strong> (<code>Lifetime.Singleton</code>), không phải trách nhiệm của class. Class sạch, test dễ, phụ thuộc hiện rõ.</p>
+</details>
+
+<details>
+<summary>e) ScriptableObject làm shared service/data</summary>
+
+<p>Xem ví dụ ở mục 7. Một asset, nhiều nơi tham chiếu qua Inspector.</p>
+</details>
+
+<details>
+<summary>f) Static class</summary>
+
+<p>Không có state hoặc state đơn giản? <code>static class MathUtil</code> là đủ, không cần Singleton. Khác biệt: static class không implement interface được, không truyền đi như object được, và không có vòng đời Unity.</p>
 <div class="table-wrap"><table><thead><tr><th>Cách</th><th>Một instance</th><th>Truy cập</th><th>Phụ thuộc hiện rõ</th><th>Test được</th><th>Độ phức tạp</th></tr></thead><tbody><tr><td>Singleton</td><td>✅ class tự đảm bảo</td><td>Toàn cục</td><td>❌</td><td>❌</td><td>Thấp</td></tr><tr><td>Static class</td><td>n/a</td><td>Toàn cục</td><td>❌</td><td>❌</td><td>Rất thấp</td></tr><tr><td>Service Locator</td><td>✅ do đăng ký</td><td>Toàn cục qua interface</td><td>❌</td><td>✅</td><td>Trung bình</td></tr><tr><td>ScriptableObject</td><td>✅ một asset</td><td>Qua Inspector</td><td>✅</td><td>✅</td><td>Thấp</td></tr><tr><td>DI container</td><td>✅ do cấu hình</td><td>Được truyền vào</td><td>✅</td><td>✅</td><td>Cao (học thư viện)</td></tr></tbody></table></div>
+</details>
+
 <h3 id="12-related-patterns-phan-biet-theo-intent"><a class="anchor" href="#12-related-patterns-phan-biet-theo-intent" aria-hidden="true">#</a>12. Related Patterns: phân biệt theo Intent</h3>
-<h4 id="singleton-vs-static-class"><a class="anchor" href="#singleton-vs-static-class" aria-hidden="true">#</a>Singleton vs Static class</h4>
-<p>Static class là <strong>tập hợp hàm toàn cục</strong>. Singleton là <strong>một object</strong> (có thể implement interface, truyền làm tham số, kế thừa, có vòng đời và có Inspector nếu là MonoBehaviour). Không cần state, không cần đa hình thì dùng static. Cần những thứ đó thì dùng Singleton, hoặc tốt hơn là DI.</p>
 <h4 id="singleton-vs-service-locator-vs-di"><a class="anchor" href="#singleton-vs-service-locator-vs-di" aria-hidden="true">#</a>Singleton vs Service Locator vs DI</h4>
-<p>Cả ba đều trả lời câu &quot;làm sao lấy được service dùng chung?&quot;:</p>
-<ul>
-<li><strong>Singleton:</strong> &quot;Tự mình là service duy nhất, ai cần thì gọi tên tôi.&quot;</li>
-<li><strong>Service Locator:</strong> &quot;Có một danh bạ, ai cần thì tra theo interface.&quot;</li>
-<li><strong>DI:</strong> &quot;Không ai đi tìm. Mỗi class khai báo nó cần gì, và có người đưa tới tận tay.&quot;</li>
-</ul>
-<p>Từ trái sang phải: <strong>phụ thuộc rõ ràng hơn, dễ test hơn, nhưng cần thêm hạ tầng</strong>.</p>
-<h4 id="singleton-vs-flyweight"><a class="anchor" href="#singleton-vs-flyweight" aria-hidden="true">#</a>Singleton vs Flyweight</h4>
-<p>Flyweight cũng chia sẻ instance, nhưng có <strong>nhiều</strong> flyweight (mỗi loại cây một flyweight) và chúng <strong>bất biến</strong>. Singleton chỉ có <strong>một</strong>, và thường <strong>có state thay đổi được</strong>.</p>
-<h4 id="singleton-vs-facade"><a class="anchor" href="#singleton-vs-facade" aria-hidden="true">#</a>Singleton vs Facade</h4>
-<p>Facade thường được <em>làm thành</em> singleton (<code>AudioManager</code> là Facade che FMOD/AudioSource, đồng thời là Singleton). Hai khái niệm độc lập: Facade nói về <strong>giao diện đơn giản hóa</strong>, Singleton nói về <strong>số lượng và cách truy cập</strong>.</p>
+<p>Cùng trả lời &quot;lấy service dùng chung thế nào?&quot;. Đi xuống thì phụ thuộc <strong>rõ hơn, dễ test hơn</strong>, nhưng cần thêm hạ tầng.</p>
+<div class="table-wrap"><table><thead><tr><th>Cách</th><th>Ý tưởng</th></tr></thead><tbody><tr><td><strong>Singleton</strong></td><td>&quot;Tôi là service duy nhất, cứ gọi tên tôi&quot;</td></tr><tr><td><strong>Service Locator</strong></td><td>&quot;Có một danh bạ, tra theo interface&quot;</td></tr><tr><td><strong>DI</strong></td><td>&quot;Khai báo bạn cần gì, sẽ có người đưa tới&quot;</td></tr></tbody></table></div>
+<h4 id="cac-khai-niem-khac"><a class="anchor" href="#cac-khai-niem-khac" aria-hidden="true">#</a>Các khái niệm khác</h4>
+<div class="table-wrap"><table><thead><tr><th></th><th>Khác Singleton ở đâu</th></tr></thead><tbody><tr><td><strong>Static class</strong></td><td>Chỉ là <strong>tập hợp hàm</strong>. Singleton là <strong>object</strong>: có interface, vòng đời, Inspector. Không cần state và đa hình thì dùng static</td></tr><tr><td><strong>Flyweight</strong></td><td><strong>Nhiều</strong> instance dùng chung và <strong>bất biến</strong>. Singleton chỉ <strong>một</strong>, thường <strong>đổi được</strong></td></tr><tr><td><strong>Facade</strong></td><td>Nói về <strong>giao diện đơn giản</strong>. Singleton nói về <strong>số lượng và cách truy cập</strong>. <code>AudioManager</code> thường là cả hai</td></tr></tbody></table></div>
 <h3 id="13-pattern-combination-ket-hop-voi-pattern-khac"><a class="anchor" href="#13-pattern-combination-ket-hop-voi-pattern-khac" aria-hidden="true">#</a>13. Pattern Combination: kết hợp với pattern khác</h3>
-<ul>
-<li><strong>Singleton + Facade:</strong> <code>AudioManager.Instance</code> che đi độ phức tạp của mixer, pool AudioSource, snapshot.</li>
-<li><strong>Singleton + Abstract Factory:</strong> factory cụ thể thường chỉ cần một instance.</li>
-<li><strong>Singleton + Observer:</strong> event bus toàn cục là một singleton/static.</li>
-<li><strong>Singleton + Object Pool:</strong> <code>PoolManager.Instance</code>.</li>
-<li><strong>Singleton + State:</strong> <code>GameFlow.Instance</code> giữ state machine của luồng game.</li>
-<li><strong>Singleton → Service Locator → DI:</strong> con đường tiến hóa tự nhiên khi dự án lớn lên.</li>
-</ul>
+<div class="table-wrap"><table><thead><tr><th>Kết hợp</th><th>Để làm gì</th></tr></thead><tbody><tr><td><strong>+ Facade</strong></td><td><code>AudioManager.Instance</code> che mixer, pool AudioSource, snapshot</td></tr><tr><td><strong>+ Abstract Factory</strong></td><td>Factory cụ thể thường chỉ cần một instance</td></tr><tr><td><strong>+ Observer</strong></td><td>Event bus toàn cục</td></tr><tr><td><strong>+ Object Pool</strong></td><td><code>PoolManager.Instance</code></td></tr><tr><td><strong>+ State</strong></td><td><code>GameFlow.Instance</code> giữ state machine của luồng game</td></tr></tbody></table></div>
+<p>Con đường tiến hóa khi dự án lớn lên:</p>
 <div class="diagram"><pre class="mermaid" data-src="flowchart LR
     A[&quot;Game jam&lt;br/&gt;Singleton everywhere&quot;] --&gt; B[&quot;Game nhỏ ra mắt&lt;br/&gt;Singleton cho hạ tầng&lt;br/&gt;+ event cho gameplay&quot;]
     B --&gt; C[&quot;Dự án trung bình&lt;br/&gt;Service Locator&lt;br/&gt;+ interface&quot;]
@@ -401,37 +456,38 @@ AudioManager.Instance.PlaySfx(coinClip);</code></pre></div>
     A[&quot;Game jam&lt;br/&gt;Singleton everywhere&quot;] --&gt; B[&quot;Game nhỏ ra mắt&lt;br/&gt;Singleton cho hạ tầng&lt;br/&gt;+ event cho gameplay&quot;]
     B --&gt; C[&quot;Dự án trung bình&lt;br/&gt;Service Locator&lt;br/&gt;+ interface&quot;]
     C --&gt; D[&quot;Dự án lớn / team đông&lt;br/&gt;DI container&lt;br/&gt;(VContainer, Zenject)&quot;]</pre></div>
-<hr>
+<button type="button" class="btn next-tab" data-tab="4">Tiếp theo: Luyện tập</button></section>
+<section class="panel" role="tabpanel" id="panel-4" aria-labelledby="tab-4"><h2 id="tom-tat-5-cau-hoi-cot-loi"><a class="anchor" href="#tom-tat-5-cau-hoi-cot-loi" aria-hidden="true">#</a>Tóm tắt: 5 câu hỏi cốt lõi</h2>
+<div class="flashcards"><details class="flash"><summary><b>Why</b> Vì sao cần nó?</summary><div>Một số dịch vụ chỉ được có một (audio, save, log) và cần gọi từ khắp nơi</div></details><details class="flash"><summary><b>What</b> Nó là gì?</summary><div>Class tự đảm bảo chỉ có một instance và cung cấp <code>static Instance</code></div></details><details class="flash"><summary><b>How</b> Làm thế nào?</summary><div>C#: constructor private + <code>Lazy&lt;T&gt;</code>. Unity: kiểm tra trùng trong <code>Awake</code>, <code>DontDestroyOnLoad</code>, dọn static</div></details><details class="flash"><summary><b>When</b> Khi nào dùng?</summary><div>Hạ tầng thật sự duy nhất, ít phụ thuộc, không mang state gameplay; hoặc prototype. Không dùng vì lười truyền tham chiếu</div></details><details class="flash"><summary><b>Trade-off</b> Được gì, mất gì?</summary><div>Được: tiện, nhanh, một instance. Mất: state toàn cục, phụ thuộc ẩn, khó test, dễ thành God Object</div></details></div>
 <h2 id="bai-tap-thuc-hanh"><a class="anchor" href="#bai-tap-thuc-hanh" aria-hidden="true">#</a>Bài tập thực hành</h2>
-<p><strong>Bài 1: tự triển khai.</strong> Viết <code>MusicPlayer</code> singleton: sống qua scene, không bị nhân đôi khi quay lại Menu, crossfade khi đổi bài, và <strong>an toàn khi tắt Domain Reload</strong>. Không nhìn code mẫu.</p>
+<p><strong>Bài 1: tự triển khai.</strong> <code>MusicPlayer</code> singleton: sống qua scene, không nhân đôi khi về Menu, crossfade khi đổi bài, <strong>an toàn khi tắt Domain Reload</strong>.</p>
 <details>
 <summary>Xem gợi ý</summary>
 
 <ul>
-<li>Checklist: kiểm tra trùng trong <code>Awake</code>, <code>DontDestroyOnLoad</code> trên root, set <code>Instance = null</code> trong <code>OnDestroy</code> nếu là chính nó, reset static bằng <code>[RuntimeInitializeOnLoadMethod(SubsystemRegistration)]</code>.</li>
+<li>Kiểm tra trùng trong <code>Awake</code>, <code>DontDestroyOnLoad</code> trên root, <code>Instance = null</code> trong <code>OnDestroy</code> nếu là chính nó, reset static bằng <code>[RuntimeInitializeOnLoadMethod(SubsystemRegistration)]</code>.</li>
 <li>Crossfade: 2 <code>AudioSource</code>, coroutine lerp volume.</li>
 </ul>
 </details>
 
-<p><strong>Bài 2: refactor.</strong> Cho đoạn code: <code>UIManager.Instance.ShowDamage(dmg); GameManager.Instance.totalDamage += dmg; AudioManager.Instance.Play(&quot;hit&quot;);</code> nằm trong <code>Enemy.TakeDamage</code>. Refactor để <code>Enemy</code> <strong>không biết</strong> tới bất kỳ singleton nào. Ai sẽ cộng <code>totalDamage</code> bây giờ?</p>
+<p><strong>Bài 2: refactor.</strong> <code>Enemy.TakeDamage</code> có <code>UIManager.Instance.ShowDamage(dmg); GameManager.Instance.totalDamage += dmg; AudioManager.Instance.Play(&quot;hit&quot;);</code>. Sửa để <code>Enemy</code> <strong>không biết singleton nào</strong>. Ai sẽ cộng <code>totalDamage</code>?</p>
 <details>
 <summary>Xem gợi ý</summary>
 
-<p><code>Enemy</code> phát <code>event Action&lt;Enemy, int&gt; Damaged</code> (instance) và/hoặc <code>static event Action&lt;Enemy,int&gt; AnyDamaged</code>. <code>DamageStats</code> (service riêng) nghe và cộng dồn. UI và Audio nghe để hiện số và phát tiếng. Câu hỏi: <code>DamageStats</code> có cần là Singleton không, hay chỉ cần một component trong scene gameplay?</p>
+<p><code>Enemy</code> phát <code>event Action&lt;Enemy, int&gt; Damaged</code> và/hoặc <code>static event Action&lt;Enemy,int&gt; AnyDamaged</code>. <code>DamageStats</code> nghe và cộng dồn, UI và Audio tự nghe. <code>DamageStats</code> có cần là Singleton không, hay chỉ cần một component trong scene?</p>
 </details>
 
-<p><strong>Bài 3: kiểm tra khả năng mở rộng.</strong> Game của bạn có <code>Player.Instance</code>. Product muốn thêm <strong>co-op local 2 người</strong>. Liệt kê mọi chỗ phải sửa. Viết lại thiết kế sao cho lần sau thêm người chơi thứ 3 không phải sửa gì.</p>
-<p><strong>Bài 4: giải bằng cách khác.</strong> Làm <code>AudioService</code> theo 3 cách: Singleton, Service Locator với <code>IAudioService</code>, và ScriptableObject service. Viết một unit test (Unity Test Framework) cho <code>Coin</code> (nhặt coin thì phát âm thanh) ở mỗi cách. Cách nào test dễ nhất?</p>
-<p><strong>Bài 5: tìm trong dự án của bạn.</strong> Tìm tất cả <code>.Instance</code> (Ctrl+Shift+F). Với mỗi singleton: (1) có hai cái thì có sai không? (2) nó giữ state gameplay hay chỉ là hạ tầng? (3) có bao nhiêu class phụ thuộc vào nó? Đánh dấu những cái nên chuyển sang event, SO hoặc truyền tham chiếu.</p>
-<hr>
-<h2 id="tom-tat-5-cau-hoi-cot-loi"><a class="anchor" href="#tom-tat-5-cau-hoi-cot-loi" aria-hidden="true">#</a>Tóm tắt: 5 câu hỏi cốt lõi</h2>
-<div class="table-wrap"><table><thead><tr><th>Câu hỏi</th><th>Trả lời</th></tr></thead><tbody><tr><td><strong>Why</strong></td><td>Vì một số dịch vụ chỉ được phép có một (audio, save, log) và cần truy cập từ khắp nơi, kể cả object spawn lúc runtime</td></tr><tr><td><strong>What</strong></td><td>Class tự đảm bảo chỉ có một instance và cung cấp <code>static Instance</code> để truy cập toàn cục</td></tr><tr><td><strong>How</strong></td><td>C#: constructor private + static field/<code>Lazy&lt;T&gt;</code>. Unity: kiểm tra trùng trong <code>Awake</code>, <code>DontDestroyOnLoad</code>, dọn static</td></tr><tr><td><strong>When</strong></td><td>Hạ tầng thật sự duy nhất, ít phụ thuộc, không mang state gameplay; hoặc prototype nhỏ. <strong>Không</strong> dùng vì lười truyền tham chiếu hoặc cho thứ có thể có nhiều</td></tr><tr><td><strong>Trade-off</strong></td><td>Được: tiện, nhanh, một instance. Mất: state toàn cục, phụ thuộc ẩn, khó test, coupling chặt, dễ thành God Object</td></tr></tbody></table></div>
-</article><nav class="pager"><a class="pager-prev" href="object-pool.html"><span class="pager-label">← Bài trước</span><span class="pager-title">Object Pool</span></a><a class="pager-next" href="factory-method.html"><span class="pager-label">Bài tiếp →</span><span class="pager-title">Factory Method</span></a></nav>
+<p><strong>Bài 3: mở rộng.</strong> Game có <code>Player.Instance</code>, product muốn <strong>co-op 2 người</strong>. Liệt kê chỗ phải sửa, rồi thiết kế lại để thêm người thứ 3 không phải sửa gì.</p>
+<p><strong>Bài 4: giải cách khác.</strong> Làm <code>AudioService</code> bằng Singleton, Service Locator (<code>IAudioService</code>), và ScriptableObject. Viết unit test cho <code>Coin</code> ở mỗi cách. Cách nào dễ test nhất?</p>
+<p><strong>Bài 5: dự án của bạn.</strong> Tìm mọi <code>.Instance</code> và hỏi: có hai cái thì có sai không? Giữ state gameplay hay chỉ là hạ tầng? Bao nhiêu class phụ thuộc? Đánh dấu cái nên chuyển sang event, SO hoặc truyền tham chiếu.</p>
+<button type="button" class="btn primary done-btn" data-slug="singleton" aria-pressed="false">Đánh dấu đã học</button></section></article><nav class="pager"><a class="pager-prev" href="object-pool.html"><span class="pager-label">← Bài trước</span><span class="pager-title">Object Pool</span></a><a class="pager-next" href="factory-method.html"><span class="pager-label">Bài tiếp →</span><span class="pager-title">Factory Method</span></a></nav>
   <footer class="page-foot">Nguồn markdown: <code>content/06-singleton.md</code></footer></main>
-  <aside class="toc" aria-label="Mục lục"><div class="toc-title">Trong bài này</div><ul><li class="toc-d2"><a href="#giai-doan-1-why-what">Giai đoạn 1 — Why &amp; What</a></li><li class="toc-d3"><a href="#1-problem-van-de-dat-ra">1. Problem: vấn đề đặt ra</a></li><li class="toc-d3"><a href="#2-solution-intent-y-tuong-giai-quyet">2. Solution &amp; Intent: ý tưởng giải quyết</a></li><li class="toc-d3"><a href="#3-applicability-khi-nao-nen-va-khong-nen-dung">3. Applicability: khi nào nên và không nên dùng</a></li><li class="toc-d2"><a href="#giai-doan-2-how">Giai đoạn 2 — How</a></li><li class="toc-d3"><a href="#4-structure-cau-truc-tong-quat">4. Structure: cấu trúc tổng quát</a></li><li class="toc-d3"><a href="#5-implementation-trien-khai-trong-unity">5. Implementation: triển khai trong Unity</a></li><li class="toc-d3"><a href="#6-refactoring-hai-chieu-before-after">6. Refactoring: hai chiều Before &amp; After</a></li><li class="toc-d3"><a href="#7-examples-vi-du-minh-hoa">7. Examples: ví dụ minh họa</a></li><li class="toc-d2"><a href="#giai-doan-3-trade-offs">Giai đoạn 3 — Trade-offs</a></li><li class="toc-d3"><a href="#8-pros-cons">8. Pros &amp; Cons</a></li><li class="toc-d3"><a href="#9-common-mistakes-loi-thuong-gap">9. Common Mistakes: lỗi thường gặp</a></li><li class="toc-d3"><a href="#10-design-principles-nguyen-ly-thiet-ke-lien-quan">10. Design Principles: nguyên lý thiết kế liên quan</a></li><li class="toc-d2"><a href="#giai-doan-4-advanced">Giai đoạn 4 — Advanced</a></li><li class="toc-d3"><a href="#11-variations-cac-bien-the-va-lua-chon-thay-the">11. Variations: các biến thể và lựa chọn thay thế</a></li><li class="toc-d3"><a href="#12-related-patterns-phan-biet-theo-intent">12. Related Patterns: phân biệt theo Intent</a></li><li class="toc-d3"><a href="#13-pattern-combination-ket-hop-voi-pattern-khac">13. Pattern Combination: kết hợp với pattern khác</a></li><li class="toc-d2"><a href="#bai-tap-thuc-hanh">Bài tập thực hành</a></li><li class="toc-d2"><a href="#tom-tat-5-cau-hoi-cot-loi">Tóm tắt: 5 câu hỏi cốt lõi</a></li></ul></aside>
+  <aside class="toc" aria-label="Mục lục"><div class="toc-title">Trong bài này</div><ul><li class="toc-d2"><a href="#giai-doan-1-why-what">Giai đoạn 1 — Why &amp; What</a></li><li class="toc-d3"><a href="#1-problem-van-de-dat-ra">1. Problem: vấn đề đặt ra</a></li><li class="toc-d3"><a href="#2-solution-intent-y-tuong-giai-quyet">2. Solution &amp; Intent: ý tưởng giải quyết</a></li><li class="toc-d3"><a href="#3-applicability-khi-nao-nen-va-khong-nen-dung">3. Applicability: khi nào nên và không nên dùng</a></li><li class="toc-d2"><a href="#giai-doan-2-how">Giai đoạn 2 — How</a></li><li class="toc-d3"><a href="#4-structure-cau-truc-tong-quat">4. Structure: cấu trúc tổng quát</a></li><li class="toc-d3"><a href="#5-implementation-trien-khai-trong-unity">5. Implementation: triển khai trong Unity</a></li><li class="toc-d3"><a href="#6-refactoring-hai-chieu-before-after">6. Refactoring: hai chiều Before &amp; After</a></li><li class="toc-d3"><a href="#7-examples-vi-du-minh-hoa">7. Examples: ví dụ minh họa</a></li><li class="toc-d2"><a href="#giai-doan-3-trade-offs">Giai đoạn 3 — Trade-offs</a></li><li class="toc-d3"><a href="#8-pros-cons">8. Pros &amp; Cons</a></li><li class="toc-d3"><a href="#9-common-mistakes-loi-thuong-gap">9. Common Mistakes: lỗi thường gặp</a></li><li class="toc-d3"><a href="#10-design-principles-nguyen-ly-thiet-ke-lien-quan">10. Design Principles: nguyên lý thiết kế liên quan</a></li><li class="toc-d2"><a href="#giai-doan-4-advanced">Giai đoạn 4 — Advanced</a></li><li class="toc-d3"><a href="#11-variations-cac-bien-the-va-lua-chon-thay-the">11. Variations: các biến thể và lựa chọn thay thế</a></li><li class="toc-d3"><a href="#12-related-patterns-phan-biet-theo-intent">12. Related Patterns: phân biệt theo Intent</a></li><li class="toc-d3"><a href="#13-pattern-combination-ket-hop-voi-pattern-khac">13. Pattern Combination: kết hợp với pattern khác</a></li><li class="toc-d2"><a href="#tom-tat-5-cau-hoi-cot-loi">Tóm tắt: 5 câu hỏi cốt lõi</a></li><li class="toc-d2"><a href="#bai-tap-thuc-hanh">Bài tập thực hành</a></li></ul></aside>
 </div>
 <div class="scrim" hidden></div>
 <script src="assets/vendor/mermaid.min.js"></script>
 <script src="assets/app.js"></script>
+<script src="assets/demo.js"></script>
+<script src="assets/demos/singleton.js"></script>
 </body>
 </html>

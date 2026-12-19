@@ -6,7 +6,7 @@
 <title>Proxy — Design Patterns cho Unity Dev</title>
 <meta name="description" content="Cung cấp một vật thay thế (placeholder) cho object khác để kiểm soát việc truy cập tới nó.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧩</text></svg>">
-<script>try{var t=localStorage.getItem('dp-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.dataset.theme=t;}catch(e){}</script>
+<script>try{var t=localStorage.getItem('dp-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.dataset.theme=t;}catch(e){}document.documentElement.classList.add("js")</script>
 <link rel="stylesheet" href="assets/style.css">
 </head>
 <body class="has-toc">
@@ -21,25 +21,24 @@
   <button class="theme-btn" type="button" aria-label="Đổi giao diện sáng/tối">🌓</button>
 </header>
 <div class="layout">
-  <aside class="sidebar"><nav class="sidebar-nav" aria-label="Danh sách bài học"><div class="nav-group"><div class="nav-group-title">Bắt đầu</div><ul><li><a href="index.html" class="">🏠 Trang chủ</a></li><li><a href="cach-hoc.html" class="">📖 Cách học &amp; kiến thức nền</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Chặng 1 — Gameplay hằng ngày</div><ul><li><a href="strategy.html" class=""><span class="num">01</span>Strategy</a></li><li><a href="state.html" class=""><span class="num">02</span>State</a></li><li><a href="observer.html" class=""><span class="num">03</span>Observer</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Chặng 2 — Xương sống của game</div><ul><li><a href="command.html" class=""><span class="num">04</span>Command</a></li><li><a href="object-pool.html" class=""><span class="num">05</span>Object Pool</a></li><li><a href="singleton.html" class=""><span class="num">06</span>Singleton</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Chặng 3 — Tạo và bọc object</div><ul><li><a href="factory-method.html" class=""><span class="num">07</span>Factory Method</a></li><li><a href="abstract-factory.html" class=""><span class="num">08</span>Abstract Factory</a></li><li><a href="decorator.html" class=""><span class="num">09</span>Decorator</a></li><li><a href="adapter.html" class=""><span class="num">10</span>Adapter</a></li><li><a href="facade.html" class=""><span class="num">11</span>Facade</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Chặng 4 — Tổ chức hệ thống lớn</div><ul><li><a href="mediator.html" class=""><span class="num">12</span>Mediator</a></li><li><a href="composite.html" class=""><span class="num">13</span>Composite</a></li><li><a href="template-method.html" class=""><span class="num">14</span>Template Method</a></li><li><a href="builder.html" class=""><span class="num">15</span>Builder</a></li><li><a href="prototype.html" class=""><span class="num">16</span>Prototype</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Chặng 5 — Bộ GoF còn lại</div><ul><li><a href="proxy.html" class="active"><span class="num">17</span>Proxy</a></li><li><a href="bridge.html" class=""><span class="num">18</span>Bridge</a></li><li><a href="flyweight.html" class=""><span class="num">19</span>Flyweight</a></li><li><a href="chain-of-responsibility.html" class=""><span class="num">20</span>Chain of Responsibility</a></li><li><a href="iterator.html" class=""><span class="num">21</span>Iterator</a></li><li><a href="memento.html" class=""><span class="num">22</span>Memento</a></li><li><a href="visitor.html" class=""><span class="num">23</span>Visitor</a></li><li><a href="interpreter.html" class=""><span class="num">24</span>Interpreter</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Tổng hợp</div><ul><li><a href="so-sanh.html" class="">📊 Bảng so sánh tổng hợp</a></li></ul></div></nav></aside>
-  <main id="main" class="content"><article class="prose"><div class="page-meta">
+  <aside class="sidebar"><nav class="sidebar-nav" aria-label="Danh sách bài học"><div class="nav-group"><div class="nav-group-title">Bắt đầu</div><ul><li><a href="index.html" class="">🏠 Trang chủ</a></li><li><a href="cach-hoc.html" class="">📖 Cách học &amp; kiến thức nền</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Chặng 1 — Gameplay hằng ngày</div><ul><li><a href="strategy.html" data-slug="strategy" class=""><span class="num">01</span>Strategy</a></li><li><a href="state.html" data-slug="state" class=""><span class="num">02</span>State</a></li><li><a href="observer.html" data-slug="observer" class=""><span class="num">03</span>Observer</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Chặng 2 — Xương sống của game</div><ul><li><a href="command.html" data-slug="command" class=""><span class="num">04</span>Command</a></li><li><a href="object-pool.html" data-slug="object-pool" class=""><span class="num">05</span>Object Pool</a></li><li><a href="singleton.html" data-slug="singleton" class=""><span class="num">06</span>Singleton</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Chặng 3 — Tạo và bọc object</div><ul><li><a href="factory-method.html" data-slug="factory-method" class=""><span class="num">07</span>Factory Method</a></li><li><a href="abstract-factory.html" data-slug="abstract-factory" class=""><span class="num">08</span>Abstract Factory</a></li><li><a href="decorator.html" data-slug="decorator" class=""><span class="num">09</span>Decorator</a></li><li><a href="adapter.html" data-slug="adapter" class=""><span class="num">10</span>Adapter</a></li><li><a href="facade.html" data-slug="facade" class=""><span class="num">11</span>Facade</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Chặng 4 — Tổ chức hệ thống lớn</div><ul><li><a href="mediator.html" data-slug="mediator" class=""><span class="num">12</span>Mediator</a></li><li><a href="composite.html" data-slug="composite" class=""><span class="num">13</span>Composite</a></li><li><a href="template-method.html" data-slug="template-method" class=""><span class="num">14</span>Template Method</a></li><li><a href="builder.html" data-slug="builder" class=""><span class="num">15</span>Builder</a></li><li><a href="prototype.html" data-slug="prototype" class=""><span class="num">16</span>Prototype</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Chặng 5 — Bộ GoF còn lại</div><ul><li><a href="proxy.html" data-slug="proxy" class="active"><span class="num">17</span>Proxy</a></li><li><a href="bridge.html" data-slug="bridge" class=""><span class="num">18</span>Bridge</a></li><li><a href="flyweight.html" data-slug="flyweight" class=""><span class="num">19</span>Flyweight</a></li><li><a href="chain-of-responsibility.html" data-slug="chain-of-responsibility" class=""><span class="num">20</span>Chain of Responsibility</a></li><li><a href="iterator.html" data-slug="iterator" class=""><span class="num">21</span>Iterator</a></li><li><a href="memento.html" data-slug="memento" class=""><span class="num">22</span>Memento</a></li><li><a href="visitor.html" data-slug="visitor" class=""><span class="num">23</span>Visitor</a></li><li><a href="interpreter.html" data-slug="interpreter" class=""><span class="num">24</span>Interpreter</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Tổng hợp</div><ul><li><a href="so-sanh.html" class="">📊 Bảng so sánh tổng hợp</a></li></ul></div></nav></aside>
+  <main id="main" class="content"><article class="prose lesson"><div class="page-meta">
     <span class="lesson-no">Bài 17 / 24</span>
     <span class="badge cat-structural" title="Structural">Cấu trúc</span>
     <span class="difficulty" title="Độ khó">●●○○○</span>
-    <span class="freq">Tần suất dùng trong Unity: <b>Trung bình</b></span>
+    <span class="freq">Mức dùng: <b>Trung bình</b></span>
   </div><h1 id="proxy-pattern">Proxy Pattern</h1>
-<blockquote><p><strong>Intent:</strong> Cung cấp một <strong>vật thay thế (surrogate/placeholder)</strong> cho một object khác để <strong>kiểm soát việc truy cập</strong> tới object đó.</p>
-</blockquote>
 <div class="key-box">
 
-<p><strong>Một câu để nhớ:</strong> <em>&quot;Người gác cổng có cùng gương mặt.&quot; Proxy trông giống hệt object thật (cùng interface), nhưng đứng chắn phía trước để quyết định <strong>khi nào, ai, có được</strong> chạm tới object thật hay không.</em></p>
-<p><strong>Ẩn dụ đời thường:</strong> Thẻ ngân hàng là proxy của tài khoản. Bạn dùng thẻ để thanh toán <em>như thể</em> dùng tiền mặt, nhưng thẻ kiểm tra PIN, kiểm tra hạn mức, ghi log giao dịch trước khi tiền thật được chuyển.</p>
+<p><strong>Người gác cổng có cùng gương mặt.</strong> Proxy trông giống hệt object thật (cùng interface), nhưng đứng chắn phía trước để quyết định <strong>khi nào, ai, có được</strong> chạm tới nó.</p>
+<p><strong>Ví dụ đời thường:</strong> thẻ ngân hàng là proxy của tài khoản. Thẻ kiểm tra PIN, hạn mức, ghi log trước khi tiền thật được chuyển.</p>
 </div>
 
-<hr>
-<h2 id="giai-doan-1-why-what"><a class="anchor" href="#giai-doan-1-why-what" aria-hidden="true">#</a>Giai đoạn 1 — Why &amp; What</h2>
+<section class="demo" id="demo" aria-label="Demo tương tác"></section>
+  <div class="tabs" role="tablist" aria-label="Các phần của bài"><button type="button" role="tab" id="tab-0" aria-controls="panel-0">Vì sao</button><button type="button" role="tab" id="tab-1" aria-controls="panel-1">Cách làm</button><button type="button" role="tab" id="tab-2" aria-controls="panel-2">Đánh đổi</button><button type="button" role="tab" id="tab-3" aria-controls="panel-3">Nâng cao</button><button type="button" role="tab" id="tab-4" aria-controls="panel-4">Luyện tập</button></div>
+  <section class="panel" role="tabpanel" id="panel-0" aria-labelledby="tab-0"><h2 id="giai-doan-1-why-what"><a class="anchor" href="#giai-doan-1-why-what" aria-hidden="true">#</a>Giai đoạn 1 — Why &amp; What</h2>
 <h3 id="1-problem-van-de-dat-ra"><a class="anchor" href="#1-problem-van-de-dat-ra" aria-hidden="true">#</a>1. Problem: vấn đề đặt ra</h3>
-<p>Game có <strong>bộ sưu tập 300 nhân vật</strong>, mỗi nhân vật có model 3D chất lượng cao (20–50MB mỗi cái). Màn hình bộ sưu tập hiện <strong>danh sách tất cả</strong> nhân vật.</p>
+<p><strong>Bộ sưu tập 300 nhân vật</strong>, mỗi model 3D 20–50MB, màn hình hiện danh sách tất cả:</p>
 <div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title">CharacterGallery</span> : <span class="hljs-title">MonoBehaviour</span>
 {
     [<span class="hljs-meta">SerializeField</span>] <span class="hljs-keyword">private</span> CharacterModel[] allModels;   <span class="hljs-comment">// 300 prefab tham chiếu trực tiếp</span>
@@ -50,17 +49,17 @@
             CreateCard(m);       <span class="hljs-comment">// ❌ tham chiếu trực tiếp → TẤT CẢ model bị load vào RAM khi mở scene</span>
     }
 }</code></pre></div>
-<p>Hậu quả: mở màn hình mất 15 giây, RAM vọt lên 6GB, crash trên máy yếu. Trong khi người chơi chỉ <strong>nhìn thấy</strong> khoảng 8 thẻ cùng lúc, và chỉ <strong>xoay xem</strong> 1 nhân vật.</p>
-<p>Một vấn đề khác: <code>LeaderboardService.GetTop100()</code> gọi server mỗi lần màn hình leaderboard mở. Người chơi mở và đóng 10 lần trong một phút, thành 10 request, server bị rate-limit, và chi phí backend tăng.</p>
-<p><strong>Code thông thường gãy ở đâu?</strong></p>
-<div class="table-wrap"><table><thead><tr><th>Vấn đề</th><th>Hậu quả thực tế</th></tr></thead><tbody><tr><td><strong>Khởi tạo tốn kém xảy ra quá sớm</strong></td><td>Load mọi model dù chỉ dùng vài cái → thời gian load lâu, RAM cao</td></tr><tr><td><strong>Gọi tài nguyên đắt đỏ lặp lại</strong></td><td>Gọi server cho dữ liệu chưa đổi</td></tr><tr><td><strong>Không có chỗ để đặt kiểm soát</strong></td><td>Muốn thêm cache, kiểm tra quyền, giới hạn tần suất → phải sửa object thật hoặc sửa mọi nơi gọi</td></tr><tr><td><strong>Client phải lo chi tiết</strong></td><td>Mọi nơi dùng model phải tự kiểm tra &quot;đã load chưa? chưa thì load, chờ, rồi mới dùng&quot;</td></tr></tbody></table></div>
-<div class="callout callout-note"><div class="callout-title">ℹ️ Ghi chú</div><p>Mùi code cần nhận ra: một object <strong>tốn kém</strong> (bộ nhớ, thời gian, mạng) hoặc <strong>nhạy cảm</strong> (cần quyền) bị truy cập trực tiếp. Bạn muốn <strong>chen một lớp kiểm soát</strong> vào giữa mà <strong>không</strong> sửa object đó và <strong>không</strong> sửa client.</p>
+<p>Mở mất 15 giây, RAM lên 6GB, trong khi chỉ <strong>nhìn thấy</strong> khoảng 8 thẻ và <strong>xoay xem</strong> 1 nhân vật.</p>
+<p>Chuyện khác: <code>LeaderboardService.GetTop100()</code> gọi server mỗi lần mở màn hình. Mở 10 lần một phút là 10 request.</p>
+<p><strong>Gãy ở đâu?</strong></p>
+<div class="table-wrap"><table><thead><tr><th>Vấn đề</th><th>Hậu quả</th></tr></thead><tbody><tr><td><strong>Khởi tạo đắt quá sớm</strong></td><td>Load mọi model dù chỉ dùng vài cái</td></tr><tr><td><strong>Gọi lặp tài nguyên đắt</strong></td><td>Hỏi server dữ liệu chưa đổi</td></tr><tr><td><strong>Không có chỗ đặt kiểm soát</strong></td><td>Thêm cache, quyền, giới hạn là sửa object thật hoặc mọi nơi gọi</td></tr><tr><td><strong>Client phải lo chi tiết</strong></td><td>Nơi nào cũng tự hỏi &quot;đã load chưa?&quot;</td></tr></tbody></table></div>
+<div class="callout callout-note"><div class="callout-title">ℹ️ Ghi chú</div><p>Mùi code: object <strong>tốn kém</strong> hoặc <strong>nhạy cảm</strong> bị truy cập trực tiếp, và bạn muốn <strong>chen một lớp kiểm soát</strong> mà không sửa object lẫn client.</p>
 </div>
 <h3 id="2-solution-intent-y-tuong-giai-quyet"><a class="anchor" href="#2-solution-intent-y-tuong-giai-quyet" aria-hidden="true">#</a>2. Solution &amp; Intent: ý tưởng giải quyết</h3>
 <ol>
-<li>Tạo class <strong>Proxy có cùng interface</strong> với object thật (<em>Real Subject</em>).</li>
-<li>Proxy <strong>giữ (hoặc biết cách tạo) object thật</strong>, và <strong>chuyển tiếp</strong> lời gọi tới nó <strong>sau khi kiểm soát</strong>: lazy load, check cache, check quyền, đếm số lần gọi…</li>
-<li>Client làm việc với <strong>interface</strong>, nên <strong>không biết</strong> mình đang cầm proxy hay object thật.</li>
+<li><strong>Proxy có cùng interface</strong> với object thật (<em>Real Subject</em>).</li>
+<li>Proxy <strong>giữ hoặc tự tạo object thật</strong>, <strong>kiểm soát</strong> rồi mới chuyển tiếp.</li>
+<li>Client chỉ biết interface, <strong>không biết</strong> mình đang cầm proxy.</li>
 </ol>
 <div class="diagram"><pre class="mermaid" data-src="sequenceDiagram
     participant C as Client
@@ -87,28 +86,37 @@
         P-&gt;&gt;P: lưu cache
         P--&gt;&gt;C: dữ liệu
     end</pre></div>
-<p><strong>Bản chất:</strong> Proxy <strong>không thêm tính năng mới cho nghiệp vụ</strong>. Nó thêm <strong>chính sách truy cập</strong>: <em>khi nào</em> tạo, <em>có được phép</em> không, <em>có cần gọi thật</em> không.</p>
+<p><strong>Bản chất:</strong> không thêm tính năng nghiệp vụ, mà thêm <strong>chính sách truy cập</strong>: <em>khi nào</em> tạo, <em>được phép</em> không, <em>cần gọi thật</em> không.</p>
 <h4 id="cac-loai-proxy-pho-bien"><a class="anchor" href="#cac-loai-proxy-pho-bien" aria-hidden="true">#</a>Các loại Proxy phổ biến</h4>
-<div class="table-wrap"><table><thead><tr><th>Loại</th><th>Kiểm soát điều gì</th><th>Ví dụ trong game</th></tr></thead><tbody><tr><td><strong>Virtual Proxy</strong></td><td><strong>Trì hoãn</strong> khởi tạo tốn kém tới khi thật sự cần (lazy)</td><td>Model, texture, audio load khi cần (Addressables)</td></tr><tr><td><strong>Caching Proxy</strong></td><td><strong>Lưu kết quả</strong>, tránh gọi lại</td><td>Leaderboard, config từ server, kết quả pathfinding</td></tr><tr><td><strong>Protection Proxy</strong></td><td><strong>Kiểm tra quyền</strong> trước khi cho dùng</td><td>Lệnh admin/cheat chỉ cho tài khoản dev; API chỉ cho người đã đăng nhập</td></tr><tr><td><strong>Remote Proxy</strong></td><td>Đại diện cho object <strong>ở máy khác</strong></td><td>Stub RPC trong networking: gọi <code>player.TakeDamage()</code> thực chất gửi gói tin</td></tr><tr><td><strong>Smart Reference / Logging Proxy</strong></td><td>Đếm tham chiếu, log, đo thời gian, giải phóng khi không dùng</td><td>Đếm số người dùng một asset, tự <code>Release</code> khi về 0</td></tr><tr><td><strong>Rate-limiting Proxy</strong></td><td>Giới hạn tần suất gọi</td><td>Chặn spam gửi analytics, chặn spam nút mua</td></tr></tbody></table></div>
+<div class="table-wrap"><table><thead><tr><th>Loại</th><th>Kiểm soát điều gì</th><th>Ví dụ</th></tr></thead><tbody><tr><td><strong>Virtual</strong></td><td><strong>Trì hoãn</strong> khởi tạo tới khi cần</td><td>Model, audio load khi cần (Addressables)</td></tr><tr><td><strong>Caching</strong></td><td><strong>Lưu kết quả</strong>, khỏi gọi lại</td><td>Leaderboard, config, pathfinding</td></tr><tr><td><strong>Protection</strong></td><td><strong>Kiểm tra quyền</strong></td><td>Lệnh cheat chỉ cho tài khoản dev</td></tr><tr><td><strong>Remote</strong></td><td>Đại diện object <strong>ở máy khác</strong></td><td>Gọi RPC thực chất là gửi gói tin</td></tr><tr><td><strong>Smart Reference / Logging</strong></td><td>Đếm tham chiếu, log, đo thời gian</td><td>Hết người dùng asset thì tự <code>Release</code></td></tr><tr><td><strong>Rate-limiting</strong></td><td>Giới hạn tần suất</td><td>Chặn spam analytics, nút mua</td></tr></tbody></table></div>
 <h3 id="3-applicability-khi-nao-nen-va-khong-nen-dung"><a class="anchor" href="#3-applicability-khi-nao-nen-va-khong-nen-dung" aria-hidden="true">#</a>3. Applicability: khi nào nên và không nên dùng</h3>
-<p><strong>✅ Nên dùng khi:</strong></p>
+<div class="cols">
+<div>
+
+<p><strong>✅ Nên dùng</strong></p>
 <ul>
-<li>Object <strong>tốn kém để tạo</strong> và <strong>không phải lúc nào cũng cần</strong> (lazy initialization).</li>
-<li>Cần <strong>kiểm soát truy cập</strong> (quyền, tần suất, đăng nhập) mà không làm bẩn object thật.</li>
-<li>Cần <strong>cache</strong> kết quả của thao tác đắt đỏ (mạng, đĩa, tính toán).</li>
-<li>Object thật <strong>ở xa</strong> (server, process khác) nhưng muốn dùng như object cục bộ.</li>
-<li>Muốn thêm <strong>log, đo đạc</strong> cho một service mà không sửa nó.</li>
+<li>Object <strong>đắt để tạo</strong> và <strong>không phải lúc nào cũng cần</strong></li>
+<li><strong>Kiểm soát truy cập</strong>: quyền, tần suất, đăng nhập</li>
+<li><strong>Cache</strong> kết quả đắt: mạng, đĩa, tính toán</li>
+<li>Object <strong>ở xa</strong> nhưng muốn dùng như cục bộ</li>
+<li>Thêm <strong>log, đo đạc</strong> mà không sửa service</li>
 </ul>
-<p><strong>❌ Không nên dùng khi:</strong></p>
-<ul>
-<li>Object <strong>rẻ</strong> để tạo và dùng. Proxy chỉ thêm gián tiếp vô ích.</li>
-<li>Logic kiểm soát <strong>thuộc về nghiệp vụ</strong> của object (VD: &quot;không đủ tiền thì không mua được&quot; là luật của Shop, nên nằm trong Shop, không phải proxy).</li>
-<li>Bạn cần <strong>thêm hành vi nghiệp vụ</strong>, chồng nhiều lớp. Đó là <strong>Decorator</strong>.</li>
-</ul>
-<div class="callout callout-tip"><div class="callout-title">💡 Mẹo từ senior</div><p><strong>&quot;Chỉ có 1–2 chỗ cần lazy load thì có cần Proxy không?&quot;</strong> Không nhất thiết. Một <code>Lazy&lt;T&gt;</code> hoặc <code>if (_model == null) _model = Load();</code> ngay tại chỗ là đủ. Proxy có giá trị khi <strong>chính sách truy cập</strong> cần được áp dụng <strong>nhất quán ở nhiều nơi</strong> và client <strong>không nên biết</strong> về nó.</p>
 </div>
-<hr>
-<h2 id="giai-doan-2-how"><a class="anchor" href="#giai-doan-2-how" aria-hidden="true">#</a>Giai đoạn 2 — How</h2>
+<div>
+
+<p><strong>❌ Không nên</strong></p>
+<ul>
+<li>Object <strong>rẻ</strong></li>
+<li>Logic kiểm soát <strong>là nghiệp vụ</strong> (&quot;không đủ tiền thì không mua được&quot; thuộc về Shop)</li>
+<li>Cần <strong>thêm hành vi nghiệp vụ</strong>, chồng nhiều lớp: đó là <strong>Decorator</strong></li>
+</ul>
+</div>
+</div>
+
+<div class="callout callout-tip"><div class="callout-title">💡 Mẹo từ senior</div><p>Chỉ 1–2 chỗ cần lazy load thì <code>Lazy&lt;T&gt;</code> hoặc <code>if (_model == null) _model = Load();</code> là đủ. Proxy đáng giá khi chính sách phải <strong>nhất quán ở nhiều nơi</strong> và client <strong>không nên biết</strong>.</p>
+</div>
+<button type="button" class="btn next-tab" data-tab="1">Tiếp theo: Cách làm</button></section>
+<section class="panel" role="tabpanel" id="panel-1" aria-labelledby="tab-1"><h2 id="giai-doan-2-how"><a class="anchor" href="#giai-doan-2-how" aria-hidden="true">#</a>Giai đoạn 2 — How</h2>
 <h3 id="4-structure-cau-truc-tong-quat"><a class="anchor" href="#4-structure-cau-truc-tong-quat" aria-hidden="true">#</a>4. Structure: cấu trúc tổng quát</h3>
 <div class="diagram"><pre class="mermaid" data-src="classDiagram
     class ISubject {
@@ -149,11 +157,11 @@
     ISubject &lt;|.. Proxy
     Proxy o--&gt; RealSubject : kiểm soát, có thể tự tạo
     note for Proxy &quot;Request() {\n  if (CheckAccess()) {\n    real ??= new RealSubject();\n    real.Request();\n    LogAccess();\n  }\n}&quot;</pre></div>
-<div class="table-wrap"><table><thead><tr><th>Vai trò</th><th>Trách nhiệm</th><th>Trong ví dụ</th></tr></thead><tbody><tr><td><strong>Subject</strong> (interface)</td><td>Interface chung cho proxy và object thật</td><td><code>ILeaderboard</code>, <code>ICharacterModel</code></td></tr><tr><td><strong>Real Subject</strong></td><td>Object thật làm việc nghiệp vụ (tốn kém hoặc nhạy cảm)</td><td><code>HttpLeaderboard</code>, model đã load</td></tr><tr><td><strong>Proxy</strong></td><td>Cùng interface, giữ (hoặc tạo) real subject, <strong>kiểm soát</strong> rồi chuyển tiếp</td><td><code>CachedLeaderboard</code>, <code>LazyCharacterModel</code></td></tr><tr><td><strong>Client</strong></td><td>Chỉ biết interface</td><td>UI leaderboard, gallery</td></tr></tbody></table></div>
-<p>Điểm khác với Decorator về cấu trúc: proxy thường <strong>tự quản lý vòng đời</strong> của real subject (tạo khi cần, giải phóng khi xong), còn decorator <strong>nhận</strong> object đã có từ client.</p>
+<div class="table-wrap"><table><thead><tr><th>Vai trò</th><th>Trách nhiệm</th><th>Trong ví dụ</th></tr></thead><tbody><tr><td><strong>Subject</strong></td><td>Interface chung</td><td><code>ILeaderboard</code>, <code>ICharacterVisual</code></td></tr><tr><td><strong>Real Subject</strong></td><td>Làm việc thật, tốn kém hoặc nhạy cảm</td><td><code>HttpLeaderboard</code>, model 3D</td></tr><tr><td><strong>Proxy</strong></td><td>Cùng interface, <strong>kiểm soát</strong> rồi chuyển tiếp</td><td><code>CachedLeaderboard</code>, <code>AddressableCharacterVisual</code></td></tr><tr><td><strong>Client</strong></td><td>Chỉ biết interface</td><td>UI leaderboard, gallery</td></tr></tbody></table></div>
+<p><strong>Khác Decorator:</strong> proxy thường <strong>tự quản lý vòng đời</strong> object thật, còn decorator <strong>nhận</strong> object có sẵn từ client.</p>
 <h3 id="5-implementation-trien-khai-trong-unity"><a class="anchor" href="#5-implementation-trien-khai-trong-unity" aria-hidden="true">#</a>5. Implementation: triển khai trong Unity</h3>
 <h4 id="a-caching-proxy-cho-service-goi-server"><a class="anchor" href="#a-caching-proxy-cho-service-goi-server" aria-hidden="true">#</a>A. Caching Proxy cho service gọi server</h4>
-<div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-keyword">public</span> <span class="hljs-keyword">interface</span> <span class="hljs-title">ILeaderboard</span>
+<div class="code-block long" data-lines="54"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-keyword">public</span> <span class="hljs-keyword">interface</span> <span class="hljs-title">ILeaderboard</span>
 {
     System.Threading.Tasks.Task&lt;IReadOnlyList&lt;Entry&gt;&gt; GetTopAsync(<span class="hljs-built_in">int</span> count);
     System.Threading.Tasks.<span class="hljs-function">Task <span class="hljs-title">SubmitAsync</span>(<span class="hljs-params"><span class="hljs-built_in">long</span> score</span>)</span>;
@@ -207,10 +215,10 @@
 
 <span class="hljs-comment">// Lắp ráp ở một chỗ. Client chỉ thấy ILeaderboard.</span>
 <span class="hljs-comment">// ILeaderboard board = new CachedLeaderboard(new HttpLeaderboard(), ttlSeconds: 60);</span></code></pre></div>
-<div class="callout callout-note"><div class="callout-title">ℹ️ Ghi chú</div><p>Ví dụ dùng <code>Task</code> để ngắn gọn. Trong Unity, nhớ rằng <code>await</code> trên main thread sẽ tiếp tục trên main thread (nhờ <code>UnitySynchronizationContext</code>), nên đọc <code>Time.realtimeSinceStartup</code> sau <code>await</code> là an toàn. Nhiều team dùng <strong>UniTask</strong> hoặc <code>Awaitable</code> (Unity 2023.1+) để có hiệu năng tốt hơn.</p>
+<div class="callout callout-note"><div class="callout-title">ℹ️ Ghi chú</div><p><code>await</code> trên main thread của Unity sẽ tiếp tục trên main thread (<code>UnitySynchronizationContext</code>), nên đọc <code>Time.realtimeSinceStartup</code> sau đó là an toàn. Muốn nhanh hơn, dùng <strong>UniTask</strong> hoặc <code>Awaitable</code> (Unity 2023.1+).</p>
 </div>
-<h4 id="b-virtual-proxy-cho-asset-nang-voi-addressables"><a class="anchor" href="#b-virtual-proxy-cho-asset-nang-voi-addressables" aria-hidden="true">#</a>B. Virtual Proxy cho asset nặng với Addressables</h4>
-<div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-keyword">using</span> UnityEngine.AddressableAssets;
+<h4 id="b-virtual-proxy-cho-asset-nang-addressables"><a class="anchor" href="#b-virtual-proxy-cho-asset-nang-addressables" aria-hidden="true">#</a>B. Virtual Proxy cho asset nặng (Addressables)</h4>
+<div class="code-block long" data-lines="38"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-keyword">using</span> UnityEngine.AddressableAssets;
 <span class="hljs-keyword">using</span> UnityEngine.ResourceManagement.AsyncOperations;
 
 <span class="hljs-keyword">public</span> <span class="hljs-keyword">interface</span> <span class="hljs-title">ICharacterVisual</span>
@@ -261,10 +269,10 @@
         <span class="hljs-keyword">await</span> visual.SpawnModelAsync(stage);
     }
 }</code></pre></div>
-<p>Kết quả: mở gallery <strong>tức thì</strong>, RAM chỉ chứa thumbnail + 1 model đang xem.</p>
-<div class="callout callout-warning"><div class="callout-title">⚠️ Cẩn thận</div><p><strong>Tham chiếu trực tiếp tới prefab trong Inspector khiến asset được load cùng scene</strong> (hoặc cùng object chứa tham chiếu). <code>AssetReference</code> của Addressables (hoặc <code>Resources.Load</code> theo đường dẫn) chính là cách Unity cho bạn một &quot;proxy&quot; thay cho tham chiếu cứng. Khi tối ưu bộ nhớ, đây là thay đổi đem lại hiệu quả lớn nhất.</p>
+<p>Gallery mở <strong>tức thì</strong>, RAM chỉ chứa thumbnail và 1 model đang xem.</p>
+<div class="callout callout-warning"><div class="callout-title">⚠️ Cẩn thận</div><p><strong>Tham chiếu prefab trực tiếp trong Inspector thì asset load cùng scene.</strong> <code>AssetReference</code> là &quot;proxy&quot; thay cho tham chiếu cứng đó, và thường là thay đổi hiệu quả nhất khi tối ưu bộ nhớ.</p>
 </div>
-<h4 id="c-protection-proxy-cho-lenh-debug-cheat"><a class="anchor" href="#c-protection-proxy-cho-lenh-debug-cheat" aria-hidden="true">#</a>C. Protection Proxy cho lệnh debug/cheat</h4>
+<h4 id="c-protection-proxy-cho-lenh-cheat"><a class="anchor" href="#c-protection-proxy-cho-lenh-cheat" aria-hidden="true">#</a>C. Protection Proxy cho lệnh cheat</h4>
 <div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-keyword">public</span> <span class="hljs-keyword">interface</span> <span class="hljs-title">ICheatService</span> { <span class="hljs-function"><span class="hljs-keyword">void</span> <span class="hljs-title">GiveGold</span>(<span class="hljs-params"><span class="hljs-built_in">int</span> amount</span>)</span>; <span class="hljs-function"><span class="hljs-keyword">void</span> <span class="hljs-title">Teleport</span>(<span class="hljs-params">Vector3 pos</span>)</span>; <span class="hljs-function"><span class="hljs-keyword">void</span> <span class="hljs-title">GodMode</span>(<span class="hljs-params"><span class="hljs-built_in">bool</span> <span class="hljs-keyword">on</span></span>)</span>; }
 
 <span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title">CheatService</span> : <span class="hljs-title">ICheatService</span> { <span class="hljs-comment">/* làm thật */</span> <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">void</span> <span class="hljs-title">GiveGold</span>(<span class="hljs-params"><span class="hljs-built_in">int</span> a</span>)</span> { } <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">void</span> <span class="hljs-title">Teleport</span>(<span class="hljs-params">Vector3 p</span>)</span> { } <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">void</span> <span class="hljs-title">GodMode</span>(<span class="hljs-params"><span class="hljs-built_in">bool</span> <span class="hljs-keyword">on</span></span>)</span> { } }
@@ -284,15 +292,13 @@
     <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">void</span> <span class="hljs-title">Teleport</span>(<span class="hljs-params">Vector3 p</span>)</span>    { <span class="hljs-keyword">if</span> (Allowed(<span class="hljs-keyword">nameof</span>(Teleport))) _real.Teleport(p); }
     <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">void</span> <span class="hljs-title">GodMode</span>(<span class="hljs-params"><span class="hljs-built_in">bool</span> <span class="hljs-keyword">on</span></span>)</span>       { <span class="hljs-keyword">if</span> (Allowed(<span class="hljs-keyword">nameof</span>(GodMode)))  _real.GodMode(<span class="hljs-keyword">on</span>); }
 }</code></pre></div>
-<div class="callout callout-caution"><div class="callout-title">🛑 Sai lầm hay gặp</div><p><strong>Protection proxy phía client không phải bảo mật thật sự.</strong> Người chơi có thể sửa file nhị phân hoặc bộ nhớ để bỏ qua kiểm tra. Kiểm tra quyền cho thứ quan trọng (tiền, vật phẩm trả phí) <strong>phải nằm ở server</strong>. Proxy phía client chỉ ngăn <strong>lỗi vô tình</strong> và giữ code sạch.</p>
+<div class="callout callout-caution"><div class="callout-title">🛑 Sai lầm hay gặp</div><p><strong>Proxy phía client không phải bảo mật.</strong> Người chơi có thể sửa file hoặc bộ nhớ. Quyền với thứ quan trọng (tiền, vật phẩm trả phí) <strong>phải kiểm tra ở server</strong>. Proxy chỉ ngăn <strong>lỗi vô tình</strong>.</p>
 </div>
 <h3 id="6-refactoring-tu-truy-cap-truc-tiep-sang-proxy"><a class="anchor" href="#6-refactoring-tu-truy-cap-truc-tiep-sang-proxy" aria-hidden="true">#</a>6. Refactoring: từ truy cập trực tiếp sang Proxy</h3>
-<p><strong>Bước 0: đo và nhận diện.</strong> Memory Profiler cho thấy 300 model được load khi mở gallery. Network log cho thấy leaderboard được gọi 10 lần mỗi phút.</p>
-<p><strong>Bước 1: trích interface</strong> từ những gì client dùng (<code>ILeaderboard</code>, <code>ICharacterVisual</code>). Cho class thật implement nó. Client chuyển sang dùng interface. <strong>Chưa đổi hành vi.</strong></p>
-<blockquote><p><strong>Vì sao cần interface?</strong> Để proxy <strong>thay thế được</strong> object thật mà client không nhận ra. Đây là điều kiện bắt buộc của Proxy: cùng &quot;gương mặt&quot; với object thật.</p>
-</blockquote>
-<p><strong>Bước 2: viết proxy implement cùng interface</strong>, bọc object thật, thêm chính sách (cache, lazy, quyền).</p>
-<p><strong>Bước 3: thay đổi ở nơi lắp ráp (composition root)</strong>, không phải ở client:</p>
+<p><strong>Bước 0: đo.</strong> Memory Profiler: 300 model load khi mở gallery. Network log: leaderboard bị gọi 10 lần mỗi phút.</p>
+<p><strong>Bước 1: trích interface</strong> từ những gì client dùng, client chuyển sang interface. <strong>Chưa đổi hành vi.</strong></p>
+<p><strong>Bước 2: viết proxy cùng interface</strong>, thêm chính sách (cache, lazy, quyền).</p>
+<p><strong>Bước 3: cắm proxy ở nơi lắp ráp</strong>, không phải ở client:</p>
 <div class="ba">
 <div class="before">
 <div class="ba-title">Before: client gọi trực tiếp</div>
@@ -319,11 +325,18 @@ ILeaderboard board =
 </div>
 </div>
 
-<blockquote><p><strong>Vì sao đặt logic cache hoặc lazy vào class riêng thay vì sửa <code>HttpLeaderboard</code>?</strong> (1) <code>HttpLeaderboard</code> giữ đúng một trách nhiệm: nói chuyện với server. (2) Có thể <strong>bật/tắt</strong> cache (tắt khi debug) mà không sửa code. (3) Dùng lại <code>CachedX</code> pattern cho service khác. (4) Có thể <strong>xếp chồng</strong>: <code>Logging(Cached(Http))</code>.</p>
-</blockquote>
-<p><strong>Bước 4: kiểm tra.</strong> Memory Profiler sau khi đổi: chỉ thumbnail + một model. Network: tối đa 1 request/phút cho leaderboard.</p>
+<details>
+<summary>Vì sao cần interface và class riêng?</summary>
+
+<ul>
+<li><strong>Interface</strong> để proxy <strong>thay được</strong> object thật mà client không nhận ra.</li>
+<li><strong>Class riêng:</strong> <code>HttpLeaderboard</code> chỉ lo nói chuyện với server, cache <strong>bật/tắt</strong> được khi debug, dùng lại được cho service khác, và <strong>xếp chồng</strong> được: <code>Logging(Cached(Http))</code>.</li>
+</ul>
+</details>
+
+<p><strong>Bước 4: đo lại.</strong> Chỉ còn thumbnail và một model. Leaderboard tối đa 1 request/phút.</p>
 <h3 id="7-examples-vi-du-minh-hoa"><a class="anchor" href="#7-examples-vi-du-minh-hoa" aria-hidden="true">#</a>7. Examples: ví dụ minh họa</h3>
-<h4 id="vi-du-co-ban-lazy-proxy-cho-object-khoi-tao-nang"><a class="anchor" href="#vi-du-co-ban-lazy-proxy-cho-object-khoi-tao-nang" aria-hidden="true">#</a>Ví dụ cơ bản: lazy proxy cho object khởi tạo nặng</h4>
+<h4 id="vi-du-co-ban-khoi-tao-nang-thi-de-sau"><a class="anchor" href="#vi-du-co-ban-khoi-tao-nang-thi-de-sau" aria-hidden="true">#</a>Ví dụ cơ bản: khởi tạo nặng thì để sau</h4>
 <div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-keyword">public</span> <span class="hljs-keyword">interface</span> <span class="hljs-title">IPathGraph</span> { <span class="hljs-function">List&lt;Vector3&gt; <span class="hljs-title">FindPath</span>(<span class="hljs-params">Vector3 a, Vector3 b</span>)</span>; }
 <span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title">NavGraph</span> : <span class="hljs-title">IPathGraph</span> { <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-title">NavGraph</span>()</span> { <span class="hljs-comment">/* build graph 2 giây */</span> } <span class="hljs-function"><span class="hljs-keyword">public</span> List&lt;Vector3&gt; <span class="hljs-title">FindPath</span>(<span class="hljs-params">Vector3 a, Vector3 b</span>)</span> =&gt; <span class="hljs-keyword">new</span>(); }
 
@@ -333,7 +346,7 @@ ILeaderboard board =
     <span class="hljs-function"><span class="hljs-keyword">public</span> List&lt;Vector3&gt; <span class="hljs-title">FindPath</span>(<span class="hljs-params">Vector3 a, Vector3 b</span>)</span> =&gt; (_real ??= <span class="hljs-keyword">new</span> NavGraph()).FindPath(a, b);
 }
 <span class="hljs-comment">// Hoặc dùng sẵn System.Lazy&lt;T&gt;: private readonly Lazy&lt;NavGraph&gt; _g = new(() =&gt; new NavGraph());</span></code></pre></div>
-<h4 id="vi-du-thuc-te-1-smart-reference-dem-so-nguoi-dung-asset"><a class="anchor" href="#vi-du-thuc-te-1-smart-reference-dem-so-nguoi-dung-asset" aria-hidden="true">#</a>Ví dụ thực tế 1: Smart reference, đếm số người dùng asset</h4>
+<h4 id="vi-du-thuc-te-1-dem-so-nguoi-dung-asset"><a class="anchor" href="#vi-du-thuc-te-1-dem-so-nguoi-dung-asset" aria-hidden="true">#</a>Ví dụ thực tế 1: đếm số người dùng asset</h4>
 <div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title">SharedAudioBank</span>
 {
     <span class="hljs-keyword">private</span> <span class="hljs-keyword">readonly</span> AssetReference _ref; <span class="hljs-keyword">private</span> <span class="hljs-built_in">int</span> _users; <span class="hljs-keyword">private</span> AsyncOperationHandle&lt;AudioClip&gt; _h;
@@ -346,56 +359,98 @@ ILeaderboard board =
     <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">void</span> <span class="hljs-title">Release</span>()</span> { <span class="hljs-keyword">if</span> (--_users == <span class="hljs-number">0</span>) Addressables.Release(_h); }   <span class="hljs-comment">// người cuối cùng rời đi → unload</span>
 }</code></pre></div>
 <h4 id="vi-du-thuc-te-2-remote-proxy-trong-networking"><a class="anchor" href="#vi-du-thuc-te-2-remote-proxy-trong-networking" aria-hidden="true">#</a>Ví dụ thực tế 2: Remote proxy trong networking</h4>
-<p>Trong Netcode for GameObjects, gọi một method <code>[Rpc(SendTo.Server)]</code> (hoặc <code>[ServerRpc]</code> ở phiên bản cũ) trên client <strong>không chạy code đó tại chỗ</strong>. Nó đóng gói tham số và gửi qua mạng để server chạy. Cú pháp gọi trông như gọi hàm thường, chính là tinh thần của Remote Proxy: object ở xa được dùng <em>như thể</em> ở cục bộ.</p>
-<h4 id="proxy-co-san-trong-unity-net"><a class="anchor" href="#proxy-co-san-trong-unity-net" aria-hidden="true">#</a>Proxy có sẵn trong Unity / .NET</h4>
+<p>Trong Netcode for GameObjects, gọi method <code>[Rpc(SendTo.Server)]</code> (bản cũ: <code>[ServerRpc]</code>) trên client <strong>không chạy tại chỗ</strong> mà gửi tham số cho server chạy. Object ở xa được dùng <em>như thể</em> ở cục bộ.</p>
+<h4 id="co-san-trong-unity-net"><a class="anchor" href="#co-san-trong-unity-net" aria-hidden="true">#</a>Có sẵn trong Unity / .NET</h4>
 <ul>
-<li><strong><code>AssetReference</code></strong> (Addressables): đại diện cho asset chưa load.</li>
-<li><strong><code>System.Lazy&lt;T&gt;</code></strong>: virtual proxy dạng generic.</li>
-<li><strong>Fake null của <code>UnityEngine.Object</code></strong>: object C# phía managed là &quot;vỏ&quot; đại diện cho object native ở phía C++. Khi object native bị <code>Destroy</code>, vỏ vẫn còn nhưng <code>== null</code> trả về <code>true</code>. Đây là lý do <code>?.</code> không hoạt động đúng với object Unity.</li>
+<li><strong><code>AssetReference</code></strong>: đại diện cho asset chưa load</li>
+<li><strong><code>System.Lazy&lt;T&gt;</code></strong>: virtual proxy dạng generic</li>
+<li><strong>Fake null của <code>UnityEngine.Object</code></strong>: object C# là &quot;vỏ&quot; của object native C++. Native bị <code>Destroy</code> thì vỏ vẫn còn, nhưng <code>== null</code> trả về <code>true</code>. Vì vậy <code>?.</code> không đáng tin với object Unity</li>
 </ul>
-<hr>
-<h2 id="giai-doan-3-trade-offs"><a class="anchor" href="#giai-doan-3-trade-offs" aria-hidden="true">#</a>Giai đoạn 3 — Trade-offs</h2>
+<button type="button" class="btn next-tab" data-tab="2">Tiếp theo: Đánh đổi</button></section>
+<section class="panel" role="tabpanel" id="panel-2" aria-labelledby="tab-2"><h2 id="giai-doan-3-trade-offs"><a class="anchor" href="#giai-doan-3-trade-offs" aria-hidden="true">#</a>Giai đoạn 3 — Trade-offs</h2>
 <h3 id="8-pros-cons"><a class="anchor" href="#8-pros-cons" aria-hidden="true">#</a>8. Pros &amp; Cons</h3>
-<div class="table-wrap"><table><thead><tr><th>✅ Ưu điểm</th><th>❌ Nhược điểm</th></tr></thead><tbody><tr><td><strong>Kiểm soát truy cập</strong> mà client không biết</td><td><strong>Thêm độ trễ</strong> cho lần truy cập đầu (lazy) hoặc <strong>dữ liệu cũ</strong> (cache)</td></tr><tr><td><strong>Lazy load</strong> giảm thời gian load và bộ nhớ</td><td><strong>Cache invalidation</strong> khó (&quot;hai vấn đề khó nhất trong khoa học máy tính&quot;)</td></tr><tr><td><strong>Open/Closed</strong>: thêm chính sách mà không sửa object thật</td><td>Thêm class và tầng gián tiếp</td></tr><tr><td>Quản lý <strong>vòng đời</strong> của object thật (tạo, giải phóng)</td><td>Async lazy load làm API phức tạp hơn (<code>Task</code>, callback)</td></tr><tr><td>Có thể <strong>xếp chồng</strong> với proxy hoặc decorator khác</td><td>Client có thể <strong>bất ngờ</strong> vì hiệu năng không đều (lần đầu chậm)</td></tr></tbody></table></div>
+<div class="table-wrap"><table><thead><tr><th>✅ Ưu điểm</th><th>❌ Nhược điểm</th></tr></thead><tbody><tr><td><strong>Kiểm soát</strong> mà client không biết</td><td><strong>Chậm lần đầu</strong> (lazy), <strong>dữ liệu cũ</strong> (cache)</td></tr><tr><td><strong>Lazy load</strong> giảm thời gian load, RAM</td><td><strong>Cache invalidation</strong> khó</td></tr><tr><td>Thêm chính sách không sửa object thật (OCP)</td><td>Thêm class và tầng gián tiếp</td></tr><tr><td>Quản lý <strong>vòng đời</strong> object thật</td><td>Async làm API phức tạp hơn</td></tr><tr><td><strong>Xếp chồng</strong> được</td><td>Hiệu năng không đều làm client bất ngờ</td></tr></tbody></table></div>
 <h3 id="9-common-mistakes-loi-thuong-gap"><a class="anchor" href="#9-common-mistakes-loi-thuong-gap" aria-hidden="true">#</a>9. Common Mistakes: lỗi thường gặp</h3>
-<p><strong>❌ 1. Cache không bao giờ bị xóa.</strong> Người chơi nộp điểm mới nhưng leaderboard vẫn hiện điểm cũ suốt phiên. ✅ Xác định rõ <strong>khi nào cache hết hạn</strong> (TTL) và <strong>sự kiện nào làm cache sai</strong> (submit thì xóa).</p>
-<p><strong>❌ 2. Lazy load đồng bộ trên main thread.</strong> <code>Addressables.LoadAssetAsync(...).WaitForCompletion()</code> trong lúc gameplay gây khựng hình. ✅ Load bất đồng bộ, hiện placeholder, hoặc <strong>pre-load</strong> trước khi cần.</p>
-<p><strong>❌ 3. Gọi trùng khi đang load.</strong> 5 nơi cùng yêu cầu model lúc chưa load xong → 5 lần load. ✅ Lưu <code>Task</code> đang chạy (<code>_inFlight</code>) và trả cùng một task.</p>
-<p><strong>❌ 4. Quên giải phóng (Addressables).</strong> <code>LoadAssetAsync</code> mà không <code>Release</code> → asset ở lại bộ nhớ mãi. ✅ Mỗi lần Load/Instantiate phải có Release tương ứng. Proxy là nơi lý tưởng để đảm bảo điều đó.</p>
-<p><strong>❌ 5. Dùng protection proxy phía client như biện pháp bảo mật.</strong> ✅ Kiểm tra thật sự ở server.</p>
-<p><strong>❌ 6. Proxy thay đổi ngữ nghĩa.</strong> Proxy cache trả về <strong>cùng một list</strong> cho mọi người gọi, rồi một client sửa list đó thì mọi client khác thấy dữ liệu bị sửa. ✅ Trả về <code>IReadOnlyList</code> hoặc bản copy.</p>
+<details>
+<summary>1. Cache không bao giờ bị xóa</summary>
+
+<p>Người chơi nộp điểm mới nhưng leaderboard vẫn hiện điểm cũ suốt phiên. ✅ Xác định rõ <strong>khi nào cache hết hạn</strong> (TTL) và <strong>sự kiện nào làm cache sai</strong> (submit thì xóa).</p>
+</details>
+
+<details>
+<summary>2. Lazy load đồng bộ trên main thread</summary>
+
+<p><code>Addressables.LoadAssetAsync(...).WaitForCompletion()</code> trong lúc gameplay gây khựng hình. ✅ Load bất đồng bộ, hiện placeholder, hoặc <strong>pre-load</strong> trước khi cần.</p>
+</details>
+
+<details>
+<summary>3. Gọi trùng khi đang load</summary>
+
+<p>5 nơi cùng yêu cầu model lúc chưa load xong → 5 lần load. ✅ Lưu <code>Task</code> đang chạy (<code>_inFlight</code>) và trả cùng một task.</p>
+</details>
+
+<details>
+<summary>4. Quên giải phóng (Addressables)</summary>
+
+<p><code>LoadAssetAsync</code> mà không <code>Release</code> → asset ở lại bộ nhớ mãi. ✅ Mỗi lần Load/Instantiate phải có Release tương ứng. Proxy là nơi lý tưởng để đảm bảo điều đó.</p>
+</details>
+
+<details>
+<summary>5. Dùng protection proxy phía client như biện pháp bảo mật</summary>
+
+<p>✅ Kiểm tra thật sự ở server.</p>
+</details>
+
+<details>
+<summary>6. Proxy thay đổi ngữ nghĩa</summary>
+
+<p>Proxy cache trả về <strong>cùng một list</strong> cho mọi người gọi, rồi một client sửa list đó thì mọi client khác thấy dữ liệu bị sửa. ✅ Trả về <code>IReadOnlyList</code> hoặc bản copy.</p>
+</details>
+
 <h3 id="10-design-principles-nguyen-ly-thiet-ke-lien-quan"><a class="anchor" href="#10-design-principles-nguyen-ly-thiet-ke-lien-quan" aria-hidden="true">#</a>10. Design Principles: nguyên lý thiết kế liên quan</h3>
-<div class="table-wrap"><table><thead><tr><th>Nguyên lý</th><th>Proxy thể hiện nó thế nào</th></tr></thead><tbody><tr><td><strong>Open/Closed (O)</strong></td><td>Thêm chính sách truy cập mà không sửa real subject</td></tr><tr><td><strong>Single Responsibility (S)</strong></td><td>Real subject lo nghiệp vụ, proxy lo chính sách truy cập</td></tr><tr><td><strong>Liskov Substitution (L)</strong></td><td>Proxy thay thế được real subject, client không phân biệt</td></tr><tr><td><strong>Dependency Inversion (D)</strong></td><td>Client phụ thuộc interface, nên cắm proxy được</td></tr><tr><td><strong>Lazy evaluation</strong></td><td>Chỉ trả chi phí khi thật sự cần</td></tr></tbody></table></div>
-<hr>
-<h2 id="giai-doan-4-advanced"><a class="anchor" href="#giai-doan-4-advanced" aria-hidden="true">#</a>Giai đoạn 4 — Advanced</h2>
+<div class="table-wrap"><table><thead><tr><th>Nguyên lý</th><th>Thể hiện ở Proxy</th></tr></thead><tbody><tr><td><strong>Open/Closed</strong></td><td>Thêm chính sách mà không sửa real subject</td></tr><tr><td><strong>Single Responsibility</strong></td><td>Real subject lo nghiệp vụ, proxy lo truy cập</td></tr><tr><td><strong>Liskov Substitution</strong></td><td>Proxy thay được real subject</td></tr><tr><td><strong>Dependency Inversion</strong></td><td>Client phụ thuộc interface nên cắm proxy được</td></tr><tr><td><strong>Lazy evaluation</strong></td><td>Chỉ trả chi phí khi thật sự cần</td></tr></tbody></table></div>
+<button type="button" class="btn next-tab" data-tab="3">Tiếp theo: Nâng cao</button></section>
+<section class="panel" role="tabpanel" id="panel-3" aria-labelledby="tab-3"><h2 id="giai-doan-4-advanced"><a class="anchor" href="#giai-doan-4-advanced" aria-hidden="true">#</a>Giai đoạn 4 — Advanced</h2>
 <h3 id="11-variations-cac-bien-the"><a class="anchor" href="#11-variations-cac-bien-the" aria-hidden="true">#</a>11. Variations: các biến thể</h3>
-<p><strong>a) Virtual / Caching / Protection / Remote / Smart reference / Logging / Rate-limit.</strong> Xem bảng ở mục 2.</p>
-<p><strong>b) Proxy bằng <code>Lazy&lt;T&gt;</code> hoặc <code>??=</code>.</strong> Nhẹ nhất. Không cần class riêng khi chỉ dùng ở một chỗ.</p>
-<p><strong>c) Dynamic proxy (sinh lúc runtime).</strong> Các thư viện như Castle DynamicProxy hoặc <code>System.Reflection.DispatchProxy</code> tạo proxy cho <strong>bất kỳ interface nào</strong> để thêm log, transaction, retry. Dùng nhiều trong backend .NET. Trong Unity ít gặp, và gặp hạn chế với IL2CPP vì không sinh code được lúc runtime.</p>
-<p><strong>d) Placeholder / Impostor.</strong> Hiển thị một <strong>vật thay thế rẻ</strong> trong lúc object thật đang load: thẻ xám nhấp nháy (skeleton UI), model low-poly, ảnh mờ. Đây là &quot;virtual proxy cho hình ảnh&quot;. <strong>LOD</strong> và <strong>impostor billboard</strong> cho cây ở xa cùng tinh thần đó.</p>
-<p><strong>e) Copy-on-write proxy.</strong> Proxy cho đọc trên dữ liệu chung, và chỉ copy khi có thao tác ghi.</p>
+<details>
+<summary>a) Virtual / Caching / Protection / Remote / Smart reference / Logging / Rate-limit</summary>
+
+<p>Xem bảng ở mục 2.</p>
+</details>
+
+<details>
+<summary>b) Proxy bằng <code>Lazy&lt;T&gt;</code> hoặc <code>??=</code></summary>
+
+<p>Nhẹ nhất. Không cần class riêng khi chỉ dùng ở một chỗ.</p>
+</details>
+
+<details>
+<summary>c) Dynamic proxy (sinh lúc runtime)</summary>
+
+<p>Các thư viện như Castle DynamicProxy hoặc <code>System.Reflection.DispatchProxy</code> tạo proxy cho <strong>bất kỳ interface nào</strong> để thêm log, transaction, retry. Dùng nhiều trong backend .NET. Trong Unity ít gặp, và gặp hạn chế với IL2CPP vì không sinh code được lúc runtime.</p>
+</details>
+
+<details>
+<summary>d) Placeholder / Impostor</summary>
+
+<p>Hiển thị một <strong>vật thay thế rẻ</strong> trong lúc object thật đang load: thẻ xám nhấp nháy (skeleton UI), model low-poly, ảnh mờ. Đây là &quot;virtual proxy cho hình ảnh&quot;. <strong>LOD</strong> và <strong>impostor billboard</strong> cho cây ở xa cùng tinh thần đó.</p>
+</details>
+
+<details>
+<summary>e) Copy-on-write proxy</summary>
+
+<p>Proxy cho đọc trên dữ liệu chung, và chỉ copy khi có thao tác ghi.</p>
+</details>
+
 <h3 id="12-related-patterns-phan-biet-theo-intent"><a class="anchor" href="#12-related-patterns-phan-biet-theo-intent" aria-hidden="true">#</a>12. Related Patterns: phân biệt theo Intent</h3>
-<h4 id="proxy-vs-decorator-so-sanh-chi-tiet"><a class="anchor" href="#proxy-vs-decorator-so-sanh-chi-tiet" aria-hidden="true">#</a>Proxy vs Decorator (so sánh chi tiết)</h4>
-<div class="table-wrap"><table><thead><tr><th>Tiêu chí</th><th>Proxy</th><th>Decorator</th></tr></thead><tbody><tr><td><strong>Intent</strong></td><td><strong>Kiểm soát truy cập</strong> tới object</td><td><strong>Thêm hành vi</strong> cho object</td></tr><tr><td><strong>Ai tạo object thật?</strong></td><td>Thường <strong>proxy tự tạo hoặc tự quản lý</strong> (lazy, remote)</td><td><strong>Client</strong> tạo rồi đưa cho decorator bọc</td></tr><tr><td><strong>Client có biết không?</strong></td><td>Thường <strong>không</strong>: proxy được cắm sẵn ở composition root</td><td>Client <strong>chủ động</strong> bọc (<code>new Fire(new Double(gun))</code>)</td></tr><tr><td><strong>Số lớp</strong></td><td>Thường <strong>một</strong></td><td>Thường <strong>nhiều</strong>, xếp chồng</td></tr><tr><td><strong>Bỏ wrapper đi thì sao?</strong></td><td>Có thể <strong>sai</strong> (load quá sớm, không check quyền, spam server)</td><td>Vẫn <strong>đúng</strong>, chỉ mất tính năng</td></tr><tr><td><strong>Ví dụ</strong></td><td><code>CachedLeaderboard</code>, <code>AssetReference</code></td><td><code>FireRoundsDecorator</code>, <code>LoggingLeaderboard</code></td></tr></tbody></table></div>
-<div class="callout callout-note"><div class="callout-title">ℹ️ Ghi chú</div><p>Một số tài liệu xếp &quot;Logging proxy&quot; vào Proxy, số khác xếp <code>LoggingX</code> vào Decorator. Ranh giới mờ là bình thường, vì cấu trúc giống hệt nhau. Hãy hỏi <strong>Intent</strong>: &quot;tôi đang <em>kiểm soát</em> hay đang <em>bổ sung</em>?&quot;</p>
+<h4 id="proxy-vs-decorator"><a class="anchor" href="#proxy-vs-decorator" aria-hidden="true">#</a>Proxy vs Decorator</h4>
+<div class="table-wrap"><table><thead><tr><th></th><th>Proxy</th><th>Decorator</th></tr></thead><tbody><tr><td><strong>Intent</strong></td><td><strong>Kiểm soát truy cập</strong></td><td><strong>Thêm hành vi</strong></td></tr><tr><td><strong>Object thật</strong></td><td>Proxy thường <strong>tự tạo, tự quản lý</strong></td><td><strong>Client</strong> tạo rồi đưa vào</td></tr><tr><td><strong>Client biết không?</strong></td><td>Thường <strong>không</strong></td><td>Client <strong>chủ động</strong> bọc</td></tr><tr><td><strong>Số lớp</strong></td><td>Thường <strong>một</strong></td><td>Thường <strong>nhiều</strong></td></tr><tr><td><strong>Bỏ lớp vỏ đi</strong></td><td>Có thể <strong>sai</strong> (load sớm, spam server)</td><td>Vẫn <strong>đúng</strong>, chỉ mất tính năng</td></tr><tr><td><strong>Ví dụ</strong></td><td><code>CachedLeaderboard</code>, <code>AssetReference</code></td><td><code>FireRoundsDecorator</code>, <code>LoggingLeaderboard</code></td></tr></tbody></table></div>
+<div class="callout callout-note"><div class="callout-title">ℹ️ Ghi chú</div><p>&quot;Logging&quot; có tài liệu xếp vào Proxy, có tài liệu xếp vào Decorator. Cấu trúc giống hệt nhau, nên hãy hỏi <strong>Intent</strong>: đang <em>kiểm soát</em> hay <em>bổ sung</em>?</p>
 </div>
-<h4 id="proxy-vs-adapter"><a class="anchor" href="#proxy-vs-adapter" aria-hidden="true">#</a>Proxy vs Adapter</h4>
-<p><strong>Adapter đổi interface</strong> (bọc A để trông giống B). <strong>Proxy giữ nguyên interface</strong> (bọc A để trông giống A, nhưng có kiểm soát).</p>
-<h4 id="proxy-vs-facade"><a class="anchor" href="#proxy-vs-facade" aria-hidden="true">#</a>Proxy vs Facade</h4>
-<p><strong>Facade</strong> tạo interface <strong>mới, đơn giản hơn</strong> cho <strong>nhiều</strong> object. <strong>Proxy</strong> có <strong>cùng interface</strong> với <strong>một</strong> object.</p>
-<h4 id="proxy-vs-flyweight"><a class="anchor" href="#proxy-vs-flyweight" aria-hidden="true">#</a>Proxy vs Flyweight</h4>
-<p>Smart reference proxy hay được dùng để <strong>đếm người dùng</strong> một flyweight hoặc asset chung, và giải phóng khi không ai dùng.</p>
-<h4 id="proxy-vs-singleton-service-locator"><a class="anchor" href="#proxy-vs-singleton-service-locator" aria-hidden="true">#</a>Proxy vs Singleton / Service Locator</h4>
-<p>Composition root (nơi lắp proxy vào) thường dùng DI hoặc Service Locator để client nhận proxy mà không biết.</p>
+<h4 id="cac-pattern-khac"><a class="anchor" href="#cac-pattern-khac" aria-hidden="true">#</a>Các pattern khác</h4>
+<div class="table-wrap"><table><thead><tr><th>Pattern</th><th>Khác Proxy ở đâu</th></tr></thead><tbody><tr><td><strong>Adapter</strong></td><td><strong>Đổi interface</strong>. Proxy <strong>giữ nguyên</strong></td></tr><tr><td><strong>Facade</strong></td><td>Interface <strong>mới, gọn hơn</strong> cho <strong>nhiều</strong> object. Proxy cùng interface với <strong>một</strong> object</td></tr><tr><td><strong>Flyweight</strong></td><td>Là dữ liệu dùng chung. Smart reference proxy có thể <strong>đếm người dùng</strong> nó để giải phóng</td></tr><tr><td><strong>Singleton / Service Locator</strong></td><td>Là cách client <strong>nhận</strong> service, nhờ đó nhận proxy mà không biết</td></tr></tbody></table></div>
 <h3 id="13-pattern-combination-ket-hop-voi-pattern-khac"><a class="anchor" href="#13-pattern-combination-ket-hop-voi-pattern-khac" aria-hidden="true">#</a>13. Pattern Combination: kết hợp với pattern khác</h3>
-<ul>
-<li><strong>Proxy + Decorator:</strong> <code>Logging(Cached(Http))</code>: proxy kiểm soát, decorator bổ sung.</li>
-<li><strong>Proxy + Factory:</strong> factory quyết định trả về object thật hay proxy (VD: theo nền tảng, theo bộ nhớ thiết bị).</li>
-<li><strong>Proxy + Flyweight:</strong> proxy đếm tham chiếu tới tài nguyên dùng chung.</li>
-<li><strong>Proxy + Adapter:</strong> remote proxy bọc một SDK mạng đã được adapter hóa.</li>
-<li><strong>Proxy + Observer:</strong> proxy phát event khi object thật load xong (<code>Loaded</code>) để UI thay placeholder.</li>
-<li><strong>Proxy + Object Pool:</strong> proxy trả object về pool thay vì hủy khi client &quot;giải phóng&quot;.</li>
-</ul>
+<div class="table-wrap"><table><thead><tr><th>Kết hợp</th><th>Để làm gì</th></tr></thead><tbody><tr><td><strong>+ Decorator</strong></td><td><code>Logging(Cached(Http))</code></td></tr><tr><td><strong>+ Factory</strong></td><td>Factory quyết định trả object thật hay proxy</td></tr><tr><td><strong>+ Flyweight</strong></td><td>Đếm tham chiếu tới tài nguyên dùng chung</td></tr><tr><td><strong>+ Adapter</strong></td><td>Remote proxy bọc SDK mạng đã adapter hóa</td></tr><tr><td><strong>+ Observer</strong></td><td>Phát <code>Loaded</code> để UI thay placeholder</td></tr><tr><td><strong>+ Object Pool</strong></td><td>&quot;Giải phóng&quot; là trả về pool thay vì hủy</td></tr></tbody></table></div>
 <div class="diagram"><pre class="mermaid" data-src="flowchart LR
     UI[LeaderboardScreen] --&gt; I{{ILeaderboard}}
     I -.-&gt; LOG[&quot;LoggingLeaderboard&lt;br/&gt;(Decorator)&quot;]
@@ -407,37 +462,38 @@ ILeaderboard board =
     LOG --&gt; CACHE[&quot;CachedLeaderboard&lt;br/&gt;(Caching Proxy)&quot;]
     CACHE --&gt; RL[&quot;RateLimitedLeaderboard&lt;br/&gt;(Protection Proxy)&quot;]
     RL --&gt; HTTP[&quot;HttpLeaderboard&lt;br/&gt;(Real Subject)&quot;]</pre></div>
-<hr>
+<button type="button" class="btn next-tab" data-tab="4">Tiếp theo: Luyện tập</button></section>
+<section class="panel" role="tabpanel" id="panel-4" aria-labelledby="tab-4"><h2 id="tom-tat-5-cau-hoi-cot-loi"><a class="anchor" href="#tom-tat-5-cau-hoi-cot-loi" aria-hidden="true">#</a>Tóm tắt: 5 câu hỏi cốt lõi</h2>
+<div class="flashcards"><details class="flash"><summary><b>Why</b> Vì sao cần nó?</summary><div>Truy cập trực tiếp object đắt hoặc nhạy cảm gây load sớm, gọi lặp, không có chỗ đặt kiểm soát</div></details><details class="flash"><summary><b>What</b> Nó là gì?</summary><div>Vật thay thế cùng interface, đứng trước object thật để kiểm soát truy cập</div></details><details class="flash"><summary><b>How</b> Làm thế nào?</summary><div>Giữ hoặc tạo real subject, áp chính sách (lazy, cache, quyền) rồi chuyển tiếp</div></details><details class="flash"><summary><b>When</b> Khi nào dùng?</summary><div>Object đắt và không luôn cần, cần cache, kiểm tra quyền, object ở xa. Không dùng cho object rẻ</div></details><details class="flash"><summary><b>Trade-off</b> Được gì, mất gì?</summary><div>Được: kiểm soát mà client không biết. Mất: chậm lần đầu, dữ liệu cũ, cache invalidation khó</div></details></div>
 <h2 id="bai-tap-thuc-hanh"><a class="anchor" href="#bai-tap-thuc-hanh" aria-hidden="true">#</a>Bài tập thực hành</h2>
-<p><strong>Bài 1: tự triển khai.</strong> Viết <code>IConfigService { Task&lt;GameConfig&gt; GetAsync(); }</code> với real subject tải JSON config từ server (giả lập 1 giây). Viết <code>CachedConfigService</code> (cache theo phiên), và <code>FallbackConfigService</code> (server lỗi thì trả config mặc định trong <code>Resources</code>). Không nhìn code mẫu.</p>
+<p><strong>Bài 1: tự triển khai.</strong> <code>IConfigService { Task&lt;GameConfig&gt; GetAsync(); }</code> tải JSON từ server (giả lập 1 giây). Viết <code>CachedConfigService</code> (cache theo phiên) và <code>FallbackConfigService</code> (server lỗi thì trả config mặc định trong <code>Resources</code>).</p>
 <details>
 <summary>Xem gợi ý</summary>
 
 <ul>
-<li><code>FallbackConfigService</code> là proxy hay decorator? Lập luận theo Intent (nó kiểm soát việc <em>nếu không truy cập được thì sao</em>).</li>
-<li>Thứ tự lắp: <code>Cached(Fallback(Http))</code> hay <code>Fallback(Cached(Http))</code>? Hệ quả khác nhau khi server lỗi ở lần đầu.</li>
+<li><code>FallbackConfigService</code> là proxy hay decorator? Lập luận theo Intent.</li>
+<li><code>Cached(Fallback(Http))</code> hay <code>Fallback(Cached(Http))</code>? Khác nhau khi server lỗi ở lần đầu.</li>
 </ul>
 </details>
 
-<p><strong>Bài 2: refactor.</strong> Màn hình chọn level có 50 level, mỗi level tham chiếu trực tiếp tới một <code>LevelData</code> SO chứa ảnh nền 4K và danh sách prefab. Refactor bằng proxy để chỉ load khi người chơi chọn level.</p>
+<p><strong>Bài 2: refactor.</strong> 50 level, mỗi level tham chiếu thẳng <code>LevelData</code> SO chứa ảnh 4K và prefab. Dùng proxy để chỉ load khi chọn level.</p>
 <details>
 <summary>Xem gợi ý</summary>
 
-<p>Tách <code>LevelData</code> thành <code>LevelSummary</code> (tên, thumbnail nhỏ, số sao, nhẹ, tham chiếu trực tiếp) và <code>AssetReferenceT&lt;LevelContent&gt;</code> (nặng, load khi bấm Play). <code>ILevel</code> có <code>Summary</code> và <code>LoadContentAsync()</code>.</p>
+<p>Tách thành <code>LevelSummary</code> (tên, thumbnail, số sao, tham chiếu trực tiếp) và <code>AssetReferenceT&lt;LevelContent&gt;</code> (nặng, load khi bấm Play). <code>ILevel</code> có <code>Summary</code> và <code>LoadContentAsync()</code>.</p>
 </details>
 
-<p><strong>Bài 3: kiểm tra khả năng mở rộng.</strong> Thêm vào <code>CachedLeaderboard</code> ở mục 5A: (a) cache theo <strong>từng <code>count</code></strong> khác nhau; (b) chế độ <strong>offline</strong>: mất mạng thì trả cache cũ (dù hết hạn) kèm cờ <code>IsStale</code>. Client có phải đổi gì không?</p>
-<p><strong>Bài 4: giải bằng cách khác.</strong> Làm cache leaderboard <strong>ngay trong <code>HttpLeaderboard</code></strong> (không có proxy). So sánh: muốn tắt cache khi debug, muốn viết test cho logic cache mà không gọi mạng, thì cách nào dễ hơn?</p>
-<p><strong>Bài 5: tìm trong dự án của bạn.</strong> Mở <strong>Memory Profiler</strong> ở màn hình menu chính. Có asset nặng nào được load dù chưa cần (do tham chiếu trực tiếp trong Inspector) không? Có service nào bị gọi lặp lại với cùng dữ liệu không?</p>
-<hr>
-<h2 id="tom-tat-5-cau-hoi-cot-loi"><a class="anchor" href="#tom-tat-5-cau-hoi-cot-loi" aria-hidden="true">#</a>Tóm tắt: 5 câu hỏi cốt lõi</h2>
-<div class="table-wrap"><table><thead><tr><th>Câu hỏi</th><th>Trả lời</th></tr></thead><tbody><tr><td><strong>Why</strong></td><td>Vì truy cập trực tiếp object tốn kém hoặc nhạy cảm gây load sớm, gọi lặp, không có chỗ đặt kiểm soát</td></tr><tr><td><strong>What</strong></td><td>Một vật thay thế có cùng interface, đứng trước object thật để kiểm soát truy cập</td></tr><tr><td><strong>How</strong></td><td>Proxy implement cùng interface, giữ hoặc tạo real subject, áp chính sách (lazy, cache, quyền) rồi chuyển tiếp</td></tr><tr><td><strong>When</strong></td><td>Object tốn kém và không luôn cần, cần cache, kiểm tra quyền, object ở xa. <strong>Không</strong> dùng cho object rẻ hoặc khi cần thêm nghiệp vụ (Decorator)</td></tr><tr><td><strong>Trade-off</strong></td><td>Được: lazy, cache, kiểm soát mà client không biết. Mất: độ trễ lần đầu, dữ liệu cũ, cache invalidation khó, thêm gián tiếp</td></tr></tbody></table></div>
-</article><nav class="pager"><a class="pager-prev" href="prototype.html"><span class="pager-label">← Bài trước</span><span class="pager-title">Prototype</span></a><a class="pager-next" href="bridge.html"><span class="pager-label">Bài tiếp →</span><span class="pager-title">Bridge</span></a></nav>
+<p><strong>Bài 3: mở rộng.</strong> Thêm vào <code>CachedLeaderboard</code>: (a) cache theo <strong>từng <code>count</code></strong>; (b) <strong>offline</strong> thì trả cache cũ kèm cờ <code>IsStale</code>. Client có phải đổi không?</p>
+<p><strong>Bài 4: giải cách khác.</strong> Làm cache <strong>ngay trong <code>HttpLeaderboard</code></strong>. Muốn tắt cache khi debug, hoặc test logic cache mà không gọi mạng, thì cách nào dễ hơn?</p>
+<p><strong>Bài 5: dự án của bạn.</strong> Mở <strong>Memory Profiler</strong> ở menu chính. Asset nặng nào bị load dù chưa cần? Service nào bị gọi lặp với cùng dữ liệu?</p>
+<button type="button" class="btn primary done-btn" data-slug="proxy" aria-pressed="false">Đánh dấu đã học</button></section></article><nav class="pager"><a class="pager-prev" href="prototype.html"><span class="pager-label">← Bài trước</span><span class="pager-title">Prototype</span></a><a class="pager-next" href="bridge.html"><span class="pager-label">Bài tiếp →</span><span class="pager-title">Bridge</span></a></nav>
   <footer class="page-foot">Nguồn markdown: <code>content/17-proxy.md</code></footer></main>
-  <aside class="toc" aria-label="Mục lục"><div class="toc-title">Trong bài này</div><ul><li class="toc-d2"><a href="#giai-doan-1-why-what">Giai đoạn 1 — Why &amp; What</a></li><li class="toc-d3"><a href="#1-problem-van-de-dat-ra">1. Problem: vấn đề đặt ra</a></li><li class="toc-d3"><a href="#2-solution-intent-y-tuong-giai-quyet">2. Solution &amp; Intent: ý tưởng giải quyết</a></li><li class="toc-d3"><a href="#3-applicability-khi-nao-nen-va-khong-nen-dung">3. Applicability: khi nào nên và không nên dùng</a></li><li class="toc-d2"><a href="#giai-doan-2-how">Giai đoạn 2 — How</a></li><li class="toc-d3"><a href="#4-structure-cau-truc-tong-quat">4. Structure: cấu trúc tổng quát</a></li><li class="toc-d3"><a href="#5-implementation-trien-khai-trong-unity">5. Implementation: triển khai trong Unity</a></li><li class="toc-d3"><a href="#6-refactoring-tu-truy-cap-truc-tiep-sang-proxy">6. Refactoring: từ truy cập trực tiếp sang Proxy</a></li><li class="toc-d3"><a href="#7-examples-vi-du-minh-hoa">7. Examples: ví dụ minh họa</a></li><li class="toc-d2"><a href="#giai-doan-3-trade-offs">Giai đoạn 3 — Trade-offs</a></li><li class="toc-d3"><a href="#8-pros-cons">8. Pros &amp; Cons</a></li><li class="toc-d3"><a href="#9-common-mistakes-loi-thuong-gap">9. Common Mistakes: lỗi thường gặp</a></li><li class="toc-d3"><a href="#10-design-principles-nguyen-ly-thiet-ke-lien-quan">10. Design Principles: nguyên lý thiết kế liên quan</a></li><li class="toc-d2"><a href="#giai-doan-4-advanced">Giai đoạn 4 — Advanced</a></li><li class="toc-d3"><a href="#11-variations-cac-bien-the">11. Variations: các biến thể</a></li><li class="toc-d3"><a href="#12-related-patterns-phan-biet-theo-intent">12. Related Patterns: phân biệt theo Intent</a></li><li class="toc-d3"><a href="#13-pattern-combination-ket-hop-voi-pattern-khac">13. Pattern Combination: kết hợp với pattern khác</a></li><li class="toc-d2"><a href="#bai-tap-thuc-hanh">Bài tập thực hành</a></li><li class="toc-d2"><a href="#tom-tat-5-cau-hoi-cot-loi">Tóm tắt: 5 câu hỏi cốt lõi</a></li></ul></aside>
+  <aside class="toc" aria-label="Mục lục"><div class="toc-title">Trong bài này</div><ul><li class="toc-d2"><a href="#giai-doan-1-why-what">Giai đoạn 1 — Why &amp; What</a></li><li class="toc-d3"><a href="#1-problem-van-de-dat-ra">1. Problem: vấn đề đặt ra</a></li><li class="toc-d3"><a href="#2-solution-intent-y-tuong-giai-quyet">2. Solution &amp; Intent: ý tưởng giải quyết</a></li><li class="toc-d3"><a href="#3-applicability-khi-nao-nen-va-khong-nen-dung">3. Applicability: khi nào nên và không nên dùng</a></li><li class="toc-d2"><a href="#giai-doan-2-how">Giai đoạn 2 — How</a></li><li class="toc-d3"><a href="#4-structure-cau-truc-tong-quat">4. Structure: cấu trúc tổng quát</a></li><li class="toc-d3"><a href="#5-implementation-trien-khai-trong-unity">5. Implementation: triển khai trong Unity</a></li><li class="toc-d3"><a href="#6-refactoring-tu-truy-cap-truc-tiep-sang-proxy">6. Refactoring: từ truy cập trực tiếp sang Proxy</a></li><li class="toc-d3"><a href="#7-examples-vi-du-minh-hoa">7. Examples: ví dụ minh họa</a></li><li class="toc-d2"><a href="#giai-doan-3-trade-offs">Giai đoạn 3 — Trade-offs</a></li><li class="toc-d3"><a href="#8-pros-cons">8. Pros &amp; Cons</a></li><li class="toc-d3"><a href="#9-common-mistakes-loi-thuong-gap">9. Common Mistakes: lỗi thường gặp</a></li><li class="toc-d3"><a href="#10-design-principles-nguyen-ly-thiet-ke-lien-quan">10. Design Principles: nguyên lý thiết kế liên quan</a></li><li class="toc-d2"><a href="#giai-doan-4-advanced">Giai đoạn 4 — Advanced</a></li><li class="toc-d3"><a href="#11-variations-cac-bien-the">11. Variations: các biến thể</a></li><li class="toc-d3"><a href="#12-related-patterns-phan-biet-theo-intent">12. Related Patterns: phân biệt theo Intent</a></li><li class="toc-d3"><a href="#13-pattern-combination-ket-hop-voi-pattern-khac">13. Pattern Combination: kết hợp với pattern khác</a></li><li class="toc-d2"><a href="#tom-tat-5-cau-hoi-cot-loi">Tóm tắt: 5 câu hỏi cốt lõi</a></li><li class="toc-d2"><a href="#bai-tap-thuc-hanh">Bài tập thực hành</a></li></ul></aside>
 </div>
 <div class="scrim" hidden></div>
 <script src="assets/vendor/mermaid.min.js"></script>
 <script src="assets/app.js"></script>
+<script src="assets/demo.js"></script>
+<script src="assets/demos/proxy.js"></script>
 </body>
 </html>

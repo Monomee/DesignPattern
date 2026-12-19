@@ -6,7 +6,7 @@
 <title>Observer — Design Patterns cho Unity Dev</title>
 <meta name="description" content="Định nghĩa quan hệ một-nhiều: khi một object thay đổi, mọi object phụ thuộc được thông báo tự động.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧩</text></svg>">
-<script>try{var t=localStorage.getItem('dp-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.dataset.theme=t;}catch(e){}</script>
+<script>try{var t=localStorage.getItem('dp-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.dataset.theme=t;}catch(e){}document.documentElement.classList.add("js")</script>
 <link rel="stylesheet" href="assets/style.css">
 </head>
 <body class="has-toc">
@@ -21,27 +21,25 @@
   <button class="theme-btn" type="button" aria-label="Đổi giao diện sáng/tối">🌓</button>
 </header>
 <div class="layout">
-  <aside class="sidebar"><nav class="sidebar-nav" aria-label="Danh sách bài học"><div class="nav-group"><div class="nav-group-title">Bắt đầu</div><ul><li><a href="index.html" class="">🏠 Trang chủ</a></li><li><a href="cach-hoc.html" class="">📖 Cách học &amp; kiến thức nền</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Chặng 1 — Gameplay hằng ngày</div><ul><li><a href="strategy.html" class=""><span class="num">01</span>Strategy</a></li><li><a href="state.html" class=""><span class="num">02</span>State</a></li><li><a href="observer.html" class="active"><span class="num">03</span>Observer</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Chặng 2 — Xương sống của game</div><ul><li><a href="command.html" class=""><span class="num">04</span>Command</a></li><li><a href="object-pool.html" class=""><span class="num">05</span>Object Pool</a></li><li><a href="singleton.html" class=""><span class="num">06</span>Singleton</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Chặng 3 — Tạo và bọc object</div><ul><li><a href="factory-method.html" class=""><span class="num">07</span>Factory Method</a></li><li><a href="abstract-factory.html" class=""><span class="num">08</span>Abstract Factory</a></li><li><a href="decorator.html" class=""><span class="num">09</span>Decorator</a></li><li><a href="adapter.html" class=""><span class="num">10</span>Adapter</a></li><li><a href="facade.html" class=""><span class="num">11</span>Facade</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Chặng 4 — Tổ chức hệ thống lớn</div><ul><li><a href="mediator.html" class=""><span class="num">12</span>Mediator</a></li><li><a href="composite.html" class=""><span class="num">13</span>Composite</a></li><li><a href="template-method.html" class=""><span class="num">14</span>Template Method</a></li><li><a href="builder.html" class=""><span class="num">15</span>Builder</a></li><li><a href="prototype.html" class=""><span class="num">16</span>Prototype</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Chặng 5 — Bộ GoF còn lại</div><ul><li><a href="proxy.html" class=""><span class="num">17</span>Proxy</a></li><li><a href="bridge.html" class=""><span class="num">18</span>Bridge</a></li><li><a href="flyweight.html" class=""><span class="num">19</span>Flyweight</a></li><li><a href="chain-of-responsibility.html" class=""><span class="num">20</span>Chain of Responsibility</a></li><li><a href="iterator.html" class=""><span class="num">21</span>Iterator</a></li><li><a href="memento.html" class=""><span class="num">22</span>Memento</a></li><li><a href="visitor.html" class=""><span class="num">23</span>Visitor</a></li><li><a href="interpreter.html" class=""><span class="num">24</span>Interpreter</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Tổng hợp</div><ul><li><a href="so-sanh.html" class="">📊 Bảng so sánh tổng hợp</a></li></ul></div></nav></aside>
-  <main id="main" class="content"><article class="prose"><div class="page-meta">
+  <aside class="sidebar"><nav class="sidebar-nav" aria-label="Danh sách bài học"><div class="nav-group"><div class="nav-group-title">Bắt đầu</div><ul><li><a href="index.html" class="">🏠 Trang chủ</a></li><li><a href="cach-hoc.html" class="">📖 Cách học &amp; kiến thức nền</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Chặng 1 — Gameplay hằng ngày</div><ul><li><a href="strategy.html" data-slug="strategy" class=""><span class="num">01</span>Strategy</a></li><li><a href="state.html" data-slug="state" class=""><span class="num">02</span>State</a></li><li><a href="observer.html" data-slug="observer" class="active"><span class="num">03</span>Observer</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Chặng 2 — Xương sống của game</div><ul><li><a href="command.html" data-slug="command" class=""><span class="num">04</span>Command</a></li><li><a href="object-pool.html" data-slug="object-pool" class=""><span class="num">05</span>Object Pool</a></li><li><a href="singleton.html" data-slug="singleton" class=""><span class="num">06</span>Singleton</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Chặng 3 — Tạo và bọc object</div><ul><li><a href="factory-method.html" data-slug="factory-method" class=""><span class="num">07</span>Factory Method</a></li><li><a href="abstract-factory.html" data-slug="abstract-factory" class=""><span class="num">08</span>Abstract Factory</a></li><li><a href="decorator.html" data-slug="decorator" class=""><span class="num">09</span>Decorator</a></li><li><a href="adapter.html" data-slug="adapter" class=""><span class="num">10</span>Adapter</a></li><li><a href="facade.html" data-slug="facade" class=""><span class="num">11</span>Facade</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Chặng 4 — Tổ chức hệ thống lớn</div><ul><li><a href="mediator.html" data-slug="mediator" class=""><span class="num">12</span>Mediator</a></li><li><a href="composite.html" data-slug="composite" class=""><span class="num">13</span>Composite</a></li><li><a href="template-method.html" data-slug="template-method" class=""><span class="num">14</span>Template Method</a></li><li><a href="builder.html" data-slug="builder" class=""><span class="num">15</span>Builder</a></li><li><a href="prototype.html" data-slug="prototype" class=""><span class="num">16</span>Prototype</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Chặng 5 — Bộ GoF còn lại</div><ul><li><a href="proxy.html" data-slug="proxy" class=""><span class="num">17</span>Proxy</a></li><li><a href="bridge.html" data-slug="bridge" class=""><span class="num">18</span>Bridge</a></li><li><a href="flyweight.html" data-slug="flyweight" class=""><span class="num">19</span>Flyweight</a></li><li><a href="chain-of-responsibility.html" data-slug="chain-of-responsibility" class=""><span class="num">20</span>Chain of Responsibility</a></li><li><a href="iterator.html" data-slug="iterator" class=""><span class="num">21</span>Iterator</a></li><li><a href="memento.html" data-slug="memento" class=""><span class="num">22</span>Memento</a></li><li><a href="visitor.html" data-slug="visitor" class=""><span class="num">23</span>Visitor</a></li><li><a href="interpreter.html" data-slug="interpreter" class=""><span class="num">24</span>Interpreter</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Tổng hợp</div><ul><li><a href="so-sanh.html" class="">📊 Bảng so sánh tổng hợp</a></li></ul></div></nav></aside>
+  <main id="main" class="content"><article class="prose lesson"><div class="page-meta">
     <span class="lesson-no">Bài 03 / 24</span>
     <span class="badge cat-behavioral" title="Behavioral">Hành vi</span>
     <span class="difficulty" title="Độ khó">●●○○○</span>
-    <span class="freq">Tần suất dùng trong Unity: <b>Rất cao</b></span>
+    <span class="freq">Mức dùng: <b>Rất cao</b></span>
   </div><h1 id="observer-pattern">Observer Pattern</h1>
-<blockquote><p><strong>Intent:</strong> Định nghĩa một <strong>quan hệ phụ thuộc một-nhiều</strong> giữa các object, sao cho khi một object (<em>subject</em>) thay đổi trạng thái thì <strong>tất cả các object phụ thuộc (<em>observers</em>) được thông báo và cập nhật tự động</strong>.</p>
-</blockquote>
 <div class="key-box">
 
-<p><strong>Một câu để nhớ:</strong> <em>&quot;Đừng gọi tôi, để tôi gọi bạn.&quot; Subject chỉ việc phát tin &quot;có chuyện xảy ra&quot;, còn ai quan tâm thì tự đăng ký nghe.</em></p>
-<p><strong>Ẩn dụ đời thường:</strong> Bạn subscribe một kênh YouTube. Kênh không cần biết bạn là ai, chỉ cần khi có video mới thì gửi thông báo cho mọi người đã subscribe. Bạn muốn ngừng thì unsubscribe.</p>
+<p><strong>&quot;Đừng gọi tôi, để tôi gọi bạn.&quot;</strong> Một object (<em>subject</em>) phát tin &quot;có chuyện xảy ra&quot;, ai quan tâm (<em>observers</em>) thì tự đăng ký nghe.</p>
+<p><strong>Ví dụ đời thường:</strong> kênh YouTube báo video mới cho mọi người đã subscribe mà không cần biết họ là ai.</p>
 </div>
 
-<hr>
-<h2 id="giai-doan-1-why-what"><a class="anchor" href="#giai-doan-1-why-what" aria-hidden="true">#</a>Giai đoạn 1 — Why &amp; What</h2>
+<section class="demo" id="demo" aria-label="Demo tương tác"></section>
+  <div class="tabs" role="tablist" aria-label="Các phần của bài"><button type="button" role="tab" id="tab-0" aria-controls="panel-0">Vì sao</button><button type="button" role="tab" id="tab-1" aria-controls="panel-1">Cách làm</button><button type="button" role="tab" id="tab-2" aria-controls="panel-2">Đánh đổi</button><button type="button" role="tab" id="tab-3" aria-controls="panel-3">Nâng cao</button><button type="button" role="tab" id="tab-4" aria-controls="panel-4">Luyện tập</button></div>
+  <section class="panel" role="tabpanel" id="panel-0" aria-labelledby="tab-0"><h2 id="giai-doan-1-why-what"><a class="anchor" href="#giai-doan-1-why-what" aria-hidden="true">#</a>Giai đoạn 1 — Why &amp; What</h2>
 <h3 id="1-problem-van-de-dat-ra"><a class="anchor" href="#1-problem-van-de-dat-ra" aria-hidden="true">#</a>1. Problem: vấn đề đặt ra</h3>
-<p>Player bị trúng đòn. Khi đó cần: cập nhật <strong>thanh máu</strong>, chạy <strong>hiệu ứng rung màn hình</strong>, phát <strong>âm thanh</strong>, nếu máu &lt; 20% thì hiện <strong>viền đỏ</strong>, gửi <strong>analytics</strong>, và nếu chết thì mở <strong>màn hình Game Over</strong> và mở khóa <strong>achievement</strong> &quot;Chết lần đầu&quot;.</p>
-<p>Cách viết &quot;thẳng&quot;:</p>
-<div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title">PlayerHealth</span> : <span class="hljs-title">MonoBehaviour</span>
+<p>Player trúng đòn thì phải cập nhật thanh máu, rung camera, phát âm thanh, hiện viền đỏ, gửi analytics, mở Game Over và achievement. Viết thẳng:</p>
+<div class="code-block long" data-lines="25"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title">PlayerHealth</span> : <span class="hljs-title">MonoBehaviour</span>
 {
     <span class="hljs-keyword">public</span> <span class="hljs-built_in">int</span> hp = <span class="hljs-number">100</span>;
     <span class="hljs-keyword">public</span> HealthBarUI healthBar;
@@ -66,12 +64,12 @@
         }
     }
 }</code></pre></div>
-<p><strong>Code thông thường gãy ở đâu?</strong></p>
-<div class="table-wrap"><table><thead><tr><th>Vấn đề</th><th>Hậu quả thực tế</th></tr></thead><tbody><tr><td><strong><code>PlayerHealth</code> phụ thuộc vào 6+ hệ thống</strong></td><td>Muốn test <code>PlayerHealth</code> phải dựng cả UI, camera, audio… Muốn dùng lại cho Enemy thì kéo theo cả mớ</td></tr><tr><td><strong>Mỗi tính năng mới phải sửa <code>PlayerHealth</code></strong></td><td>Thêm &quot;rung tay cầm khi trúng đòn&quot; → mở <code>PlayerHealth.cs</code> sửa tiếp. Vi phạm Open/Closed</td></tr><tr><td><strong>Phụ thuộc theo hướng ngược</strong></td><td>Gameplay (tầng dưới) đi biết UI (tầng trên). Đổi UI là ảnh hưởng tới gameplay</td></tr><tr><td><strong>NullReferenceException</strong></td><td>Scene test không có <code>AchievementSystem</code> → game crash khi player trúng đòn</td></tr><tr><td><strong>Thứ tự scene / prefab rắc rối</strong></td><td>HUD nằm ở scene khác (additive) → không kéo thả được tham chiếu trong Inspector</td></tr></tbody></table></div>
-<div class="callout callout-note"><div class="callout-title">ℹ️ Ghi chú</div><p>Mùi code cần nhận ra: một class <strong>gọi trực tiếp tới nhiều hệ thống không liên quan</strong> chỉ để &quot;báo cho chúng biết&quot; là có chuyện xảy ra. Class đó đang làm việc của một tổng đài viên.</p>
+<p><strong>Gãy ở đâu?</strong></p>
+<div class="table-wrap"><table><thead><tr><th>Vấn đề</th><th>Hậu quả</th></tr></thead><tbody><tr><td><strong>Phụ thuộc 6+ hệ thống</strong></td><td>Test hay dùng lại cho Enemy phải kéo theo UI, camera, audio</td></tr><tr><td><strong>Thêm phản ứng là sửa <code>PlayerHealth</code></strong></td><td>Thêm rung tay cầm cũng phải mở file này</td></tr><tr><td><strong>Phụ thuộc ngược hướng</strong></td><td>Gameplay (tầng dưới) lại biết UI (tầng trên)</td></tr><tr><td><strong>NullReferenceException</strong></td><td>Scene test thiếu <code>AchievementSystem</code> là crash khi trúng đòn</td></tr><tr><td><strong>Khác scene</strong></td><td>HUD ở scene additive, không kéo thả tham chiếu được</td></tr></tbody></table></div>
+<div class="callout callout-note"><div class="callout-title">ℹ️ Ghi chú</div><p>Mùi code: một class <strong>gọi trực tiếp nhiều hệ thống không liên quan</strong> chỉ để báo cho chúng biết. Nó đang làm tổng đài viên.</p>
 </div>
 <h3 id="2-solution-intent-y-tuong-giai-quyet"><a class="anchor" href="#2-solution-intent-y-tuong-giai-quyet" aria-hidden="true">#</a>2. Solution &amp; Intent: ý tưởng giải quyết</h3>
-<p>Đảo ngược phụ thuộc: <code>PlayerHealth</code> <strong>không gọi ai cả</strong>. Nó chỉ <strong>công bố</strong> &quot;máu đã thay đổi&quot; và &quot;đã chết&quot;. Các hệ thống quan tâm <strong>tự đăng ký</strong> (subscribe) để được báo.</p>
+<p><code>PlayerHealth</code> <strong>không gọi ai cả</strong>, chỉ <strong>công bố</strong> &quot;máu đã đổi&quot;, &quot;đã chết&quot;. Hệ thống nào quan tâm thì tự đăng ký.</p>
 <div class="diagram"><pre class="mermaid" data-src="flowchart LR
     PH((PlayerHealth&lt;br/&gt;Subject)) -- &quot;OnDamaged(dmg, hp)&quot; --&gt; B[HealthBarUI]
     PH -- &quot; &quot; --&gt; C[CameraShake]
@@ -88,28 +86,37 @@
     PH -- &quot; &quot; --&gt; AC[Achievements]
     style PH fill:#fde7c8,stroke:#c2620e,color:#1f2937</pre></div>
 <ul>
-<li><strong>Subject</strong> (<code>PlayerHealth</code>) chỉ biết: &quot;tôi có một danh sách người nghe, và họ có một method nhận thông báo&quot;. Không biết họ là UI hay audio.</li>
-<li><strong>Observer</strong> (<code>HealthBarUI</code>…) biết subject để đăng ký, rồi tự xử lý khi được báo.</li>
-<li>Thêm hệ thống mới thì chỉ cần <strong>thêm một observer</strong>. <code>PlayerHealth</code> không đổi.</li>
+<li><strong>Subject</strong> chỉ giữ danh sách người nghe, không biết họ là UI hay audio.</li>
+<li><strong>Observer</strong> biết subject để đăng ký, rồi tự xử lý khi được báo.</li>
+<li>Thêm hệ thống mới là <strong>thêm một observer</strong>, subject không đổi.</li>
 </ul>
-<p><strong>Bản chất:</strong> Observer tách <strong>&quot;chuyện gì đã xảy ra&quot;</strong> (trách nhiệm của subject) khỏi <strong>&quot;ai phản ứng và phản ứng thế nào&quot;</strong> (trách nhiệm của observer). Mũi tên phụ thuộc được đảo ngược: UI phụ thuộc gameplay, gameplay không phụ thuộc UI.</p>
+<p><strong>Bản chất:</strong> tách <strong>&quot;chuyện gì đã xảy ra&quot;</strong> khỏi <strong>&quot;ai phản ứng thế nào&quot;</strong>. UI phụ thuộc gameplay, không ngược lại.</p>
 <h3 id="3-applicability-khi-nao-nen-va-khong-nen-dung"><a class="anchor" href="#3-applicability-khi-nao-nen-va-khong-nen-dung" aria-hidden="true">#</a>3. Applicability: khi nào nên và không nên dùng</h3>
-<p><strong>✅ Nên dùng khi:</strong></p>
+<div class="cols">
+<div>
+
+<p><strong>✅ Nên dùng</strong></p>
 <ul>
-<li>Một thay đổi ở object A cần làm <strong>nhiều object khác</strong> phản ứng, và <strong>danh sách đó có thể thay đổi</strong> (thêm/bớt tính năng, bật/tắt lúc runtime).</li>
-<li>Muốn <strong>tầng dưới (gameplay, model) không biết tầng trên (UI, VFX, audio)</strong>. Đây chính là nền tảng của MVC/MVP/MVVM.</li>
-<li>Các hệ thống <strong>phụ</strong> (analytics, achievement, tutorial, quest) cần &quot;nghe ngóng&quot; gameplay mà không làm bẩn code gameplay.</li>
+<li>Một thay đổi làm <strong>nhiều object</strong> phản ứng, danh sách có thể đổi</li>
+<li>Gameplay không được biết UI, VFX, audio (nền tảng của MVC/MVP/MVVM)</li>
+<li>Hệ thống phụ cần nghe ngóng: analytics, achievement, tutorial, quest</li>
 </ul>
-<p><strong>❌ Không nên dùng khi:</strong></p>
-<ul>
-<li>Chỉ có <strong>đúng một bên nhận, cố định, và luôn cần</strong>. Gọi trực tiếp rõ ràng hơn. <code>Gun</code> gọi <code>ammo.Consume()</code> là quan hệ trực tiếp, không cần event.</li>
-<li>Cần <strong>giá trị trả về</strong> hoặc <strong>thứ tự thực thi chặt chẽ</strong> (A phải chạy xong rồi B mới chạy). Event không đảm bảo thứ tự một cách rõ ràng, và nhiều observer không thể cùng &quot;trả lời&quot;.</li>
-<li>Luồng logic <strong>quan trọng cần đọc được từ trên xuống</strong>. Lạm dụng event khiến không ai biết bấm nút xong chuyện gì xảy ra (&quot;event spaghetti&quot;).</li>
-</ul>
-<div class="callout callout-tip"><div class="callout-title">💡 Mẹo từ senior</div><p><strong>&quot;Chỉ có 1 bên nhận thì có cần Observer không?&quot;</strong> Nếu bên nhận đó <strong>là phụ</strong> (UI, âm thanh, hiệu ứng), mình vẫn dùng event, vì lợi ích chính là <em>gameplay không phụ thuộc UI</em>, không phải số lượng người nghe. Còn nếu bên nhận <strong>là một phần không thể thiếu của logic</strong> (trừ đạn khi bắn), hãy gọi trực tiếp.</p>
 </div>
-<hr>
-<h2 id="giai-doan-2-how"><a class="anchor" href="#giai-doan-2-how" aria-hidden="true">#</a>Giai đoạn 2 — How</h2>
+<div>
+
+<p><strong>❌ Không nên</strong></p>
+<ul>
+<li>Một bên nhận, cố định, luôn cần: <code>Gun</code> gọi thẳng <code>ammo.Consume()</code></li>
+<li>Cần <strong>giá trị trả về</strong> hoặc <strong>thứ tự chặt chẽ</strong></li>
+<li>Luồng quan trọng cần đọc từ trên xuống, tránh &quot;event spaghetti&quot;</li>
+</ul>
+</div>
+</div>
+
+<div class="callout callout-tip"><div class="callout-title">💡 Mẹo từ senior</div><p><strong>Chỉ một bên nhận thì có cần không?</strong> Bên nhận <strong>là phụ</strong> (UI, âm thanh): vẫn nên dùng event, vì lợi ích là gameplay không phụ thuộc UI. Bên nhận <strong>là phần không thể thiếu</strong> (trừ đạn khi bắn): gọi trực tiếp.</p>
+</div>
+<button type="button" class="btn next-tab" data-tab="1">Tiếp theo: Cách làm</button></section>
+<section class="panel" role="tabpanel" id="panel-1" aria-labelledby="tab-1"><h2 id="giai-doan-2-how"><a class="anchor" href="#giai-doan-2-how" aria-hidden="true">#</a>Giai đoạn 2 — How</h2>
 <h3 id="4-structure-cau-truc-tong-quat"><a class="anchor" href="#4-structure-cau-truc-tong-quat" aria-hidden="true">#</a>4. Structure: cấu trúc tổng quát</h3>
 <div class="diagram"><pre class="mermaid" data-src="classDiagram
     class Subject {
@@ -162,16 +169,13 @@
     IObserver &lt;|.. ConcreteObserverA
     IObserver &lt;|.. ConcreteObserverB
     ConcreteObserverA ..&gt; ConcreteSubject : subscribes</pre></div>
-<div class="table-wrap"><table><thead><tr><th>Vai trò</th><th>Trách nhiệm</th><th>Trong ví dụ</th></tr></thead><tbody><tr><td><strong>Subject / Publisher</strong></td><td>Giữ danh sách observer, cho phép đăng ký/hủy, gửi thông báo khi có thay đổi</td><td><code>PlayerHealth</code></td></tr><tr><td><strong>Observer / Subscriber</strong> (interface)</td><td>Khai báo method nhận thông báo</td><td><code>IHealthObserver</code> (hoặc chữ ký delegate)</td></tr><tr><td><strong>Concrete Observer</strong></td><td>Phản ứng với thông báo</td><td><code>HealthBarUI</code>, <code>CameraShake</code>…</td></tr></tbody></table></div>
-<p><strong>Push vs Pull:</strong></p>
-<ul>
-<li><strong>Push:</strong> subject gửi kèm dữ liệu: <code>OnDamaged(int damage, int currentHp)</code>. Tiện, nhưng observer nhận cả những thứ không cần.</li>
-<li><strong>Pull:</strong> subject chỉ báo &quot;có thay đổi&quot;, observer tự hỏi lại: <code>subject.CurrentHp</code>. Linh hoạt hơn, nhưng observer phải biết subject.</li>
-</ul>
-<div class="callout callout-note"><div class="callout-title">ℹ️ Ghi chú</div><p>Trong C#, bạn <strong>hầu như không cần tự viết</strong> <code>List&lt;IObserver&gt;</code> + <code>Attach/Detach</code>. Ngôn ngữ đã có sẵn <strong><code>delegate</code> và <code>event</code></strong>, chính là Observer pattern được tích hợp vào ngôn ngữ. Cấu trúc GoF ở trên giúp bạn hiểu bên trong <code>event</code> hoạt động thế nào.</p>
+<div class="table-wrap"><table><thead><tr><th>Vai trò</th><th>Trách nhiệm</th><th>Trong ví dụ</th></tr></thead><tbody><tr><td><strong>Subject</strong> (Publisher)</td><td>Giữ danh sách, cho đăng ký/hủy, gửi thông báo</td><td><code>PlayerHealth</code></td></tr><tr><td><strong>Observer</strong> (Subscriber)</td><td>Khai báo method nhận tin</td><td><code>IHealthObserver</code> hoặc chữ ký delegate</td></tr><tr><td><strong>Concrete Observer</strong></td><td>Phản ứng</td><td><code>HealthBarUI</code>, <code>CameraShake</code></td></tr></tbody></table></div>
+<div class="table-wrap"><table><thead><tr><th>Kiểu gửi</th><th>Cách làm</th><th>Đánh đổi</th></tr></thead><tbody><tr><td><strong>Push</strong></td><td>Gửi kèm dữ liệu: <code>OnDamaged(damage, currentHp)</code></td><td>Tiện, nhưng nhận cả thứ không cần</td></tr><tr><td><strong>Pull</strong></td><td>Chỉ báo &quot;có đổi&quot;, observer tự hỏi <code>subject.CurrentHp</code></td><td>Linh hoạt, nhưng phải biết subject</td></tr></tbody></table></div>
+<div class="callout callout-note"><div class="callout-title">ℹ️ Ghi chú</div><p>C# đã có sẵn <strong><code>delegate</code> và <code>event</code></strong>, chính là Observer tích hợp trong ngôn ngữ. Bạn hầu như không cần tự viết <code>Attach/Detach</code>.</p>
 </div>
 <h3 id="5-implementation-trien-khai-trong-unity"><a class="anchor" href="#5-implementation-trien-khai-trong-unity" aria-hidden="true">#</a>5. Implementation: triển khai trong Unity</h3>
-<p>Trong Unity có 4 cách hay dùng. Mỗi cách hợp với một tình huống.</p>
+<p>Có 4 cách, mỗi cách hợp một tình huống:</p>
+<div class="table-wrap"><table><thead><tr><th>Cách</th><th>Dùng khi</th></tr></thead><tbody><tr><td><strong>A. C# <code>event</code></strong></td><td>Mặc định, code ↔ code</td></tr><tr><td><strong>B. <code>UnityEvent</code></strong></td><td>Designer kéo thả phản ứng trong Inspector</td></tr><tr><td><strong>C. Interface</strong></td><td>Nhiều thông báo liên quan, hoặc cần kiểm soát thứ tự</td></tr><tr><td><strong>D. SO event channel</strong></td><td>Hai bên ở khác scene, không tham chiếu được nhau</td></tr></tbody></table></div>
 <h4 id="cach-a-c-event-mac-dinh-nen-dung"><a class="anchor" href="#cach-a-c-event-mac-dinh-nen-dung" aria-hidden="true">#</a>Cách A: C# <code>event</code> (mặc định nên dùng)</h4>
 <div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title">Health</span> : <span class="hljs-title">MonoBehaviour</span>
 {
@@ -214,10 +218,10 @@
     <span class="hljs-function"><span class="hljs-keyword">void</span> <span class="hljs-title">OnDisable</span>()</span> =&gt; target.Damaged -= OnDamaged;
     <span class="hljs-function"><span class="hljs-keyword">private</span> <span class="hljs-keyword">void</span> <span class="hljs-title">OnDamaged</span>(<span class="hljs-params"><span class="hljs-built_in">int</span> dmg, <span class="hljs-built_in">int</span> hp</span>)</span> =&gt; shake.Shake(Mathf.Clamp01(dmg / <span class="hljs-number">30f</span>));
 }</code></pre></div>
-<p><code>Health</code> bây giờ <strong>không biết gì</strong> về UI, camera hay audio. Thêm tính năng rung tay cầm thì tạo <code>GamepadRumbleOnHit</code>, không đụng <code>Health</code>.</p>
-<div class="callout callout-warning"><div class="callout-title">⚠️ Cẩn thận</div><p><strong>Vì sao phải dùng từ khóa <code>event</code>?</strong> Nếu chỉ khai báo <code>public Action&lt;int,int&gt; Damaged;</code> (không có <code>event</code>), class khác có thể viết <code>health.Damaged = MyHandler;</code>, <strong>xóa sạch mọi observer khác</strong>, hoặc tự <code>health.Damaged.Invoke(...)</code> giả mạo sự kiện. Từ khóa <code>event</code> chỉ cho phép bên ngoài <code>+=</code> và <code>-=</code>.</p>
+<p><code>Health</code> <strong>không biết gì</strong> về UI, camera, audio. Thêm rung tay cầm thì tạo <code>GamepadRumbleOnHit</code>.</p>
+<div class="callout callout-warning"><div class="callout-title">⚠️ Cẩn thận</div><p><strong>Đừng bỏ từ khóa <code>event</code>.</strong> Không có nó, class khác viết được <code>health.Damaged = MyHandler;</code> (<strong>xóa sạch observer khác</strong>) hoặc tự <code>Invoke</code> giả mạo. Có <code>event</code> thì bên ngoài chỉ <code>+=</code> và <code>-=</code>.</p>
 </div>
-<h4 id="cach-b-unityevent-cho-designer-keo-tha"><a class="anchor" href="#cach-b-unityevent-cho-designer-keo-tha" aria-hidden="true">#</a>Cách B: <code>UnityEvent</code> (cho designer kéo thả)</h4>
+<h4 id="cach-b-unityevent-cho-designer"><a class="anchor" href="#cach-b-unityevent-cho-designer" aria-hidden="true">#</a>Cách B: <code>UnityEvent</code> (cho designer)</h4>
 <div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-keyword">using</span> UnityEngine.Events;
 
 <span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title">PressurePlate</span> : <span class="hljs-title">MonoBehaviour</span>
@@ -230,9 +234,9 @@
         <span class="hljs-keyword">if</span> (other.CompareTag(<span class="hljs-string">&quot;Player&quot;</span>)) onPressed.Invoke();
     }
 }</code></pre></div>
-<p>Designer kéo <code>Door.Open()</code>, <code>Light.SetActive(true)</code>, <code>AudioSource.Play()</code> vào <code>onPressed</code> mà không cần code. Rất hợp cho level design và puzzle.</p>
-<div class="table-wrap"><table><thead><tr><th></th><th>C# <code>event</code></th><th><code>UnityEvent</code></th></tr></thead><tbody><tr><td>Hiệu năng</td><td>Nhanh</td><td>Chậm hơn và có alloc khi invoke lần đầu (không đáng kể nếu không gọi mỗi frame)</td></tr><tr><td>Cấu hình trong Inspector</td><td>❌</td><td>✅</td></tr><tr><td>Truy vết trong IDE (&quot;Find usages&quot;)</td><td>✅</td><td>❌ (liên kết nằm trong file scene/prefab, rất khó tìm &quot;ai đang nghe&quot;)</td></tr><tr><td>An toàn khi đổi tên method</td><td>✅ compile error</td><td>❌ hỏng âm thầm (method bị đổi tên → liên kết mất)</td></tr><tr><td>Khi nào dùng</td><td>Code ↔ code</td><td>Designer cấu hình phản ứng trong level</td></tr></tbody></table></div>
-<h4 id="cach-c-interface-observer-dung-kieu-gof"><a class="anchor" href="#cach-c-interface-observer-dung-kieu-gof" aria-hidden="true">#</a>Cách C: Interface observer (đúng kiểu GoF)</h4>
+<p>Designer kéo <code>Door.Open()</code>, <code>AudioSource.Play()</code> vào <code>onPressed</code>, không cần code.</p>
+<div class="table-wrap"><table><thead><tr><th></th><th>C# <code>event</code></th><th><code>UnityEvent</code></th></tr></thead><tbody><tr><td>Hiệu năng</td><td>Nhanh</td><td>Chậm hơn, có alloc ở lần invoke đầu</td></tr><tr><td>Cấu hình trong Inspector</td><td>❌</td><td>✅</td></tr><tr><td>&quot;Find usages&quot; trong IDE</td><td>✅</td><td>❌ liên kết nằm trong scene/prefab</td></tr><tr><td>Đổi tên method</td><td>✅ compile error</td><td>❌ mất liên kết âm thầm</td></tr></tbody></table></div>
+<h4 id="cach-c-interface-observer-kieu-gof"><a class="anchor" href="#cach-c-interface-observer-kieu-gof" aria-hidden="true">#</a>Cách C: Interface observer (kiểu GoF)</h4>
 <div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-keyword">public</span> <span class="hljs-keyword">interface</span> <span class="hljs-title">IHealthObserver</span> { <span class="hljs-function"><span class="hljs-keyword">void</span> <span class="hljs-title">OnHealthChanged</span>(<span class="hljs-params"><span class="hljs-built_in">int</span> hp, <span class="hljs-built_in">int</span> max</span>)</span>; }
 
 <span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title">Health</span> : <span class="hljs-title">MonoBehaviour</span>
@@ -247,10 +251,9 @@
     }
     <span class="hljs-comment">// ...</span>
 }</code></pre></div>
-<p>Hữu ích khi observer cần nhận <strong>nhiều loại thông báo liên quan</strong> (một interface với 3–4 method), hoặc khi bạn muốn kiểm soát thứ tự hay ưu tiên.</p>
-<h4 id="cach-d-event-channel-bang-scriptableobject-khi-subject-va-observer-khong-the-tham-chieu-nhau"><a class="anchor" href="#cach-d-event-channel-bang-scriptableobject-khi-subject-va-observer-khong-the-tham-chieu-nhau" aria-hidden="true">#</a>Cách D: Event Channel bằng ScriptableObject (khi subject và observer không thể tham chiếu nhau)</h4>
-<p>HUD nằm ở scene <code>UI.unity</code>, Player nằm ở scene <code>Level01.unity</code>. Không thể kéo thả tham chiếu giữa hai scene. Giải pháp: một <strong>asset trung gian</strong> làm &quot;kênh phát sóng&quot;.</p>
-<div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp">[<span class="hljs-meta">CreateAssetMenu(menuName = <span class="hljs-string">&quot;Events/Int Event Channel&quot;</span>)</span>]
+<h4 id="cach-d-event-channel-bang-scriptableobject"><a class="anchor" href="#cach-d-event-channel-bang-scriptableobject" aria-hidden="true">#</a>Cách D: Event Channel bằng ScriptableObject</h4>
+<p>HUD ở <code>UI.unity</code>, Player ở <code>Level01.unity</code>: dùng một <strong>asset trung gian</strong> làm kênh phát sóng.</p>
+<div class="code-block long" data-lines="23"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp">[<span class="hljs-meta">CreateAssetMenu(menuName = <span class="hljs-string">&quot;Events/Int Event Channel&quot;</span>)</span>]
 <span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title">IntEventChannelSO</span> : <span class="hljs-title">ScriptableObject</span>
 {
     <span class="hljs-keyword">public</span> <span class="hljs-keyword">event</span> Action&lt;<span class="hljs-built_in">int</span>&gt; Raised;
@@ -273,16 +276,14 @@
     <span class="hljs-function"><span class="hljs-keyword">void</span> <span class="hljs-title">OnDisable</span>()</span> =&gt; hpChangedChannel.Raised -= Show;
     <span class="hljs-function"><span class="hljs-keyword">private</span> <span class="hljs-keyword">void</span> <span class="hljs-title">Show</span>(<span class="hljs-params"><span class="hljs-built_in">int</span> hp</span>)</span> =&gt; label.text = hp.ToString();
 }</code></pre></div>
-<p>Cách này được Unity giới thiệu trong dự án mẫu <em>Open Project (Chop Chop)</em> và các bài nói về kiến trúc với ScriptableObject. Subject và observer <strong>chỉ cùng biết asset kênh</strong>, không biết nhau.</p>
-<div class="callout callout-caution"><div class="callout-title">🛑 Sai lầm hay gặp</div><p>Event channel SO tồn tại qua các lần Play trong Editor (asset không bị reset). Nếu một observer quên <code>-=</code> thì sau khi thoát Play Mode, delegate vẫn giữ tham chiếu tới object đã bị destroy. Vì vậy <strong>luôn hủy đăng ký trong <code>OnDisable</code></strong>.</p>
+<p>Unity dùng cách này trong dự án mẫu <em>Open Project (Chop Chop)</em>. Hai bên chỉ cùng biết asset kênh.</p>
+<div class="callout callout-caution"><div class="callout-title">🛑 Sai lầm hay gặp</div><p>Asset SO không bị reset giữa các lần Play trong Editor. Quên <code>-=</code> thì delegate vẫn giữ object đã bị destroy. <strong>Luôn hủy đăng ký trong <code>OnDisable</code>.</strong></p>
 </div>
 <h3 id="6-refactoring-tu-goi-truc-tiep-sang-observer"><a class="anchor" href="#6-refactoring-tu-goi-truc-tiep-sang-observer" aria-hidden="true">#</a>6. Refactoring: từ gọi trực tiếp sang Observer</h3>
-<p><strong>Bước 0: nhận diện.</strong> Trong <code>TakeDamage()</code> có 6 lời gọi tới 6 hệ thống. Hỏi: <em>những lời gọi này có phải một phần của việc &quot;nhận sát thương&quot; không?</em> Trừ máu thì có. Rung camera, âm thanh, UI, analytics thì <strong>không</strong>: chúng là <em>phản ứng</em> với việc nhận sát thương.</p>
-<p><strong>Bước 1: xác định &quot;sự kiện&quot; nào xảy ra</strong>, đặt tên ở thì quá khứ (sự việc đã xảy ra): <code>Damaged</code>, <code>Died</code>, <code>Healed</code>. Quyết định dữ liệu đi kèm (push): <code>damage</code>, <code>currentHp</code>.</p>
-<blockquote><p><strong>Vì sao cần một &quot;interface&quot; (ở đây là chữ ký delegate <code>Action&lt;int,int&gt;</code>)?</strong> Đó là <em>hợp đồng</em> duy nhất giữa subject và observer. Subject chỉ biết &quot;có ai đó nhận <code>(int, int)</code>&quot;, không biết họ là class gì. Nhờ vậy subject độc lập với mọi observer.</p>
-</blockquote>
-<p><strong>Bước 2: thêm event và invoke nó</strong>, nhưng <strong>giữ nguyên các lời gọi cũ</strong>. Game vẫn chạy y như cũ.</p>
-<p><strong>Bước 3: chuyển từng phản ứng sang observer.</strong> Tạo <code>CameraShakeOnHit</code> để đăng ký <code>Damaged</code>, rồi <strong>xóa</strong> dòng <code>cameraShake.Shake()</code> và field <code>cameraShake</code> khỏi <code>PlayerHealth</code>. Chạy thử, commit. Làm tiếp với audio, UI…</p>
+<p><strong>Bước 0: nhận diện.</strong> Trong <code>TakeDamage()</code>, trừ máu là việc chính. Rung camera, âm thanh, UI, analytics chỉ là <em>phản ứng</em>.</p>
+<p><strong>Bước 1: đặt tên sự kiện</strong> ở thì quá khứ (<code>Damaged</code>, <code>Died</code>, <code>Healed</code>) và chọn dữ liệu đi kèm (<code>damage</code>, <code>currentHp</code>).</p>
+<p><strong>Bước 2: thêm event và invoke</strong>, nhưng <strong>giữ nguyên các lời gọi cũ</strong>. Game vẫn chạy như cũ.</p>
+<p><strong>Bước 3: chuyển từng phản ứng.</strong> Tạo <code>CameraShakeOnHit</code>, <strong>xóa</strong> lời gọi và field <code>cameraShake</code>, chạy thử, commit. Làm tiếp với audio, UI.</p>
 <div class="ba">
 <div class="before">
 <div class="ba-title">Before</div>
@@ -309,6 +310,7 @@
 
 <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">void</span> <span class="hljs-title">TakeDamage</span>(<span class="hljs-params"><span class="hljs-built_in">int</span> dmg</span>)</span>
 {
+    <span class="hljs-keyword">if</span> (hp == <span class="hljs-number">0</span>) <span class="hljs-keyword">return</span>;   <span class="hljs-comment">// chết rồi thì không báo Died lần nữa</span>
     hp = Mathf.Max(<span class="hljs-number">0</span>, hp - dmg);
     Damaged?.Invoke(dmg, hp);
     <span class="hljs-keyword">if</span> (hp == <span class="hljs-number">0</span>) Died?.Invoke();
@@ -318,10 +320,16 @@
 </div>
 </div>
 
-<blockquote><p><strong>Vì sao tách phản ứng sang class riêng?</strong> Vì mỗi phản ứng có <strong>lý do thay đổi riêng</strong>: designer muốn rung camera mạnh hơn, sound designer đổi âm thanh, PM thêm analytics. Trước đây mọi thay đổi đều sửa <code>PlayerHealth.cs</code>. Giờ mỗi người sửa file của mình.</p>
-</blockquote>
-<p><strong>Bước 4: kiểm tra.</strong> Mở một scene test <strong>không có</strong> UI, audio, achievement. <code>PlayerHealth</code> vẫn chạy bình thường, không còn <code>NullReferenceException</code>, vì không ai đăng ký thì event chỉ là <code>null</code> và <code>?.Invoke</code> bỏ qua.</p>
-<p><strong>Lợi ích thu được:</strong> (1) <code>PlayerHealth</code> dùng lại được cho Enemy, cho cái thùng gỗ; (2) thêm hoặc bớt phản ứng không sửa code gameplay; (3) test gameplay độc lập; (4) UI có thể nằm ở scene khác (với event channel).</p>
+<details>
+<summary>Vì sao làm như vậy?</summary>
+
+<ul>
+<li><strong>Chữ ký <code>Action&lt;int,int&gt;</code></strong> là <em>hợp đồng</em> duy nhất. Subject chỉ biết &quot;có ai đó nhận <code>(int, int)</code>&quot;.</li>
+<li><strong>Mỗi phản ứng một class</strong> vì lý do thay đổi khác nhau: designer chỉnh rung, sound designer đổi âm thanh, PM thêm analytics. Không ai phải sửa chung <code>PlayerHealth.cs</code>.</li>
+</ul>
+</details>
+
+<p><strong>Bước 4: kiểm tra.</strong> Mở scene <strong>không có</strong> UI, audio, achievement: vẫn chạy, vì không ai đăng ký thì <code>?.Invoke</code> bỏ qua. <code>PlayerHealth</code> giờ dùng lại được cho Enemy hay thùng gỗ.</p>
 <h3 id="7-examples-vi-du-minh-hoa"><a class="anchor" href="#7-examples-vi-du-minh-hoa" aria-hidden="true">#</a>7. Examples: ví dụ minh họa</h3>
 <h4 id="vi-du-co-ban-dem-coin"><a class="anchor" href="#vi-du-co-ban-dem-coin" aria-hidden="true">#</a>Ví dụ cơ bản: đếm coin</h4>
 <div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title">Wallet</span> : <span class="hljs-title">MonoBehaviour</span>
@@ -331,7 +339,7 @@
     <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">void</span> <span class="hljs-title">Add</span>(<span class="hljs-params"><span class="hljs-built_in">int</span> amount</span>)</span> { Coins += amount; CoinsChanged?.Invoke(Coins); }
 }
 <span class="hljs-comment">// CoinLabelUI, CoinSfx, &quot;Collect 100 coins&quot; quest: cả 3 đều nghe CoinsChanged.</span></code></pre></div>
-<h4 id="vi-du-thuc-te-1-he-thong-achievement-khong-lam-ban-gameplay"><a class="anchor" href="#vi-du-thuc-te-1-he-thong-achievement-khong-lam-ban-gameplay" aria-hidden="true">#</a>Ví dụ thực tế 1: hệ thống Achievement không làm bẩn gameplay</h4>
+<h4 id="vi-du-thuc-te-1-achievement-khong-lam-ban-gameplay"><a class="anchor" href="#vi-du-thuc-te-1-achievement-khong-lam-ban-gameplay" aria-hidden="true">#</a>Ví dụ thực tế 1: Achievement không làm bẩn gameplay</h4>
 <div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-comment">// EnemyEvents: static class có `public static event Action&lt;EnemyType&gt; AnyEnemyKilled;`</span>
 <span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title">AchievementTracker</span> : <span class="hljs-title">MonoBehaviour</span>
 {
@@ -353,8 +361,8 @@
     <span class="hljs-function"><span class="hljs-keyword">private</span> <span class="hljs-keyword">void</span> <span class="hljs-title">OnEnemyKilled</span>(<span class="hljs-params">EnemyType type</span>)</span> { <span class="hljs-keyword">if</span> (++_kills == <span class="hljs-number">100</span>) Unlock(<span class="hljs-string">&quot;centurion&quot;</span>); }
     <span class="hljs-function"><span class="hljs-keyword">private</span> <span class="hljs-keyword">void</span> <span class="hljs-title">Unlock</span>(<span class="hljs-params"><span class="hljs-built_in">string</span> id</span>)</span> { <span class="hljs-comment">/* ... */</span> }
 }</code></pre></div>
-<p>Code gameplay <strong>không có một dòng nào nhắc tới achievement</strong>. Muốn bỏ achievement khỏi bản demo thì chỉ cần không đặt <code>AchievementTracker</code> vào scene.</p>
-<h4 id="vi-du-thuc-te-2-model-view-tach-bang-observer"><a class="anchor" href="#vi-du-thuc-te-2-model-view-tach-bang-observer" aria-hidden="true">#</a>Ví dụ thực tế 2: Model–View tách bằng Observer</h4>
+<p>Gameplay <strong>không có dòng nào nhắc tới achievement</strong>. Bản demo không cần thì đừng đặt <code>AchievementTracker</code> vào scene.</p>
+<h4 id="vi-du-thuc-te-2-tach-model-va-view"><a class="anchor" href="#vi-du-thuc-te-2-tach-model-va-view" aria-hidden="true">#</a>Ví dụ thực tế 2: tách Model và View</h4>
 <div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-comment">// Model thuần C#, không biết Unity UI tồn tại → unit test được</span>
 <span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title">Inventory</span>
 {
@@ -366,41 +374,73 @@
     <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">void</span> <span class="hljs-title">Remove</span>(<span class="hljs-params">Item item</span>)</span> { <span class="hljs-keyword">if</span> (_items.Remove(item)) ItemRemoved?.Invoke(item); }
 }
 <span class="hljs-comment">// View (MonoBehaviour) nghe ItemAdded/ItemRemoved để tạo/xóa slot UI.</span></code></pre></div>
-<h4 id="observer-co-san-trong-unity-va-net"><a class="anchor" href="#observer-co-san-trong-unity-va-net" aria-hidden="true">#</a>Observer có sẵn trong Unity và .NET</h4>
+<h4 id="observer-co-san"><a class="anchor" href="#observer-co-san" aria-hidden="true">#</a>Observer có sẵn</h4>
 <ul>
-<li><code>Button.onClick</code> (UnityEvent), <code>Slider.onValueChanged</code>, <code>Toggle.onValueChanged</code>.</li>
-<li><code>SceneManager.sceneLoaded</code>, <code>Application.logMessageReceived</code>, <code>Application.focusChanged</code>.</li>
-<li>Input System: <code>InputAction.performed += ctx =&gt; ...</code>.</li>
-<li>.NET: <code>IObservable&lt;T&gt;</code> / <code>IObserver&lt;T&gt;</code> (nền tảng của Rx; trong Unity có UniRx / R3).</li>
+<li><strong>UI:</strong> <code>Button.onClick</code>, <code>Slider.onValueChanged</code>, <code>Toggle.onValueChanged</code></li>
+<li><strong>Engine:</strong> <code>SceneManager.sceneLoaded</code>, <code>Application.logMessageReceived</code>, <code>Application.focusChanged</code></li>
+<li><strong>Input System:</strong> <code>InputAction.performed += ctx =&gt; ...</code></li>
+<li><strong>.NET:</strong> <code>IObservable&lt;T&gt;</code> / <code>IObserver&lt;T&gt;</code>, nền tảng của Rx (UniRx, R3)</li>
 </ul>
-<hr>
-<h2 id="giai-doan-3-trade-offs"><a class="anchor" href="#giai-doan-3-trade-offs" aria-hidden="true">#</a>Giai đoạn 3 — Trade-offs</h2>
+<button type="button" class="btn next-tab" data-tab="2">Tiếp theo: Đánh đổi</button></section>
+<section class="panel" role="tabpanel" id="panel-2" aria-labelledby="tab-2"><h2 id="giai-doan-3-trade-offs"><a class="anchor" href="#giai-doan-3-trade-offs" aria-hidden="true">#</a>Giai đoạn 3 — Trade-offs</h2>
 <h3 id="8-pros-cons"><a class="anchor" href="#8-pros-cons" aria-hidden="true">#</a>8. Pros &amp; Cons</h3>
-<div class="table-wrap"><table><thead><tr><th>✅ Ưu điểm</th><th>❌ Nhược điểm</th></tr></thead><tbody><tr><td><strong>Loose coupling:</strong> subject không biết observer cụ thể</td><td><strong>Khó truy vết luồng chạy:</strong> &quot;bấm nút xong chuyện gì xảy ra?&quot; phải đi tìm mọi chỗ <code>+=</code></td></tr><tr><td><strong>Open/Closed:</strong> thêm phản ứng mới không sửa subject</td><td><strong>Memory leak / lỗi gọi vào object đã destroy</strong> nếu quên hủy đăng ký</td></tr><tr><td>Đảo ngược phụ thuộc: tầng gameplay không biết tầng UI</td><td><strong>Thứ tự gọi observer không nên phụ thuộc vào</strong> (về lý thuyết là theo thứ tự đăng ký, nhưng thứ tự <code>OnEnable</code> trong Unity khó kiểm soát)</td></tr><tr><td>Bật/tắt tính năng lúc runtime (subscribe/unsubscribe)</td><td><strong>Hiệu ứng dây chuyền:</strong> observer A phát event, B nghe rồi lại phát event… dẫn tới vòng lặp hoặc logic khó dự đoán</td></tr><tr><td>Nền tảng cho MVC/MVVM, data binding, reactive programming</td><td>Một observer ném exception sẽ <strong>chặn các observer sau</strong> (trong multicast delegate)</td></tr></tbody></table></div>
+<div class="table-wrap"><table><thead><tr><th>✅ Ưu điểm</th><th>❌ Nhược điểm</th></tr></thead><tbody><tr><td>Subject không biết observer cụ thể</td><td><strong>Khó truy vết:</strong> phải đi tìm mọi chỗ <code>+=</code></td></tr><tr><td>Thêm phản ứng không sửa subject (OCP)</td><td><strong>Quên hủy đăng ký</strong> gây leak, gọi vào object đã destroy</td></tr><tr><td>Gameplay không biết UI</td><td><strong>Thứ tự gọi</strong> không nên dựa vào (khó kiểm soát <code>OnEnable</code>)</td></tr><tr><td>Bật/tắt tính năng lúc runtime</td><td><strong>Dây chuyền:</strong> A phát, B nghe rồi phát tiếp, dễ thành vòng lặp</td></tr><tr><td>Nền tảng của MVVM, data binding, reactive</td><td>Một observer ném exception <strong>chặn các observer sau</strong></td></tr></tbody></table></div>
 <h3 id="9-common-mistakes-loi-thuong-gap"><a class="anchor" href="#9-common-mistakes-loi-thuong-gap" aria-hidden="true">#</a>9. Common Mistakes: lỗi thường gặp</h3>
-<p><strong>❌ 1. Quên hủy đăng ký (lỗi số 1, không có đối thủ)</strong></p>
+<details>
+<summary>1. Quên hủy đăng ký (lỗi số 1, không có đối thủ)</summary>
+
 <div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-function"><span class="hljs-keyword">void</span> <span class="hljs-title">Start</span>()</span> { player.Health.Damaged += OnDamaged; }   <span class="hljs-comment">// ❌ không có -=</span></code></pre></div>
 <p>Khi UI này bị <code>Destroy</code> (đổi scene, đóng popup), <code>Health</code> vẫn giữ delegate trỏ tới nó. Lần sau player trúng đòn, <code>OnDamaged</code> chạy trên object đã chết, dẫn tới <code>MissingReferenceException</code> khi truy cập <code>transform</code>/<code>fill</code>, và object C# không bao giờ được GC thu hồi (<strong>memory leak</strong>).</p>
 <p>✅ <strong>Quy tắc:</strong> <code>+=</code> trong <code>OnEnable</code>, <code>-=</code> trong <code>OnDisable</code> (hoặc <code>Awake</code>/<code>OnDestroy</code> nếu cần nghe cả khi bị disable). Luôn viết cặp này <strong>cùng lúc</strong>.</p>
-<p><strong>❌ 2. Static event không bao giờ được dọn</strong></p>
+</details>
+
+<details>
+<summary>2. Static event không bao giờ được dọn</summary>
+
 <p><code>public static event Action&lt;EnemyType&gt; AnyEnemyKilled;</code> rất tiện, nhưng static sống suốt vòng đời app. Kết hợp với <strong>Enter Play Mode Options</strong> (tắt Domain Reload để vào Play nhanh hơn), các handler từ lần Play trước <strong>vẫn còn</strong> trong lần Play sau. ✅ Hủy đăng ký cẩn thận, và reset static bằng <code>[RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]</code>.</p>
-<p><strong>❌ 3. Dùng lambda rồi không hủy được</strong></p>
+</details>
+
+<details>
+<summary>3. Dùng lambda rồi không hủy được</summary>
+
 <div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-function"><span class="hljs-keyword">void</span> <span class="hljs-title">OnEnable</span>()</span>  { health.Damaged += (d, hp) =&gt; Refresh(); }
 <span class="hljs-function"><span class="hljs-keyword">void</span> <span class="hljs-title">OnDisable</span>()</span> { health.Damaged -= (d, hp) =&gt; Refresh(); }   <span class="hljs-comment">// ❌ lambda mới, khác instance → không gỡ được gì</span></code></pre></div>
 <p>✅ Dùng method có tên, hoặc lưu lambda vào một field rồi <code>+=</code>/<code>-=</code> cùng field đó.</p>
-<p><strong>❌ 4. Không dùng từ khóa <code>event</code>.</strong> Xem cảnh báo ở mục 5A. Bên ngoài có thể gán đè <code>=</code> và xóa hết observer.</p>
-<p><strong>❌ 5. Event spaghetti: mọi thứ đều là event</strong></p>
+</details>
+
+<details>
+<summary>4. Không dùng từ khóa <code>event</code></summary>
+
+<p>Xem cảnh báo ở mục 5A. Bên ngoài có thể gán đè <code>=</code> và xóa hết observer.</p>
+</details>
+
+<details>
+<summary>5. Event spaghetti: mọi thứ đều là event</summary>
+
 <p><code>GameManager</code> phát <code>OnLevelStart</code> → <code>Spawner</code> nghe rồi phát <code>OnEnemiesSpawned</code> → <code>UI</code> nghe rồi phát <code>OnHudReady</code> → <code>Tutorial</code> nghe… Không ai đọc được luồng khởi động game. ✅ <strong>Luồng chính, có thứ tự</strong> thì gọi trực tiếp hoặc dùng một bộ điều phối rõ ràng. Event dành cho <strong>phản ứng phụ</strong> (side effects).</p>
-<p><strong>❌ 6. Observer sửa subject trong lúc đang được thông báo</strong></p>
+</details>
+
+<details>
+<summary>6. Observer sửa subject trong lúc đang được thông báo</summary>
+
 <p>Trong handler của <code>Damaged</code>, observer gọi <code>health.TakeDamage()</code> (phản sát thương), gây đệ quy. Hoặc observer tự <code>-=</code> chính nó trong lúc subject đang duyệt <code>List</code>, gây <code>InvalidOperationException</code> (với cách tự viết bằng List). ✅ Duyệt ngược, duyệt trên bản sao, hoặc hoãn thay đổi.</p>
-<p><strong>❌ 7. Gửi event mỗi frame cho dữ liệu liên tục</strong></p>
+</details>
+
+<details>
+<summary>7. Gửi event mỗi frame cho dữ liệu liên tục</summary>
+
 <p><code>PositionChanged?.Invoke(transform.position)</code> trong <code>Update</code> của 200 object, mỗi lần đi qua 5 observer. Với dữ liệu thay đổi liên tục, đôi khi <strong>observer tự đọc (polling) trong <code>Update</code></strong> lại đơn giản và rẻ hơn. Event hợp với <strong>những thay đổi rời rạc</strong>.</p>
+</details>
+
 <h3 id="10-design-principles-nguyen-ly-thiet-ke-lien-quan"><a class="anchor" href="#10-design-principles-nguyen-ly-thiet-ke-lien-quan" aria-hidden="true">#</a>10. Design Principles: nguyên lý thiết kế liên quan</h3>
-<div class="table-wrap"><table><thead><tr><th>Nguyên lý</th><th>Observer thể hiện nó thế nào</th></tr></thead><tbody><tr><td><strong>Loose coupling</strong></td><td>Subject và observer chỉ biết nhau qua một hợp đồng tối thiểu (chữ ký event)</td></tr><tr><td><strong>Dependency Inversion (D)</strong></td><td>Tầng gameplay không phụ thuộc tầng UI. UI phụ thuộc vào abstraction (event) của gameplay</td></tr><tr><td><strong>Open/Closed (O)</strong></td><td>Thêm observer mới không sửa subject</td></tr><tr><td><strong>Single Responsibility (S)</strong></td><td>Subject lo trạng thái của nó; mỗi observer lo một phản ứng</td></tr><tr><td><strong>Hollywood Principle</strong></td><td>&quot;Don&#39;t call us, we&#39;ll call you&quot;: observer không đi hỏi, subject chủ động báo</td></tr></tbody></table></div>
-<hr>
-<h2 id="giai-doan-4-advanced"><a class="anchor" href="#giai-doan-4-advanced" aria-hidden="true">#</a>Giai đoạn 4 — Advanced</h2>
+<div class="table-wrap"><table><thead><tr><th>Nguyên lý</th><th>Thể hiện ở Observer</th></tr></thead><tbody><tr><td><strong>Loose coupling</strong></td><td>Hai bên chỉ biết nhau qua chữ ký event</td></tr><tr><td><strong>Dependency Inversion</strong></td><td>UI phụ thuộc abstraction (event) của gameplay</td></tr><tr><td><strong>Open/Closed</strong></td><td>Thêm observer không sửa subject</td></tr><tr><td><strong>Single Responsibility</strong></td><td>Subject lo trạng thái, mỗi observer lo một phản ứng</td></tr><tr><td><strong>Hollywood Principle</strong></td><td>&quot;Don&#39;t call us, we&#39;ll call you&quot;: subject chủ động báo</td></tr></tbody></table></div>
+<button type="button" class="btn next-tab" data-tab="3">Tiếp theo: Nâng cao</button></section>
+<section class="panel" role="tabpanel" id="panel-3" aria-labelledby="tab-3"><h2 id="giai-doan-4-advanced"><a class="anchor" href="#giai-doan-4-advanced" aria-hidden="true">#</a>Giai đoạn 4 — Advanced</h2>
 <h3 id="11-variations-cac-bien-the"><a class="anchor" href="#11-variations-cac-bien-the" aria-hidden="true">#</a>11. Variations: các biến thể</h3>
-<p><strong>a) Event Bus / Message Broker (Pub-Sub toàn cục).</strong> Một hub trung tâm, publisher và subscriber <strong>không biết nhau và cũng không biết subject</strong>, chỉ biết <em>kiểu message</em>:</p>
+<details>
+<summary>a) Event Bus / Message Broker (Pub-Sub toàn cục)</summary>
+
+<p>Một hub trung tâm, publisher và subscriber <strong>không biết nhau và cũng không biết subject</strong>, chỉ biết <em>kiểu message</em>:</p>
 <div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-keyword">public</span> <span class="hljs-keyword">static</span> <span class="hljs-keyword">class</span> <span class="hljs-title">EventBus</span>&lt;<span class="hljs-title">T</span>&gt; <span class="hljs-keyword">where</span> <span class="hljs-title">T</span> : <span class="hljs-title">struct</span>
 {
     <span class="hljs-keyword">private</span> <span class="hljs-keyword">static</span> <span class="hljs-keyword">event</span> Action&lt;T&gt; _handlers;
@@ -414,8 +454,18 @@
 <span class="hljs-comment">// Ở đâu đó:  EventBus&lt;EnemyKilled&gt;.Publish(new EnemyKilled { Type = type, Position = pos });</span>
 <span class="hljs-comment">// Ở chỗ khác: EventBus&lt;EnemyKilled&gt;.Subscribe(OnEnemyKilled);</span></code></pre></div>
 <p>Rất tiện, nhưng <strong>dễ lạm dụng nhất</strong>: mọi thứ đều có thể nghe mọi thứ, phụ thuộc trở nên vô hình. Dùng cho sự kiện <em>toàn cục thật sự</em> (analytics, achievement, audio).</p>
-<p><strong>b) ScriptableObject Event Channel.</strong> Xem mục 5D. Một dạng event bus nhưng <strong>có tên, có asset, kéo thả được</strong>, nên nhìn thấy trong Inspector ai đang dùng kênh nào.</p>
-<p><strong>c) Observable property / Reactive value.</strong> Gói một giá trị kèm event khi nó đổi:</p>
+</details>
+
+<details>
+<summary>b) ScriptableObject Event Channel</summary>
+
+<p>Xem mục 5D. Một dạng event bus nhưng <strong>có tên, có asset, kéo thả được</strong>, nên nhìn thấy trong Inspector ai đang dùng kênh nào.</p>
+</details>
+
+<details>
+<summary>c) Observable property / Reactive value</summary>
+
+<p>Gói một giá trị kèm event khi nó đổi:</p>
 <div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title">Observable</span>&lt;<span class="hljs-title">T</span>&gt;
 {
     <span class="hljs-keyword">private</span> T _value;
@@ -428,27 +478,29 @@
 }
 <span class="hljs-comment">// public Observable&lt;int&gt; Hp = new();   →   Hp.Changed += UpdateBar;</span></code></pre></div>
 <p>Đây là nền tảng của data binding (MVVM), và của các thư viện như UniRx / R3 (<code>ReactiveProperty&lt;T&gt;</code>).</p>
-<p><strong>d) Weak event.</strong> Observer được giữ bằng <code>WeakReference</code> nên không chặn GC. Ít dùng trong Unity vì vấn đề thật sự thường là <em>object Unity đã bị destroy</em> chứ không phải GC, và <code>WeakReference</code> không giải quyết được chuyện đó.</p>
-<p><strong>e) Queued / deferred events.</strong> Gom event vào hàng đợi và xử lý ở cuối frame (hoặc frame sau). Cách này tránh đệ quy, tránh sửa danh sách khi đang duyệt, và kiểm soát được thứ tự. Đây là chủ đề của pattern <em>Event Queue</em> trong <em>Game Programming Patterns</em>.</p>
+</details>
+
+<details>
+<summary>d) Weak event</summary>
+
+<p>Observer được giữ bằng <code>WeakReference</code> nên không chặn GC. Ít dùng trong Unity vì vấn đề thật sự thường là <em>object Unity đã bị destroy</em> chứ không phải GC, và <code>WeakReference</code> không giải quyết được chuyện đó.</p>
+</details>
+
+<details>
+<summary>e) Queued / deferred events</summary>
+
+<p>Gom event vào hàng đợi và xử lý ở cuối frame (hoặc frame sau). Cách này tránh đệ quy, tránh sửa danh sách khi đang duyệt, và kiểm soát được thứ tự. Đây là chủ đề của pattern <em>Event Queue</em> trong <em>Game Programming Patterns</em>.</p>
+</details>
+
 <h3 id="12-related-patterns-phan-biet-theo-intent"><a class="anchor" href="#12-related-patterns-phan-biet-theo-intent" aria-hidden="true">#</a>12. Related Patterns: phân biệt theo Intent</h3>
 <h4 id="observer-vs-mediator-cap-de-nham-nhat"><a class="anchor" href="#observer-vs-mediator-cap-de-nham-nhat" aria-hidden="true">#</a>Observer vs Mediator: cặp dễ nhầm nhất</h4>
-<div class="table-wrap"><table><thead><tr><th>Tiêu chí</th><th>Observer</th><th>Mediator</th></tr></thead><tbody><tr><td><strong>Intent</strong></td><td><strong>Thông báo</strong>: một bên phát, nhiều bên nhận, quan hệ một-nhiều</td><td><strong>Điều phối</strong>: gom các tương tác nhiều-nhiều phức tạp về một chỗ</td></tr><tr><td><strong>Ai chứa logic phản ứng?</strong></td><td><strong>Từng observer</strong> tự quyết định phản ứng</td><td><strong>Mediator</strong> chứa logic &quot;khi A thì bảo B và C làm gì&quot;</td></tr><tr><td><strong>Hướng giao tiếp</strong></td><td>Một chiều: subject → observers</td><td>Hai chiều: các component ↔ mediator</td></tr><tr><td><strong>Subject có biết ai nghe không?</strong></td><td>Không</td><td>Mediator biết rõ từng component</td></tr><tr><td><strong>Ví dụ Unity</strong></td><td><code>Health.Damaged</code> → UI, SFX, camera</td><td><code>CharacterCreationScreen</code>: chọn class thì lọc vũ khí, cập nhật preview, bật/tắt nút Confirm</td></tr></tbody></table></div>
-<p>Thực tế hai pattern thường <strong>đi cùng nhau</strong>: các component báo cho mediator <em>qua event</em> (Observer), rồi mediator ra lệnh lại cho các component. Câu hỏi để phân biệt: <strong>logic &quot;ai phản ứng thế nào&quot; nằm ở đâu?</strong> Nằm rải ở các bên nhận thì là Observer. Nằm tập trung ở một chỗ thì là Mediator.</p>
-<h4 id="observer-vs-event-bus-pub-sub"><a class="anchor" href="#observer-vs-event-bus-pub-sub" aria-hidden="true">#</a>Observer vs Event Bus (Pub-Sub)</h4>
-<p>Observer cổ điển: observer <strong>biết subject</strong> để đăng ký (<code>health.Damaged += ...</code>). Pub-Sub: có một <strong>trung gian</strong>, publisher và subscriber không biết nhau. Pub-Sub tách rời hơn, nhưng cũng khó lần theo dấu vết hơn.</p>
-<h4 id="observer-vs-command"><a class="anchor" href="#observer-vs-command" aria-hidden="true">#</a>Observer vs Command</h4>
-<p>Event <em>thông báo một việc đã xảy ra</em> (<code>Died</code>). Command <em>yêu cầu một việc cần làm</em> (<code>KillCommand</code>). Cách đặt tên giúp phân biệt: event dùng thì quá khứ (<code>Damaged</code>, <code>Clicked</code>), command dùng mệnh lệnh (<code>Attack</code>, <code>Open</code>).</p>
-<h4 id="observer-vs-chain-of-responsibility"><a class="anchor" href="#observer-vs-chain-of-responsibility" aria-hidden="true">#</a>Observer vs Chain of Responsibility</h4>
-<p>Observer: <strong>mọi</strong> observer đều nhận thông báo. Chain of Responsibility: request đi qua chuỗi handler, <strong>tới khi có một handler xử lý</strong> (và có thể dừng ở đó).</p>
+<p><strong>Logic &quot;ai phản ứng thế nào&quot; nằm ở đâu?</strong> Rải ở bên nhận là Observer. Tập trung một chỗ là Mediator.</p>
+<div class="table-wrap"><table><thead><tr><th></th><th>Observer</th><th>Mediator</th></tr></thead><tbody><tr><td><strong>Intent</strong></td><td><strong>Thông báo</strong> một-nhiều</td><td><strong>Điều phối</strong> nhiều-nhiều</td></tr><tr><td><strong>Hướng</strong></td><td>Một chiều: subject → observers</td><td>Hai chiều: component ↔ mediator</td></tr><tr><td><strong>Biết bên nhận?</strong></td><td>Không</td><td>Biết rõ từng component</td></tr><tr><td><strong>Ví dụ</strong></td><td><code>Health.Damaged</code> → UI, SFX, camera</td><td>Màn tạo nhân vật: chọn class thì lọc vũ khí, đổi preview</td></tr></tbody></table></div>
+<p>Hai pattern hay đi cùng: component báo mediator <em>qua event</em>, mediator ra lệnh lại.</p>
+<h4 id="cac-pattern-khac"><a class="anchor" href="#cac-pattern-khac" aria-hidden="true">#</a>Các pattern khác</h4>
+<div class="table-wrap"><table><thead><tr><th>Pattern</th><th>Khác Observer ở đâu</th></tr></thead><tbody><tr><td><strong>Event Bus (Pub-Sub)</strong></td><td>Có <strong>trung gian</strong>, hai bên không biết nhau. Tách rời hơn nhưng khó lần dấu hơn</td></tr><tr><td><strong>Command</strong></td><td><em>Yêu cầu</em> việc cần làm (<code>Attack</code>). Event báo việc <em>đã</em> xảy ra (<code>Died</code>)</td></tr><tr><td><strong>Chain of Responsibility</strong></td><td>Request <strong>dừng</strong> ở handler xử lý được. Observer thì <strong>mọi</strong> bên đều nhận</td></tr></tbody></table></div>
 <h3 id="13-pattern-combination-ket-hop-voi-pattern-khac"><a class="anchor" href="#13-pattern-combination-ket-hop-voi-pattern-khac" aria-hidden="true">#</a>13. Pattern Combination: kết hợp với pattern khác</h3>
-<ul>
-<li><strong>Observer + Mediator:</strong> component phát event lên mediator, mediator điều phối (rất phổ biến trong UI).</li>
-<li><strong>Observer + State:</strong> <code>StateMachine.OnStateChanged</code> cho animation/UI.</li>
-<li><strong>Observer + Command:</strong> event của input (<code>InputAction.performed</code>) tạo ra command.</li>
-<li><strong>Observer + Singleton / Service Locator:</strong> event bus toàn cục thường được truy cập qua singleton hoặc static.</li>
-<li><strong>Observer + MVC/MVP/MVVM:</strong> Model phát event, View/Presenter nghe. Đây là ứng dụng lớn nhất của Observer trong UI.</li>
-<li><strong>Observer + Flyweight (SO channel):</strong> một asset kênh dùng chung cho mọi publisher và subscriber.</li>
-</ul>
+<div class="table-wrap"><table><thead><tr><th>Kết hợp</th><th>Để làm gì</th></tr></thead><tbody><tr><td><strong>+ Mediator</strong></td><td>Component phát event, mediator điều phối (phổ biến trong UI)</td></tr><tr><td><strong>+ State</strong></td><td><code>StateMachine.OnStateChanged</code> cho animation, UI</td></tr><tr><td><strong>+ Command</strong></td><td><code>InputAction.performed</code> tạo ra command</td></tr><tr><td><strong>+ Singleton / Service Locator</strong></td><td>Truy cập event bus toàn cục</td></tr><tr><td><strong>+ MVC/MVP/MVVM</strong></td><td>Model phát, View/Presenter nghe. Ứng dụng lớn nhất trong UI</td></tr><tr><td><strong>+ Flyweight</strong></td><td>Một asset kênh SO dùng chung cho mọi bên</td></tr></tbody></table></div>
 <div class="diagram"><pre class="mermaid" data-src="flowchart LR
     M[Model: Inventory] -- ItemAdded --&gt; P[Presenter]
     P -- cập nhật --&gt; V[View: InventoryUI]
@@ -458,37 +510,38 @@
     P -- cập nhật --&gt; V[View: InventoryUI]
     V -- onClick --&gt; P
     P -- gọi --&gt; M</pre></div>
-<hr>
+<button type="button" class="btn next-tab" data-tab="4">Tiếp theo: Luyện tập</button></section>
+<section class="panel" role="tabpanel" id="panel-4" aria-labelledby="tab-4"><h2 id="tom-tat-5-cau-hoi-cot-loi"><a class="anchor" href="#tom-tat-5-cau-hoi-cot-loi" aria-hidden="true">#</a>Tóm tắt: 5 câu hỏi cốt lõi</h2>
+<div class="flashcards"><details class="flash"><summary><b>Why</b> Vì sao cần nó?</summary><div>Gọi trực tiếp mọi hệ thống cần phản ứng thì coupling chặt, khó test, thêm phản ứng là phải sửa</div></details><details class="flash"><summary><b>What</b> Nó là gì?</summary><div>Quan hệ một-nhiều: subject phát tin, observer tự đăng ký nhận</div></details><details class="flash"><summary><b>How</b> Làm thế nào?</summary><div><code>event Action&lt;...&gt;</code>, <code>+=</code> trong <code>OnEnable</code>, <code>-=</code> trong <code>OnDisable</code>. Unity có thêm <code>UnityEvent</code> và SO event channel</div></details><details class="flash"><summary><b>When</b> Khi nào dùng?</summary><div>Một thay đổi gây nhiều phản ứng phụ, hoặc gameplay không được biết UI. Không dùng khi cần thứ tự hay giá trị trả về</div></details><details class="flash"><summary><b>Trade-off</b> Được gì, mất gì?</summary><div>Được: loose coupling, dễ mở rộng, tách tầng. Mất: khó truy vết, dễ leak nếu quên hủy, thứ tự không rõ</div></details></div>
 <h2 id="bai-tap-thuc-hanh"><a class="anchor" href="#bai-tap-thuc-hanh" aria-hidden="true">#</a>Bài tập thực hành</h2>
-<p><strong>Bài 1: tự triển khai.</strong> Viết <code>ScoreSystem</code> có event <code>ScoreChanged(int newScore)</code> và <code>HighScoreBeaten(int score)</code>. Viết 3 observer: label điểm, hiệu ứng &quot;+10&quot; bay lên, và âm thanh khi phá kỷ lục. Không nhìn code mẫu, nhớ cặp <code>OnEnable/OnDisable</code>.</p>
+<p><strong>Bài 1: tự triển khai.</strong> <code>ScoreSystem</code> có event <code>ScoreChanged(int)</code> và <code>HighScoreBeaten(int)</code>. Viết 3 observer: label điểm, hiệu ứng &quot;+10&quot;, âm thanh phá kỷ lục. Nhớ cặp <code>OnEnable/OnDisable</code>.</p>
 <details>
 <summary>Xem gợi ý</summary>
 
 <ul>
-<li><code>HighScoreBeaten</code> chỉ nên phát <strong>một lần</strong> mỗi lượt chơi, khi điểm vượt kỷ lục cũ lần đầu.</li>
-<li>Hiệu ứng &quot;+10&quot; cần biết <em>lượng thay đổi</em>, không chỉ điểm mới. Bạn sẽ đổi chữ ký event thế nào? (Push thêm <code>delta</code>, hay để observer tự lưu điểm cũ?)</li>
+<li><code>HighScoreBeaten</code> chỉ phát <strong>một lần</strong> mỗi lượt chơi.</li>
+<li>Hiệu ứng &quot;+10&quot; cần <em>lượng thay đổi</em>, không chỉ điểm mới. Push thêm <code>delta</code>, hay để observer tự lưu điểm cũ?</li>
 </ul>
 </details>
 
-<p><strong>Bài 2: refactor.</strong> <code>Chest.Open()</code> đang gọi trực tiếp <code>inventory.Add()</code>, <code>questLog.Check()</code>, <code>audio.Play(&quot;chest&quot;)</code>, <code>vfx.Spawn(&quot;sparkle&quot;)</code>, <code>tutorial.Advance()</code>. Lời gọi nào nên <strong>giữ trực tiếp</strong>, lời gọi nào nên chuyển thành <strong>event</strong>? Giải thích.</p>
+<p><strong>Bài 2: refactor.</strong> <code>Chest.Open()</code> gọi <code>inventory.Add()</code>, <code>questLog.Check()</code>, <code>audio.Play(&quot;chest&quot;)</code>, <code>vfx.Spawn(&quot;sparkle&quot;)</code>, <code>tutorial.Advance()</code>. Cái nào <strong>giữ trực tiếp</strong>, cái nào thành <strong>event</strong>? Vì sao?</p>
 <details>
 <summary>Xem gợi ý</summary>
 
-<p><code>inventory.Add()</code> là <strong>một phần cốt lõi</strong> của việc mở rương (không có nó thì mở rương vô nghĩa), nên có thể giữ trực tiếp hoặc truyền qua interface. Quest, audio, VFX, tutorial là <strong>phản ứng phụ</strong>, nên chuyển thành <code>event Action&lt;Chest, Loot&gt; Opened</code>.</p>
+<p><code>inventory.Add()</code> là <strong>phần cốt lõi</strong> của mở rương: giữ trực tiếp hoặc qua interface. Còn lại là <strong>phản ứng phụ</strong>: chuyển thành <code>event Action&lt;Chest, Loot&gt; Opened</code>.</p>
 </details>
 
-<p><strong>Bài 3: kiểm tra khả năng mở rộng.</strong> Thêm tính năng &quot;Rung tay cầm khi máu &lt; 20%&quot; và &quot;Gửi analytics khi chết&quot; vào hệ thống <code>Health</code> ở mục 5. Đếm xem bạn phải sửa bao nhiêu dòng trong <code>Health.cs</code>. Đáp án đúng là 0.</p>
-<p><strong>Bài 4: giải bằng pattern khác.</strong> Làm lại hệ thống HUD theo 3 cách: (1) HUD <strong>polling</strong> <code>player.Hp</code> trong <code>Update</code>, (2) C# event, (3) SO event channel, với HUD ở <strong>scene additive riêng</strong>. So sánh: cách nào đơn giản nhất? Cách nào chạy được khi tách scene? Cách nào dễ debug nhất?</p>
-<p><strong>Bài 5: tìm trong dự án của bạn.</strong> Tìm tất cả các chỗ <code>+=</code> với event. Với mỗi chỗ, kiểm tra có <code>-=</code> tương ứng không. Mình cá là bạn sẽ tìm thấy ít nhất một chỗ thiếu.</p>
-<hr>
-<h2 id="tom-tat-5-cau-hoi-cot-loi"><a class="anchor" href="#tom-tat-5-cau-hoi-cot-loi" aria-hidden="true">#</a>Tóm tắt: 5 câu hỏi cốt lõi</h2>
-<div class="table-wrap"><table><thead><tr><th>Câu hỏi</th><th>Trả lời</th></tr></thead><tbody><tr><td><strong>Why</strong></td><td>Vì một class gọi trực tiếp tới mọi hệ thống cần phản ứng sẽ bị coupling chặt, khó test, và phải sửa mỗi khi thêm phản ứng</td></tr><tr><td><strong>What</strong></td><td>Quan hệ một-nhiều: subject phát thông báo, observer tự đăng ký để nhận</td></tr><tr><td><strong>How</strong></td><td>Trong C#: <code>event Action&lt;...&gt;</code> + <code>+=</code>/<code>-=</code> trong <code>OnEnable</code>/<code>OnDisable</code>. Trong Unity còn có <code>UnityEvent</code> và SO event channel</td></tr><tr><td><strong>When</strong></td><td>Một thay đổi gây nhiều phản ứng phụ, hoặc muốn gameplay không biết UI. <strong>Không</strong> dùng cho lời gọi cốt lõi cần thứ tự hoặc cần giá trị trả về</td></tr><tr><td><strong>Trade-off</strong></td><td>Được: loose coupling, dễ mở rộng, tách tầng. Mất: khó truy vết luồng, dễ leak nếu quên hủy đăng ký, thứ tự không rõ ràng</td></tr></tbody></table></div>
-</article><nav class="pager"><a class="pager-prev" href="state.html"><span class="pager-label">← Bài trước</span><span class="pager-title">State</span></a><a class="pager-next" href="command.html"><span class="pager-label">Bài tiếp →</span><span class="pager-title">Command</span></a></nav>
+<p><strong>Bài 3: mở rộng.</strong> Thêm &quot;rung tay cầm khi máu &lt; 20%&quot; và &quot;gửi analytics khi chết&quot; vào <code>Health</code> ở mục 5. Phải sửa bao nhiêu dòng trong <code>Health.cs</code>? (Đáp án đúng là 0.)</p>
+<p><strong>Bài 4: giải cách khác.</strong> Làm HUD bằng: polling <code>player.Hp</code> trong <code>Update</code>, C# event, SO event channel với HUD ở <strong>scene additive riêng</strong>. Cách nào đơn giản nhất, chạy được khi tách scene, dễ debug nhất?</p>
+<p><strong>Bài 5: dự án của bạn.</strong> Tìm mọi chỗ <code>+=</code> với event và kiểm tra có <code>-=</code> tương ứng không. Khả năng cao bạn sẽ thấy ít nhất một chỗ thiếu.</p>
+<button type="button" class="btn primary done-btn" data-slug="observer" aria-pressed="false">Đánh dấu đã học</button></section></article><nav class="pager"><a class="pager-prev" href="state.html"><span class="pager-label">← Bài trước</span><span class="pager-title">State</span></a><a class="pager-next" href="command.html"><span class="pager-label">Bài tiếp →</span><span class="pager-title">Command</span></a></nav>
   <footer class="page-foot">Nguồn markdown: <code>content/03-observer.md</code></footer></main>
-  <aside class="toc" aria-label="Mục lục"><div class="toc-title">Trong bài này</div><ul><li class="toc-d2"><a href="#giai-doan-1-why-what">Giai đoạn 1 — Why &amp; What</a></li><li class="toc-d3"><a href="#1-problem-van-de-dat-ra">1. Problem: vấn đề đặt ra</a></li><li class="toc-d3"><a href="#2-solution-intent-y-tuong-giai-quyet">2. Solution &amp; Intent: ý tưởng giải quyết</a></li><li class="toc-d3"><a href="#3-applicability-khi-nao-nen-va-khong-nen-dung">3. Applicability: khi nào nên và không nên dùng</a></li><li class="toc-d2"><a href="#giai-doan-2-how">Giai đoạn 2 — How</a></li><li class="toc-d3"><a href="#4-structure-cau-truc-tong-quat">4. Structure: cấu trúc tổng quát</a></li><li class="toc-d3"><a href="#5-implementation-trien-khai-trong-unity">5. Implementation: triển khai trong Unity</a></li><li class="toc-d3"><a href="#6-refactoring-tu-goi-truc-tiep-sang-observer">6. Refactoring: từ gọi trực tiếp sang Observer</a></li><li class="toc-d3"><a href="#7-examples-vi-du-minh-hoa">7. Examples: ví dụ minh họa</a></li><li class="toc-d2"><a href="#giai-doan-3-trade-offs">Giai đoạn 3 — Trade-offs</a></li><li class="toc-d3"><a href="#8-pros-cons">8. Pros &amp; Cons</a></li><li class="toc-d3"><a href="#9-common-mistakes-loi-thuong-gap">9. Common Mistakes: lỗi thường gặp</a></li><li class="toc-d3"><a href="#10-design-principles-nguyen-ly-thiet-ke-lien-quan">10. Design Principles: nguyên lý thiết kế liên quan</a></li><li class="toc-d2"><a href="#giai-doan-4-advanced">Giai đoạn 4 — Advanced</a></li><li class="toc-d3"><a href="#11-variations-cac-bien-the">11. Variations: các biến thể</a></li><li class="toc-d3"><a href="#12-related-patterns-phan-biet-theo-intent">12. Related Patterns: phân biệt theo Intent</a></li><li class="toc-d3"><a href="#13-pattern-combination-ket-hop-voi-pattern-khac">13. Pattern Combination: kết hợp với pattern khác</a></li><li class="toc-d2"><a href="#bai-tap-thuc-hanh">Bài tập thực hành</a></li><li class="toc-d2"><a href="#tom-tat-5-cau-hoi-cot-loi">Tóm tắt: 5 câu hỏi cốt lõi</a></li></ul></aside>
+  <aside class="toc" aria-label="Mục lục"><div class="toc-title">Trong bài này</div><ul><li class="toc-d2"><a href="#giai-doan-1-why-what">Giai đoạn 1 — Why &amp; What</a></li><li class="toc-d3"><a href="#1-problem-van-de-dat-ra">1. Problem: vấn đề đặt ra</a></li><li class="toc-d3"><a href="#2-solution-intent-y-tuong-giai-quyet">2. Solution &amp; Intent: ý tưởng giải quyết</a></li><li class="toc-d3"><a href="#3-applicability-khi-nao-nen-va-khong-nen-dung">3. Applicability: khi nào nên và không nên dùng</a></li><li class="toc-d2"><a href="#giai-doan-2-how">Giai đoạn 2 — How</a></li><li class="toc-d3"><a href="#4-structure-cau-truc-tong-quat">4. Structure: cấu trúc tổng quát</a></li><li class="toc-d3"><a href="#5-implementation-trien-khai-trong-unity">5. Implementation: triển khai trong Unity</a></li><li class="toc-d3"><a href="#6-refactoring-tu-goi-truc-tiep-sang-observer">6. Refactoring: từ gọi trực tiếp sang Observer</a></li><li class="toc-d3"><a href="#7-examples-vi-du-minh-hoa">7. Examples: ví dụ minh họa</a></li><li class="toc-d2"><a href="#giai-doan-3-trade-offs">Giai đoạn 3 — Trade-offs</a></li><li class="toc-d3"><a href="#8-pros-cons">8. Pros &amp; Cons</a></li><li class="toc-d3"><a href="#9-common-mistakes-loi-thuong-gap">9. Common Mistakes: lỗi thường gặp</a></li><li class="toc-d3"><a href="#10-design-principles-nguyen-ly-thiet-ke-lien-quan">10. Design Principles: nguyên lý thiết kế liên quan</a></li><li class="toc-d2"><a href="#giai-doan-4-advanced">Giai đoạn 4 — Advanced</a></li><li class="toc-d3"><a href="#11-variations-cac-bien-the">11. Variations: các biến thể</a></li><li class="toc-d3"><a href="#12-related-patterns-phan-biet-theo-intent">12. Related Patterns: phân biệt theo Intent</a></li><li class="toc-d3"><a href="#13-pattern-combination-ket-hop-voi-pattern-khac">13. Pattern Combination: kết hợp với pattern khác</a></li><li class="toc-d2"><a href="#tom-tat-5-cau-hoi-cot-loi">Tóm tắt: 5 câu hỏi cốt lõi</a></li><li class="toc-d2"><a href="#bai-tap-thuc-hanh">Bài tập thực hành</a></li></ul></aside>
 </div>
 <div class="scrim" hidden></div>
 <script src="assets/vendor/mermaid.min.js"></script>
 <script src="assets/app.js"></script>
+<script src="assets/demo.js"></script>
+<script src="assets/demos/observer.js"></script>
 </body>
 </html>

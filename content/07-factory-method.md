@@ -8,24 +8,26 @@ stageNote: Tạo enemy/item không phụ thuộc class cụ thể, bọc thêm h
 category: Creational
 difficulty: 2
 frequency: Cao
+hook: Class con quyết định tạo gì
 tagline: Định nghĩa một method để tạo object, nhưng để class con quyết định tạo class cụ thể nào.
 unity: Spawner tạo enemy theo loại, tạo projectile theo vũ khí, tạo UI popup, đọc config → object
 ---
 
 # Factory Method Pattern
 
-> **Intent:** Định nghĩa một **interface (method) để tạo object**, nhưng để **class con quyết định** class cụ thể nào sẽ được khởi tạo. Factory Method cho phép một class **hoãn việc khởi tạo** sang class con.
-
 <div class="key-box">
 
-**Một câu để nhớ:** *"Đừng `new` trực tiếp ở nơi dùng. Gọi một method 'tạo cho tôi một cái', và để người khác quyết định cái đó là gì."*
+**Đừng `new` ngay tại nơi dùng.** Gọi một method "tạo cho tôi một cái", và để **class con** quyết định cái đó là gì.
 
-**Ẩn dụ đời thường:** Bạn gọi "một ly cà phê" ở quầy. Chi nhánh Hà Nội pha cà phê phin, chi nhánh Sài Gòn pha cà phê sữa đá. Quy trình phục vụ giống hệt nhau (nhận order, pha, đưa khách, tính tiền), chỉ có **bước pha** là mỗi chi nhánh tự quyết.
+**Ví dụ đời thường:** mọi chi nhánh cà phê đều nhận order, pha, đưa khách, tính tiền. Chỉ **bước pha** là mỗi nơi tự quyết: Hà Nội pha phin, Sài Gòn pha sữa đá.
 
 </div>
 
-> [!NOTE]
-> Người ta hay dùng chữ "factory" một cách rất rộng. Bài này phân biệt rõ 3 thứ: **Simple Factory** (một hàm hoặc class có `switch` tạo object, *không phải* GoF pattern nhưng rất phổ biến), **Factory Method** (GoF: class con override method tạo object), và **Abstract Factory** (GoF: tạo cả *họ* object liên quan, bài 08).
+| Hay bị gọi chung là "factory" | Là gì |
+|---|---|
+| **Simple Factory** | Một hàm hoặc class có `switch` tạo object. Không phải GoF, nhưng rất phổ biến |
+| **Factory Method** (bài này) | Class con override method tạo object |
+| **Abstract Factory** ([bài 08](abstract-factory.html)) | Tạo cả *họ* object liên quan |
 
 ---
 
@@ -58,30 +60,30 @@ public class WaveSpawner : MonoBehaviour
 }
 ```
 
-Rồi yêu cầu tăng dần:
+Rồi thêm yêu cầu:
 
-- Game có **chế độ Halloween**: cùng logic wave nhưng enemy là bí ngô, ma, dơi.
-- Có **chế độ Endless** dùng công thức chọn enemy hoàn toàn khác.
-- Logic **"tạo xong phải setup gì"** (Init, scale HP, gắn health bar) được copy sang `BossRoom`, `TrapSpawner`, `SummonerEnemy`.
+- **Halloween**: cùng logic wave nhưng enemy là bí ngô, ma, dơi
+- **Endless**: công thức chọn enemy khác hẳn
+- `BossRoom`, `TrapSpawner`, `SummonerEnemy` copy lại đoạn setup sau khi tạo
 
-**Code thông thường gãy ở đâu?**
+**Gãy ở đâu?**
 
-| Vấn đề | Hậu quả thực tế |
+| Vấn đề | Hậu quả |
 |---|---|
-| **Nơi dùng biết mọi class cụ thể** | `WaveSpawner` phụ thuộc Goblin, Orc, Dragon. Thêm Halloween thì phải biết thêm Pumpkin, Ghost, Bat… |
-| **Logic tạo trộn với logic nghiệp vụ** | "Spawn theo wave" (nghiệp vụ) và "cái gì được tạo, setup ra sao" (khởi tạo) nằm chung một hàm |
-| **Muốn đổi loại sản phẩm phải sửa class gốc** | Chế độ Halloween phải sửa `WaveSpawner` hoặc copy cả class thành `HalloweenWaveSpawner` |
-| **Setup sau khi tạo bị lặp** | Mọi nơi tạo enemy đều copy đoạn `Init`, scale HP… |
+| **Nơi dùng biết mọi class cụ thể** | Thêm Halloween là phải biết Pumpkin, Ghost, Bat |
+| **Tạo object trộn với nghiệp vụ** | "Spawn theo wave" và "tạo gì, setup sao" chung một hàm |
+| **Đổi loại phải sửa class gốc** | Hoặc copy cả class thành `HalloweenWaveSpawner` |
+| **Setup bị lặp** | Nơi nào tạo enemy cũng copy `Init`, scale HP |
 
 > [!NOTE]
-> Mùi code cần nhận ra: **`new` hoặc `Instantiate` kèm `if/switch` chọn loại** nằm ngay trong logic nghiệp vụ, và **cùng một khung nghiệp vụ** cần tạo ra **những loại object khác nhau** tùy ngữ cảnh.
+> Mùi code: `new`/`Instantiate` kèm `if/switch` chọn loại nằm giữa nghiệp vụ, và **cùng một khung** cần tạo **loại object khác nhau**.
 
 ### 2. Solution & Intent: ý tưởng giải quyết
 
-1. Tách **"tạo enemy"** ra thành **một method riêng**: `CreateEnemy(int wave)`.
-2. Khai báo nó là **abstract / virtual** trong class cha `WaveSpawner`. Class cha vẫn giữ toàn bộ **khung nghiệp vụ** (bao nhiêu con, khi nào, ở đâu, setup chung).
-3. **Class con** (`ClassicWaveSpawner`, `HalloweenWaveSpawner`) **override** `CreateEnemy` để quyết định tạo con gì.
-4. Mọi sản phẩm (Goblin, Pumpkin…) cùng implement một **interface chung** (`IEnemy`), để class cha làm việc với chúng mà không cần biết loại cụ thể.
+1. Tách việc tạo thành **một method riêng**: `CreateEnemy(int wave)`.
+2. Class cha để nó **abstract/virtual**, vẫn giữ **khung nghiệp vụ**: bao nhiêu con, khi nào, ở đâu.
+3. **Class con override** để quyết định tạo con gì.
+4. Mọi sản phẩm chung **interface `IEnemy`**.
 
 ```mermaid
 flowchart TB
@@ -93,25 +95,34 @@ flowchart TB
     Creator --> C3["EndlessWaveSpawner<br/>CreateEnemy → random có trọng số"]
 ```
 
-**Bản chất:** Factory Method là **Template Method áp dụng cho việc khởi tạo**. Class cha nói "ở bước này tôi cần một object", class con nói "đây là object đó". Nơi dùng chỉ phụ thuộc vào **interface của sản phẩm**, không phụ thuộc class cụ thể.
+**Bản chất:** là **Template Method áp dụng cho việc khởi tạo**. Class cha nói "ở đây tôi cần một object", class con nói "đây là object đó".
 
 ### 3. Applicability: khi nào nên và không nên dùng
 
-**✅ Nên dùng khi:**
+<div class="cols">
+<div>
 
-- Có một **khung quy trình chung** nhưng **loại object được tạo khác nhau** tùy biến thể (chế độ chơi, nền tảng, theme).
-- Bạn viết **framework hoặc thư viện** và muốn **người dùng mở rộng** bằng cách tạo class con với sản phẩm riêng.
-- Muốn **gom logic khởi tạo** (chọn loại + setup sau tạo) về một chỗ để không lặp lại.
-- Muốn nơi dùng **không phụ thuộc vào class cụ thể** (Dependency Inversion).
+**✅ Nên dùng**
 
-**❌ Không nên dùng khi:**
+- **Khung chung**, nhưng loại object khác nhau theo chế độ chơi, nền tảng, theme
+- Viết **framework** cho người khác mở rộng
+- Gom chọn loại và setup về một chỗ
+- Nơi dùng không được phụ thuộc class cụ thể
 
-- Chỉ có **một loại sản phẩm** và không có kế hoạch thêm. `Instantiate(prefab)` là đủ.
-- Bạn chỉ cần "**chọn prefab theo id**" một cách đơn giản: một **Simple Factory** (một hàm có dictionary hoặc `switch`) hoặc kéo prefab vào Inspector là đủ, không cần cả cây class con.
-- Tạo class con *chỉ để* override một method tạo object, trong khi ngoài ra class con chẳng khác gì. Lúc đó truyền **delegate `Func<T>`** hoặc **prefab** vào là gọn hơn (xem mục 11).
+</div>
+<div>
+
+**❌ Không nên**
+
+- Chỉ một loại sản phẩm: `Instantiate(prefab)` là đủ
+- Chỉ cần **chọn prefab theo id**: Simple Factory là đủ
+- Class con *chỉ để* override việc tạo: truyền `Func<T>` hoặc prefab gọn hơn (mục 11)
+
+</div>
+</div>
 
 > [!TIP]
-> **"Chỉ có Goblin và Orc thì có cần Factory Method không?"** **Không.** Hai prefab kéo vào Inspector, chọn bằng một `if`, là xong. Factory Method có giá trị khi **khung nghiệp vụ được tái sử dụng** cho nhiều "họ sản phẩm" (Classic/Halloween/Endless), hoặc khi bạn làm **thư viện cho người khác mở rộng**. Trong Unity, phần lớn trường hợp "tạo theo loại" được giải quyết gọn hơn bằng **prefab + ScriptableObject** (xem mục 11c).
+> Chỉ có Goblin và Orc thì **không cần**: hai prefab và một `if` là xong. Trong Unity, "tạo theo loại" thường gọn hơn với **prefab + ScriptableObject** (mục 11c).
 
 ---
 
@@ -149,13 +160,13 @@ classDiagram
 
 | Vai trò | Trách nhiệm | Trong ví dụ |
 |---|---|---|
-| **Product** (interface) | Interface chung cho mọi object được tạo | `IEnemy` |
-| **Concrete Product** | Các class cụ thể | `Goblin`, `Pumpkin`… |
-| **Creator** | Khai báo factory method (abstract/virtual). **Chứa logic nghiệp vụ dùng product** | `WaveSpawner` |
-| **Concrete Creator** | Override factory method để trả về product cụ thể | `ClassicWaveSpawner`, `HalloweenWaveSpawner` |
+| **Product** | Interface chung của object được tạo | `IEnemy` |
+| **Concrete Product** | Class cụ thể | `Goblin`, `Pumpkin` |
+| **Creator** | **Nghiệp vụ dùng product**, khai báo factory method | `WaveSpawner` |
+| **Concrete Creator** | Override để trả về product cụ thể | `HalloweenWaveSpawner` |
 
 > [!IMPORTANT]
-> Điểm dễ bị bỏ qua: **Creator không phải chỉ để tạo object.** Nó có **nghiệp vụ chính** (spawn theo wave), và việc tạo object chỉ là *một bước* trong đó. Nếu class chỉ có mỗi hàm tạo thì đó là Simple Factory hoặc Abstract Factory, không phải Factory Method.
+> **Creator không chỉ để tạo object.** Nó có nghiệp vụ chính, việc tạo chỉ là *một bước*. Class chỉ có mỗi hàm tạo là Simple Factory hoặc Abstract Factory.
 
 ### 5. Implementation: triển khai trong Unity
 
@@ -247,22 +258,20 @@ public class HalloweenWaveSpawner : WaveSpawner
 }
 ```
 
-`WaveSpawner` (khung) **không biết** Goblin hay Pumpkin tồn tại. Thêm chế độ Christmas thì tạo `ChristmasWaveSpawner`, **không sửa** khung.
+Khung **không biết** Goblin hay Pumpkin. Thêm Christmas thì tạo `ChristmasWaveSpawner`.
 
 > [!NOTE]
-> **Lưu ý khi làm với interface trong Unity:** `Instantiate` cần một `UnityEngine.Object`, nên ta Instantiate prefab (component cụ thể) rồi trả về `IEnemy`. Inspector của Unity **không serialize field kiểu interface** (`IEnemy prefab`). Hai cách hay dùng: serialize kiểu `MonoBehaviour`/`GameObject` rồi cast, hoặc dùng base class `abstract class EnemyBase : MonoBehaviour`.
+> Inspector **không serialize field kiểu interface**. Hãy serialize `MonoBehaviour`/`GameObject` rồi cast, hoặc dùng base class `abstract class EnemyBase : MonoBehaviour`.
 
 ### 6. Refactoring: từ `if + Instantiate` sang Factory Method
 
-**Bước 0: nhận diện.** Trong `SpawnWave` có 2 loại logic trộn lẫn: (a) *khung*: đếm số lượng, chọn vị trí, chờ, scale HP; (b) *chọn và tạo loại*: `if wave < 5 → goblin`. Yêu cầu Halloween chỉ đổi (b), còn (a) giữ nguyên.
+**Bước 0: nhận diện** hai loại logic trộn nhau: (a) *khung*: số lượng, vị trí, scale HP; (b) *chọn và tạo loại*. Halloween chỉ đổi (b).
 
-**Bước 1: Extract Method.** Tách phần (b) ra thành `GameObject CreateEnemy(int wave)` ngay trong `WaveSpawner`. Chưa đổi gì khác. Chạy thử.
+**Bước 1: Extract Method.** Tách (b) thành `CreateEnemy(int wave)` ngay trong `WaveSpawner`, chạy thử.
 
-**Bước 2: tạo interface sản phẩm.** Những gì khung cần từ enemy: `Init(target, hpMult)`, `Transform`. Từ đó có `IEnemy`. Cho các enemy implement nó. Đổi kiểu trả về của `CreateEnemy` thành `IEnemy`.
+**Bước 2: tạo `IEnemy`** với những gì khung cần: `Init(target, hpMult)`, `Transform`. Logic riêng như `SetFlyHeight(5f)` chuyển vào `Dragon.Init`.
 
-> **Vì sao cần interface sản phẩm?** Để khung gọi `enemy.Init(...)` trên **bất kỳ** loại nào mà không cần `if (e is Dragon d)`. Đoạn `d.SetFlyHeight(5f)` của Dragon (logic riêng) chuyển vào `Dragon.Init`, đúng nơi của nó.
-
-**Bước 3: biến `CreateEnemy` thành `abstract`, và `WaveSpawner` thành `abstract class`.** Chuyển code chọn Goblin/Orc/Dragon xuống `ClassicWaveSpawner`.
+**Bước 3: để `CreateEnemy` thành `abstract`**, chuyển phần chọn loại xuống `ClassicWaveSpawner`.
 
 <div class="ba">
 <div class="before">
@@ -305,13 +314,19 @@ protected abstract IEnemy CreateEnemy(int wave);
 </div>
 </div>
 
-> **Vì sao tách sang class con?** Vì "chọn loại enemy" là **thứ thay đổi theo chế độ chơi**, còn "spawn theo wave" là **thứ ổn định**. Class con nắm phần thay đổi, class cha nắm phần ổn định (*Encapsulate what varies*).
+<details>
+<summary>Vì sao cần interface và class con?</summary>
 
-**Bước 4: kiểm tra mở rộng.** Thêm chế độ Christmas: **một file mới**, khung không đổi, chế độ Classic không bị ảnh hưởng.
+- **Interface sản phẩm:** gọi `enemy.Init(...)` cho mọi loại, không cần `if (e is Dragon d)`.
+- **Class con:** "chọn loại" **thay đổi theo chế độ chơi**, "spawn theo wave" thì **ổn định**. Mỗi bên giữ một phần (*Encapsulate what varies*).
+
+</details>
+
+**Bước 4: thử mở rộng.** Thêm Christmas: **một file mới**, khung và Classic không đổi.
 
 ### 7. Examples: ví dụ minh họa
 
-#### Ví dụ cơ bản: vũ khí tạo đạn của riêng nó
+#### Ví dụ cơ bản: vũ khí tự tạo đạn
 
 ```csharp
 public abstract class Weapon : MonoBehaviour
@@ -346,7 +361,7 @@ public class LaserGun : Weapon
 }
 ```
 
-#### Ví dụ thực tế 1: popup UI theo nền tảng
+#### Ví dụ thực tế 1: popup theo nền tảng
 
 ```csharp
 public abstract class DialogService
@@ -365,7 +380,7 @@ public class MobileDialogService  : DialogService { protected override IDialog C
 public class DesktopDialogService : DialogService { protected override IDialog CreateDialog() => /* popup nhỏ, hỗ trợ phím Enter/Esc */ null; }
 ```
 
-#### Ví dụ thực tế 2: Simple Factory với dictionary (phiên bản "không GoF" hay dùng nhất)
+#### Ví dụ thực tế 2: Simple Factory với dictionary
 
 ```csharp
 [CreateAssetMenu(menuName = "Factories/Enemy Catalog")]
@@ -385,12 +400,12 @@ public class EnemyCatalog : ScriptableObject
 // Đọc level JSON: { "spawns": [ { "id": "goblin", "x": 3 }, ... ] } → catalog.Create("goblin", pos)
 ```
 
-Đây **không phải** Factory Method theo GoF (không có class con override), nhưng giải quyết đúng vấn đề "gom việc tạo theo loại về một chỗ, dữ liệu quyết định loại". Trong Unity, đây là dạng factory mình dùng **nhiều nhất**.
+**Không phải** Factory Method theo GoF, nhưng gom được việc tạo về một chỗ và để dữ liệu quyết định loại. Đây là dạng factory hay dùng **nhất** trong Unity.
 
-#### Factory Method có sẵn trong .NET / Unity
+#### Có sẵn trong .NET / Unity
 
-- `IEnumerable<T>.GetEnumerator()`: mỗi collection tự quyết tạo loại enumerator nào. Đây là ví dụ kinh điển.
-- `ScriptableObject.CreateInstance<T>()`, `Object.Instantiate()`: các API tạo object của Unity.
+- `IEnumerable<T>.GetEnumerator()`: mỗi collection tự quyết enumerator của mình (ví dụ kinh điển)
+- `ScriptableObject.CreateInstance<T>()`, `Object.Instantiate()`: API tạo object
 
 ---
 
@@ -400,17 +415,23 @@ public class EnemyCatalog : ScriptableObject
 
 | ✅ Ưu điểm | ❌ Nhược điểm |
 |---|---|
-| **Nơi dùng không phụ thuộc class cụ thể** (Dependency Inversion) | **Thêm class con chỉ để đổi loại sản phẩm**: cây kế thừa dễ phình |
-| **Open/Closed:** thêm họ sản phẩm mới bằng class con mới | Dùng **kế thừa**, nên kém linh hoạt hơn composition (không đổi được lúc runtime) |
-| **Gom logic khởi tạo** về một chỗ, không lặp setup | Trong Unity, interface không serialize được nên phải cast hoặc dùng base class |
-| **Single Responsibility:** tách "tạo cái gì" khỏi "dùng nó làm gì" | Overkill khi chỉ có 1–2 loại; Simple Factory hoặc prefab là đủ |
-| Tạo điểm mở rộng cho framework/thư viện | Đọc code phải nhảy qua class cha, class con mới thấy toàn cảnh |
+| Nơi dùng không phụ thuộc class cụ thể (DIP) | Thêm class con chỉ để đổi sản phẩm, cây kế thừa phình |
+| Thêm họ sản phẩm bằng class con mới (OCP) | Dùng **kế thừa**, không đổi được lúc runtime |
+| Gom khởi tạo về một chỗ | Unity không serialize interface, phải cast hoặc base class |
+| Tách "tạo cái gì" khỏi "dùng làm gì" (SRP) | Thừa khi chỉ có 1–2 loại |
+| Điểm mở rộng cho framework | Phải đọc cả class cha lẫn class con |
 
 ### 9. Common Mistakes: lỗi thường gặp
 
-**❌ 1. Gọi mọi thứ có chữ `Create` là Factory Method.** Một class `EnemyFactory` với `switch` là **Simple Factory**. Không sai, nhưng hãy gọi đúng tên để team hiểu cùng một thứ.
+<details>
+<summary>1. Gọi mọi thứ có chữ <code>Create</code> là Factory Method</summary>
 
-**❌ 2. Factory Method trả về class cụ thể thay vì interface**
+Một class `EnemyFactory` với `switch` là **Simple Factory**. Không sai, nhưng hãy gọi đúng tên để team hiểu cùng một thứ.
+
+</details>
+
+<details>
+<summary>2. Factory Method trả về class cụ thể thay vì interface</summary>
 
 ```csharp
 protected abstract Goblin CreateEnemy();   // ❌ class con chỉ trả được Goblin hoặc con của Goblin
@@ -418,11 +439,17 @@ protected abstract Goblin CreateEnemy();   // ❌ class con chỉ trả được
 
 ✅ Trả về interface hoặc base class: `IEnemy`, `EnemyBase`.
 
-**❌ 3. "Parallel hierarchy explosion": mỗi product một creator**
+</details>
+
+<details>
+<summary>3. "Parallel hierarchy explosion": mỗi product một creator</summary>
 
 `GoblinSpawner`, `OrcSpawner`, `DragonSpawner`… mỗi cái chỉ override `CreateEnemy` để trả đúng một loại. Bạn vừa tạo ra một cây class song song chỉ để giữ một prefab. ✅ **Truyền prefab hoặc SO** vào một spawner duy nhất (composition).
 
-**❌ 4. Creator vẫn kiểm tra kiểu sản phẩm sau khi tạo**
+</details>
+
+<details>
+<summary>4. Creator vẫn kiểm tra kiểu sản phẩm sau khi tạo</summary>
 
 ```csharp
 var e = CreateEnemy(wave);
@@ -431,17 +458,24 @@ if (e is Dragon d) d.SetFlyHeight(5);   // ❌ khung lại biết Dragon
 
 ✅ Logic riêng của loại nào thì đặt trong chính loại đó (`Dragon.Init`), hoặc trong `CreateEnemy` của creator tương ứng.
 
-**❌ 5. Gọi factory method trong constructor hoặc `Awake` của class cha**, trong khi class con chưa sẵn sàng (VD: field `[SerializeField]` của class con chưa được gán, hoặc trong C# thuần, gọi virtual trong constructor khi field của class con chưa khởi tạo). ✅ Gọi factory method từ các method nghiệp vụ, sau khi khởi tạo xong.
+</details>
+
+<details>
+<summary>5. Gọi factory method trong constructor hoặc <code>Awake</code> của class cha</summary>
+
+trong khi class con chưa sẵn sàng (VD: field `[SerializeField]` của class con chưa được gán, hoặc trong C# thuần, gọi virtual trong constructor khi field của class con chưa khởi tạo). ✅ Gọi factory method từ các method nghiệp vụ, sau khi khởi tạo xong.
+
+</details>
 
 ### 10. Design Principles: nguyên lý thiết kế liên quan
 
-| Nguyên lý | Factory Method thể hiện nó thế nào |
+| Nguyên lý | Thể hiện ở Factory Method |
 |---|---|
-| **Dependency Inversion (D)** | Creator phụ thuộc `IEnemy`, không phụ thuộc `Goblin` |
-| **Open/Closed (O)** | Họ sản phẩm mới = class con mới, không sửa khung |
-| **Single Responsibility (S)** | Tách việc khởi tạo khỏi nghiệp vụ dùng object |
-| **Encapsulate what varies** | Loại sản phẩm (thay đổi) nằm ở class con. Khung (ổn định) nằm ở class cha |
-| **Hollywood Principle** | Class cha gọi class con ("don't call us, we'll call you"), giống Template Method |
+| **Dependency Inversion** | Creator phụ thuộc `IEnemy`, không phụ thuộc `Goblin` |
+| **Open/Closed** | Họ mới là class con mới |
+| **Single Responsibility** | Tách khởi tạo khỏi nghiệp vụ |
+| **Encapsulate what varies** | Loại sản phẩm ở class con, khung ở class cha |
+| **Hollywood Principle** | Class cha gọi class con, giống Template Method |
 
 ---
 
@@ -449,11 +483,24 @@ if (e is Dragon d) d.SetFlyHeight(5);   // ❌ khung lại biết Dragon
 
 ### 11. Variations: các biến thể
 
-**a) Factory Method có tham số.** `CreateEnemy(EnemyType type)`: một factory method tạo nhiều loại dựa vào tham số. Nhiều khi đây là sự kết hợp của Factory Method và Simple Factory.
+<details>
+<summary>a) Factory Method có tham số</summary>
 
-**b) Factory Method có cài đặt mặc định (`virtual` thay vì `abstract`).** Class cha trả về sản phẩm mặc định. Class con chỉ override khi cần khác.
+`CreateEnemy(EnemyType type)`: một factory method tạo nhiều loại dựa vào tham số. Nhiều khi đây là sự kết hợp của Factory Method và Simple Factory.
 
-**c) Composition thay cho kế thừa (cách "Unity-friendly").** Thay vì class con override, **truyền vào** một thứ biết tạo:
+</details>
+
+<details>
+<summary>b) Factory Method có cài đặt mặc định (<code>virtual</code> thay vì <code>abstract</code>)</summary>
+
+Class cha trả về sản phẩm mặc định. Class con chỉ override khi cần khác.
+
+</details>
+
+<details>
+<summary>c) Composition thay cho kế thừa (cách "Unity-friendly")</summary>
+
+Thay vì class con override, **truyền vào** một thứ biết tạo:
 
 ```csharp
 public class WaveSpawner : MonoBehaviour
@@ -468,7 +515,10 @@ public abstract class EnemyProviderSO : ScriptableObject { public abstract IEnem
 
 Về mặt kỹ thuật, đây là **Strategy cho việc khởi tạo** (hoặc gần với Abstract Factory). Nó linh hoạt hơn kế thừa và đổi được lúc runtime. Trong Unity, mình **ưu tiên cách này** hơn Factory Method kế thừa.
 
-**d) Factory delegate `Func<T>`.**
+</details>
+
+<details>
+<summary>d) Factory delegate <code>Func&lt;T&gt;</code></summary>
 
 ```csharp
 public class Spawner<T>
@@ -482,45 +532,46 @@ public class Spawner<T>
 
 Cũng là cách `ObjectPool<T>` của Unity nhận `createFunc`.
 
-**e) Static factory method / named constructor.** `Color.FromHex("#ff0")`, `Quaternion.Euler(...)`, `Vector3.Lerp`… Các method static có tên thay cho constructor. Tên nói rõ ý nghĩa và có thể trả về instance cache. Đây là một khái niệm khác với GoF Factory Method.
+</details>
+
+<details>
+<summary>e) Static factory method / named constructor</summary>
+
+`Color.FromHex("#ff0")`, `Quaternion.Euler(...)`, `Vector3.Lerp`… Các method static có tên thay cho constructor. Tên nói rõ ý nghĩa và có thể trả về instance cache. Đây là một khái niệm khác với GoF Factory Method.
+
+</details>
 
 ### 12. Related Patterns: phân biệt theo Intent
 
 #### Factory Method vs Abstract Factory
 
-| Tiêu chí | Factory Method | Abstract Factory |
+| | Factory Method | Abstract Factory |
 |---|---|---|
-| **Intent** | Để **class con** quyết định tạo **một** sản phẩm | Tạo **một họ** sản phẩm **liên quan nhau**, đảm bảo chúng **đi đúng bộ** |
-| **Cơ chế** | **Kế thừa**: override một method trong creator | **Composition**: client giữ một object factory có nhiều method tạo |
-| **Số sản phẩm** | Một (mỗi factory method) | Nhiều: `CreateButton()`, `CreatePanel()`, `CreateIcon()` |
-| **Creator có nghiệp vụ khác?** | **Có**: factory method chỉ là một bước trong nghiệp vụ | **Không**: factory chỉ chuyên tạo |
-| **Ví dụ** | `WaveSpawner.CreateEnemy()` | `IThemeFactory` tạo cả Button + Panel + Font cho theme Halloween |
+| **Intent** | **Class con** quyết định tạo **một** sản phẩm | Tạo **một họ** sản phẩm **đúng bộ** |
+| **Cơ chế** | **Kế thừa** | **Composition**: client giữ object factory |
+| **Nghiệp vụ khác?** | **Có**, tạo chỉ là một bước | **Không**, chỉ chuyên tạo |
+| **Ví dụ** | `WaveSpawner.CreateEnemy()` | `IThemeFactory` tạo Button + Panel + Font |
 
-Quan hệ: các method trong một Abstract Factory **thường được cài đặt bằng** Factory Method.
+Các method trong Abstract Factory **thường được cài đặt bằng** Factory Method.
 
-#### Factory Method vs Template Method
+#### Các pattern khác
 
-Factory Method **là một trường hợp đặc biệt** của Template Method: "bước" được class con override là bước **tạo object**. Template Method tổng quát hơn: bước đó có thể là bất kỳ việc gì.
-
-#### Factory Method vs Prototype
-
-Factory Method tạo object bằng **class con override**. Prototype tạo object bằng **clone một mẫu**. Trong Unity, `Instantiate(prefab)` chính là Prototype, và factory method của bạn thường **dùng Prototype bên trong**.
-
-#### Factory Method vs Builder
-
-Factory Method tạo object **trong một bước**, quyết định **loại nào**. Builder tạo object phức tạp **qua nhiều bước**, quyết định **cấu hình thế nào**.
-
-#### Simple Factory vs Factory Method
-
-Simple Factory: **một chỗ** có `switch`/dictionary chọn loại, và thêm loại thì **sửa chỗ đó** (hoặc chỉ thêm dữ liệu nếu dùng dictionary/SO). Factory Method: thêm họ sản phẩm thì **thêm class con**, không sửa gì cũ.
+| Pattern | Khác Factory Method ở đâu |
+|---|---|
+| **Simple Factory** | Một chỗ có `switch`/dictionary, thêm loại thì **sửa chỗ đó**. Factory Method thì **thêm class con** |
+| **Template Method** | Tổng quát hơn: bước được override là việc bất kỳ, không chỉ tạo object |
+| **Prototype** | Tạo bằng **clone một mẫu**. Factory method thường dùng `Instantiate(prefab)` bên trong |
+| **Builder** | Tạo **qua nhiều bước**, quyết định **cấu hình**. Factory Method tạo một bước, quyết định **loại** |
 
 ### 13. Pattern Combination: kết hợp với pattern khác
 
-- **Factory Method + Object Pool:** `CreateEnemy` lấy từ pool thay vì `Instantiate`. Khung không hề biết.
-- **Factory Method + Prototype:** factory clone prefab (prototype) rồi cấu hình.
-- **Factory Method + Strategy:** factory tạo strategy phù hợp (bài 01: gom mọi `switch` tạo strategy về một chỗ).
-- **Factory Method + Template Method:** creator thường là template method có nhiều bước, trong đó có bước tạo.
-- **Factory Method → Abstract Factory:** khi cần tạo *nhiều* loại sản phẩm phải đi đúng bộ.
+| Kết hợp | Để làm gì |
+|---|---|
+| **+ Object Pool** | `CreateEnemy` lấy từ pool, khung không hề biết |
+| **+ Prototype** | Clone prefab rồi cấu hình |
+| **+ Strategy** | Tạo strategy phù hợp, gom `switch` về một chỗ |
+| **+ Template Method** | Creator là template có nhiều bước, trong đó có bước tạo |
+| **→ Abstract Factory** | Khi cần *nhiều* loại sản phẩm đi đúng bộ |
 
 ```mermaid
 flowchart LR
@@ -533,30 +584,30 @@ flowchart LR
 
 ## Bài tập thực hành
 
-**Bài 1: tự triển khai.** Viết `LootDropper` (abstract) có nghiệp vụ `DropLoot(Vector3 pos)`: quyết định số lượng, tung item ra theo vòng tròn, thêm lực. Factory method là `CreateLoot()`. Viết 2 class con: `ForestLootDropper` (nấm, gỗ, thảo dược) và `DungeonLootDropper` (vàng, đá quý, chìa khóa).
+**Bài 1: tự triển khai.** `LootDropper` (abstract) có `DropLoot(Vector3 pos)`: chọn số lượng, tung item theo vòng tròn, thêm lực. Factory method là `CreateLoot()`. Viết `ForestLootDropper` (nấm, gỗ, thảo dược) và `DungeonLootDropper` (vàng, đá quý, chìa khóa).
 
 <details>
 <summary>Xem gợi ý</summary>
 
 - Sản phẩm `ILoot { void Pop(Vector3 pos, Vector3 force); }`.
-- Sau khi xong, thử viết lại bằng cách 11c (SO provider). So sánh: muốn đổi bảng loot lúc runtime (event x2 drop) thì cách nào dễ hơn?
+- Viết lại bằng cách 11c (SO provider). Đổi bảng loot lúc runtime (event x2 drop) thì cách nào dễ hơn?
 
 </details>
 
-**Bài 2: refactor.** `UIManager.ShowPopup(string type)` có `switch (type) { case "reward": Instantiate(rewardPopup); ... case "error": ... case "shop": ... }` và sau đó setup chung (animation mở, chặn input phía sau, đăng ký nút đóng). Refactor theo cách bạn thấy hợp lý nhất (Factory Method, Simple Factory, hay SO catalog?) và giải thích lựa chọn.
+**Bài 2: refactor.** `UIManager.ShowPopup(string type)` có `switch` tạo `reward`, `error`, `shop`, rồi setup chung (animation, chặn input, nút đóng). Chọn Factory Method, Simple Factory hay SO catalog? Vì sao?
 
 <details>
 <summary>Xem gợi ý</summary>
 
-Nếu chỉ có một "khung" ShowPopup duy nhất và nhiều loại popup, **Simple Factory / catalog** (string hoặc enum → prefab) cộng với base class `PopupBase` (Init, Open, Close) thường là đủ. Factory Method chỉ đáng khi có *nhiều khung* (VD: `MobileUIManager` và `DesktopUIManager` hiển thị khác nhau).
+Một khung ShowPopup và nhiều loại popup: **Simple Factory / catalog** cộng base class `PopupBase` (Init, Open, Close) thường là đủ. Factory Method chỉ đáng khi có *nhiều khung*, như `MobileUIManager` và `DesktopUIManager`.
 
 </details>
 
-**Bài 3: kiểm tra khả năng mở rộng.** Thêm `EndlessWaveSpawner` vào ví dụ mục 5, với tỷ lệ enemy theo bảng trọng số (Goblin 60%, Orc 30%, Dragon 10%, tăng dần theo wave). Bạn có phải sửa `WaveSpawner` không?
+**Bài 3: mở rộng.** Thêm `EndlessWaveSpawner` chọn theo trọng số (Goblin 60%, Orc 30%, Dragon 10%, đổi dần theo wave). Có phải sửa `WaveSpawner` không?
 
-**Bài 4: giải bằng pattern khác.** Làm lại bài 1 bằng **Simple Factory** (một class `LootFactory.Create(biome)` có `switch`). Thêm biome thứ 3. So sánh số file phải sửa và rủi ro đụng vào code cũ.
+**Bài 4: giải cách khác.** Làm bài 1 bằng **Simple Factory** (`LootFactory.Create(biome)`), rồi thêm biome thứ 3. So số file phải sửa và rủi ro đụng code cũ.
 
-**Bài 5: tìm trong dự án của bạn.** Tìm các chỗ `Instantiate(` nằm trong `if/switch`. Chúng có lặp lại đoạn setup sau khi tạo không? Gom lại bằng một factory (dạng nào cũng được) có làm code sạch hơn không?
+**Bài 5: dự án của bạn.** Tìm các `Instantiate(` nằm trong `if/switch`. Đoạn setup sau đó có bị lặp không? Gom vào factory có sạch hơn không?
 
 ---
 
@@ -564,8 +615,8 @@ Nếu chỉ có một "khung" ShowPopup duy nhất và nhiều loại popup, **S
 
 | Câu hỏi | Trả lời |
 |---|---|
-| **Why** | Vì `new`/`Instantiate` kèm `if` chọn loại nằm trong nghiệp vụ làm nơi dùng phụ thuộc mọi class cụ thể, và khó tái sử dụng khung cho họ sản phẩm khác |
-| **What** | Một method tạo object (abstract/virtual) trong creator. Class con override để quyết định loại cụ thể |
-| **How** | Creator chứa nghiệp vụ và gọi `CreateProduct()`. Concrete creator override. Mọi sản phẩm implement interface chung |
-| **When** | Khung nghiệp vụ dùng chung cho nhiều họ sản phẩm, hoặc làm framework cho người khác mở rộng. **Không** dùng khi chỉ có 1–2 loại (prefab/Simple Factory là đủ) |
-| **Trade-off** | Được: tách rời, Open/Closed, gom logic khởi tạo. Mất: thêm class con và cây kế thừa, kém linh hoạt hơn composition |
+| **Why** | `new`/`Instantiate` kèm `if` chọn loại làm nghiệp vụ phụ thuộc mọi class cụ thể, khó dùng lại khung |
+| **What** | Method tạo object trong creator, class con override để quyết định loại |
+| **How** | Creator chứa nghiệp vụ và gọi `CreateProduct()`. Sản phẩm chung một interface |
+| **When** | Một khung dùng cho nhiều họ sản phẩm, hoặc làm framework. Không dùng khi chỉ 1–2 loại |
+| **Trade-off** | Được: tách rời, mở rộng dễ, gom khởi tạo. Mất: thêm class con, kém linh hoạt hơn composition |

@@ -7,19 +7,18 @@ stage: Chặng 3 — Tạo và bọc object
 category: Creational
 difficulty: 3
 frequency: Trung bình
+hook: Tạo cả bộ object cùng họ
 tagline: Cung cấp interface để tạo các họ object liên quan nhau mà không cần chỉ rõ class cụ thể, đảm bảo chúng luôn đi đúng bộ.
 unity: Theme/biome (enemy + chướng ngại + tile cùng phong cách), dịch vụ theo nền tảng (Steam/Mobile/Console)
 ---
 
 # Abstract Factory Pattern
 
-> **Intent:** Cung cấp một **interface để tạo ra các họ (family) object liên quan hoặc phụ thuộc nhau**, mà **không cần chỉ rõ class cụ thể** của chúng.
-
 <div class="key-box">
 
-**Một câu để nhớ:** *"Một nhà máy, một bộ sưu tập." Chọn nhà máy Halloween thì mọi thứ tạo ra (enemy, chướng ngại, nền đất, nhạc) đều theo phong cách Halloween. Không bao giờ lẫn một cây thông Noel vào map Halloween.*
+**Một nhà máy, một bộ sưu tập.** Chọn nhà máy Halloween thì enemy, chướng ngại, nền đất đều theo phong cách Halloween, không bao giờ lẫn cây thông Noel.
 
-**Ẩn dụ đời thường:** Mua nội thất theo **bộ**. Chọn phong cách Scandinavian thì ghế, bàn, tủ đều Scandinavian. Cửa hàng (factory) đảm bảo bạn không mang về một cái ghế Baroque đặt cạnh cái bàn tối giản.
+**Ví dụ đời thường:** mua nội thất theo **bộ**. Chọn Scandinavian thì ghế, bàn, tủ đều Scandinavian.
 
 </div>
 
@@ -29,7 +28,7 @@ unity: Theme/biome (enemy + chướng ngại + tile cùng phong cách), dịch v
 
 ### 1. Problem: vấn đề đặt ra
 
-Game endless runner có nhiều **biome**: Rừng, Sa mạc, Băng tuyết. Mỗi đoạn đường được sinh ngẫu nhiên gồm: **tile nền**, **chướng ngại vật**, **enemy**, **vật phẩm**. Tất cả phải **cùng biome**.
+Endless runner có các **biome** Rừng, Sa mạc, Băng. Mỗi đoạn đường gồm tile nền, chướng ngại, enemy, vật phẩm, tất cả phải **cùng biome**.
 
 ```csharp
 public class ChunkGenerator : MonoBehaviour
@@ -62,23 +61,23 @@ public class ChunkGenerator : MonoBehaviour
 }
 ```
 
-Rồi designer muốn thêm biome **Núi lửa**, rồi **Đầm lầy**, rồi biome **sự kiện Tết**…
+Rồi thêm **Núi lửa**, **Đầm lầy**, biome **Tết**…
 
-**Code thông thường gãy ở đâu?**
+**Gãy ở đâu?**
 
-| Vấn đề | Hậu quả thực tế |
+| Vấn đề | Hậu quả |
 |---|---|
-| **N `switch` cùng theo biome** | 4 loại object × mỗi lần thêm biome = sửa 4 chỗ. Quên một chỗ là **Núi lửa có chim cánh cụt** |
-| **Không gì đảm bảo đúng bộ** | Hoàn toàn có thể tạo tile Rừng + chướng ngại Sa mạc do một dòng code sai |
-| **`ChunkGenerator` biết 12 prefab (và tăng theo cấp số nhân)** | 5 biome × 4 loại = 20 field trong Inspector |
-| **Không tách được khi test** | Muốn test sinh map thì phải có đủ asset của mọi biome |
+| **N `switch` cùng theo biome** | Thêm biome là sửa 4 chỗ. Quên một chỗ: **Núi lửa có chim cánh cụt** |
+| **Không gì đảm bảo đúng bộ** | Tile Rừng đi với chướng ngại Sa mạc chỉ vì một dòng sai |
+| **Client biết mọi prefab** | 5 biome × 4 loại = 20 field trong Inspector |
+| **Khó test** | Test sinh map cần đủ asset của mọi biome |
 
 > [!NOTE]
-> Mùi code cần nhận ra: **nhiều `switch` cùng theo một biến "họ/phong cách/nền tảng"**, mỗi `switch` tạo một *loại* object khác nhau, và các object đó **phải khớp nhau**.
+> Mùi code: **nhiều `switch` theo cùng một biến "họ"**, mỗi cái tạo một loại object, và các object đó **phải khớp nhau**.
 
 ### 2. Solution & Intent: ý tưởng giải quyết
 
-Nhìn bài toán như một **bảng 2 chiều**: hàng là *họ* (biome), cột là *loại sản phẩm*.
+Nhìn bài toán như **bảng 2 chiều**: hàng là *họ*, cột là *loại sản phẩm*.
 
 | | Tile | Obstacle | Enemy | Pickup |
 |---|---|---|---|---|
@@ -86,10 +85,10 @@ Nhìn bài toán như một **bảng 2 chiều**: hàng là *họ* (biome), cộ
 | **Desert** | DesertTile | Cactus | Scorpion | Water |
 | **Ice** | IceTile | Spike | Penguin | Fish |
 
-1. Mỗi **cột** có một **interface sản phẩm**: `ITile`, `IObstacle`, `IEnemy`, `IPickup` (hoặc dùng chung base class).
-2. Một **Abstract Factory** khai báo **một method tạo cho mỗi cột**: `CreateTile()`, `CreateObstacle()`, `CreateEnemy()`, `CreatePickup()`.
-3. Mỗi **hàng** là một **Concrete Factory**: `ForestFactory`, `DesertFactory`, `IceFactory`.
-4. `ChunkGenerator` chỉ giữ **một** `IBiomeFactory`. Đổi biome = **đổi factory**. Mọi thứ tạo ra **tự động đúng bộ**.
+1. Mỗi **cột** là một **interface sản phẩm** (hoặc base class).
+2. **Abstract Factory** có **một method tạo cho mỗi cột**.
+3. Mỗi **hàng** là một **Concrete Factory**.
+4. Client giữ **một** factory. Đổi biome là **đổi factory**, mọi thứ tự động đúng bộ.
 
 ```mermaid
 flowchart LR
@@ -101,25 +100,34 @@ flowchart LR
     DF --> b1[Tile cát] & b2[Xương rồng] & b3[Bọ cạp] & b4[Nước]
 ```
 
-**Bản chất:** gom toàn bộ quyết định **"thuộc họ nào"** về **một chỗ duy nhất**: việc chọn factory. Sau đó, không ai có thể vô tình trộn lẫn các họ.
+**Bản chất:** quyết định **"thuộc họ nào"** chỉ nằm ở **một chỗ**: lúc chọn factory.
 
 ### 3. Applicability: khi nào nên và không nên dùng
 
-**✅ Nên dùng khi:**
+<div class="cols">
+<div>
 
-- Có **nhiều loại sản phẩm** phải được **dùng cùng nhau theo bộ** (theme, biome, nền tảng, phong cách đồ họa).
-- Muốn **đổi cả bộ một lúc** (đổi biome, đổi nền tảng) chỉ bằng cách đổi một object.
-- Muốn code client **không phụ thuộc** vào bất kỳ class sản phẩm cụ thể nào.
-- **Dịch vụ theo nền tảng**: Steam (achievement + leaderboard + cloud save của Steam), Mobile (Game Center/Google Play), Console. Trộn Steam achievement với Google cloud save là sai.
+**✅ Nên dùng**
 
-**❌ Không nên dùng khi:**
+- Nhiều loại sản phẩm phải **đi theo bộ**: theme, biome, nền tảng
+- Muốn **đổi cả bộ một lúc**
+- Client không được phụ thuộc class cụ thể
+- Dịch vụ theo nền tảng: achievement Steam đi với cloud save Steam
 
-- Chỉ có **một loại sản phẩm** biến đổi theo họ. Factory Method hoặc Strategy là đủ.
-- Các họ **không thật sự ràng buộc nhau** (tile và enemy có thể kết hợp tự do). Khi đó tách thành các factory hoặc catalog độc lập linh hoạt hơn.
-- **Danh sách loại sản phẩm hay thay đổi.** Thêm một cột (VD: `CreateWeather()`) buộc **sửa interface và mọi concrete factory**. Đây là điểm yếu lớn nhất của pattern này.
+</div>
+<div>
+
+**❌ Không nên**
+
+- Chỉ **một loại sản phẩm** thay đổi: Factory Method hoặc Strategy là đủ
+- Các họ **không ràng buộc nhau**: dùng catalog độc lập
+- **Loại sản phẩm hay thêm**: mỗi cột mới phải sửa interface và mọi factory
+
+</div>
+</div>
 
 > [!TIP]
-> **"Chỉ có 2 biome thì có cần Abstract Factory không?"** Nếu mỗi biome chỉ khác nhau vài prefab, trong Unity cách đơn giản nhất là **một ScriptableObject `BiomeData` chứa các prefab của biome đó**, rồi đổi biome bằng cách đổi asset. Về bản chất, đó **chính là Abstract Factory dạng dữ liệu** (xem mục 11b). Bạn chỉ cần class factory riêng khi **logic tạo** khác nhau (Sa mạc có bão cát spawn theo nhóm, Băng có enemy trượt), chứ không chỉ khác prefab.
+> Biome chỉ khác nhau vài prefab? Một **ScriptableObject `BiomeData`** là đủ, và đó **chính là Abstract Factory dạng dữ liệu** (mục 11b). Chỉ cần class riêng khi **logic tạo** khác nhau.
 
 ---
 
@@ -166,15 +174,15 @@ classDiagram
 
 | Vai trò | Trách nhiệm | Trong ví dụ |
 |---|---|---|
-| **Abstract Factory** | Khai báo một method tạo cho **mỗi loại** sản phẩm | `IBiomeFactory` |
-| **Concrete Factory** | Tạo các sản phẩm **của một họ** | `ForestFactory`, `DesertFactory` |
-| **Abstract Product** | Interface cho từng loại sản phẩm | `IObstacle`, `IEnemy`… |
-| **Concrete Product** | Sản phẩm cụ thể thuộc một họ | `Log`, `Cactus`, `Wolf`… |
-| **Client** | Chỉ dùng các interface. Nhận factory từ bên ngoài | `ChunkGenerator` |
+| **Abstract Factory** | Một method tạo cho **mỗi loại** | `BiomeFactory` |
+| **Concrete Factory** | Tạo sản phẩm **của một họ** | `ForestFactory`, `DesertFactory` |
+| **Abstract Product** | Kiểu chung của từng loại | `Obstacle`, `Critter`, `Pickup` |
+| **Concrete Product** | Sản phẩm thuộc một họ | Khúc gỗ, xương rồng, sói |
+| **Client** | Chỉ dùng kiểu trừu tượng, nhận factory từ ngoài | `ChunkGenerator` |
 
 ### 5. Implementation: triển khai trong Unity
 
-#### Phiên bản dùng ScriptableObject làm Concrete Factory (khuyên dùng trong Unity)
+#### ScriptableObject làm Concrete Factory (khuyên dùng)
 
 ```csharp
 // ===== Abstract Products (dùng base MonoBehaviour cho dễ serialize) =====
@@ -268,7 +276,7 @@ public class ChunkGenerator : MonoBehaviour
 }
 ```
 
-Thêm biome Núi lửa: viết `VolcanoFactory` (hoặc dùng lại một factory dạng dữ liệu, mục 11b), tạo asset, kéo vào. `ChunkGenerator` **không đổi một dòng nào**, và **không thể** tạo ra Núi lửa lẫn chim cánh cụt.
+Thêm Núi lửa: viết `VolcanoFactory` (hoặc factory dạng dữ liệu, mục 11b), tạo asset, kéo vào. `ChunkGenerator` **không đổi dòng nào**.
 
 #### Ví dụ 2: dịch vụ theo nền tảng (C# thuần)
 
@@ -321,21 +329,19 @@ public static class PlatformBootstrap
 }
 ```
 
-Đây là chỗ **duy nhất** trong code có `#if` theo nền tảng. Mọi chỗ khác chỉ làm việc với `IAchievements`, `ILeaderboard`…
+Đây là chỗ **duy nhất** có `#if` theo nền tảng. Nơi khác chỉ biết `IAchievements`, `ILeaderboard`…
 
 ### 6. Refactoring: từ N cái `switch` sang Abstract Factory
 
-**Bước 0: nhận diện.** Đếm các `switch (currentBiome)`: có 4 cái, mỗi cái tạo một loại object. Chúng **cùng một biến điều khiển** và **phải khớp nhau**. Đây là dấu hiệu rõ ràng.
+**Bước 0: nhận diện.** 4 `switch (currentBiome)`, **cùng biến điều khiển**, kết quả **phải khớp nhau**.
 
-**Bước 1: vẽ bảng họ × loại** (như ở mục 2). Bảng này cho bạn biết: số method của factory = số cột, số concrete factory = số hàng.
+**Bước 1: vẽ bảng họ × loại.** Số cột là số method, số hàng là số concrete factory.
 
-**Bước 2: định nghĩa interface sản phẩm cho từng cột** (hoặc base class). Client chỉ được dùng những gì nằm trong interface.
+**Bước 2: định nghĩa kiểu chung cho từng cột.** Client chỉ dùng những gì có trong đó.
 
-> **Vì sao cần interface cho cả factory lẫn sản phẩm?** Interface **factory** để client đổi họ mà không đổi code. Interface **sản phẩm** để client dùng `Obstacle` mà không biết nó là `Log` hay `Cactus`. Thiếu một trong hai thì `switch` sẽ quay lại ở đâu đó.
+**Bước 3: viết factory cho một biome trước** (Forest), các biome khác tạm giữ `switch`. Chạy thử.
 
-**Bước 3: tạo Abstract Factory với một method cho mỗi cột**, rồi viết concrete factory cho **một** biome trước (Forest). Cho `ChunkGenerator` dùng factory khi biome là Forest, các biome khác tạm giữ `switch`. Chạy thử.
-
-**Bước 4: chuyển dần các biome còn lại**, rồi xóa sạch `switch` và 12 field prefab trong `ChunkGenerator`.
+**Bước 4: chuyển dần phần còn lại**, rồi xóa `switch` và 12 field prefab.
 
 <div class="ba">
 <div class="before">
@@ -358,10 +364,20 @@ public static class PlatformBootstrap
 </div>
 </div>
 
-**Bước 5: kiểm tra.** Thêm biome **Núi lửa**. Đếm: có bao nhiêu file cũ bị sửa? Đáp án là 0.
+<details>
+<summary>Vì sao cần interface cho cả factory lẫn sản phẩm?</summary>
+
+- **Factory:** để client đổi họ mà không đổi code.
+- **Sản phẩm:** để client dùng `Obstacle` mà không biết đó là khúc gỗ hay xương rồng.
+
+Thiếu một trong hai thì `switch` sẽ quay lại ở đâu đó.
+
+</details>
+
+**Bước 5: thử thêm Núi lửa.** Số file cũ phải sửa: 0.
 
 > [!WARNING]
-> **Kiểm tra chiều ngược lại:** designer yêu cầu thêm **thời tiết** cho mỗi biome (`CreateWeatherEffect()`). Bây giờ bạn phải sửa `BiomeFactory` và **mọi** concrete factory. Đây là trade-off cốt lõi: Abstract Factory **dễ thêm họ (hàng)**, nhưng **khó thêm loại sản phẩm (cột)**.
+> **Thử chiều ngược lại:** thêm **thời tiết** (`CreateWeatherEffect()`) thì phải sửa `BiomeFactory` và **mọi** concrete factory. Pattern này **dễ thêm họ (hàng)**, nhưng **khó thêm loại (cột)**.
 
 ### 7. Examples: ví dụ minh họa
 
@@ -377,11 +393,11 @@ public interface IUIThemeFactory
 // DarkThemeFactory, LightThemeFactory, HalloweenThemeFactory: nút, panel và font luôn cùng một phong cách.
 ```
 
-#### Ví dụ thực tế 1: độ khó dưới dạng họ đối tượng
+#### Ví dụ thực tế 1: độ khó là một họ
 
-`EasyFactory` tạo enemy chậm, nhiều vật phẩm hồi máu, ít bẫy. `HardFactory` tạo enemy có giáp, ít vật phẩm, bẫy tinh vi hơn. Mọi thứ được điều chỉnh **nhất quán** theo một lựa chọn.
+`EasyFactory`: enemy chậm, nhiều đồ hồi máu, ít bẫy. `HardFactory`: enemy có giáp, ít vật phẩm, bẫy khó hơn. Một lựa chọn, mọi thứ đổi **nhất quán**.
 
-#### Ví dụ thực tế 2: Mock factory cho test
+#### Ví dụ thực tế 2: factory giả cho test
 
 ```csharp
 public class TestBiomeFactory : BiomeFactory
@@ -397,7 +413,7 @@ public class TestBiomeFactory : BiomeFactory
 // Test: generator.GenerateChunk(...) → Assert.AreEqual(3, factory.ObstaclesCreated);
 ```
 
-Đây là lợi ích "ngầm" rất lớn: logic sinh map được **test mà không cần một asset nghệ thuật nào**.
+Test được logic sinh map **mà không cần asset nào**.
 
 ---
 
@@ -407,34 +423,59 @@ public class TestBiomeFactory : BiomeFactory
 
 | ✅ Ưu điểm | ❌ Nhược điểm |
 |---|---|
-| **Đảm bảo sản phẩm đúng bộ**: không thể trộn họ | **Thêm loại sản phẩm mới (cột) rất tốn**: sửa interface và mọi concrete factory |
-| **Đổi cả họ bằng một dòng** (đổi factory) | **Nhiều interface và class** (với n họ và m loại sản phẩm là m interface, n factory, n×m sản phẩm) |
-| **Client hoàn toàn độc lập** với class cụ thể | Có thể **over-engineering** nếu các họ chỉ khác nhau prefab (dùng data là đủ) |
-| **Open/Closed theo chiều họ**: thêm họ không sửa client | Interface factory có thể phình to nếu cố nhét mọi thứ vào |
-| Dễ test bằng factory giả | Thêm một tầng gián tiếp, đọc code khó hơn |
+| **Luôn đúng bộ**, không trộn họ được | **Thêm loại sản phẩm rất tốn**: sửa mọi factory |
+| **Đổi cả họ bằng một dòng** | Nhiều class: n họ × m loại sản phẩm |
+| Client độc lập với class cụ thể | Thừa nếu các họ chỉ khác prefab |
+| Thêm họ không sửa client (OCP) | Interface dễ phình nếu nhét mọi thứ |
+| Dễ test bằng factory giả | Thêm một tầng gián tiếp |
 | Gom mọi `#if PLATFORM` về một chỗ | |
 
 ### 9. Common Mistakes: lỗi thường gặp
 
-**❌ 1. Dùng Abstract Factory khi các họ chỉ khác prefab.** Viết 5 class `ForestFactory`, `DesertFactory`… với code **giống hệt nhau**, chỉ khác field. ✅ Một class `DataDrivenBiomeFactory` và 5 **asset** với prefab khác nhau.
+<details>
+<summary>1. Dùng Abstract Factory khi các họ chỉ khác prefab</summary>
 
-**❌ 2. Factory "biết quá nhiều", kiêm luôn việc đặt và sắp xếp object.** `CreateObstacle` tự quyết định lane, khoảng cách, số lượng… Factory đang làm việc của generator. ✅ Factory **tạo**, client **sắp xếp**. (Logic riêng về *cách một sản phẩm xuất hiện*, như bọ cạp chui từ cát, thì ổn.)
+Viết 5 class `ForestFactory`, `DesertFactory`… với code **giống hệt nhau**, chỉ khác field. ✅ Một class `DataDrivenBiomeFactory` và 5 **asset** với prefab khác nhau.
 
-**❌ 3. Client vẫn kiểm tra kiểu sản phẩm.** `if (obstacle is Cactus)` là bạn đã thua. ✅ Mọi hành vi client cần phải nằm trong interface sản phẩm.
+</details>
 
-**❌ 4. Interface factory "tạp hóa".** `IGameFactory` có 25 method tạo đủ thứ, từ enemy, UI, âm thanh tới VFX. ✅ Một factory cho **một họ có ràng buộc thật sự**. Các thứ không ràng buộc nhau thì tách factory.
+<details>
+<summary>2. Factory "biết quá nhiều", kiêm luôn việc đặt và sắp xếp object</summary>
 
-**❌ 5. Tạo factory ở khắp nơi.** `new ForestFactory()` rải ở 6 file là quay về vấn đề cũ. ✅ Factory được **chọn ở một chỗ** (bootstrap, level loader, Inspector) và **truyền vào** client.
+`CreateObstacle` tự quyết định lane, khoảng cách, số lượng… Factory đang làm việc của generator. ✅ Factory **tạo**, client **sắp xếp**. (Logic riêng về *cách một sản phẩm xuất hiện*, như bọ cạp chui từ cát, thì ổn.)
+
+</details>
+
+<details>
+<summary>3. Client vẫn kiểm tra kiểu sản phẩm</summary>
+
+`if (obstacle is Cactus)` là bạn đã thua. ✅ Mọi hành vi client cần phải nằm trong interface sản phẩm.
+
+</details>
+
+<details>
+<summary>4. Interface factory "tạp hóa"</summary>
+
+`IGameFactory` có 25 method tạo đủ thứ, từ enemy, UI, âm thanh tới VFX. ✅ Một factory cho **một họ có ràng buộc thật sự**. Các thứ không ràng buộc nhau thì tách factory.
+
+</details>
+
+<details>
+<summary>5. Tạo factory ở khắp nơi</summary>
+
+`new ForestFactory()` rải ở 6 file là quay về vấn đề cũ. ✅ Factory được **chọn ở một chỗ** (bootstrap, level loader, Inspector) và **truyền vào** client.
+
+</details>
 
 ### 10. Design Principles: nguyên lý thiết kế liên quan
 
-| Nguyên lý | Abstract Factory thể hiện nó thế nào |
+| Nguyên lý | Thể hiện ở Abstract Factory |
 |---|---|
-| **Dependency Inversion (D)** | Client phụ thuộc `IBiomeFactory`, `Obstacle`, không phụ thuộc class cụ thể |
-| **Open/Closed (O)** | Mở để thêm họ mới. (⚠️ Nhưng *đóng kém* với việc thêm loại sản phẩm) |
-| **Single Responsibility (S)** | Việc tạo object của một họ được gom vào một class |
-| **Interface Segregation (I)** | Cần cẩn thận: factory interface không nên nhồi những sản phẩm không liên quan |
-| **Consistency by construction** | Ràng buộc "đúng bộ" được đảm bảo bằng cấu trúc, không phải bằng kỷ luật của lập trình viên |
+| **Dependency Inversion** | Client phụ thuộc `BiomeFactory`, `Obstacle` |
+| **Open/Closed** | Mở cho họ mới (⚠️ nhưng *đóng kém* với loại sản phẩm mới) |
+| **Single Responsibility** | Việc tạo của một họ nằm trong một class |
+| **Interface Segregation** | Đừng nhồi sản phẩm không liên quan vào một factory |
+| **Consistency by construction** | "Đúng bộ" do cấu trúc đảm bảo, không phải do lập trình viên cẩn thận |
 
 ---
 
@@ -442,9 +483,17 @@ public class TestBiomeFactory : BiomeFactory
 
 ### 11. Variations: các biến thể
 
-**a) Concrete factory là Singleton / asset duy nhất.** Mỗi họ chỉ cần một factory. Trong Unity, SO asset đã là "một instance" một cách tự nhiên.
+<details>
+<summary>a) Concrete factory là Singleton / asset duy nhất</summary>
 
-**b) Data-driven factory (Unity-style).** Một class factory, nhiều asset:
+Mỗi họ chỉ cần một factory. Trong Unity, SO asset đã là "một instance" một cách tự nhiên.
+
+</details>
+
+<details>
+<summary>b) Data-driven factory (Unity-style)</summary>
+
+Một class factory, nhiều asset:
 
 ```csharp
 [CreateAssetMenu(menuName = "Biomes/Data Biome")]
@@ -462,50 +511,61 @@ public class DataBiomeFactory : BiomeFactory
 
 90% biome dùng cái này. Chỉ biome có logic đặc biệt (Desert) mới cần class riêng **kế thừa cùng base**. Client không phân biệt được.
 
-**c) Factory có tham số loại** (`Create(ProductKind kind)`). Thêm loại sản phẩm không cần sửa interface, nhưng mất type-safety (trả về `object` hoặc base chung, rồi phải cast).
+</details>
 
-**d) Prototype-based Abstract Factory.** Factory giữ một bộ **prototype** (prefab) và clone chúng. Trong Unity, đây chính là biến thể (b), vì `Instantiate` là clone.
+<details>
+<summary>c) Factory có tham số loại</summary>
 
-**e) Factory kết hợp pool.** Mỗi `Create*` lấy từ pool riêng của loại đó, rất phù hợp với endless runner (tile được tái sử dụng liên tục).
+(`Create(ProductKind kind)`). Thêm loại sản phẩm không cần sửa interface, nhưng mất type-safety (trả về `object` hoặc base chung, rồi phải cast).
+
+</details>
+
+<details>
+<summary>d) Prototype-based Abstract Factory</summary>
+
+Factory giữ một bộ **prototype** (prefab) và clone chúng. Trong Unity, đây chính là biến thể (b), vì `Instantiate` là clone.
+
+</details>
+
+<details>
+<summary>e) Factory kết hợp pool</summary>
+
+Mỗi `Create*` lấy từ pool riêng của loại đó, rất phù hợp với endless runner (tile được tái sử dụng liên tục).
+
+</details>
 
 ### 12. Related Patterns: phân biệt theo Intent
 
 #### Abstract Factory vs Factory Method
 
-| Tiêu chí | Abstract Factory | Factory Method |
+Tạo **một thứ** theo cách khác nhau là Factory Method. Tạo **nhiều thứ phải đi cùng nhau** là Abstract Factory.
+
+| | Abstract Factory | Factory Method |
 |---|---|---|
-| **Intent** | Tạo **họ** sản phẩm **đúng bộ** | Để class con quyết định tạo **một** sản phẩm |
-| **Cơ chế** | **Object composition**: client *có* một factory | **Kế thừa**: creator *là* class cha, class con override |
-| **Số method tạo** | Nhiều (một cho mỗi loại) | Một |
-| **Factory có làm việc khác?** | Không, chỉ tạo | Có, factory method là một bước của nghiệp vụ |
-| **Đổi lúc runtime** | ✅ Đổi object factory | ❌ (class được chọn lúc thiết kế) |
+| **Cơ chế** | **Composition**: client *có* factory | **Kế thừa**: class con override |
+| **Số method tạo** | Nhiều, mỗi loại một cái | Một |
+| **Làm việc khác?** | Không, chỉ tạo | Có, tạo là một bước của nghiệp vụ |
+| **Đổi lúc runtime** | ✅ Đổi object factory | ❌ |
 
-Câu hỏi để phân biệt: *"Tôi cần tạo **một thứ** theo cách khác nhau (Factory Method), hay **nhiều thứ phải đi cùng nhau** (Abstract Factory)?"*
+#### Các pattern khác
 
-#### Abstract Factory vs Builder
-
-Abstract Factory tạo **nhiều sản phẩm khác loại, mỗi cái trong một bước**, và trả về **ngay**. Builder tạo **một sản phẩm phức tạp qua nhiều bước**, và trả về **ở cuối**. Ví dụ: factory cho bạn "một cái ghế + một cái bàn cùng bộ", còn builder lắp ráp "một cái ghế có đệm, có tay vịn, chân gỗ".
-
-#### Abstract Factory vs Prototype
-
-Có thể cài đặt Abstract Factory **bằng** Prototype: factory giữ các mẫu và clone chúng. Prototype tránh được việc phải có class con cho mỗi họ.
-
-#### Abstract Factory vs Facade
-
-Facade **đơn giản hóa** việc dùng một hệ thống con. Abstract Factory **che giấu việc tạo** các object của hệ thống con. Đôi khi dùng cùng nhau: Facade dùng factory bên trong để khởi tạo các thành phần theo nền tảng.
-
-#### Abstract Factory vs Bridge
-
-Bridge tách **abstraction** khỏi **implementation**. Abstract Factory có thể là thứ **tạo và cấu hình** đúng implementation cho bridge (VD: chọn bộ renderer theo nền tảng).
+| Pattern | Khác Abstract Factory ở đâu |
+|---|---|
+| **Builder** | Lắp **một sản phẩm phức tạp qua nhiều bước**, trả về ở cuối. Abstract Factory tạo nhiều loại, mỗi cái một bước |
+| **Prototype** | Có thể dùng để cài đặt factory: giữ các mẫu rồi clone, khỏi cần class con mỗi họ |
+| **Facade** | **Đơn giản hóa** việc dùng hệ thống con. Factory **che việc tạo** object của nó |
+| **Bridge** | Tách abstraction khỏi implementation. Abstract Factory có thể **tạo** đúng implementation cho bridge |
 
 ### 13. Pattern Combination: kết hợp với pattern khác
 
-- **Abstract Factory + Factory Method:** mỗi method `Create*` của concrete factory thường là một factory method.
-- **Abstract Factory + Singleton:** mỗi concrete factory chỉ cần một instance.
-- **Abstract Factory + Prototype:** factory clone prefab (cách tự nhiên trong Unity).
-- **Abstract Factory + Object Pool:** tạo nhanh, tái sử dụng tile và chướng ngại vật.
-- **Abstract Factory + Strategy:** đổi factory lúc runtime (khi qua biome mới) giống như đổi một strategy tạo object.
-- **Abstract Factory + Bridge / Adapter:** factory theo nền tảng tạo ra các adapter bọc SDK (bài 10).
+| Kết hợp | Để làm gì |
+|---|---|
+| **+ Factory Method** | Mỗi `Create*` thường là một factory method |
+| **+ Singleton** | Mỗi concrete factory chỉ cần một instance |
+| **+ Prototype** | Clone prefab, cách tự nhiên trong Unity |
+| **+ Object Pool** | Tái sử dụng tile và chướng ngại |
+| **+ Strategy** | Qua biome mới thì đổi factory như đổi strategy |
+| **+ Bridge / Adapter** | Factory theo nền tảng tạo adapter bọc SDK ([bài 10](adapter.html)) |
 
 ```mermaid
 flowchart LR
@@ -519,30 +579,30 @@ flowchart LR
 
 ## Bài tập thực hành
 
-**Bài 1: tự triển khai.** Viết `ICharacterSkinFactory` với `CreateBody()`, `CreateWeapon()`, `CreateHat()`, `GetVoicePack()`. Hai skin: **Ninja** và **Robot**. Nhân vật đổi skin lúc runtime (xóa các phần cũ, tạo các phần mới từ factory mới). Không nhìn code mẫu.
+**Bài 1: tự triển khai.** `ICharacterSkinFactory` với `CreateBody()`, `CreateWeapon()`, `CreateHat()`, `GetVoicePack()`. Hai skin **Ninja** và **Robot**, đổi được lúc runtime.
 
 <details>
 <summary>Xem gợi ý</summary>
 
-- Sản phẩm là các prefab gắn vào các "socket" (Transform con) của nhân vật.
-- Thử vừa làm class riêng cho mỗi skin, vừa làm `DataSkinFactory` (mục 11b). Bạn có thật sự cần class riêng không?
+- Sản phẩm là prefab gắn vào các "socket" (Transform con) của nhân vật.
+- Thử cả class riêng cho mỗi skin lẫn `DataSkinFactory` (mục 11b). Có thật sự cần class riêng không?
 
 </details>
 
-**Bài 2: refactor.** Có `UIBuilder` với 3 `switch (platform)` để tạo nút (PC: nút nhỏ + phím tắt; Mobile: nút to; Console: nút có icon tay cầm), tạo hint ("Press E" / "Tap" / "Press Ⓐ"), và tạo cursor (có / không / không). Refactor bằng Abstract Factory.
+**Bài 2: refactor.** `UIBuilder` có 3 `switch (platform)`: nút (PC nhỏ + phím tắt, Mobile to, Console có icon tay cầm), hint ("Press E" / "Tap" / "Press Ⓐ"), cursor (có / không / không). Dùng Abstract Factory.
 
 <details>
 <summary>Xem gợi ý</summary>
 
-`IInputPresentationFactory { CreateButton(); CreateHint(string action); CreateCursor(); }`. Chọn factory **một lần** lúc khởi động, hoặc **mỗi khi thiết bị input thay đổi** (người chơi PC cắm tay cầm). Input System có `InputUser.onChange` và `PlayerInput.onControlsChanged`.
+`IInputPresentationFactory { CreateButton(); CreateHint(string action); CreateCursor(); }`. Chọn factory **một lần** lúc khởi động, hay **mỗi khi đổi thiết bị** (PC cắm tay cầm)? Input System có `InputUser.onChange` và `PlayerInput.onControlsChanged`.
 
 </details>
 
-**Bài 3: kiểm tra khả năng mở rộng.** (a) Thêm biome **Đầm lầy**: đếm số file sửa và số file mới. (b) Thêm loại sản phẩm **Decoration** (cây, đá trang trí không va chạm): đếm số file sửa. Kết quả có khớp với trade-off ở mục 8 không?
+**Bài 3: mở rộng.** (a) Thêm biome **Đầm lầy**. (b) Thêm loại **Decoration** (cây, đá trang trí). Đếm số file phải sửa ở mỗi câu. Có khớp với mục 8 không?
 
-**Bài 4: giải bằng pattern khác.** Giải bài toán biome bằng **ba Simple Factory độc lập** (`ObstacleFactory.Create(biome)`, `EnemyFactory.Create(biome)`…). Thứ gì đảm bảo chúng "đúng bộ"? Viết một test cố tình tạo lệch họ. Thiết kế nào ngăn được lỗi đó?
+**Bài 4: giải cách khác.** Dùng **ba Simple Factory độc lập** (`ObstacleFactory.Create(biome)`…). Thứ gì đảm bảo "đúng bộ"? Viết test cố tình tạo lệch họ.
 
-**Bài 5: tìm trong dự án của bạn.** Tìm các `#if UNITY_ANDROID`, `#if UNITY_IOS`, `#if STEAM` trong dự án. Chúng có rải ở nhiều file không? Có thể gom về một platform factory không?
+**Bài 5: dự án của bạn.** Các `#if UNITY_ANDROID`, `#if UNITY_IOS`, `#if STEAM` có rải nhiều file không? Gom về một platform factory được không?
 
 ---
 
@@ -550,8 +610,8 @@ flowchart LR
 
 | Câu hỏi | Trả lời |
 |---|---|
-| **Why** | Vì nhiều `switch` cùng theo một "họ" để tạo các loại object phải khớp nhau dễ quên, dễ lệch bộ, và client biết quá nhiều class cụ thể |
-| **What** | Một interface tạo cả họ sản phẩm. Mỗi concrete factory tạo một họ đúng bộ |
-| **How** | Abstract Factory có một method `Create*` cho mỗi loại. Client giữ một factory. Đổi họ thì đổi factory |
-| **When** | Nhiều loại sản phẩm phải đi theo bộ (theme, biome, nền tảng). **Không** dùng khi chỉ một loại biến đổi, hoặc danh sách loại hay thay đổi |
-| **Trade-off** | Được: đúng bộ, đổi họ dễ, client tách rời, test dễ. Mất: thêm loại sản phẩm rất tốn, nhiều class |
+| **Why** | Nhiều `switch` theo cùng một "họ" dễ quên, dễ lệch bộ, client biết quá nhiều class |
+| **What** | Một interface tạo cả họ sản phẩm, mỗi concrete factory lo một họ |
+| **How** | Mỗi loại một method `Create*`. Client giữ một factory, đổi họ là đổi factory |
+| **When** | Sản phẩm phải đi theo bộ (theme, biome, nền tảng). Không dùng khi chỉ một loại thay đổi, hoặc hay thêm loại |
+| **Trade-off** | Được: đúng bộ, đổi họ dễ, test dễ. Mất: thêm loại sản phẩm rất tốn, nhiều class |

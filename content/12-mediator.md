@@ -8,19 +8,18 @@ stageNote: Khi project lớn lên: UI phức tạp, cây cấu trúc lồng nhau
 category: Behavioral
 difficulty: 3
 frequency: Trung bình
+hook: Các object trao đổi qua một điều phối viên
 tagline: Gom các tương tác phức tạp giữa nhiều object về một object điều phối, để các object không tham chiếu trực tiếp tới nhau.
 unity: Màn hình UI có nhiều widget phụ thuộc nhau, phòng chờ multiplayer, điều phối hệ thống combat/turn
 ---
 
 # Mediator Pattern
 
-> **Intent:** Định nghĩa một object **đóng gói cách một tập object tương tác với nhau**. Mediator thúc đẩy **loose coupling** bằng cách **ngăn các object tham chiếu trực tiếp tới nhau**, và cho phép thay đổi cách chúng tương tác một cách độc lập.
-
 <div class="key-box">
 
-**Một câu để nhớ:** *"Đừng nói chuyện với nhau, hãy nói với điều phối viên." Thay vì N component nối dây chằng chịt N×(N−1), mỗi component chỉ nối với một trung tâm.*
+**Đừng nói chuyện với nhau, hãy nói với điều phối viên.** Thay vì N component nối chéo N×(N−1) đường, mỗi component chỉ nối với một trung tâm.
 
-**Ẩn dụ đời thường:** Đài kiểm soát không lưu. Máy bay không gọi nhau để hỏi "tôi hạ cánh được chưa?". Tất cả báo cho đài, và đài điều phối ai hạ cánh, ai chờ, ai cất cánh.
+**Ví dụ đời thường:** máy bay không gọi nhau hỏi "tôi hạ cánh được chưa?". Tất cả báo cho đài không lưu, đài điều phối.
 
 </div>
 
@@ -30,15 +29,15 @@ unity: Màn hình UI có nhiều widget phụ thuộc nhau, phòng chờ multipl
 
 ### 1. Problem: vấn đề đặt ra
 
-Màn hình **Tạo nhân vật**:
+Màn hình **Tạo nhân vật**, đụng vào đâu cũng kéo theo chỗ khác:
 
-- **Dropdown Class** (Warrior/Mage/Rogue): đổi class thì **lọc lại danh sách vũ khí**, **đổi preview 3D**, **reset điểm chỉ số**.
-- **Danh sách vũ khí**: chọn vũ khí thì **cập nhật preview** và **bảng chỉ số**.
-- **Các slider chỉ số** (STR/INT/AGI): còn điểm thì mới cộng được, đổi thì **cập nhật bảng chỉ số** và **nhãn "Điểm còn lại"**.
-- **Ô nhập tên**: tên hợp lệ **và** đã tiêu hết điểm thì mới **bật nút Confirm**.
-- **Nút Random**: random tất cả các thứ trên.
-
-Code "tự nhiên":
+| Widget | Khi thay đổi thì |
+|---|---|
+| **Dropdown Class** | Lọc vũ khí, đổi preview 3D, reset điểm chỉ số |
+| **Danh sách vũ khí** | Cập nhật preview và bảng chỉ số |
+| **Slider chỉ số** | Cập nhật bảng chỉ số và nhãn "Điểm còn lại" |
+| **Ô nhập tên** | Tên hợp lệ **và** tiêu hết điểm thì **bật nút Confirm** |
+| **Nút Random** | Random tất cả |
 
 ```csharp
 public class ClassDropdown : MonoBehaviour
@@ -90,25 +89,24 @@ flowchart LR
     CD --> SP
 ```
 
-**Code thông thường gãy ở đâu?**
+**Gãy ở đâu?**
 
-| Vấn đề | Hậu quả thực tế |
+| Vấn đề | Hậu quả |
 |---|---|
-| **Mạng nhện phụ thuộc** | 8 widget, mỗi cái biết 3–5 cái khác. Thêm một widget mới (chọn giới tính) phải sửa nhiều widget cũ |
-| **Widget không tái sử dụng được** | `WeaponList` biết `ClassDropdown` và `StatPanel`, không mang sang màn hình Shop được |
-| **Logic "luật của màn hình" bị rải rác** | "Khi nào nút Confirm bật?" Câu trả lời nằm ở 3 file khác nhau |
-| **Vòng lặp cập nhật** | Dropdown đổi → WeaponList đổi → gọi ngược Dropdown → … |
-| **Inspector kéo thả chằng chịt** | Mỗi widget có 4–5 field tham chiếu. Đổi prefab là mất liên kết |
+| **Mạng nhện phụ thuộc** | Thêm widget "chọn giới tính" phải sửa nhiều widget cũ |
+| **Widget không tái sử dụng được** | `WeaponList` dính `ClassDropdown`, không mang sang Shop được |
+| **Luật bị rải rác** | "Khi nào nút Confirm bật?" Câu trả lời nằm ở 3 file |
+| **Vòng lặp cập nhật** | Dropdown → WeaponList → gọi ngược Dropdown → … |
+| **Inspector chằng chịt** | Mỗi widget 4–5 field, đổi prefab là mất liên kết |
 
 > [!NOTE]
-> Mùi code cần nhận ra: **một nhóm object tham chiếu chéo lẫn nhau**, và **logic tương tác giữa chúng** (luật "khi A đổi thì B, C phải thế nào") **bị rải ra trong từng object**.
+> Mùi code: **một nhóm object tham chiếu chéo nhau**, và luật "A đổi thì B, C phải thế nào" **rải trong từng object**.
 
 ### 2. Solution & Intent: ý tưởng giải quyết
 
-1. Tạo một **Mediator** (`CharacterCreationScreen`) biết **tất cả** widget.
-2. Mỗi widget **chỉ biết mediator** (hoặc chỉ phát event), và **không biết widget nào khác**.
-3. Khi có chuyện xảy ra, widget **báo cho mediator**: "tôi vừa đổi giá trị".
-4. **Mediator chứa toàn bộ luật tương tác**: "class đổi thì lọc vũ khí, đổi preview, reset điểm, kiểm tra nút Confirm".
+1. Tạo **Mediator** (`CharacterCreationScreen`) biết **tất cả** widget.
+2. Widget **không biết widget nào khác**, chỉ **báo**: "tôi vừa đổi".
+3. **Mediator chứa toàn bộ luật** và ra lệnh cho các widget.
 
 ```mermaid
 flowchart LR
@@ -125,26 +123,35 @@ flowchart LR
     style M fill:#f1ebfd,stroke:#7a4fd6,color:#1f2937
 ```
 
-Từ N×(N−1) đường nối thành N đường nối. Widget trở nên **ngu ngơ và tái sử dụng được**: `WeaponList` chỉ biết hiển thị danh sách và báo "đã chọn". Ai muốn làm gì với lựa chọn đó là việc của mediator.
+Giờ chỉ còn N đường nối. `WeaponList` chỉ biết hiển thị và báo "đã chọn", nên dùng lại được ở nơi khác.
 
-**Bản chất:** Mediator **di chuyển logic tương tác** từ "giữa các object" vào "một object trung tâm". Phức tạp không biến mất, nhưng **nằm một chỗ**.
+**Bản chất:** **dời luật tương tác** từ "giữa các object" vào "một object trung tâm". Phức tạp không biến mất, nhưng **nằm một chỗ**.
 
 ### 3. Applicability: khi nào nên và không nên dùng
 
-**✅ Nên dùng khi:**
+<div class="cols">
+<div>
 
-- Một nhóm object **giao tiếp phức tạp, chéo nhau**, và các phụ thuộc trở nên khó hiểu.
-- Muốn **tái sử dụng** các component (widget UI) ở nhiều ngữ cảnh khác nhau. Mỗi ngữ cảnh có mediator riêng với luật riêng.
-- **Luật tương tác** hay thay đổi và nên nằm ở **một chỗ** để dễ đọc và dễ sửa (form UI, phòng chờ multiplayer, điều phối lượt trong turn-based).
+**✅ Nên dùng**
 
-**❌ Không nên dùng khi:**
+- Một nhóm object **giao tiếp chéo, phức tạp**
+- Muốn **tái sử dụng** widget, mỗi màn hình có mediator riêng
+- **Luật tương tác** hay đổi: form UI, phòng chờ multiplayer, lượt đánh turn-based
 
-- Chỉ có **2–3 object** với tương tác đơn giản. Nối trực tiếp hoặc dùng event là đủ.
-- Tương tác là **một-nhiều đơn giản** (một bên phát, nhiều bên nghe, không có luật phối hợp). Đó là **Observer**.
-- Mediator bắt đầu **làm thay** việc của các component (tự tính toán chỉ số, tự render preview). Nó đang thành **God Object**.
+</div>
+<div>
+
+**❌ Không nên**
+
+- Chỉ **2–3 object** đơn giản: nối thẳng hoặc dùng event
+- Một bên phát, nhiều bên nghe, không có luật phối hợp: đó là **Observer**
+- Mediator **làm thay** component: đang thành **God Object**
+
+</div>
+</div>
 
 > [!TIP]
-> **"Màn hình chỉ có 2 nút và 1 label thì có cần Mediator không?"** Không. Một `MonoBehaviour` của màn hình đăng ký `onClick` của 2 nút và cập nhật label là đủ. Thật ra, **script quản lý màn hình đó đã là một mediator ở dạng đơn giản nhất**. Pattern chỉ trở nên quan trọng khi bạn chủ động **cấm các widget biết nhau** và gom luật về đó.
+> 2 nút và 1 label thì không cần. Thật ra **script quản lý màn hình đã là mediator đơn giản nhất**. Pattern có ý nghĩa khi bạn chủ động **cấm widget biết nhau** và gom luật về đó.
 
 ---
 
@@ -184,17 +191,18 @@ classDiagram
 
 | Vai trò | Trách nhiệm | Trong ví dụ |
 |---|---|---|
-| **Mediator** (interface) | Khai báo cách component báo sự kiện | `ICreationMediator` (tùy chọn) |
-| **Concrete Mediator** | Biết mọi component. **Chứa luật phối hợp** | `CharacterCreationScreen` |
-| **Component (Colleague)** | Làm việc riêng của mình. **Chỉ báo cho mediator**, không biết component khác | `ClassDropdown`, `WeaponList`… |
+| **Mediator** | Khai báo cách component báo sự kiện | `ICreationMediator` (tùy chọn) |
+| **Concrete Mediator** | Biết mọi component, **chứa luật phối hợp** | `CharacterCreationScreen` |
+| **Component** | Làm việc riêng, **chỉ báo cho mediator** | `ClassDropdown`, `WeaponList` |
 
-**Hai cách component "báo" cho mediator:**
-1. **Gọi trực tiếp** `mediator.Notify(this, "changed")`, theo kiểu GoF. Component biết mediator (qua interface).
-2. **Phát event** (`event Action<T> Changed`), và mediator đăng ký nghe. Component **không biết cả mediator**, nên tái sử dụng tốt nhất. Trong Unity và C#, đây là cách phổ biến hơn.
+**Hai cách báo cho mediator:**
+
+1. **Gọi trực tiếp** `mediator.Notify(this, "changed")` (kiểu GoF), component biết mediator qua interface.
+2. **Phát event**, mediator đăng ký nghe. Component **không biết cả mediator**, dễ tái sử dụng nhất và phổ biến hơn trong Unity.
 
 ### 5. Implementation: triển khai trong Unity
 
-#### Components: "ngu ngơ", chỉ phát event và nhận lệnh
+#### Component: chỉ phát event và nhận lệnh
 
 ```csharp
 public class OptionDropdown<T> : MonoBehaviour
@@ -236,7 +244,7 @@ public class ConfirmButton : MonoBehaviour
 // WeaponList, NameInput, CharacterPreview, StatPanel, PointsLabel: tương tự, không ai biết ai.
 ```
 
-#### Mediator: chứa toàn bộ "luật của màn hình"
+#### Mediator: chứa toàn bộ luật của màn hình
 
 ```csharp
 public class CharacterCreationScreen : MonoBehaviour
@@ -312,18 +320,18 @@ public class CharacterCreationScreen : MonoBehaviour
 ```
 
 > [!IMPORTANT]
-> Câu hỏi **"khi nào nút Confirm được bật?"** giờ có câu trả lời ở **đúng một chỗ**: `RefreshDerived()`. Đây là lợi ích lớn nhất của Mediator: **luật tương tác đọc được như một tài liệu**.
+> **"Khi nào nút Confirm được bật?"** Giờ chỉ có **một chỗ** trả lời: `RefreshDerived()`. Luật tương tác **đọc được như tài liệu**.
 
 > [!WARNING]
-> **Tránh vòng lặp vô hạn:** khi mediator set giá trị cho widget bằng code (`dropdown.value = x`), widget **không nên** phát lại event `Changed`, nếu không mediator lại phản ứng và lại set… Unity UI có sẵn `SetValueWithoutNotify` cho `Dropdown`, `Slider`, `Toggle`, `InputField`, `TMP_Dropdown`. Hãy dùng chúng.
+> **Tránh vòng lặp vô hạn:** mediator set giá trị bằng code thì widget **không nên** phát lại `Changed`. Hãy dùng `SetValueWithoutNotify`, có sẵn cho `Dropdown`, `Slider`, `Toggle`, `InputField`, `TMP_Dropdown`.
 
 ### 6. Refactoring: từ mạng nhện sang Mediator
 
-**Bước 0: vẽ sơ đồ phụ thuộc.** Liệt kê mọi field tham chiếu giữa các widget (như sơ đồ mạng nhện ở mục 1). Đếm số đường nối.
+**Bước 0: vẽ sơ đồ phụ thuộc** giữa các widget, đếm số đường nối.
 
-**Bước 1: tạo mediator** (script của màn hình) và cho nó tham chiếu tới **tất cả** widget.
+**Bước 1: tạo mediator** (script của màn hình), tham chiếu tới **tất cả** widget.
 
-**Bước 2: với mỗi widget, đổi "gọi widget khác" thành "phát event".**
+**Bước 2: đổi "gọi widget khác" thành "phát event":**
 
 <div class="ba">
 <div class="before">
@@ -371,17 +379,21 @@ void OnClassChanged(CharClass c) {
 </div>
 </div>
 
-> **Vì sao widget phát event thay vì gọi mediator trực tiếp?** Để widget **không biết cả mediator**. Như vậy `WeaponList` có thể dùng lại nguyên vẹn trong màn hình Shop với `ShopScreen` làm mediator. Nếu cần cách GoF (gọi `mediator.Notify`), hãy để widget phụ thuộc **interface** `IMediator` chứ không phải class cụ thể.
+<details>
+<summary>Vì sao phát event và tách luật ra?</summary>
 
-> **Vì sao tách luật vào mediator?** Vì "luật của màn hình Tạo nhân vật" là **một trách nhiệm**, thay đổi khi game design thay đổi. Còn "cách hiển thị một dropdown" là trách nhiệm khác, ổn định hơn. Tách ra thì hai thứ thay đổi độc lập.
+- **Phát event** để widget **không biết cả mediator**: `WeaponList` dùng nguyên vẹn trong Shop. Nếu theo kiểu GoF, hãy phụ thuộc **interface** `IMediator`.
+- **Tách luật** vì "luật của màn hình" đổi theo game design, còn "cách hiển thị dropdown" ổn định hơn. Hai trách nhiệm, hai chỗ.
 
-**Bước 3: xóa mọi field tham chiếu chéo** giữa các widget. Mỗi widget chỉ còn tham chiếu tới **các thành phần UI con của chính nó**.
+</details>
 
-**Bước 4: kiểm tra.** Thêm widget **"Chọn giới tính"** (đổi preview, một số class bị giới hạn vũ khí theo giới tính): tạo widget, phát event, thêm luật vào mediator. **Không sửa widget cũ nào.**
+**Bước 3: xóa mọi tham chiếu chéo.** Widget chỉ còn biết **UI con của chính nó**.
+
+**Bước 4: thử thêm "Chọn giới tính".** Tạo widget, phát event, thêm luật vào mediator. **Không sửa widget cũ nào.**
 
 ### 7. Examples: ví dụ minh họa
 
-#### Ví dụ cơ bản: chat room (ví dụ kinh điển)
+#### Ví dụ cơ bản: chat room
 
 ```csharp
 public class ChatRoom   // Mediator
@@ -404,7 +416,7 @@ public class ChatUser   // Colleague: chỉ biết room, không biết user khá
 }
 ```
 
-#### Ví dụ thực tế 1: điều phối lượt trong game turn-based
+#### Ví dụ thực tế 1: điều phối lượt turn-based
 
 ```csharp
 public class BattleMediator : MonoBehaviour
@@ -437,16 +449,16 @@ public class BattleMediator : MonoBehaviour
 }
 ```
 
-`ActionMenu`, `TargetSelector`, `TurnOrderUI` không biết nhau. Muốn thêm "Combo" (chọn 2 hành động liên tiếp) thì chỉ sửa luật trong `BattleMediator`.
+`ActionMenu`, `TargetSelector`, `TurnOrderUI` không biết nhau. Thêm "Combo" thì chỉ sửa `BattleMediator`.
 
 #### Ví dụ thực tế 2: phòng chờ multiplayer
 
-Danh sách người chơi, trạng thái "Sẵn sàng", chọn đội, chọn map, nút Start (chỉ host, khi mọi người đã sẵn sàng và hai đội cân bằng). Mọi luật nằm trong `LobbyMediator`, các panel UI chỉ hiển thị và phát event.
+Danh sách người chơi, "Sẵn sàng", chọn đội, chọn map, nút Start (chỉ host, khi mọi người sẵn sàng và hai đội cân bằng). Luật nằm trong `LobbyMediator`, panel chỉ hiển thị và phát event.
 
-#### Mediator có sẵn trong Unity
+#### Có sẵn trong Unity
 
-- **`EventSystem`** của Unity UI điều phối input giữa các UI element (ai được focus, ai nhận click), nên các `Selectable` không cần biết nhau.
-- **`Animator`** điều phối các state và layer animation. Các clip không biết nhau.
+- **`EventSystem`**: điều phối focus và click, các `Selectable` không cần biết nhau
+- **`Animator`**: điều phối state và layer, các clip không biết nhau
 
 ---
 
@@ -456,33 +468,58 @@ Danh sách người chơi, trạng thái "Sẵn sàng", chọn đội, chọn ma
 
 | ✅ Ưu điểm | ❌ Nhược điểm |
 |---|---|
-| **Giảm coupling**: component không biết nhau | **Mediator có thể thành God Object**: biết mọi thứ, làm mọi thứ |
-| **Component tái sử dụng được** ở ngữ cảnh khác | **Điểm tập trung độ phức tạp**: mediator to và khó đọc nếu không tổ chức tốt |
-| **Luật tương tác nằm một chỗ**, đọc như tài liệu | Mediator **khó tái sử dụng** (gắn chặt với một màn hình hoặc ngữ cảnh) |
-| **Single Responsibility**: tách "làm việc" khỏi "phối hợp" | Thêm một tầng gián tiếp. Đọc luồng phải đi qua mediator |
-| **Open/Closed với component**: thêm component mới không sửa component cũ | (Mediator thì vẫn phải sửa khi luật đổi, nhưng đó là chủ đích) |
+| Component **không biết nhau** | Mediator dễ thành **God Object** |
+| Component **tái sử dụng được** | Độ phức tạp dồn vào một chỗ |
+| **Luật nằm một chỗ**, đọc như tài liệu | Bản thân mediator **khó tái sử dụng** |
+| Tách "làm việc" khỏi "phối hợp" (SRP) | Đọc luồng phải đi qua một tầng nữa |
+| Thêm component không sửa component cũ | Luật đổi thì vẫn sửa mediator (có chủ đích) |
 
 ### 9. Common Mistakes: lỗi thường gặp
 
-**❌ 1. Mediator làm luôn việc của component.** Mediator tự tính chỉ số, tự set sprite cho preview, tự format text… ✅ Mediator **ra lệnh** (`preview.SetClass(c)`), component **thực hiện**.
+<details>
+<summary>1. Mediator làm luôn việc của component</summary>
 
-**❌ 2. Component vẫn giữ tham chiếu tới nhau "cho tiện".** Một widget còn sót `public StatPanel statPanel` là mạng nhện bắt đầu mọc lại. ✅ Kỷ luật: component **chỉ** phát event và nhận lệnh từ mediator.
+Mediator tự tính chỉ số, tự set sprite cho preview, tự format text… ✅ Mediator **ra lệnh** (`preview.SetClass(c)`), component **thực hiện**.
 
-**❌ 3. Vòng lặp event.** Mediator set giá trị cho widget → widget phát `Changed` → mediator phản ứng → set lại… ✅ `SetValueWithoutNotify`, hoặc cờ `_isUpdating`.
+</details>
 
-**❌ 4. Một mediator cho cả game.** `GameMediator` điều phối UI, combat, audio, quest… Đây là God Object. ✅ Mỗi **ngữ cảnh** (màn hình, trận đấu, phòng chờ) một mediator.
+<details>
+<summary>2. Component vẫn giữ tham chiếu tới nhau "cho tiện"</summary>
 
-**❌ 5. Nhầm Mediator với Event Bus.** Event bus chỉ **chuyển tin**, không có luật. Mediator **chứa luật** "khi A thì B và C". Nếu "mediator" của bạn chỉ `Publish/Subscribe` mà không có logic phối hợp thì đó là event bus (Observer).
+Một widget còn sót `public StatPanel statPanel` là mạng nhện bắt đầu mọc lại. ✅ Kỷ luật: component **chỉ** phát event và nhận lệnh từ mediator.
+
+</details>
+
+<details>
+<summary>3. Vòng lặp event</summary>
+
+Mediator set giá trị cho widget → widget phát `Changed` → mediator phản ứng → set lại… ✅ `SetValueWithoutNotify`, hoặc cờ `_isUpdating`.
+
+</details>
+
+<details>
+<summary>4. Một mediator cho cả game</summary>
+
+`GameMediator` điều phối UI, combat, audio, quest… Đây là God Object. ✅ Mỗi **ngữ cảnh** (màn hình, trận đấu, phòng chờ) một mediator.
+
+</details>
+
+<details>
+<summary>5. Nhầm Mediator với Event Bus</summary>
+
+Event bus chỉ **chuyển tin**, không có luật. Mediator **chứa luật** "khi A thì B và C". Nếu "mediator" của bạn chỉ `Publish/Subscribe` mà không có logic phối hợp thì đó là event bus (Observer).
+
+</details>
 
 ### 10. Design Principles: nguyên lý thiết kế liên quan
 
-| Nguyên lý | Mediator thể hiện nó thế nào |
+| Nguyên lý | Thể hiện ở Mediator |
 |---|---|
-| **Loose coupling** | Từ N×(N−1) phụ thuộc xuống còn N |
-| **Single Responsibility (S)** | Component lo việc riêng, mediator lo phối hợp |
-| **Open/Closed (O)** | Thêm hoặc đổi luật tương tác ở một nơi. Component không đổi |
+| **Loose coupling** | Từ N×(N−1) phụ thuộc còn N |
+| **Single Responsibility** | Component lo việc riêng, mediator lo phối hợp |
+| **Open/Closed** | Đổi luật ở một nơi, component không đổi |
 | **Law of Demeter** | Component không "với tay" qua component khác |
-| **Encapsulate what varies** | Luật tương tác (hay thay đổi theo game design) được gom vào mediator |
+| **Encapsulate what varies** | Luật hay đổi được gom vào mediator |
 
 ---
 
@@ -490,51 +527,81 @@ Danh sách người chơi, trạng thái "Sẵn sàng", chọn đội, chọn ma
 
 ### 11. Variations: các biến thể
 
-**a) Mediator qua event (C#-style).** Component phát event, mediator nghe, và component không biết mediator. Đây là cách phổ biến nhất trong Unity (như ví dụ ở mục 5).
+<details>
+<summary>a) Mediator qua event (C#-style)</summary>
 
-**b) Mediator với `Notify(sender, eventName)` (GoF-style).** Component gọi `mediator.Notify(this, "changed")`. Ít type-safe hơn, nhưng một method xử lý được mọi sự kiện.
+Component phát event, mediator nghe, và component không biết mediator. Đây là cách phổ biến nhất trong Unity (như ví dụ ở mục 5).
 
-**c) Message-based mediator.** Component gửi message có kiểu (`struct ClassChanged { CharClass value; }`), mediator dispatch theo kiểu. Gần với event bus, nhưng **cục bộ** trong một ngữ cảnh.
+</details>
 
-**d) Presenter (MVP) là một dạng Mediator.** Presenter đứng giữa View (các widget) và Model (dữ liệu), điều phối hai bên. Đây là ứng dụng Mediator phổ biến nhất trong kiến trúc UI.
+<details>
+<summary>b) Mediator với <code>Notify(sender, eventName)</code> (GoF-style)</summary>
 
-**e) Mediator phân cấp.** Màn hình lớn có nhiều panel, mỗi panel có mediator riêng (điều phối widget trong panel), và một mediator cấp màn hình điều phối các panel. Cách này giúp tránh God Object.
+Component gọi `mediator.Notify(this, "changed")`. Ít type-safe hơn, nhưng một method xử lý được mọi sự kiện.
 
-**f) Controller / Director trong game.** `BattleDirector`, `LevelDirector`, `CutsceneDirector` thường là mediator điều phối nhiều hệ thống trong một ngữ cảnh.
+</details>
+
+<details>
+<summary>c) Message-based mediator</summary>
+
+Component gửi message có kiểu (`struct ClassChanged { CharClass value; }`), mediator dispatch theo kiểu. Gần với event bus, nhưng **cục bộ** trong một ngữ cảnh.
+
+</details>
+
+<details>
+<summary>d) Presenter (MVP) là một dạng Mediator</summary>
+
+Presenter đứng giữa View (các widget) và Model (dữ liệu), điều phối hai bên. Đây là ứng dụng Mediator phổ biến nhất trong kiến trúc UI.
+
+</details>
+
+<details>
+<summary>e) Mediator phân cấp</summary>
+
+Màn hình lớn có nhiều panel, mỗi panel có mediator riêng (điều phối widget trong panel), và một mediator cấp màn hình điều phối các panel. Cách này giúp tránh God Object.
+
+</details>
+
+<details>
+<summary>f) Controller / Director trong game</summary>
+
+`BattleDirector`, `LevelDirector`, `CutsceneDirector` thường là mediator điều phối nhiều hệ thống trong một ngữ cảnh.
+
+</details>
 
 ### 12. Related Patterns: phân biệt theo Intent
 
-#### Mediator vs Observer (so sánh chi tiết)
+#### Mediator vs Observer
 
-| Tiêu chí | Mediator | Observer |
+**Có bộ luật phối hợp cần nằm một chỗ không?** Có thì Mediator, không thì Observer.
+
+| | Mediator | Observer |
 |---|---|---|
-| **Intent** | **Điều phối** tương tác nhiều-nhiều, gom luật về một chỗ | **Thông báo** một-nhiều. Mỗi observer tự phản ứng |
-| **Logic phối hợp nằm ở** | **Mediator** | **Rải ở từng observer** |
-| **Biết nhau?** | Mediator biết cụ thể từng component | Subject không biết observer là ai |
-| **Mục tiêu** | Giảm phụ thuộc **chéo giữa các ngang hàng** | Đảo phụ thuộc **giữa các tầng** (gameplay ↛ UI) |
-| **Khi thêm một bên mới** | Sửa luật trong mediator | Thêm observer, subject không đổi |
+| **Intent** | **Điều phối** nhiều-nhiều | **Thông báo** một-nhiều |
+| **Luật nằm ở** | **Mediator** | **Từng observer** |
+| **Biết nhau?** | Mediator biết từng component | Subject không biết observer |
+| **Mục tiêu** | Bỏ phụ thuộc **chéo giữa ngang hàng** | Đảo phụ thuộc **giữa các tầng** |
+| **Thêm một bên** | Sửa luật trong mediator | Thêm observer, subject không đổi |
 
-Hai pattern thường **đi cùng**: component báo mediator **bằng event** (Observer), mediator **ra lệnh** cho component. Câu hỏi quyết định: *"có một bộ luật phối hợp cần nằm một chỗ không?"* Có thì dùng Mediator, không thì dùng Observer.
+Hai pattern hay **đi cùng**: component báo **bằng event**, mediator **ra lệnh** lại.
 
-#### Mediator vs Facade
+#### Các pattern khác
 
-(Xem bài 11.) **Facade** đơn giản hóa việc **dùng** một hệ thống con, theo một chiều từ ngoài vào. **Mediator** điều phối việc các thành phần **nói chuyện với nhau**, theo hai chiều.
-
-#### Mediator vs Command
-
-Mediator có thể nhận **command** từ các component (thay vì event) và quyết định thực thi hay chuyển tiếp. Command đóng gói *yêu cầu*, Mediator quyết định *ai xử lý và hệ quả là gì*.
-
-#### Mediator vs Chain of Responsibility
-
-Chain chuyển request **tuần tự** qua các handler cho tới khi có một handler xử lý. Mediator nhận request và **quyết định tập trung** ai làm gì.
+| Pattern | Khác Mediator ở đâu |
+|---|---|
+| **Facade** | Đơn giản hóa việc **dùng** hệ thống con, **một chiều**. Mediator điều phối **hai chiều** ([bài 11](facade.html)) |
+| **Command** | Đóng gói *yêu cầu*. Mediator quyết định *ai xử lý, hệ quả là gì* |
+| **Chain of Responsibility** | Chuyển request **tuần tự** qua handler. Mediator **quyết định tập trung** |
 
 ### 13. Pattern Combination: kết hợp với pattern khác
 
-- **Mediator + Observer:** component phát event, mediator nghe (cách chuẩn trong C#).
-- **Mediator + Command:** component gửi command lên mediator, hỗ trợ undo (VD: undo thao tác trong màn hình tạo nhân vật).
-- **Mediator + State:** mediator có các state (BattleMediator: ChoosingAction → ChoosingTarget → Resolving), mỗi state có luật riêng.
-- **Mediator + Strategy:** luật tính toán (`Calc.FinalStats`) là một strategy mà mediator gọi.
-- **Mediator + Facade:** mediator gọi các facade (`AudioService`, `SaveService`) để thực hiện hệ quả.
+| Kết hợp | Để làm gì |
+|---|---|
+| **+ Observer** | Component phát event, mediator nghe (cách chuẩn trong C#) |
+| **+ Command** | Component gửi command lên mediator, hỗ trợ undo |
+| **+ State** | ChoosingAction → ChoosingTarget → Resolving, mỗi state luật riêng |
+| **+ Strategy** | Luật tính toán (`Calc.FinalStats`) là một strategy |
+| **+ Facade** | Gọi `AudioService`, `SaveService` để thực hiện hệ quả |
 
 ```mermaid
 flowchart LR
@@ -549,30 +616,30 @@ flowchart LR
 
 ## Bài tập thực hành
 
-**Bài 1: tự triển khai.** Màn hình **Shop**: danh sách item, panel chi tiết item, nhãn tiền hiện có, nút Mua (chỉ bật khi đủ tiền và chưa sở hữu), bộ lọc theo loại (Vũ khí/Giáp/Tiêu hao). Viết các widget không biết nhau và một `ShopScreen` làm mediator. Không nhìn code mẫu.
+**Bài 1: tự triển khai.** Màn hình **Shop**: danh sách item, chi tiết item, nhãn tiền, nút Mua (chỉ bật khi đủ tiền và chưa sở hữu), bộ lọc theo loại. Các widget không biết nhau, `ShopScreen` làm mediator.
 
 <details>
 <summary>Xem gợi ý</summary>
 
-- Thử dùng lại `ItemList` từ bài tập khác (inventory). Nếu không dùng lại được, nó đang biết quá nhiều.
-- Mua xong: trừ tiền (model), cập nhật label tiền, đánh dấu "đã sở hữu" trong list, bật hoặc tắt nút Mua. Tất cả nằm trong một method của mediator.
+- Thử dùng lại `ItemList` ở màn hình khác (inventory). Không được thì nó đang biết quá nhiều.
+- Mua xong: trừ tiền (model), cập nhật label, đánh dấu "đã sở hữu", bật hoặc tắt nút Mua. Tất cả trong một method của mediator.
 
 </details>
 
-**Bài 2: refactor.** Có 4 panel Settings (Audio, Graphics, Controls, Account) gọi chéo nhau: "Graphics chọn preset Low thì Audio tắt reverb", "Account đăng xuất thì Controls reset về mặc định", "bấm Apply ở bất kỳ panel nào thì mọi panel lưu". Refactor bằng một `SettingsScreen` mediator.
+**Bài 2: refactor.** 4 panel Settings gọi chéo nhau: preset Low thì Audio tắt reverb, Account đăng xuất thì Controls về mặc định, bấm Apply ở đâu thì mọi panel đều lưu. Dùng `SettingsScreen` mediator.
 
 <details>
 <summary>Xem gợi ý</summary>
 
-Mỗi panel phát event `Changed(SettingKey, value)` và có method `Apply()`, `Revert()`. Các luật chéo ("preset Low thì tắt reverb") chuyển vào mediator. Thêm nút "Revert" cho toàn màn hình là một method của mediator, không phải sửa 4 panel.
+Mỗi panel phát `Changed(SettingKey, value)`, có `Apply()` và `Revert()`. Luật chéo chuyển vào mediator. "Revert" toàn màn hình là một method của mediator, không phải sửa 4 panel.
 
 </details>
 
-**Bài 3: kiểm tra khả năng mở rộng.** Thêm vào màn hình Tạo nhân vật (mục 5) một widget **"Chọn màu tóc"** chỉ hiện khi class là Mage hoặc Rogue, và đổi preview. Đếm số file cũ bị sửa (đáp án mong đợi: chỉ có mediator).
+**Bài 3: mở rộng.** Thêm **"Chọn màu tóc"**, chỉ hiện khi class là Mage hoặc Rogue, có đổi preview. Đếm số file cũ bị sửa (mong đợi: chỉ mediator).
 
-**Bài 4: giải bằng pattern khác.** Làm màn hình Shop bằng **chỉ Observer** (mỗi widget tự nghe event của widget khác, không có mediator). Luật "nút Mua bật khi nào" nằm ở đâu? Khi luật thay đổi, bạn phải sửa bao nhiêu chỗ?
+**Bài 4: giải cách khác.** Làm Shop **chỉ bằng Observer**. Luật "nút Mua bật khi nào" nằm ở đâu? Luật đổi thì sửa bao nhiêu chỗ?
 
-**Bài 5: tìm trong dự án của bạn.** Tìm một màn hình UI có widget tham chiếu chéo nhau (field kiểu widget khác trong Inspector). Vẽ sơ đồ phụ thuộc. Có bao nhiêu đường nối? Mediator giảm được còn bao nhiêu?
+**Bài 5: dự án của bạn.** Tìm một màn hình có widget tham chiếu chéo. Vẽ sơ đồ, đếm số đường nối. Mediator giảm còn bao nhiêu?
 
 ---
 
@@ -580,8 +647,8 @@ Mỗi panel phát event `Changed(SettingKey, value)` và có method `Apply()`, `
 
 | Câu hỏi | Trả lời |
 |---|---|
-| **Why** | Vì nhiều object tham chiếu chéo tạo mạng nhện phụ thuộc, luật tương tác bị rải rác, component không tái sử dụng được |
-| **What** | Một object trung tâm đóng gói cách một nhóm object tương tác. Các object không tham chiếu trực tiếp tới nhau |
-| **How** | Component phát event (hoặc gọi `mediator.Notify`). Mediator nghe, áp luật, rồi ra lệnh cho các component khác |
-| **When** | Tương tác nhiều-nhiều phức tạp, cần tái sử dụng component, luật hay thay đổi. **Không** dùng cho 2–3 object đơn giản hoặc thông báo một-nhiều (Observer) |
-| **Trade-off** | Được: loose coupling, luật nằm một chỗ, component tái sử dụng. Mất: mediator dễ thành God Object, khó tái sử dụng chính mediator |
+| **Why** | Tham chiếu chéo tạo mạng nhện, luật bị rải rác, component không tái sử dụng được |
+| **What** | Một object trung tâm đóng gói cách cả nhóm tương tác, các object không biết nhau |
+| **How** | Component phát event (hoặc `mediator.Notify`). Mediator nghe, áp luật, ra lệnh |
+| **When** | Tương tác nhiều-nhiều, cần tái sử dụng component, luật hay đổi. Không dùng cho 2–3 object hoặc thông báo một-nhiều |
+| **Trade-off** | Được: ít phụ thuộc, luật một chỗ. Mất: dễ thành God Object, mediator khó tái sử dụng |

@@ -7,24 +7,23 @@ stage: Chặng 2 — Xương sống của game
 category: Creational
 difficulty: 2
 frequency: Rất cao (và hay bị lạm dụng nhất)
+hook: Một instance, truy cập toàn cục
 tagline: Đảm bảo một class chỉ có đúng một instance và cung cấp một điểm truy cập toàn cục tới nó.
 unity: AudioManager, GameManager, SaveSystem. Cùng các lựa chọn thay thế: Service Locator, DI, ScriptableObject
 ---
 
 # Singleton Pattern
 
-> **Intent:** Đảm bảo một class **chỉ có duy nhất một instance**, và cung cấp **một điểm truy cập toàn cục** tới instance đó.
-
 <div class="key-box">
 
-**Một câu để nhớ:** *"Chỉ có một, và ai cũng gọi được." Nhưng đó là **hai** lời hứa khác nhau, và phần lớn rắc rối của Singleton đến từ lời hứa thứ hai.*
+**"Chỉ có một, và ai cũng gọi được."** Đó là **hai** lời hứa khác nhau, và phần lớn rắc rối đến từ lời hứa thứ hai.
 
-**Ẩn dụ đời thường:** Một quốc gia chỉ có một chính phủ chính thức, và ai cũng biết "chính phủ" là ai mà không cần ai giới thiệu. Nhưng nếu *mọi* công dân đều gọi điện trực tiếp cho thủ tướng mỗi khi có chuyện, hệ thống sẽ rối loạn.
+**Ví dụ đời thường:** một nước có một chính phủ, ai cũng biết là ai. Nhưng nếu mọi người dân đều gọi thẳng cho thủ tướng thì hệ thống rối loạn.
 
 </div>
 
 > [!IMPORTANT]
-> Bài này hơi khác các bài khác: mình sẽ dạy bạn **cách viết Singleton đúng trong Unity**, nhưng cũng dành nhiều thời gian nói về **cái giá của nó** và **các lựa chọn thay thế**. Singleton là pattern intern học nhanh nhất, dùng nhiều nhất, và gây nợ kỹ thuật nhiều nhất. Nó **không xấu**, nhưng thường được dùng **sai chỗ**.
+> Đây là pattern học nhanh nhất, dùng nhiều nhất và gây nợ kỹ thuật nhiều nhất. Nó **không xấu**, nhưng hay bị dùng **sai chỗ**. Bài này dạy cả cách viết đúng lẫn các lựa chọn thay thế.
 
 ---
 
@@ -32,9 +31,9 @@ unity: AudioManager, GameManager, SaveSystem. Cùng các lựa chọn thay thế
 
 ### 1. Problem: vấn đề đặt ra
 
-Game cần một `AudioManager` để phát nhạc nền và hiệu ứng âm thanh. Rất nhiều nơi cần gọi nó: nút UI, đạn nổ, nhân vật nhảy, nhặt coin…
+Nút UI, đạn nổ, nhân vật nhảy, nhặt coin: rất nhiều nơi cần `AudioManager`.
 
-**Cách 1: kéo thả tham chiếu vào mọi nơi**
+**Cách 1: kéo thả tham chiếu**
 
 ```csharp
 public class Coin : MonoBehaviour
@@ -44,36 +43,34 @@ public class Coin : MonoBehaviour
 }
 ```
 
-Coin được spawn lúc runtime thì không kéo thả được. Mỗi prefab cần một tham chiếu tới object trong scene, mà prefab **không thể tham chiếu tới object trong scene**.
+Prefab **không tham chiếu được object trong scene**, nên coin spawn lúc runtime chịu thua.
 
-**Cách 2: tìm kiếm mỗi lần cần**
+**Cách 2: tìm mỗi lần cần**
 
 ```csharp
 void OnTriggerEnter2D(Collider2D c) => FindObjectOfType<AudioManager>().Play("coin");
 ```
 
-`FindObjectOfType` duyệt **toàn bộ** object trong scene, rất chậm nếu gọi thường xuyên. (Unity 2023+ có `FindAnyObjectByType`, nhanh hơn, nhưng vẫn không nên gọi mỗi frame.)
+Duyệt **toàn bộ** object trong scene, rất chậm. (Unity bản mới có `FindAnyObjectByType` nhanh hơn, nhưng vẫn đừng gọi mỗi frame.)
 
-**Cách 3: mỗi nơi tự `new` / tự `AddComponent`**
+**Cách 3: mỗi nơi tự tạo**
 
 ```csharp
 var audio = gameObject.AddComponent<AudioManager>();   // ❌ 500 AudioManager, 500 bản nhạc nền chồng lên nhau
 ```
 
-**Vấn đề thật sự:**
-
-| Yêu cầu | Vì sao các cách trên thất bại |
+| Yêu cầu | Cách nào thất bại |
 |---|---|
-| **Chỉ có một** AudioManager (một nhạc nền, một mixer, một nơi giữ setting âm lượng) | Cách 3 tạo ra nhiều instance |
-| **Ai cũng truy cập được**, kể cả object spawn lúc runtime | Cách 1 không làm được với prefab |
-| **Truy cập nhanh** | Cách 2 chậm |
-| **Sống qua việc đổi scene** (nhạc nền không bị ngắt) | Object trong scene bị hủy khi load scene mới |
+| **Chỉ có một** AudioManager | Cách 3 tạo ra nhiều |
+| **Ai cũng truy cập được**, kể cả object spawn lúc runtime | Cách 1 |
+| **Truy cập nhanh** | Cách 2 |
+| **Sống qua đổi scene** | Object trong scene bị hủy khi load scene mới |
 
 ### 2. Solution & Intent: ý tưởng giải quyết
 
-1. Class tự giữ **một tham chiếu static** tới instance duy nhất của nó.
-2. Cung cấp **một property static** (`Instance`) để mọi nơi truy cập.
-3. **Ngăn tạo instance thứ hai**: trong C# thuần thì dùng constructor `private`; trong Unity thì tự hủy bản trùng.
+1. Class giữ **một tham chiếu static** tới instance của nó.
+2. **Property static `Instance`** để mọi nơi truy cập.
+3. **Ngăn bản thứ hai**: C# thuần dùng constructor `private`, Unity thì tự hủy bản trùng.
 
 ```mermaid
 flowchart LR
@@ -85,31 +82,40 @@ flowchart LR
     X[Bản thứ 2 trong scene khác] -. "Awake: phát hiện trùng → Destroy" .-> S
 ```
 
-**Bản chất:** Singleton giải quyết **hai** việc cùng lúc:
+**Bản chất:** giải quyết **hai** việc cùng lúc:
 
-1. **Kiểm soát số lượng instance** (chỉ một). Đây là mục đích gốc của GoF.
-2. **Truy cập toàn cục**. Đây là thứ khiến mọi người *thích* nó, và cũng là thứ gây hại.
+1. **Kiểm soát số lượng.** Mục đích gốc của GoF.
+2. **Truy cập toàn cục.** Thứ mọi người *thích*, và cũng là thứ gây hại.
 
 > [!WARNING]
-> Đây chính là lý do Singleton bị phê bình là **vi phạm Single Responsibility**: một class vừa lo nghiệp vụ của nó (phát âm thanh) vừa lo quản lý vòng đời và số lượng của chính nó. Phần lớn người dùng Singleton thực ra chỉ cần lời hứa số 2 (truy cập dễ), nhưng lại nhận thêm mọi nhược điểm của **biến toàn cục**.
+> Vì vậy Singleton bị xem là **vi phạm Single Responsibility**: vừa lo nghiệp vụ vừa lo vòng đời của mình. Đa số chỉ cần lời hứa số 2, nhưng nhận luôn mọi nhược điểm của **biến toàn cục**.
 
 ### 3. Applicability: khi nào nên và không nên dùng
 
-**✅ Có thể dùng khi:**
+<div class="cols">
+<div>
 
-- Thực sự **chỉ được phép có một** instance, và có hai cái sẽ gây **sai**: một kết nối tới phần cứng, một audio mixer, một bộ ghi log ra file, một `SaveSystem` ghi vào cùng file.
-- Đó là **dịch vụ hạ tầng** dùng ở rất nhiều nơi, **không mang logic gameplay**, và **không phụ thuộc vào nhiều thứ khác**: audio, logging, analytics, scene loader.
-- Dự án **nhỏ** (game jam, prototype, game hyper-casual vài màn chơi), nơi tốc độ làm quan trọng hơn kiến trúc lâu dài.
+**✅ Có thể dùng**
 
-**❌ Không nên dùng khi:**
+- Có hai cái là **sai**: audio mixer, kết nối phần cứng, ghi log, `SaveSystem`
+- **Hạ tầng** dùng khắp nơi, không mang logic gameplay, ít phụ thuộc
+- Dự án **nhỏ**: game jam, prototype, hyper-casual
 
-- Bạn chỉ dùng Singleton vì **lười truyền tham chiếu**. Đây là lý do phổ biến nhất, và là lý do tệ nhất.
-- Đối tượng **có thể có nhiều hơn một** trong tương lai: `Player.Instance` → rồi game thêm co-op 2 người. `Camera.Instance` → rồi thêm split-screen.
-- Đối tượng chứa **trạng thái gameplay** mà nhiều hệ thống đọc **và ghi**: `GameManager.Instance.score`, `.hp`, `.level`, `.isPaused`… dần dần thành một "God Object" toàn cục.
-- Bạn cần **unit test** class dùng nó (Singleton rất khó thay bằng mock).
+</div>
+<div>
+
+**❌ Không nên**
+
+- Chỉ vì **lười truyền tham chiếu** (lý do phổ biến và tệ nhất)
+- Sau này **có thể có nhiều**: `Player.Instance` rồi thêm co-op
+- Chứa **state gameplay** nhiều nơi đọc **và ghi**
+- Cần **unit test** class dùng nó
+
+</div>
+</div>
 
 > [!TIP]
-> **"Game nhỏ, chỉ có 1–2 manager thì dùng Singleton được không?"** **Được**, và mình cũng làm vậy trong game jam. Vấn đề không phải *có* Singleton, mà là *bao nhiêu* class phụ thuộc vào nó và nó *giữ gì*. Một `AudioManager.Instance.Play("sfx")` ở 50 chỗ thì ổn. Còn một `GameManager.Instance` chứa 40 field được 200 class đọc và ghi thì sẽ là cơn ác mộng khi dự án lớn lên.
+> Game nhỏ 1–2 manager thì **dùng được**. Vấn đề là *bao nhiêu* class phụ thuộc và nó *giữ gì*. `AudioManager.Instance.Play()` ở 50 chỗ thì ổn; `GameManager.Instance` 40 field cho 200 class đọc ghi là ác mộng.
 
 ---
 
@@ -132,14 +138,14 @@ classDiagram
 
 | Thành phần | Trách nhiệm |
 |---|---|
-| **Field `static instance`** | Giữ tham chiếu tới instance duy nhất |
-| **Constructor `private`** (C# thuần) | Ngăn bên ngoài `new` |
-| **Property `static Instance`** | Điểm truy cập toàn cục. Có thể tạo instance khi gọi lần đầu (lazy) |
-| **Client** | Gọi `Singleton.Instance.X()` ở bất kỳ đâu |
+| **`static instance`** | Giữ instance duy nhất |
+| **Constructor `private`** (C# thuần) | Không cho bên ngoài `new` |
+| **`static Instance`** | Điểm truy cập toàn cục, có thể tạo khi gọi lần đầu (lazy) |
+| **Client** | Gọi `Singleton.Instance.X()` |
 
 ### 5. Implementation: triển khai trong Unity
 
-#### Phiên bản 1: Singleton cho class C# thuần (không phải MonoBehaviour)
+#### Phiên bản 1: class C# thuần
 
 ```csharp
 public sealed class SaveSystem
@@ -156,9 +162,9 @@ public sealed class SaveSystem
 }
 ```
 
-#### Phiên bản 2: MonoBehaviour Singleton (phổ biến nhất trong Unity)
+#### Phiên bản 2: MonoBehaviour Singleton (phổ biến nhất)
 
-MonoBehaviour **không thể** dùng `new` hay constructor private (Unity tự tạo nó). Vì vậy cách "ngăn bản thứ hai" là **phát hiện trùng trong `Awake` và tự hủy**.
+Unity tự tạo MonoBehaviour nên không chặn `new` được. Thay vào đó, **phát hiện trùng trong `Awake` và tự hủy**.
 
 ```csharp
 public class AudioManager : MonoBehaviour
@@ -189,7 +195,7 @@ public class AudioManager : MonoBehaviour
 }
 ```
 
-#### Phiên bản 3: base class generic dùng lại (cẩn thận khi dùng)
+#### Phiên bản 3: base class generic
 
 ```csharp
 public abstract class Singleton<T> : MonoBehaviour where T : MonoBehaviour
@@ -221,11 +227,11 @@ public class SceneLoader : PersistentSingleton<SceneLoader> { /* ... */ }
 ```
 
 > [!CAUTION]
-> Nhiều template trên mạng có `Instance` **tự tạo GameObject** nếu chưa có (`new GameObject().AddComponent<T>()`). Cách này rất nguy hiểm: khi thoát game hoặc đổi scene, một script nào đó gọi `Instance` trong `OnDestroy`, và Unity tạo ra một "ma" GameObject mới, kèm cảnh báo *"Some objects were not cleaned up when closing the scene"*. Nếu dùng auto-create, hãy kèm cờ `_applicationIsQuitting` (set trong `OnApplicationQuit`) để không tạo mới khi đang thoát.
+> Cẩn thận với template có `Instance` **tự tạo GameObject**. Khi thoát game, script nào gọi `Instance` trong `OnDestroy` sẽ sinh ra object "ma", kèm cảnh báo *"Some objects were not cleaned up when closing the scene"*. Nếu dùng, phải có cờ `_applicationIsQuitting` set trong `OnApplicationQuit`.
 
-#### Vấn đề với Enter Play Mode Options (tắt Domain Reload)
+#### Khi tắt Domain Reload
 
-Khi bật **Enter Play Mode Options** và tắt **Reload Domain** (để vào Play Mode nhanh hơn), **field static không được reset** giữa các lần Play. `Instance` của lần trước vẫn còn, và trỏ tới một object đã bị destroy.
+Tắt **Reload Domain** trong Enter Play Mode Options thì **field static không được reset** giữa các lần Play: `Instance` trỏ tới object đã bị destroy.
 
 ```csharp
 public class AudioManager : MonoBehaviour
@@ -238,7 +244,7 @@ public class AudioManager : MonoBehaviour
 }
 ```
 
-#### Thứ tự khởi tạo: ai `Awake` trước?
+#### Ai `Awake` trước?
 
 ```csharp
 public class Enemy : MonoBehaviour
@@ -247,11 +253,11 @@ public class Enemy : MonoBehaviour
 }
 ```
 
-Unity **không đảm bảo thứ tự `Awake`** giữa các object khác nhau (trừ khi dùng *Script Execution Order*). ✅ Quy tắc: **tự thiết lập bản thân trong `Awake`, truy cập object khác từ `Start`**. Hoặc dùng một **scene Bootstrap** khởi tạo mọi service trước khi load scene gameplay.
+Unity **không đảm bảo thứ tự `Awake`** (trừ khi dùng *Script Execution Order*). ✅ **Tự thiết lập trong `Awake`, gọi object khác từ `Start`**, hoặc dùng scene Bootstrap (mục 7).
 
 ### 6. Refactoring: hai chiều Before & After
 
-Bài này có **hai** câu chuyện refactoring: (A) từ "tìm kiếm khắp nơi" **sang** Singleton, và (B) từ Singleton bị lạm dụng **sang** thiết kế tốt hơn khi dự án lớn lên.
+Bài này có **hai** chiều refactor.
 
 #### A. Từ `FindObjectOfType` sang Singleton
 
@@ -279,7 +285,7 @@ AudioManager.Instance.PlaySfx(coinClip);
 </div>
 </div>
 
-Đây là refactor đúng **cho dự án nhỏ**: nhanh, rõ, đủ dùng.
+Đúng **cho dự án nhỏ**: nhanh, rõ, đủ dùng.
 
 #### B. Từ "Singleton everywhere" sang phụ thuộc rõ ràng
 
@@ -303,22 +309,20 @@ public class Enemy : MonoBehaviour
 }
 ```
 
-**Các vấn đề lộ ra:**
-
 | Vấn đề | Ví dụ |
 |---|---|
-| **Phụ thuộc ẩn** | Nhìn chữ ký class `Enemy` không thấy nó phụ thuộc vào 7 manager. Chỉ đọc hết code mới biết |
-| **Không test được** | Muốn test `Enemy.Die()` phải dựng đủ 7 singleton |
-| **Không dùng lại được** | Copy `Enemy` sang project khác thì kéo theo cả 7 manager |
-| **Ai cũng sửa được state** | `score` bị cộng ở 12 chỗ. Bug "điểm bị cộng đôi" mất 2 ngày để tìm |
-| **Thứ tự khởi tạo** | `QuestManager.Awake` gọi `SaveManager.Instance` lúc nó chưa load, gây null ngẫu nhiên tùy máy |
+| **Phụ thuộc ẩn** | Nhìn class `Enemy` không thấy nó cần 7 manager |
+| **Không test được** | Phải dựng đủ 7 singleton |
+| **Không dùng lại được** | Mang sang project khác thì kéo theo cả 7 |
+| **Ai cũng sửa được state** | `score` bị cộng ở 12 chỗ, mất 2 ngày tìm bug cộng đôi |
+| **Thứ tự khởi tạo** | `QuestManager.Awake` gọi `SaveManager.Instance` khi chưa load, null ngẫu nhiên |
 
-**Refactor theo từng bước:**
+**Từng bước:**
 
-1. **Đổi gọi trực tiếp thành event** (bài Observer). `Enemy` chỉ phát `Died(this)`. Score, Quest, Achievement, Audio tự nghe. `Enemy` không còn biết đến bất kỳ manager nào.
-2. **Truyền phụ thuộc thay vì gọi `Instance`.** Thứ mà `Enemy` thật sự cần (VD: `IScoreService`) được **truyền vào** qua Inspector, qua hàm `Init(...)`, hoặc qua DI container.
-3. **Thu hẹp state toàn cục.** `GameManager` 40 field được tách thành `ScoreService`, `LevelProgress`, `PauseService`, mỗi cái chỉ có một việc.
-4. **Giữ lại Singleton cho hạ tầng thuần** (Audio, Log) nếu muốn. Đó là chỗ nó ít gây hại nhất.
+1. **Gọi trực tiếp thành event** ([Observer](observer.html)). `Enemy` chỉ phát `Died`, các hệ thống tự nghe.
+2. **Truyền phụ thuộc** thật sự cần (như `IScoreService`) qua Inspector, `Init(...)` hoặc DI.
+3. **Thu hẹp state toàn cục.** Tách `GameManager` thành `ScoreService`, `LevelProgress`, `PauseService`.
+4. **Giữ Singleton cho hạ tầng thuần** (Audio, Log) nếu muốn.
 
 <div class="ba">
 <div class="before">
@@ -369,7 +373,7 @@ public sealed class GameLog
 }
 ```
 
-#### Ví dụ thực tế 1: Bootstrap scene, khởi tạo service một cách có thứ tự
+#### Ví dụ thực tế 1: Bootstrap scene, khởi tạo có thứ tự
 
 ```csharp
 // Scene "Bootstrap" (index 0 trong Build Settings) chỉ chứa object này
@@ -391,9 +395,9 @@ public class Bootstrapper : MonoBehaviour
 ```
 
 > [!TIP]
-> Mẹo dành cho lúc dev: để nhấn Play từ bất kỳ scene nào mà vẫn có service, dùng `[RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]` để tự Instantiate prefab "Systems" từ `Resources` trước khi scene đầu tiên load.
+> Muốn Play từ scene bất kỳ mà vẫn có service: dùng `[RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]` để Instantiate prefab "Systems" từ `Resources`.
 
-#### Ví dụ thực tế 2: thay thế bằng ScriptableObject (không cần Instance static)
+#### Ví dụ thực tế 2: thay bằng ScriptableObject
 
 ```csharp
 [CreateAssetMenu(menuName = "Services/Audio Service")]
@@ -406,12 +410,12 @@ public class AudioServiceSO : ScriptableObject
 // Một AudioPlayer (MonoBehaviour) trong scene nghe SfxRequested và thật sự phát.
 ```
 
-Vẫn là "một instance dùng chung" (một asset), nhưng **phụ thuộc hiện rõ trong Inspector** và **thay được** bằng asset khác khi test.
+Vẫn một asset dùng chung, nhưng **phụ thuộc hiện rõ trong Inspector** và **thay được** khi test.
 
-#### Singleton có sẵn trong Unity
+#### Có sẵn trong Unity
 
-- `Camera.main` (tìm camera có tag MainCamera; từ Unity 2020.2 đã được cache nên nhanh).
-- `EventSystem.current`, `Application`, `Time`, `Physics`, `Input`: các API static mang tính toàn cục.
+- `Camera.main`: tìm camera có tag MainCamera, được cache từ 2020.2
+- `EventSystem.current`, `Application`, `Time`, `Physics`, `Input`: API static toàn cục
 
 ---
 
@@ -421,42 +425,76 @@ Vẫn là "một instance dùng chung" (một asset), nhưng **phụ thuộc hi�
 
 | ✅ Ưu điểm | ❌ Nhược điểm |
 |---|---|
-| **Đảm bảo chỉ một instance** | **Trạng thái toàn cục**: ai cũng đọc và ghi được, khó biết ai đã đổi gì |
-| **Truy cập dễ** từ mọi nơi, kể cả prefab spawn lúc runtime | **Phụ thuộc ẩn**: nhìn API của class không thấy nó dùng singleton nào |
-| Có thể **khởi tạo lười** (lazy): chỉ tạo khi cần | **Khó unit test**: không thay được bằng mock (trừ khi thêm interface + setter) |
-| **Sống qua scene** với `DontDestroyOnLoad` | **Coupling chặt** với class cụ thể. Không đổi được implementation |
-| Nhanh để viết, hợp với prototype | **Vi phạm SRP** (vừa nghiệp vụ vừa quản lý vòng đời) |
-| | **Vấn đề thứ tự khởi tạo** và **Domain Reload** trong Unity |
-| | Dễ phình thành **God Object** |
+| **Chỉ một instance** | **State toàn cục**: khó biết ai đã đổi gì |
+| **Truy cập dễ**, kể cả prefab spawn lúc runtime | **Phụ thuộc ẩn** trong thân hàm |
+| Tạo khi cần (lazy) | **Khó unit test**, không thay được bằng mock |
+| **Sống qua scene** với `DontDestroyOnLoad` | **Coupling chặt** với class cụ thể |
+| Viết nhanh, hợp prototype | Rắc rối thứ tự khởi tạo và Domain Reload |
+| | Vi phạm SRP, dễ phình thành **God Object** |
 
 ### 9. Common Mistakes: lỗi thường gặp
 
-**❌ 1. Singleton cho mọi thứ** (`Player.Instance`, `Inventory.Instance`, `Shop.Instance`, `Boss.Instance`…). ✅ Hỏi: "có hai cái thì có *sai* không?" Nếu không sai mà chỉ là "hiện tại có một", thì đừng dùng Singleton.
+<details>
+<summary>1. Singleton cho mọi thứ</summary>
 
-**❌ 2. GameManager thành God Object.** Một class 3000 dòng giữ score, level, pause, settings, inventory, UI reference… ✅ Tách theo trách nhiệm. Mỗi service nhỏ, có interface.
+(`Player.Instance`, `Inventory.Instance`, `Shop.Instance`, `Boss.Instance`…). ✅ Hỏi: "có hai cái thì có *sai* không?" Nếu không sai mà chỉ là "hiện tại có một", thì đừng dùng Singleton.
 
-**❌ 3. Truy cập `Instance` trong `Awake` của object khác.** Thứ tự `Awake` không đảm bảo. ✅ `Awake` lo bản thân, `Start` lo người khác, hoặc dùng Bootstrap.
+</details>
 
-**❌ 4. Quên kiểm tra bản trùng khi dùng `DontDestroyOnLoad`.** Mỗi lần quay về scene Menu lại có thêm một AudioManager, và nhạc nền phát chồng 2, 3, 4 lớp. ✅ Kiểm tra `Instance != null && Instance != this` thì `Destroy`.
+<details>
+<summary>2. GameManager thành God Object</summary>
 
-**❌ 5. `DontDestroyOnLoad` trên object không phải root.** Unity in ra cảnh báo và không áp dụng. ✅ Gọi trên root GameObject, hoặc `transform.SetParent(null)` trước.
+Một class 3000 dòng giữ score, level, pause, settings, inventory, UI reference… ✅ Tách theo trách nhiệm. Mỗi service nhỏ, có interface.
 
-**❌ 6. Truy cập singleton trong `OnDestroy`/`OnDisable` khi đang thoát game.** Singleton có thể đã bị hủy trước, gây null, hoặc tệ hơn là tự tạo "ma" (bản auto-create). ✅ `if (AudioManager.Instance != null)` và không auto-create khi đang thoát.
+</details>
 
-**❌ 7. Dùng `?.` với `Instance` là MonoBehaviour.** `AudioManager.Instance?.Play()` **không** nhận ra object đã bị Destroy (Unity override `==` nhưng `?.` không đi qua `==`). ✅ Dùng `if (AudioManager.Instance != null)`.
+<details>
+<summary>3. Truy cập <code>Instance</code> trong <code>Awake</code> của object khác</summary>
+
+Thứ tự `Awake` không đảm bảo. ✅ `Awake` lo bản thân, `Start` lo người khác, hoặc dùng Bootstrap.
+
+</details>
+
+<details>
+<summary>4. Quên kiểm tra bản trùng khi dùng <code>DontDestroyOnLoad</code></summary>
+
+Mỗi lần quay về scene Menu lại có thêm một AudioManager, và nhạc nền phát chồng 2, 3, 4 lớp. ✅ Kiểm tra `Instance != null && Instance != this` thì `Destroy`.
+
+</details>
+
+<details>
+<summary>5. <code>DontDestroyOnLoad</code> trên object không phải root</summary>
+
+Unity in ra cảnh báo và không áp dụng. ✅ Gọi trên root GameObject, hoặc `transform.SetParent(null)` trước.
+
+</details>
+
+<details>
+<summary>6. Truy cập singleton trong <code>OnDestroy</code>/<code>OnDisable</code> khi đang thoát game</summary>
+
+Singleton có thể đã bị hủy trước, gây null, hoặc tệ hơn là tự tạo "ma" (bản auto-create). ✅ `if (AudioManager.Instance != null)` và không auto-create khi đang thoát.
+
+</details>
+
+<details>
+<summary>7. Dùng <code>?.</code> với <code>Instance</code> là MonoBehaviour</summary>
+
+`AudioManager.Instance?.Play()` **không** nhận ra object đã bị Destroy (Unity override `==` nhưng `?.` không đi qua `==`). ✅ Dùng `if (AudioManager.Instance != null)`.
+
+</details>
 
 ### 10. Design Principles: nguyên lý thiết kế liên quan
 
 | Nguyên lý | Quan hệ với Singleton |
 |---|---|
-| **Single Responsibility (S)** | ❌ Thường bị **vi phạm**: class vừa làm nghiệp vụ vừa quản lý instance của chính nó |
-| **Dependency Inversion (D)** | ❌ Client phụ thuộc vào **class cụ thể** `AudioManager`, không phải abstraction |
-| **Open/Closed (O)** | ❌ Khó thay implementation (VD: `FmodAudioManager` thay cho `UnityAudioManager`) |
-| **Explicit dependencies** | ❌ Phụ thuộc bị ẩn trong thân hàm thay vì hiện rõ trong constructor hoặc Inspector |
-| **Encapsulation** | ✅ Giấu cách tạo instance và kiểm soát số lượng |
+| **Single Responsibility** | ❌ Vừa nghiệp vụ vừa quản lý instance của mình |
+| **Dependency Inversion** | ❌ Client phụ thuộc **class cụ thể** |
+| **Open/Closed** | ❌ Khó thay `UnityAudioManager` bằng `FmodAudioManager` |
+| **Explicit dependencies** | ❌ Không hiện ở constructor hay Inspector |
+| **Encapsulation** | ✅ Giấu cách tạo, kiểm soát số lượng |
 
 > [!NOTE]
-> Đây là pattern duy nhất trong bộ tài liệu mà bảng "nguyên lý" toàn là ❌. Không phải vì nó vô dụng, mà vì **tính toàn cục** đi ngược với hầu hết nguyên lý giúp code dễ thay đổi. Hãy dùng nó **có ý thức**, cho đúng loại việc.
+> Nhiều ❌ không có nghĩa là vô dụng. **Tính toàn cục** đi ngược các nguyên lý giúp code dễ đổi, nên hãy dùng **có ý thức**, đúng loại việc.
 
 ---
 
@@ -464,9 +502,15 @@ Vẫn là "một instance dùng chung" (một asset), nhưng **phụ thuộc hi�
 
 ### 11. Variations: các biến thể và lựa chọn thay thế
 
-**a) Eager vs Lazy.** *Eager*: `static readonly X Instance = new X();`, tạo ngay khi class được dùng lần đầu. *Lazy*: `Lazy<T>`, tạo khi gọi `Instance` lần đầu. Với MonoBehaviour, "lazy" thường đồng nghĩa với auto-create (xem cảnh báo ở mục 5).
+<details>
+<summary>a) Eager vs Lazy</summary>
 
-**b) Singleton có interface (để test được).**
+*Eager*: `static readonly X Instance = new X();`, tạo ngay khi class được dùng lần đầu. *Lazy*: `Lazy<T>`, tạo khi gọi `Instance` lần đầu. Với MonoBehaviour, "lazy" thường đồng nghĩa với auto-create (xem cảnh báo ở mục 5).
+
+</details>
+
+<details>
+<summary>b) Singleton có interface (để test được)</summary>
 
 ```csharp
 public interface IAudioService { void PlaySfx(AudioClip clip); }
@@ -480,7 +524,12 @@ public static class Audio
 
 Đây đã gần với **Service Locator**.
 
-**c) Service Locator.** Một "danh bạ" toàn cục: `Services.Get<IAudioService>()`. Vẫn là truy cập toàn cục, nhưng client phụ thuộc vào **interface**, và implementation **đăng ký lúc khởi động** (thay được khi test). Đây là bước tiến so với Singleton, nhưng phụ thuộc vẫn bị ẩn.
+</details>
+
+<details>
+<summary>c) Service Locator</summary>
+
+Một "danh bạ" toàn cục: `Services.Get<IAudioService>()`. Vẫn là truy cập toàn cục, nhưng client phụ thuộc vào **interface**, và implementation **đăng ký lúc khởi động** (thay được khi test). Đây là bước tiến so với Singleton, nhưng phụ thuộc vẫn bị ẩn.
 
 ```csharp
 public static class Services
@@ -493,11 +542,26 @@ public static class Services
 }
 ```
 
-**d) Dependency Injection (DI).** Phụ thuộc được **truyền vào** class (qua constructor, method `Construct`, hoặc field có `[Inject]`), không có ai tự đi lấy. Trong Unity có các thư viện **VContainer**, **Zenject/Extenject**, **Reflex**. "Single instance" lúc này là **cấu hình của container** (`Lifetime.Singleton`), không phải trách nhiệm của class. Class sạch, test dễ, phụ thuộc hiện rõ.
+</details>
 
-**e) ScriptableObject làm shared service/data.** Xem ví dụ ở mục 7. Một asset, nhiều nơi tham chiếu qua Inspector.
+<details>
+<summary>d) Dependency Injection (DI)</summary>
 
-**f) Static class.** Không có state hoặc state đơn giản? `static class MathUtil` là đủ, không cần Singleton. Khác biệt: static class không implement interface được, không truyền đi như object được, và không có vòng đời Unity.
+Phụ thuộc được **truyền vào** class (qua constructor, method `Construct`, hoặc field có `[Inject]`), không có ai tự đi lấy. Trong Unity có các thư viện **VContainer**, **Zenject/Extenject**, **Reflex**. "Single instance" lúc này là **cấu hình của container** (`Lifetime.Singleton`), không phải trách nhiệm của class. Class sạch, test dễ, phụ thuộc hiện rõ.
+
+</details>
+
+<details>
+<summary>e) ScriptableObject làm shared service/data</summary>
+
+Xem ví dụ ở mục 7. Một asset, nhiều nơi tham chiếu qua Inspector.
+
+</details>
+
+<details>
+<summary>f) Static class</summary>
+
+Không có state hoặc state đơn giản? `static class MathUtil` là đủ, không cần Singleton. Khác biệt: static class không implement interface được, không truyền đi như object được, và không có vòng đời Unity.
 
 | Cách | Một instance | Truy cập | Phụ thuộc hiện rõ | Test được | Độ phức tạp |
 |---|---|---|---|---|---|
@@ -507,37 +571,39 @@ public static class Services
 | ScriptableObject | ✅ một asset | Qua Inspector | ✅ | ✅ | Thấp |
 | DI container | ✅ do cấu hình | Được truyền vào | ✅ | ✅ | Cao (học thư viện) |
 
+</details>
+
 ### 12. Related Patterns: phân biệt theo Intent
-
-#### Singleton vs Static class
-
-Static class là **tập hợp hàm toàn cục**. Singleton là **một object** (có thể implement interface, truyền làm tham số, kế thừa, có vòng đời và có Inspector nếu là MonoBehaviour). Không cần state, không cần đa hình thì dùng static. Cần những thứ đó thì dùng Singleton, hoặc tốt hơn là DI.
 
 #### Singleton vs Service Locator vs DI
 
-Cả ba đều trả lời câu "làm sao lấy được service dùng chung?":
-- **Singleton:** "Tự mình là service duy nhất, ai cần thì gọi tên tôi."
-- **Service Locator:** "Có một danh bạ, ai cần thì tra theo interface."
-- **DI:** "Không ai đi tìm. Mỗi class khai báo nó cần gì, và có người đưa tới tận tay."
+Cùng trả lời "lấy service dùng chung thế nào?". Đi xuống thì phụ thuộc **rõ hơn, dễ test hơn**, nhưng cần thêm hạ tầng.
 
-Từ trái sang phải: **phụ thuộc rõ ràng hơn, dễ test hơn, nhưng cần thêm hạ tầng**.
+| Cách | Ý tưởng |
+|---|---|
+| **Singleton** | "Tôi là service duy nhất, cứ gọi tên tôi" |
+| **Service Locator** | "Có một danh bạ, tra theo interface" |
+| **DI** | "Khai báo bạn cần gì, sẽ có người đưa tới" |
 
-#### Singleton vs Flyweight
+#### Các khái niệm khác
 
-Flyweight cũng chia sẻ instance, nhưng có **nhiều** flyweight (mỗi loại cây một flyweight) và chúng **bất biến**. Singleton chỉ có **một**, và thường **có state thay đổi được**.
-
-#### Singleton vs Facade
-
-Facade thường được *làm thành* singleton (`AudioManager` là Facade che FMOD/AudioSource, đồng thời là Singleton). Hai khái niệm độc lập: Facade nói về **giao diện đơn giản hóa**, Singleton nói về **số lượng và cách truy cập**.
+| | Khác Singleton ở đâu |
+|---|---|
+| **Static class** | Chỉ là **tập hợp hàm**. Singleton là **object**: có interface, vòng đời, Inspector. Không cần state và đa hình thì dùng static |
+| **Flyweight** | **Nhiều** instance dùng chung và **bất biến**. Singleton chỉ **một**, thường **đổi được** |
+| **Facade** | Nói về **giao diện đơn giản**. Singleton nói về **số lượng và cách truy cập**. `AudioManager` thường là cả hai |
 
 ### 13. Pattern Combination: kết hợp với pattern khác
 
-- **Singleton + Facade:** `AudioManager.Instance` che đi độ phức tạp của mixer, pool AudioSource, snapshot.
-- **Singleton + Abstract Factory:** factory cụ thể thường chỉ cần một instance.
-- **Singleton + Observer:** event bus toàn cục là một singleton/static.
-- **Singleton + Object Pool:** `PoolManager.Instance`.
-- **Singleton + State:** `GameFlow.Instance` giữ state machine của luồng game.
-- **Singleton → Service Locator → DI:** con đường tiến hóa tự nhiên khi dự án lớn lên.
+| Kết hợp | Để làm gì |
+|---|---|
+| **+ Facade** | `AudioManager.Instance` che mixer, pool AudioSource, snapshot |
+| **+ Abstract Factory** | Factory cụ thể thường chỉ cần một instance |
+| **+ Observer** | Event bus toàn cục |
+| **+ Object Pool** | `PoolManager.Instance` |
+| **+ State** | `GameFlow.Instance` giữ state machine của luồng game |
+
+Con đường tiến hóa khi dự án lớn lên:
 
 ```mermaid
 flowchart LR
@@ -550,30 +616,30 @@ flowchart LR
 
 ## Bài tập thực hành
 
-**Bài 1: tự triển khai.** Viết `MusicPlayer` singleton: sống qua scene, không bị nhân đôi khi quay lại Menu, crossfade khi đổi bài, và **an toàn khi tắt Domain Reload**. Không nhìn code mẫu.
+**Bài 1: tự triển khai.** `MusicPlayer` singleton: sống qua scene, không nhân đôi khi về Menu, crossfade khi đổi bài, **an toàn khi tắt Domain Reload**.
 
 <details>
 <summary>Xem gợi ý</summary>
 
-- Checklist: kiểm tra trùng trong `Awake`, `DontDestroyOnLoad` trên root, set `Instance = null` trong `OnDestroy` nếu là chính nó, reset static bằng `[RuntimeInitializeOnLoadMethod(SubsystemRegistration)]`.
+- Kiểm tra trùng trong `Awake`, `DontDestroyOnLoad` trên root, `Instance = null` trong `OnDestroy` nếu là chính nó, reset static bằng `[RuntimeInitializeOnLoadMethod(SubsystemRegistration)]`.
 - Crossfade: 2 `AudioSource`, coroutine lerp volume.
 
 </details>
 
-**Bài 2: refactor.** Cho đoạn code: `UIManager.Instance.ShowDamage(dmg); GameManager.Instance.totalDamage += dmg; AudioManager.Instance.Play("hit");` nằm trong `Enemy.TakeDamage`. Refactor để `Enemy` **không biết** tới bất kỳ singleton nào. Ai sẽ cộng `totalDamage` bây giờ?
+**Bài 2: refactor.** `Enemy.TakeDamage` có `UIManager.Instance.ShowDamage(dmg); GameManager.Instance.totalDamage += dmg; AudioManager.Instance.Play("hit");`. Sửa để `Enemy` **không biết singleton nào**. Ai sẽ cộng `totalDamage`?
 
 <details>
 <summary>Xem gợi ý</summary>
 
-`Enemy` phát `event Action<Enemy, int> Damaged` (instance) và/hoặc `static event Action<Enemy,int> AnyDamaged`. `DamageStats` (service riêng) nghe và cộng dồn. UI và Audio nghe để hiện số và phát tiếng. Câu hỏi: `DamageStats` có cần là Singleton không, hay chỉ cần một component trong scene gameplay?
+`Enemy` phát `event Action<Enemy, int> Damaged` và/hoặc `static event Action<Enemy,int> AnyDamaged`. `DamageStats` nghe và cộng dồn, UI và Audio tự nghe. `DamageStats` có cần là Singleton không, hay chỉ cần một component trong scene?
 
 </details>
 
-**Bài 3: kiểm tra khả năng mở rộng.** Game của bạn có `Player.Instance`. Product muốn thêm **co-op local 2 người**. Liệt kê mọi chỗ phải sửa. Viết lại thiết kế sao cho lần sau thêm người chơi thứ 3 không phải sửa gì.
+**Bài 3: mở rộng.** Game có `Player.Instance`, product muốn **co-op 2 người**. Liệt kê chỗ phải sửa, rồi thiết kế lại để thêm người thứ 3 không phải sửa gì.
 
-**Bài 4: giải bằng cách khác.** Làm `AudioService` theo 3 cách: Singleton, Service Locator với `IAudioService`, và ScriptableObject service. Viết một unit test (Unity Test Framework) cho `Coin` (nhặt coin thì phát âm thanh) ở mỗi cách. Cách nào test dễ nhất?
+**Bài 4: giải cách khác.** Làm `AudioService` bằng Singleton, Service Locator (`IAudioService`), và ScriptableObject. Viết unit test cho `Coin` ở mỗi cách. Cách nào dễ test nhất?
 
-**Bài 5: tìm trong dự án của bạn.** Tìm tất cả `.Instance` (Ctrl+Shift+F). Với mỗi singleton: (1) có hai cái thì có sai không? (2) nó giữ state gameplay hay chỉ là hạ tầng? (3) có bao nhiêu class phụ thuộc vào nó? Đánh dấu những cái nên chuyển sang event, SO hoặc truyền tham chiếu.
+**Bài 5: dự án của bạn.** Tìm mọi `.Instance` và hỏi: có hai cái thì có sai không? Giữ state gameplay hay chỉ là hạ tầng? Bao nhiêu class phụ thuộc? Đánh dấu cái nên chuyển sang event, SO hoặc truyền tham chiếu.
 
 ---
 
@@ -581,8 +647,8 @@ flowchart LR
 
 | Câu hỏi | Trả lời |
 |---|---|
-| **Why** | Vì một số dịch vụ chỉ được phép có một (audio, save, log) và cần truy cập từ khắp nơi, kể cả object spawn lúc runtime |
-| **What** | Class tự đảm bảo chỉ có một instance và cung cấp `static Instance` để truy cập toàn cục |
-| **How** | C#: constructor private + static field/`Lazy<T>`. Unity: kiểm tra trùng trong `Awake`, `DontDestroyOnLoad`, dọn static |
-| **When** | Hạ tầng thật sự duy nhất, ít phụ thuộc, không mang state gameplay; hoặc prototype nhỏ. **Không** dùng vì lười truyền tham chiếu hoặc cho thứ có thể có nhiều |
-| **Trade-off** | Được: tiện, nhanh, một instance. Mất: state toàn cục, phụ thuộc ẩn, khó test, coupling chặt, dễ thành God Object |
+| **Why** | Một số dịch vụ chỉ được có một (audio, save, log) và cần gọi từ khắp nơi |
+| **What** | Class tự đảm bảo chỉ có một instance và cung cấp `static Instance` |
+| **How** | C#: constructor private + `Lazy<T>`. Unity: kiểm tra trùng trong `Awake`, `DontDestroyOnLoad`, dọn static |
+| **When** | Hạ tầng thật sự duy nhất, ít phụ thuộc, không mang state gameplay; hoặc prototype. Không dùng vì lười truyền tham chiếu |
+| **Trade-off** | Được: tiện, nhanh, một instance. Mất: state toàn cục, phụ thuộc ẩn, khó test, dễ thành God Object |

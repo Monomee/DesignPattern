@@ -79,7 +79,9 @@ function createMarked(toc) {
         const known = language && hljs.getLanguage(language);
         const html = known ? hljs.highlight(text, { language }).value : escapeHtml(text);
         const label = language === 'cs' || language === 'csharp' ? 'C#' : language || 'text';
-        return `<div class="code-block"><div class="code-head"><span>${escapeHtml(label)}</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-${escapeHtml(language || 'text')}">${html}</code></pre></div>\n`;
+        const lines = text.split('\n').length;
+        const long = lines > 22 ? ` long" data-lines="${lines}` : '';
+        return `<div class="code-block${long}"><div class="code-head"><span>${escapeHtml(label)}</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-${escapeHtml(language || 'text')}">${html}</code></pre></div>\n`;
       },
       heading({ tokens, depth }) {
         const inner = this.parser.parseInline(tokens);
@@ -174,7 +176,7 @@ function sidebar(current) {
   for (const st of STAGES) {
     out += `<div class="nav-group"><div class="nav-group-title">${escapeHtml(st.name)}</div><ul>`;
     for (const p of st.items) {
-      out += `<li><a href="${p.slug}.html" class="${current === p.slug ? 'active' : ''}"><span class="num">${String(p.meta.order).padStart(2, '0')}</span>${escapeHtml(p.meta.title)}</a></li>`;
+      out += `<li><a href="${p.slug}.html" data-slug="${p.slug}" class="${current === p.slug ? 'active' : ''}"><span class="num">${String(p.meta.order).padStart(2, '0')}</span>${escapeHtml(p.meta.title)}</a></li>`;
     }
     out += '</ul></div>';
   }
@@ -186,7 +188,7 @@ function sidebar(current) {
   return out + '</nav>';
 }
 
-function layout({ title, description, current, main, toc = [], hasMermaid = false }) {
+function layout({ title, description, current, main, toc = [], hasMermaid = false, demo = '' }) {
   const tocHtml = toc.length
     ? `<aside class="toc" aria-label="Mục lục"><div class="toc-title">Trong bài này</div><ul>${toc
         .map((t) => `<li class="toc-d${t.depth}"><a href="#${t.id}">${escapeHtml(t.text)}</a></li>`)
@@ -200,7 +202,7 @@ function layout({ title, description, current, main, toc = [], hasMermaid = fals
 <title>${escapeHtml(title)}</title>
 <meta name="description" content="${escapeHtml(description || '')}">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧩</text></svg>">
-<script>try{var t=localStorage.getItem('dp-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.dataset.theme=t;}catch(e){}</script>
+<script>try{var t=localStorage.getItem('dp-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.dataset.theme=t;}catch(e){}document.documentElement.classList.add("js")</script>
 <link rel="stylesheet" href="assets/style.css">
 </head>
 <body class="${toc.length ? 'has-toc' : ''}">
@@ -222,6 +224,7 @@ function layout({ title, description, current, main, toc = [], hasMermaid = fals
 <div class="scrim" hidden></div>
 ${hasMermaid ? '<script src="assets/vendor/mermaid.min.js"></script>' : ''}
 <script src="assets/app.js"></script>
+${demo ? `<script src="assets/demo.js"></script>\n<script src="${demo}"></script>` : ''}
 </body>
 </html>`;
 }
@@ -244,69 +247,110 @@ function pageHeader(p) {
     <span class="lesson-no">Bài ${String(m.order).padStart(2, '0')} / ${patternPages.length}</span>
     ${badge(m.category)}
     ${m.difficulty ? `<span class="difficulty" title="Độ khó">${'●'.repeat(Number(m.difficulty))}${'○'.repeat(5 - Number(m.difficulty))}</span>` : ''}
-    ${m.frequency ? `<span class="freq">Tần suất dùng trong Unity: <b>${escapeHtml(m.frequency)}</b></span>` : ''}
+    ${m.frequency ? `<span class="freq">Mức dùng: <b>${escapeHtml(m.frequency)}</b></span>` : ''}
   </div>`;
+}
+
+// ---------- tab và thẻ ôn tập ----------
+const TABS = ['Vì sao', 'Cách làm', 'Đánh đổi', 'Nâng cao', 'Luyện tập'];
+const QUESTIONS = { Why: 'Vì sao cần nó?', What: 'Nó là gì?', How: 'Làm thế nào?', When: 'Khi nào dùng?', 'Trade-off': 'Được gì, mất gì?' };
+
+// Bảng "5 câu hỏi cốt lõi" -> thẻ bấm để xem đáp án
+function flashcards(html, file) {
+  let n = 0;
+  const out = html.replace(/<div class="table-wrap">[\s\S]*?<\/table><\/div>/, (table) => {
+    const cards = [...table.matchAll(/<tr><td><strong>(.*?)<\/strong><\/td><td>([\s\S]*?)<\/td><\/tr>/g)];
+    n = cards.length;
+    return `<div class="flashcards">${cards
+      .map(([, key, answer]) => `<details class="flash"><summary><b>${key}</b> ${QUESTIONS[key] || ''}</summary><div>${answer}</div></details>`)
+      .join('')}</div>`;
+  });
+  if (n !== 5) throw new Error(`${file}: bảng tóm tắt phải có 5 câu hỏi, tìm thấy ${n}`);
+  return out;
+}
+
+// Mỗi bài có 6 mục h2: 4 giai đoạn, bài tập, tóm tắt. Hai mục cuối gộp vào tab "Luyện tập".
+function lessonHtml(p, demo) {
+  const [introHtml, ...parts] = p.html.replace(/<hr>\s*/g, '').split(/(?=<h2 id=)/);
+  if (parts.length !== 6) throw new Error(`${p.file}: cần đúng 6 mục "##", tìm thấy ${parts.length}`);
+  const panels = [...parts.slice(0, 4), flashcards(parts[5], p.file) + parts[4]];
+  const tabs = TABS.map((t, i) => `<button type="button" role="tab" id="tab-${i}" aria-controls="panel-${i}">${t}</button>`).join('');
+  const button = (i) =>
+    i < 4
+      ? `<button type="button" class="btn next-tab" data-tab="${i + 1}">Tiếp theo: ${TABS[i + 1]}</button>`
+      : `<button type="button" class="btn primary done-btn" data-slug="${p.slug}" aria-pressed="false">Đánh dấu đã học</button>`;
+  return `${introHtml}${demo ? '<section class="demo" id="demo" aria-label="Demo tương tác"></section>' : ''}
+  <div class="tabs" role="tablist" aria-label="Các phần của bài">${tabs}</div>
+  ${panels.map((h, i) => `<section class="panel" role="tabpanel" id="panel-${i}" aria-labelledby="tab-${i}">${h}${button(i)}</section>`).join('\n')}`;
+}
+
+// Mục lục theo đúng thứ tự hiển thị: thẻ ôn tập đứng trước bài tập
+function summaryFirst(toc) {
+  const h2 = toc.filter((t) => t.depth === 2);
+  const [exercises, summary] = h2.slice(-2).map((t) => toc.indexOf(t));
+  return [...toc.slice(0, exercises), ...toc.slice(summary), ...toc.slice(exercises, summary)];
 }
 
 // ---------- write ----------
 fs.rmSync(OUT, { recursive: true, force: true });
 fs.mkdirSync(path.join(OUT, 'assets', 'vendor'), { recursive: true });
-for (const f of fs.readdirSync(ASSETS)) fs.copyFileSync(path.join(ASSETS, f), path.join(OUT, 'assets', f));
+fs.cpSync(ASSETS, path.join(OUT, 'assets'), { recursive: true });
 fs.copyFileSync(path.join(ROOT, 'node_modules', 'mermaid', 'dist', 'mermaid.min.js'), path.join(OUT, 'assets', 'vendor', 'mermaid.min.js'));
 fs.writeFileSync(path.join(OUT, '.nojekyll'), '');
 
 for (const p of pages) {
-  const main = `<article class="prose">${pageHeader(p)}${p.html}</article>${pagerHtml(p)}
+  const isPattern = p.meta.kind === 'pattern';
+  const demo = fs.existsSync(path.join(ASSETS, 'demos', `${p.slug}.js`)) ? `assets/demos/${p.slug}.js` : '';
+  const main = `<article class="prose${isPattern ? ' lesson' : ''}">${pageHeader(p)}${isPattern ? lessonHtml(p, demo) : p.html}</article>${pagerHtml(p)}
   <footer class="page-foot">Nguồn markdown: <code>content/${escapeHtml(p.file)}</code></footer>`;
   const html = layout({
     title: `${p.meta.title} — ${SITE_TITLE}`,
     description: p.meta.tagline,
     current: p.slug,
     main,
-    toc: p.toc,
+    toc: isPattern ? summaryFirst(p.toc) : p.toc,
     hasMermaid: p.html.includes('class="mermaid"'),
+    demo,
   });
   fs.writeFileSync(path.join(OUT, `${p.slug}.html`), html);
 }
 
 // ---------- index ----------
+const csharpHtml = (code) => createMarked([]).parse('```csharp\n' + code + '\n```');
+
 function indexMain() {
-  let cards = '';
-  STAGES.forEach((st, si) => {
-    cards += `<section class="stage"><h2 id="${slugify(st.name)}"><span class="stage-no">Chặng ${si + 1}</span> ${escapeHtml(st.name.replace(/^Chặng \d+\s*[—:-]\s*/, ''))}</h2>`;
-    if (st.items[0]?.meta.stageNote) cards += `<p class="stage-note">${escapeHtml(st.items[0].meta.stageNote)}</p>`;
-    cards += '<div class="cards">';
-    for (const p of st.items) {
-      cards += `<a class="card" href="${p.slug}.html">
-        <div class="card-top"><span class="num">${String(p.meta.order).padStart(2, '0')}</span>${badge(p.meta.category)}</div>
-        <div class="card-title">${escapeHtml(p.meta.title)}</div>
-        <div class="card-intent">${escapeHtml(p.meta.tagline || '')}</div>
-        ${p.meta.unity ? `<div class="card-unity">🎮 ${escapeHtml(p.meta.unity)}</div>` : ''}
-      </a>`;
-    }
-    cards += '</div></section>';
-  });
-  const firstIntro = intro[0];
+  const stages = STAGES.map(
+    (st, si) => `<section class="stage"><h2 id="${slugify(st.name)}"><span>Chặng ${si + 1}</span> ${escapeHtml(st.name.replace(/^Chặng \d+\s*[—:-]\s*/, ''))}</h2>
+    <div class="cards">${st.items
+      .map(
+        (p) => `<a class="card ${CATEGORY_CLASS[p.meta.category] || ''}" href="${p.slug}.html" data-slug="${p.slug}" data-cat="${escapeHtml(p.meta.category)}" title="${escapeHtml(p.meta.unity || '')}">
+        <span class="num">${p.meta.order}</span><strong>${escapeHtml(p.meta.title)}</strong><span class="card-hook">${escapeHtml(p.meta.hook || p.meta.tagline)}</span></a>`
+      )
+      .join('')}</div></section>`
+  ).join('');
+  const cats = [...new Set(patternPages.map((p) => p.meta.category))];
+  const first = patternPages[0];
   return `<section class="hero">
-    <div class="hero-kicker">Từ senior Unity dev cho intern</div>
-    <h1>Học Design Pattern bằng <span class="hl">Before &amp; After</span></h1>
-    <p class="hero-sub">${patternPages.length} pattern, mỗi bài đi qua đủ 4 giai đoạn: hiểu <b>vì sao</b> pattern tồn tại, <b>triển khai</b> trong Unity bằng C#, <b>đánh giá đánh đổi</b>, rồi <b>mở rộng</b> và so sánh với các pattern dễ nhầm.</p>
-    <div class="hero-cta">
-      ${firstIntro ? `<a class="btn primary" href="${firstIntro.slug}.html">Đọc cách học trước →</a>` : ''}
-      <a class="btn" href="${patternPages[0].slug}.html">Vào thẳng bài 01: ${escapeHtml(patternPages[0].meta.title)}</a>
+    <div>
+      <h1>Học design pattern bằng cách sửa code xấu</h1>
+      <p>${patternPages.length} pattern trong Unity và C#. Xem code gãy ở đâu, rồi tự tay thử cách chữa.</p>
+      <div class="hero-cta">
+        <a class="btn primary" id="resume" href="${first.slug}.html">Bắt đầu: ${escapeHtml(first.meta.title)}</a>
+        ${intro[0] ? `<a class="btn" href="${intro[0].slug}.html">Cách học</a>` : ''}
+      </div>
+    </div>
+    <div class="ba">
+      <div class="before"><div class="ba-title">Before</div>${csharpHtml('if (_isGrounded && !_isCrouching\n    && !_isDashing && !_isStunned\n    && !_isWallSliding)\n{\n    Jump();\n}')}</div>
+      <div class="after"><div class="ba-title">After</div>${csharpHtml('// State hiện tại tự biết\n// có được nhảy hay không\n_fsm.Tick();')}</div>
     </div>
   </section>
-  <section class="framework">
-    <h2 id="khung-moi-bai">Khung của mỗi bài</h2>
-    <div class="phases">
-      <div class="phase"><div class="phase-no">1</div><div class="phase-name">Why &amp; What</div><ol start="1"><li>Problem</li><li>Solution &amp; Intent</li><li>Applicability</li></ol></div>
-      <div class="phase"><div class="phase-no">2</div><div class="phase-name">How</div><ol start="4"><li>Structure (UML)</li><li>Implementation</li><li>Refactoring (Before → After)</li><li>Examples</li></ol></div>
-      <div class="phase"><div class="phase-no">3</div><div class="phase-name">Trade-offs</div><ol start="8"><li>Pros &amp; Cons</li><li>Common Mistakes</li><li>Design Principles</li></ol></div>
-      <div class="phase optional"><div class="phase-no">4</div><div class="phase-name">Advanced</div><ol start="11"><li>Variations</li><li>Related Patterns</li><li>Pattern Combination</li></ol></div>
-    </div>
-    <p class="framework-note">Mỗi bài kết thúc bằng <b>bài tập thực hành</b> và <b>5 câu hỏi cốt lõi</b>: Why · What · How · When · Trade-off.</p>
-  </section>
-  ${cards}`;
+  <div class="home-bar">
+    <div class="filters" role="group" aria-label="Lọc theo nhóm"><button type="button" data-filter="" aria-pressed="true">Tất cả</button>${cats
+      .map((c) => `<button type="button" class="${CATEGORY_CLASS[c] || ''}" data-filter="${escapeHtml(c)}" aria-pressed="false">${escapeHtml(CATEGORY_VI[c] || c)}</button>`)
+      .join('')}</div>
+    <label class="progress">Đã học <b><span id="done-count">0</span>/${patternPages.length}</b> <progress id="done-bar" value="0" max="${patternPages.length}"></progress></label>
+  </div>
+  ${stages}`;
 }
 
 fs.writeFileSync(

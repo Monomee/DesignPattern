@@ -6,7 +6,7 @@
 <title>Chain of Responsibility — Design Patterns cho Unity Dev</title>
 <meta name="description" content="Chuyển yêu cầu dọc theo một chuỗi handler; mỗi handler quyết định xử lý hay chuyển tiếp.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧩</text></svg>">
-<script>try{var t=localStorage.getItem('dp-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.dataset.theme=t;}catch(e){}</script>
+<script>try{var t=localStorage.getItem('dp-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.dataset.theme=t;}catch(e){}document.documentElement.classList.add("js")</script>
 <link rel="stylesheet" href="assets/style.css">
 </head>
 <body class="has-toc">
@@ -21,25 +21,24 @@
   <button class="theme-btn" type="button" aria-label="Đổi giao diện sáng/tối">🌓</button>
 </header>
 <div class="layout">
-  <aside class="sidebar"><nav class="sidebar-nav" aria-label="Danh sách bài học"><div class="nav-group"><div class="nav-group-title">Bắt đầu</div><ul><li><a href="index.html" class="">🏠 Trang chủ</a></li><li><a href="cach-hoc.html" class="">📖 Cách học &amp; kiến thức nền</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Chặng 1 — Gameplay hằng ngày</div><ul><li><a href="strategy.html" class=""><span class="num">01</span>Strategy</a></li><li><a href="state.html" class=""><span class="num">02</span>State</a></li><li><a href="observer.html" class=""><span class="num">03</span>Observer</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Chặng 2 — Xương sống của game</div><ul><li><a href="command.html" class=""><span class="num">04</span>Command</a></li><li><a href="object-pool.html" class=""><span class="num">05</span>Object Pool</a></li><li><a href="singleton.html" class=""><span class="num">06</span>Singleton</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Chặng 3 — Tạo và bọc object</div><ul><li><a href="factory-method.html" class=""><span class="num">07</span>Factory Method</a></li><li><a href="abstract-factory.html" class=""><span class="num">08</span>Abstract Factory</a></li><li><a href="decorator.html" class=""><span class="num">09</span>Decorator</a></li><li><a href="adapter.html" class=""><span class="num">10</span>Adapter</a></li><li><a href="facade.html" class=""><span class="num">11</span>Facade</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Chặng 4 — Tổ chức hệ thống lớn</div><ul><li><a href="mediator.html" class=""><span class="num">12</span>Mediator</a></li><li><a href="composite.html" class=""><span class="num">13</span>Composite</a></li><li><a href="template-method.html" class=""><span class="num">14</span>Template Method</a></li><li><a href="builder.html" class=""><span class="num">15</span>Builder</a></li><li><a href="prototype.html" class=""><span class="num">16</span>Prototype</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Chặng 5 — Bộ GoF còn lại</div><ul><li><a href="proxy.html" class=""><span class="num">17</span>Proxy</a></li><li><a href="bridge.html" class=""><span class="num">18</span>Bridge</a></li><li><a href="flyweight.html" class=""><span class="num">19</span>Flyweight</a></li><li><a href="chain-of-responsibility.html" class="active"><span class="num">20</span>Chain of Responsibility</a></li><li><a href="iterator.html" class=""><span class="num">21</span>Iterator</a></li><li><a href="memento.html" class=""><span class="num">22</span>Memento</a></li><li><a href="visitor.html" class=""><span class="num">23</span>Visitor</a></li><li><a href="interpreter.html" class=""><span class="num">24</span>Interpreter</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Tổng hợp</div><ul><li><a href="so-sanh.html" class="">📊 Bảng so sánh tổng hợp</a></li></ul></div></nav></aside>
-  <main id="main" class="content"><article class="prose"><div class="page-meta">
+  <aside class="sidebar"><nav class="sidebar-nav" aria-label="Danh sách bài học"><div class="nav-group"><div class="nav-group-title">Bắt đầu</div><ul><li><a href="index.html" class="">🏠 Trang chủ</a></li><li><a href="cach-hoc.html" class="">📖 Cách học &amp; kiến thức nền</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Chặng 1 — Gameplay hằng ngày</div><ul><li><a href="strategy.html" data-slug="strategy" class=""><span class="num">01</span>Strategy</a></li><li><a href="state.html" data-slug="state" class=""><span class="num">02</span>State</a></li><li><a href="observer.html" data-slug="observer" class=""><span class="num">03</span>Observer</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Chặng 2 — Xương sống của game</div><ul><li><a href="command.html" data-slug="command" class=""><span class="num">04</span>Command</a></li><li><a href="object-pool.html" data-slug="object-pool" class=""><span class="num">05</span>Object Pool</a></li><li><a href="singleton.html" data-slug="singleton" class=""><span class="num">06</span>Singleton</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Chặng 3 — Tạo và bọc object</div><ul><li><a href="factory-method.html" data-slug="factory-method" class=""><span class="num">07</span>Factory Method</a></li><li><a href="abstract-factory.html" data-slug="abstract-factory" class=""><span class="num">08</span>Abstract Factory</a></li><li><a href="decorator.html" data-slug="decorator" class=""><span class="num">09</span>Decorator</a></li><li><a href="adapter.html" data-slug="adapter" class=""><span class="num">10</span>Adapter</a></li><li><a href="facade.html" data-slug="facade" class=""><span class="num">11</span>Facade</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Chặng 4 — Tổ chức hệ thống lớn</div><ul><li><a href="mediator.html" data-slug="mediator" class=""><span class="num">12</span>Mediator</a></li><li><a href="composite.html" data-slug="composite" class=""><span class="num">13</span>Composite</a></li><li><a href="template-method.html" data-slug="template-method" class=""><span class="num">14</span>Template Method</a></li><li><a href="builder.html" data-slug="builder" class=""><span class="num">15</span>Builder</a></li><li><a href="prototype.html" data-slug="prototype" class=""><span class="num">16</span>Prototype</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Chặng 5 — Bộ GoF còn lại</div><ul><li><a href="proxy.html" data-slug="proxy" class=""><span class="num">17</span>Proxy</a></li><li><a href="bridge.html" data-slug="bridge" class=""><span class="num">18</span>Bridge</a></li><li><a href="flyweight.html" data-slug="flyweight" class=""><span class="num">19</span>Flyweight</a></li><li><a href="chain-of-responsibility.html" data-slug="chain-of-responsibility" class="active"><span class="num">20</span>Chain of Responsibility</a></li><li><a href="iterator.html" data-slug="iterator" class=""><span class="num">21</span>Iterator</a></li><li><a href="memento.html" data-slug="memento" class=""><span class="num">22</span>Memento</a></li><li><a href="visitor.html" data-slug="visitor" class=""><span class="num">23</span>Visitor</a></li><li><a href="interpreter.html" data-slug="interpreter" class=""><span class="num">24</span>Interpreter</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Tổng hợp</div><ul><li><a href="so-sanh.html" class="">📊 Bảng so sánh tổng hợp</a></li></ul></div></nav></aside>
+  <main id="main" class="content"><article class="prose lesson"><div class="page-meta">
     <span class="lesson-no">Bài 20 / 24</span>
     <span class="badge cat-behavioral" title="Behavioral">Hành vi</span>
     <span class="difficulty" title="Độ khó">●●●○○</span>
-    <span class="freq">Tần suất dùng trong Unity: <b>Trung bình</b></span>
+    <span class="freq">Mức dùng: <b>Trung bình</b></span>
   </div><h1 id="chain-of-responsibility-pattern">Chain of Responsibility Pattern</h1>
-<blockquote><p><strong>Intent:</strong> Tránh gắn chặt người gửi yêu cầu với người nhận, bằng cách cho <strong>nhiều object cơ hội xử lý</strong>. Các object được <strong>xâu thành chuỗi</strong>, yêu cầu được <strong>chuyển dọc chuỗi</strong> cho đến khi có object xử lý nó (hoặc hết chuỗi).</p>
-</blockquote>
 <div class="key-box">
 
-<p><strong>Một câu để nhớ:</strong> <em>&quot;Gọi tổng đài: nhân viên cấp 1 giải quyết được thì xong, không được thì chuyển cấp 2, rồi chuyển chuyên gia. Bạn chỉ gọi <strong>một</strong> số điện thoại.&quot;</em></p>
-<p><strong>Ẩn dụ trong game:</strong> Một viên đạn trúng nhân vật: <strong>khiên năng lượng</strong> hấp thụ trước, hết khiên thì <strong>giáp</strong> giảm phần còn lại, rồi <strong>buff bất tử</strong> có thể chặn hoàn toàn, cuối cùng mới tới <strong>máu</strong>. Mỗi lớp quyết định ăn bớt bao nhiêu và có chuyển tiếp không.</p>
+<p><strong>Gọi tổng đài:</strong> nhân viên cấp 1 giải quyết được thì xong, không thì chuyển cấp 2, rồi chuyên gia. Bạn chỉ gọi <strong>một</strong> số.</p>
+<p><strong>Trong game:</strong> đạn trúng nhân vật thì <strong>khiên</strong> hấp thụ trước, <strong>giáp</strong> giảm phần còn lại, <strong>bất tử</strong> có thể chặn hẳn, cuối cùng mới tới <strong>máu</strong>. Mỗi lớp quyết định ăn bớt bao nhiêu và có chuyển tiếp không.</p>
 </div>
 
-<hr>
-<h2 id="giai-doan-1-why-what"><a class="anchor" href="#giai-doan-1-why-what" aria-hidden="true">#</a>Giai đoạn 1 — Why &amp; What</h2>
+<section class="demo" id="demo" aria-label="Demo tương tác"></section>
+  <div class="tabs" role="tablist" aria-label="Các phần của bài"><button type="button" role="tab" id="tab-0" aria-controls="panel-0">Vì sao</button><button type="button" role="tab" id="tab-1" aria-controls="panel-1">Cách làm</button><button type="button" role="tab" id="tab-2" aria-controls="panel-2">Đánh đổi</button><button type="button" role="tab" id="tab-3" aria-controls="panel-3">Nâng cao</button><button type="button" role="tab" id="tab-4" aria-controls="panel-4">Luyện tập</button></div>
+  <section class="panel" role="tabpanel" id="panel-0" aria-labelledby="tab-0"><h2 id="giai-doan-1-why-what"><a class="anchor" href="#giai-doan-1-why-what" aria-hidden="true">#</a>Giai đoạn 1 — Why &amp; What</h2>
 <h3 id="1-problem-van-de-dat-ra"><a class="anchor" href="#1-problem-van-de-dat-ra" aria-hidden="true">#</a>1. Problem: vấn đề đặt ra</h3>
-<p>Hàm nhận sát thương của nhân vật sau vài tháng phát triển:</p>
+<p>Hàm nhận sát thương sau vài tháng phát triển:</p>
 <div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">void</span> <span class="hljs-title">TakeDamage</span>(<span class="hljs-params">DamageInfo info</span>)</span>
 {
     <span class="hljs-keyword">if</span> (isInvincible) <span class="hljs-keyword">return</span>;                                   <span class="hljs-comment">// buff bất tử</span>
@@ -61,16 +60,16 @@
     hp -= dmg;
     <span class="hljs-comment">// ... 80 dòng nữa: hồi sinh, chống chết một lần, thống kê, achievement ...</span>
 }</code></pre></div>
-<p><strong>Code thông thường gãy ở đâu?</strong></p>
-<div class="table-wrap"><table><thead><tr><th>Vấn đề</th><th>Hậu quả thực tế</th></tr></thead><tbody><tr><td><strong>Một hàm biết mọi quy tắc</strong></td><td>Mỗi cơ chế mới (item, skill, buff) đều phải sửa hàm này. Merge conflict liên tục</td></tr><tr><td><strong>Thứ tự bị chôn trong code</strong></td><td>&quot;Giáp tính trước hay khiên tính trước?&quot; Designer phải hỏi lập trình viên và đọc code</td></tr><tr><td><strong>Không bật/tắt theo runtime</strong></td><td>Buff thêm &quot;phản sát thương&quot; trong 5 giây phải thêm cờ <code>hasThorns</code> và <code>if</code></td></tr><tr><td><strong>Không dùng lại</strong></td><td>Quái và người chơi có pipeline khác nhau một chút, phải copy cả hàm</td></tr><tr><td><strong>Khó test</strong></td><td>Muốn test riêng công thức giáp phải dựng cả nhân vật</td></tr></tbody></table></div>
-<div class="callout callout-note"><div class="callout-title">ℹ️ Ghi chú</div><p>Mùi code cần nhận ra: một chuỗi <code>if</code> <strong>tuần tự</strong>, mỗi bước <strong>có thể dừng sớm</strong> (<code>return</code>) hoặc <strong>sửa yêu cầu rồi để bước sau xử lý tiếp</strong>, và danh sách các bước <strong>thay đổi</strong> theo item, buff, loại nhân vật.</p>
+<p><strong>Gãy ở đâu?</strong></p>
+<div class="table-wrap"><table><thead><tr><th>Vấn đề</th><th>Hậu quả</th></tr></thead><tbody><tr><td><strong>Một hàm biết mọi quy tắc</strong></td><td>Item, skill, buff mới nào cũng sửa hàm này, merge conflict liên tục</td></tr><tr><td><strong>Thứ tự chôn trong code</strong></td><td>&quot;Giáp hay khiên tính trước?&quot; Designer phải hỏi lập trình viên</td></tr><tr><td><strong>Khó bật/tắt lúc chạy</strong></td><td>Buff &quot;phản sát thương 5 giây&quot; phải thêm cờ <code>hasThorns</code></td></tr><tr><td><strong>Không dùng lại</strong></td><td>Quái khác người chơi một chút là copy cả hàm</td></tr><tr><td><strong>Khó test</strong></td><td>Test công thức giáp phải dựng cả nhân vật</td></tr></tbody></table></div>
+<div class="callout callout-note"><div class="callout-title">ℹ️ Ghi chú</div><p>Mùi code: chuỗi <code>if</code> <strong>tuần tự</strong>, mỗi bước <strong>có thể <code>return</code> sớm</strong> hoặc <strong>sửa yêu cầu cho bước sau</strong>, và danh sách bước <strong>thay đổi</strong> theo item, buff.</p>
 </div>
 <h3 id="2-solution-intent-y-tuong-giai-quyet"><a class="anchor" href="#2-solution-intent-y-tuong-giai-quyet" aria-hidden="true">#</a>2. Solution &amp; Intent: ý tưởng giải quyết</h3>
 <ol>
-<li>Mỗi quy tắc thành <strong>một handler</strong> riêng, cùng một interface.</li>
-<li>Mỗi handler <strong>giữ tham chiếu tới handler kế tiếp</strong> (hoặc được pipeline gọi theo thứ tự).</li>
-<li>Handler nhận yêu cầu thì <strong>xử lý và dừng</strong>, <strong>xử lý một phần rồi chuyển tiếp</strong>, hoặc <strong>chỉ chuyển tiếp</strong>.</li>
-<li>Client chỉ gửi vào <strong>đầu chuỗi</strong>, không biết ai sẽ xử lý.</li>
+<li>Mỗi quy tắc thành <strong>một handler</strong>, cùng interface.</li>
+<li>Các handler <strong>nối thành chuỗi</strong>, hoặc được pipeline gọi theo thứ tự.</li>
+<li>Mỗi handler <strong>dừng lại</strong>, <strong>xử lý một phần rồi chuyển tiếp</strong>, hoặc <strong>chỉ chuyển tiếp</strong>.</li>
+<li>Client gửi vào <strong>đầu chuỗi</strong>, không biết ai sẽ xử lý.</li>
 </ol>
 <div class="diagram"><pre class="mermaid" data-src="flowchart LR
     REQ([Damage 100]) --&gt; I{Bất tử?}
@@ -83,27 +82,36 @@
     I -- không --&gt; D{Né?}
     D -- trúng né --&gt; STOP2([Dừng: MISS])
     D -- không --&gt; S[Khiên&lt;br/&gt;hấp thụ 30] --&gt;|70| A[Giáp&lt;br/&gt;giảm 40%] --&gt;|42| T[Gai&lt;br/&gt;phản 20%] --&gt;|42| H[(Máu -42)]</pre></div>
-<p>Có hai &quot;phong cách&quot; chuỗi, cần phân biệt rõ:</p>
-<div class="table-wrap"><table><thead><tr><th>Kiểu</th><th>Ý nghĩa</th><th>Ví dụ</th></tr></thead><tbody><tr><td><strong>Kinh điển (GoF): một handler xử lý</strong></td><td>Chuyển cho đến khi <strong>một</strong> handler nhận xử lý, rồi <strong>dừng</strong></td><td>Input: popup trên cùng nhận click thì các lớp dưới không nhận nữa</td></tr><tr><td><strong>Pipeline: mọi handler đều góp phần</strong></td><td>Mỗi handler <strong>biến đổi</strong> yêu cầu rồi chuyển tiếp; có thể dừng sớm</td><td>Pipeline sát thương, middleware ASP.NET Core</td></tr></tbody></table></div>
-<p>Cả hai đều được gọi là Chain of Responsibility. Kiểu pipeline gặp nhiều hơn trong game.</p>
+<p><strong>Hai phong cách chuỗi:</strong></p>
+<div class="table-wrap"><table><thead><tr><th>Kiểu</th><th>Ý nghĩa</th><th>Ví dụ</th></tr></thead><tbody><tr><td><strong>Kinh điển (GoF)</strong></td><td>Chuyển tới khi <strong>một</strong> handler nhận, rồi <strong>dừng</strong></td><td>Popup trên cùng nhận click, lớp dưới không nhận nữa</td></tr><tr><td><strong>Pipeline</strong></td><td><strong>Mọi</strong> handler góp phần, có thể dừng sớm</td><td>Sát thương, middleware ASP.NET Core</td></tr></tbody></table></div>
+<p>Trong game, kiểu pipeline gặp nhiều hơn.</p>
 <h3 id="3-applicability-khi-nao-nen-va-khong-nen-dung"><a class="anchor" href="#3-applicability-khi-nao-nen-va-khong-nen-dung" aria-hidden="true">#</a>3. Applicability: khi nào nên và không nên dùng</h3>
-<p><strong>✅ Nên dùng khi:</strong></p>
+<div class="cols">
+<div>
+
+<p><strong>✅ Nên dùng</strong></p>
 <ul>
-<li>Có <strong>nhiều object có thể xử lý</strong> một yêu cầu, và <strong>không biết trước</strong> ai sẽ xử lý.</li>
-<li>Cần xử lý theo <strong>thứ tự xác định</strong>, và thứ tự có thể <strong>thay đổi lúc runtime</strong> (thêm buff, item).</li>
-<li>Tập handler <strong>thay đổi động</strong> (trang bị, tháo item; buff hết hạn).</li>
-<li>Muốn <strong>tách người gửi khỏi người nhận</strong> (UI gửi &quot;Back&quot; mà không biết màn hình nào xử lý).</li>
+<li><strong>Nhiều object có thể xử lý</strong>, không biết trước là ai</li>
+<li><strong>Thứ tự quan trọng</strong>, có thể đổi lúc runtime</li>
+<li>Handler <strong>thêm bớt động</strong>: trang bị item, buff hết hạn</li>
+<li><strong>Tách người gửi khỏi người nhận</strong> (phím &quot;Back&quot;)</li>
 </ul>
-<p><strong>❌ Không nên dùng khi:</strong></p>
-<ul>
-<li>Chỉ có <strong>2–3 bước cố định</strong> không bao giờ đổi. Một hàm tuần tự rõ ràng hơn.</li>
-<li><strong>Mọi yêu cầu phải được xử lý chắc chắn</strong> mà chuỗi không đảm bảo được (cần handler mặc định cuối chuỗi).</li>
-<li>Handler cần <strong>trao đổi với nhau</strong> phức tạp, không chỉ tuần tự (khi đó cân nhắc Mediator).</li>
-</ul>
-<div class="callout callout-tip"><div class="callout-title">💡 Mẹo từ senior</div><p><strong>&quot;Chỉ có 2 điều kiện (giáp và khiên) thì có cần Chain không?&quot;</strong> Không. Hai dòng <code>if</code> là đủ. Chain trả giá khi <strong>danh sách bước biến động</strong>: khi item, buff, skill có thể <strong>gắn thêm</strong> quy tắc vào pipeline lúc chạy. Dấu hiệu: bạn bắt đầu thêm cờ <code>hasX</code> vào nhân vật để bật/tắt một đoạn <code>if</code>.</p>
 </div>
-<hr>
-<h2 id="giai-doan-2-how"><a class="anchor" href="#giai-doan-2-how" aria-hidden="true">#</a>Giai đoạn 2 — How</h2>
+<div>
+
+<p><strong>❌ Không nên</strong></p>
+<ul>
+<li>Chỉ <strong>2–3 bước cố định</strong>: hàm tuần tự rõ hơn</li>
+<li>Yêu cầu <strong>bắt buộc phải có người xử lý</strong> mà chuỗi không đảm bảo</li>
+<li>Các handler phải <strong>trao đổi với nhau</strong>: cân nhắc Mediator</li>
+</ul>
+</div>
+</div>
+
+<div class="callout callout-tip"><div class="callout-title">💡 Mẹo từ senior</div><p>Chỉ có giáp và khiên thì hai dòng <code>if</code> là đủ. Chain đáng giá khi item, buff <strong>gắn thêm quy tắc lúc chạy</strong>. Dấu hiệu: bạn bắt đầu thêm cờ <code>hasX</code> để bật/tắt một đoạn <code>if</code>.</p>
+</div>
+<button type="button" class="btn next-tab" data-tab="1">Tiếp theo: Cách làm</button></section>
+<section class="panel" role="tabpanel" id="panel-1" aria-labelledby="tab-1"><h2 id="giai-doan-2-how"><a class="anchor" href="#giai-doan-2-how" aria-hidden="true">#</a>Giai đoạn 2 — How</h2>
 <h3 id="4-structure-cau-truc-tong-quat"><a class="anchor" href="#4-structure-cau-truc-tong-quat" aria-hidden="true">#</a>4. Structure: cấu trúc tổng quát</h3>
 <div class="diagram"><pre class="mermaid" data-src="classDiagram
     class IHandler {
@@ -154,14 +162,14 @@
     BaseHandler &lt;|-- ConcreteHandlerB
     BaseHandler o--&gt; IHandler : next
     note for ConcreteHandlerA &quot;Handle(req) {\n  if (CanHandle(req)) { ...; return; }\n  base.Handle(req); // chuyển tiếp\n}&quot;</pre></div>
-<div class="table-wrap"><table><thead><tr><th>Vai trò</th><th>Trách nhiệm</th><th>Trong ví dụ</th></tr></thead><tbody><tr><td><strong>Handler</strong> (interface)</td><td>Khai báo cách xử lý (và cách nối)</td><td><code>IDamageModifier</code></td></tr><tr><td><strong>Base Handler</strong> (tùy chọn)</td><td>Lưu <code>next</code>, cài sẵn hành vi &quot;chuyển tiếp&quot;</td><td><code>DamageModifierBase</code></td></tr><tr><td><strong>Concrete Handler</strong></td><td>Một quy tắc: xử lý, sửa, hoặc chuyển tiếp</td><td><code>ShieldModifier</code>, <code>ArmorModifier</code></td></tr><tr><td><strong>Client</strong></td><td>Lắp chuỗi và gửi yêu cầu vào đầu chuỗi</td><td><code>Health.TakeDamage</code></td></tr></tbody></table></div>
-<p>Có hai cách cài đặt &quot;chuỗi&quot;:</p>
+<div class="table-wrap"><table><thead><tr><th>Vai trò</th><th>Trách nhiệm</th><th>Trong ví dụ</th></tr></thead><tbody><tr><td><strong>Handler</strong></td><td>Khai báo cách xử lý</td><td><code>IDamageModifier</code></td></tr><tr><td><strong>Base Handler</strong> (tùy chọn)</td><td>Giữ <code>next</code>, cài sẵn việc chuyển tiếp</td><td><code>InputLayer</code></td></tr><tr><td><strong>Concrete Handler</strong></td><td>Một quy tắc</td><td><code>ShieldModifier</code>, <code>ArmorModifier</code></td></tr><tr><td><strong>Client</strong></td><td>Lắp chuỗi, gửi yêu cầu vào đầu</td><td><code>Health.TakeDamage</code></td></tr></tbody></table></div>
+<p><strong>Hai cách cài đặt chuỗi:</strong></p>
 <ul>
-<li><strong>Linked list</strong> (GoF): mỗi handler giữ <code>next</code> và tự gọi <code>next.Handle()</code>. Handler tự quyết định có chuyển tiếp không.</li>
-<li><strong>Danh sách do pipeline điều khiển</strong>: pipeline duyệt <code>List&lt;Handler&gt;</code> theo thứ tự; handler trả về &quot;dừng&quot; hoặc &quot;tiếp tục&quot;. Dễ sắp xếp, thêm, bớt lúc runtime, nên <strong>thường được ưa chuộng trong game</strong>.</li>
+<li><strong>Linked list</strong> (GoF): handler giữ <code>next</code> và tự quyết có gọi tiếp không.</li>
+<li><strong>Danh sách do pipeline duyệt</strong>: dễ sắp xếp, thêm bớt lúc runtime, <strong>hay dùng trong game</strong>.</li>
 </ul>
 <h3 id="5-implementation-trien-khai-trong-unity"><a class="anchor" href="#5-implementation-trien-khai-trong-unity" aria-hidden="true">#</a>5. Implementation: triển khai trong Unity</h3>
-<h4 id="yeu-cau-goi-thong-tin-chuyen-doc-chuoi"><a class="anchor" href="#yeu-cau-goi-thong-tin-chuyen-doc-chuoi" aria-hidden="true">#</a>Yêu cầu: gói thông tin chuyển dọc chuỗi</h4>
+<h4 id="yeu-cau-goi-thong-tin-di-doc-chuoi"><a class="anchor" href="#yeu-cau-goi-thong-tin-di-doc-chuoi" aria-hidden="true">#</a>Yêu cầu: gói thông tin đi dọc chuỗi</h4>
 <div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-keyword">public</span> <span class="hljs-built_in">enum</span> DamageType { Physical, Magic, Fire, True }
 
 <span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title">DamageContext</span>            <span class="hljs-comment">// class (tham chiếu) để handler sửa được</span>
@@ -174,8 +182,8 @@
     <span class="hljs-keyword">public</span> <span class="hljs-built_in">bool</span> Cancelled;            <span class="hljs-comment">// một handler có thể chặn hoàn toàn</span>
     <span class="hljs-keyword">public</span> <span class="hljs-keyword">readonly</span> List&lt;<span class="hljs-built_in">string</span>&gt; Log = <span class="hljs-keyword">new</span>();   <span class="hljs-comment">// debug: ai đã làm gì</span>
 }</code></pre></div>
-<h4 id="handler-interface-priority-de-sap-thu-tu"><a class="anchor" href="#handler-interface-priority-de-sap-thu-tu" aria-hidden="true">#</a>Handler: interface + priority để sắp thứ tự</h4>
-<div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-keyword">public</span> <span class="hljs-keyword">interface</span> <span class="hljs-title">IDamageModifier</span>
+<h4 id="handler-interface-priority"><a class="anchor" href="#handler-interface-priority" aria-hidden="true">#</a>Handler: interface + priority</h4>
+<div class="code-block long" data-lines="62"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-keyword">public</span> <span class="hljs-keyword">interface</span> <span class="hljs-title">IDamageModifier</span>
 {
     <span class="hljs-built_in">int</span> Priority { <span class="hljs-keyword">get</span>; }             <span class="hljs-comment">// nhỏ chạy trước</span>
     <span class="hljs-function"><span class="hljs-keyword">void</span> <span class="hljs-title">Modify</span>(<span class="hljs-params">DamageContext ctx</span>)</span>;
@@ -238,7 +246,7 @@
     }
 }</code></pre></div>
 <h4 id="pipeline-lap-chuoi-dong"><a class="anchor" href="#pipeline-lap-chuoi-dong" aria-hidden="true">#</a>Pipeline: lắp chuỗi động</h4>
-<div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title">Health</span> : <span class="hljs-title">MonoBehaviour</span>
+<div class="code-block long" data-lines="28"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title">Health</span> : <span class="hljs-title">MonoBehaviour</span>
 {
     [<span class="hljs-meta">SerializeField</span>] <span class="hljs-keyword">private</span> <span class="hljs-built_in">float</span> maxHp = <span class="hljs-number">100</span>;
     <span class="hljs-keyword">public</span> <span class="hljs-built_in">float</span> Hp { <span class="hljs-keyword">get</span>; <span class="hljs-keyword">private</span> <span class="hljs-keyword">set</span>; }
@@ -278,9 +286,9 @@
         target.RemoveModifier(shield);             <span class="hljs-comment">// rút ra</span>
     }
 }</code></pre></div>
-<div class="callout callout-warning"><div class="callout-title">⚠️ Cẩn thận</div><p><strong>Sửa danh sách trong lúc đang duyệt</strong> (VD: <code>ShieldModifier</code> tự <code>RemoveModifier(this)</code> khi hết khiên) sẽ làm vòng lặp bỏ qua phần tử hoặc lỗi chỉ số. Hãy đánh dấu để xóa sau khi duyệt xong, hoặc duyệt trên một bản sao. Đây là lỗi kinh điển của mọi hệ thống &quot;danh sách listener/handler động&quot;.</p>
+<div class="callout callout-warning"><div class="callout-title">⚠️ Cẩn thận</div><p><strong>Đừng sửa danh sách khi đang duyệt.</strong> <code>ShieldModifier</code> tự <code>RemoveModifier(this)</code> khi hết khiên sẽ làm vòng lặp bỏ qua phần tử. Hãy đánh dấu rồi xóa sau, hoặc duyệt trên bản sao.</p>
 </div>
-<h4 id="bien-the-gof-linked-list-cho-xu-ly-input-ui"><a class="anchor" href="#bien-the-gof-linked-list-cho-xu-ly-input-ui" aria-hidden="true">#</a>Biến thể GoF: linked list cho xử lý input UI</h4>
+<h4 id="bien-the-gof-linked-list-cho-input-ui"><a class="anchor" href="#bien-the-gof-linked-list-cho-input-ui" aria-hidden="true">#</a>Biến thể GoF: linked list cho input UI</h4>
 <div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-keyword">public</span> <span class="hljs-keyword">abstract</span> <span class="hljs-keyword">class</span> <span class="hljs-title">InputLayer</span>
 {
     <span class="hljs-keyword">private</span> InputLayer _next;
@@ -301,11 +309,11 @@
 root.SetNext(<span class="hljs-keyword">new</span> PauseMenuLayer()).SetNext(<span class="hljs-keyword">new</span> GameplayLayer());
 <span class="hljs-comment">// Nhấn ESC: có popup thì đóng popup; không thì mở hoặc đóng pause; nếu không thì gameplay xử lý.</span></code></pre></div>
 <h3 id="6-refactoring-tu-ham-if-khong-lo-sang-chain"><a class="anchor" href="#6-refactoring-tu-ham-if-khong-lo-sang-chain" aria-hidden="true">#</a>6. Refactoring: từ hàm <code>if</code> khổng lồ sang Chain</h3>
-<p><strong>Bước 1: liệt kê các bước</strong> trong hàm hiện tại, ghi rõ <strong>thứ tự</strong> và <strong>có dừng sớm không</strong>.</p>
-<p><strong>Bước 2: tạo đối tượng yêu cầu</strong> (<code>DamageContext</code>) chứa mọi dữ liệu các bước cần đọc/sửa, kèm cờ <code>Cancelled</code>.</p>
-<p><strong>Bước 3: trích từng bước thành một handler</strong>, mỗi handler một class, cùng interface. Gán <code>Priority</code> theo thứ tự cũ (cách nhau 10 để chèn sau này).</p>
-<p><strong>Bước 4: thay hàm cũ bằng vòng lặp pipeline.</strong> Chạy lại test để chắc kết quả <strong>giống hệt</strong> trước khi refactor.</p>
-<p><strong>Bước 5: chuyển cờ <code>hasX</code> thành việc thêm hoặc bớt handler.</strong> Item/buff tự <code>AddModifier</code>, không còn cờ trên nhân vật.</p>
+<p><strong>Bước 1: liệt kê các bước</strong> trong hàm cũ, ghi <strong>thứ tự</strong> và <strong>có dừng sớm không</strong>.</p>
+<p><strong>Bước 2: tạo <code>DamageContext</code></strong> chứa dữ liệu các bước cần đọc/sửa, kèm cờ <code>Cancelled</code>.</p>
+<p><strong>Bước 3: mỗi bước một handler.</strong> <code>Priority</code> theo thứ tự cũ, cách nhau 10 để chèn sau này.</p>
+<p><strong>Bước 4: thay hàm cũ bằng vòng lặp</strong>, chạy test để chắc kết quả <strong>giống hệt</strong> trước đó.</p>
+<p><strong>Bước 5: đổi cờ <code>hasX</code> thành thêm/bớt handler.</strong> Item, buff tự <code>AddModifier</code>.</p>
 <div class="ba">
 <div class="before">
 <div class="ba-title">Before: một hàm 150 dòng, mọi cơ chế là một if</div>
@@ -337,10 +345,15 @@ root.SetNext(<span class="hljs-keyword">new</span> PauseMenuLayer()).SetNext(<sp
 </div>
 </div>
 
-<blockquote><p><strong>Vì sao cần interface <code>IDamageModifier</code>?</strong> Để <code>Health</code> <strong>không biết</strong> có những cơ chế nào. Item từ DLC, skill từ hệ thống khác đều cắm vào được mà không sửa <code>Health</code>.</p>
-</blockquote>
-<blockquote><p><strong>Vì sao tách mỗi quy tắc thành một class?</strong> Mỗi class <strong>test riêng</strong> được (<code>new ArmorModifier(stats).Modify(ctx)</code> rồi kiểm tra <code>ctx.Amount</code>). Designer đọc <strong>danh sách handler theo priority</strong> là hiểu thứ tự tính. Bug &quot;khiên tính sau giáp&quot; chỉ cần đổi một con số.</p>
-</blockquote>
+<details>
+<summary>Vì sao cần interface và class riêng?</summary>
+
+<ul>
+<li><strong>Interface <code>IDamageModifier</code>:</strong> <code>Health</code> <strong>không biết</strong> có những cơ chế nào. Item từ DLC cắm vào mà không sửa <code>Health</code>.</li>
+<li><strong>Mỗi quy tắc một class:</strong> <strong>test riêng</strong> được (<code>new ArmorModifier(stats).Modify(ctx)</code>), đọc danh sách theo priority là hiểu thứ tự. Lỗi &quot;khiên tính sau giáp&quot; chỉ cần đổi một con số.</li>
+</ul>
+</details>
+
 <h3 id="7-examples-vi-du-minh-hoa"><a class="anchor" href="#7-examples-vi-du-minh-hoa" aria-hidden="true">#</a>7. Examples: ví dụ minh họa</h3>
 <h4 id="vi-du-co-ban-kiem-tra-dieu-kien-mua-hang"><a class="anchor" href="#vi-du-co-ban-kiem-tra-dieu-kien-mua-hang" aria-hidden="true">#</a>Ví dụ cơ bản: kiểm tra điều kiện mua hàng</h4>
 <div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-keyword">public</span> <span class="hljs-keyword">abstract</span> <span class="hljs-keyword">class</span> <span class="hljs-title">PurchaseCheck</span>
@@ -356,61 +369,105 @@ root.SetNext(<span class="hljs-keyword">new</span> PauseMenuLayer()).SetNext(<sp
 
 <span class="hljs-keyword">var</span> chain = <span class="hljs-keyword">new</span> LevelCheck(); chain.Then(<span class="hljs-keyword">new</span> GoldCheck()).Then(<span class="hljs-keyword">new</span> BagCheck());
 <span class="hljs-built_in">string</span> error = chain.Validate(player, sword);   <span class="hljs-comment">// null = mua được; ngược lại là lý do đầu tiên</span></code></pre></div>
-<h4 id="vi-du-thuc-te-1-he-thong-hint-goi-y-theo-ngu-canh"><a class="anchor" href="#vi-du-thuc-te-1-he-thong-hint-goi-y-theo-ngu-canh" aria-hidden="true">#</a>Ví dụ thực tế 1: hệ thống hint (gợi ý) theo ngữ cảnh</h4>
-<p>Người chơi bấm nút &quot;?&quot; để xin gợi ý. Chuỗi: <code>TutorialHint</code> (đang ở tutorial?) → <code>QuestHint</code> (có quest đang theo dõi?) → <code>NearbyInteractableHint</code> (có NPC hoặc rương gần?) → <code>GenericTip</code> (mẹo ngẫu nhiên, luôn xử lý, đóng vai <strong>handler mặc định</strong>). Handler đầu tiên có gợi ý phù hợp sẽ trả lời.</p>
-<h4 id="vi-du-thuc-te-2-phan-giai-hanh-dong-khi-bam-interact"><a class="anchor" href="#vi-du-thuc-te-2-phan-giai-hanh-dong-khi-bam-interact" aria-hidden="true">#</a>Ví dụ thực tế 2: phân giải hành động khi bấm &quot;Interact&quot;</h4>
-<p>Nhân vật đứng gần cửa, NPC và rương cùng lúc. Chuỗi xử lý theo ưu tiên: hội thoại đang mở → đối tượng được nhìn thẳng (raycast) → đối tượng gần nhất trong vùng trigger → không có gì.</p>
-<h4 id="chain-of-responsibility-co-san-trong-unity-net"><a class="anchor" href="#chain-of-responsibility-co-san-trong-unity-net" aria-hidden="true">#</a>Chain of Responsibility có sẵn trong Unity / .NET</h4>
+<h4 id="vi-du-thuc-te-1-goi-y-theo-ngu-canh"><a class="anchor" href="#vi-du-thuc-te-1-goi-y-theo-ngu-canh" aria-hidden="true">#</a>Ví dụ thực tế 1: gợi ý theo ngữ cảnh</h4>
+<p>Bấm nút &quot;?&quot; thì đi qua: <code>TutorialHint</code> → <code>QuestHint</code> → <code>NearbyInteractableHint</code> → <code>GenericTip</code>. Ai có gợi ý phù hợp trước thì trả lời, <code>GenericTip</code> luôn xử lý (<strong>handler mặc định</strong>).</p>
+<h4 id="vi-du-thuc-te-2-bam-interact-khi-dung-gan-nhieu-thu"><a class="anchor" href="#vi-du-thuc-te-2-bam-interact-khi-dung-gan-nhieu-thu" aria-hidden="true">#</a>Ví dụ thực tế 2: bấm &quot;Interact&quot; khi đứng gần nhiều thứ</h4>
+<p>Theo ưu tiên: hội thoại đang mở → đối tượng nhìn thẳng (raycast) → đối tượng gần nhất trong trigger → không có gì.</p>
+<h4 id="co-san-trong-unity-net"><a class="anchor" href="#co-san-trong-unity-net" aria-hidden="true">#</a>Có sẵn trong Unity / .NET</h4>
 <ul>
-<li><strong>EventSystem của uGUI</strong>: <code>ExecuteEvents.ExecuteHierarchy</code> gửi sự kiện từ object được click <strong>lên dần</strong> các object cha cho tới khi có object có handler phù hợp (event bubbling).</li>
-<li><strong>Middleware ASP.NET Core</strong>: mỗi middleware gọi <code>next()</code> hoặc dừng (short-circuit).</li>
-<li><strong><code>try/catch</code> lồng nhau</strong>: exception được chuyển lên các stack frame cho tới khi gặp <code>catch</code> phù hợp.</li>
+<li><strong>uGUI</strong>: <code>ExecuteEvents.ExecuteHierarchy</code> gửi sự kiện <strong>lên dần</strong> object cha tới khi có handler (event bubbling)</li>
+<li><strong>Middleware ASP.NET Core</strong>: gọi <code>next()</code> hoặc dừng</li>
+<li><strong><code>try/catch</code> lồng nhau</strong>: exception đi lên tới khi gặp <code>catch</code> phù hợp</li>
 </ul>
-<hr>
-<h2 id="giai-doan-3-trade-offs"><a class="anchor" href="#giai-doan-3-trade-offs" aria-hidden="true">#</a>Giai đoạn 3 — Trade-offs</h2>
+<button type="button" class="btn next-tab" data-tab="2">Tiếp theo: Đánh đổi</button></section>
+<section class="panel" role="tabpanel" id="panel-2" aria-labelledby="tab-2"><h2 id="giai-doan-3-trade-offs"><a class="anchor" href="#giai-doan-3-trade-offs" aria-hidden="true">#</a>Giai đoạn 3 — Trade-offs</h2>
 <h3 id="8-pros-cons"><a class="anchor" href="#8-pros-cons" aria-hidden="true">#</a>8. Pros &amp; Cons</h3>
-<div class="table-wrap"><table><thead><tr><th>✅ Ưu điểm</th><th>❌ Nhược điểm</th></tr></thead><tbody><tr><td><strong>Tách người gửi khỏi người nhận</strong></td><td><strong>Không đảm bảo</strong> yêu cầu được xử lý (cần handler mặc định)</td></tr><tr><td><strong>Thêm, bớt, sắp xếp handler lúc runtime</strong></td><td><strong>Khó debug</strong>: &quot;ai đã nuốt mất sát thương?&quot; (cần log trong context)</td></tr><tr><td><strong>Single Responsibility</strong>: mỗi quy tắc một class</td><td>Thứ tự là <strong>ngầm định</strong> (priority), dễ sai khi nhiều người thêm</td></tr><tr><td><strong>Open/Closed</strong>: cơ chế mới không sửa code cũ</td><td>Chuỗi dài làm <strong>hiệu năng</strong> giảm nhẹ (gọi ảo, vòng lặp)</td></tr><tr><td>Test từng quy tắc độc lập</td><td>Handler có thể <strong>phụ thuộc ngầm</strong> vào việc handler khác đã chạy trước</td></tr></tbody></table></div>
+<div class="table-wrap"><table><thead><tr><th>✅ Ưu điểm</th><th>❌ Nhược điểm</th></tr></thead><tbody><tr><td><strong>Tách người gửi khỏi người nhận</strong></td><td><strong>Không chắc có ai xử lý</strong> (cần handler mặc định)</td></tr><tr><td><strong>Thêm, bớt, sắp xếp lúc runtime</strong></td><td><strong>Khó debug</strong>: &quot;ai nuốt mất sát thương?&quot;</td></tr><tr><td>Mỗi quy tắc một class (SRP)</td><td>Thứ tự <strong>ngầm định</strong> qua priority</td></tr><tr><td>Cơ chế mới không sửa code cũ (OCP)</td><td>Chuỗi dài giảm nhẹ hiệu năng</td></tr><tr><td>Test từng quy tắc độc lập</td><td>Handler có thể <strong>phụ thuộc ngầm</strong> vào handler trước</td></tr></tbody></table></div>
 <h3 id="9-common-mistakes-loi-thuong-gap"><a class="anchor" href="#9-common-mistakes-loi-thuong-gap" aria-hidden="true">#</a>9. Common Mistakes: lỗi thường gặp</h3>
-<p><strong>❌ 1. Quên chuyển tiếp.</strong> Trong kiểu linked list, một handler quên gọi <code>next.Handle()</code> thì cả phần sau chuỗi im lặng không chạy. ✅ Dùng base class cài sẵn việc chuyển tiếp, hoặc kiểu pipeline do vòng lặp điều khiển.</p>
-<p><strong>❌ 2. Không có handler cuối.</strong> Yêu cầu đi hết chuỗi mà không ai xử lý → im lặng. ✅ Thêm handler mặc định (log cảnh báo, hành vi fallback).</p>
-<p><strong>❌ 3. Thứ tự sai và không ai biết.</strong> Priority trùng nhau, thứ tự phụ thuộc thứ tự <code>AddModifier</code>. ✅ Dùng priority rõ ràng (hằng số có tên), sắp xếp <strong>ổn định</strong>, và có công cụ debug in ra chuỗi hiện tại.</p>
-<p><strong>❌ 4. Vòng lặp vô hạn.</strong> Gai phản sát thương, kẻ địch cũng có gai phản lại, cứ thế mãi. ✅ Đánh dấu yêu cầu (<code>Type.True</code>, <code>IsReflected</code>, độ sâu) để ngắt vòng.</p>
-<p><strong>❌ 5. Dùng Chain cho logic cố định.</strong> Ba bước luôn chạy theo thứ tự cố định, không bao giờ thay đổi. ✅ Gọi tuần tự ba hàm.</p>
-<p><strong>❌ 6. Handler sửa danh sách trong lúc duyệt.</strong> ✅ Xem cảnh báo ở mục 5.</p>
+<details>
+<summary>1. Quên chuyển tiếp</summary>
+
+<p>Trong kiểu linked list, một handler quên gọi <code>next.Handle()</code> thì cả phần sau chuỗi im lặng không chạy. ✅ Dùng base class cài sẵn việc chuyển tiếp, hoặc kiểu pipeline do vòng lặp điều khiển.</p>
+</details>
+
+<details>
+<summary>2. Không có handler cuối</summary>
+
+<p>Yêu cầu đi hết chuỗi mà không ai xử lý → im lặng. ✅ Thêm handler mặc định (log cảnh báo, hành vi fallback).</p>
+</details>
+
+<details>
+<summary>3. Thứ tự sai và không ai biết</summary>
+
+<p>Priority trùng nhau, thứ tự phụ thuộc thứ tự <code>AddModifier</code>. ✅ Dùng priority rõ ràng (hằng số có tên), sắp xếp <strong>ổn định</strong>, và có công cụ debug in ra chuỗi hiện tại.</p>
+</details>
+
+<details>
+<summary>4. Vòng lặp vô hạn</summary>
+
+<p>Gai phản sát thương, kẻ địch cũng có gai phản lại, cứ thế mãi. ✅ Đánh dấu yêu cầu (<code>Type.True</code>, <code>IsReflected</code>, độ sâu) để ngắt vòng.</p>
+</details>
+
+<details>
+<summary>5. Dùng Chain cho logic cố định</summary>
+
+<p>Ba bước luôn chạy theo thứ tự cố định, không bao giờ thay đổi. ✅ Gọi tuần tự ba hàm.</p>
+</details>
+
+<details>
+<summary>6. Handler sửa danh sách trong lúc duyệt</summary>
+
+<p>✅ Xem cảnh báo ở mục 5.</p>
+</details>
+
 <h3 id="10-design-principles-nguyen-ly-thiet-ke-lien-quan"><a class="anchor" href="#10-design-principles-nguyen-ly-thiet-ke-lien-quan" aria-hidden="true">#</a>10. Design Principles: nguyên lý thiết kế liên quan</h3>
-<div class="table-wrap"><table><thead><tr><th>Nguyên lý</th><th>Chain thể hiện nó thế nào</th></tr></thead><tbody><tr><td><strong>Single Responsibility (S)</strong></td><td>Mỗi handler một quy tắc</td></tr><tr><td><strong>Open/Closed (O)</strong></td><td>Thêm handler mà không sửa pipeline</td></tr><tr><td><strong>Loose coupling</strong></td><td>Người gửi không biết người nhận</td></tr><tr><td><strong>Dependency Inversion (D)</strong></td><td>Pipeline phụ thuộc interface handler</td></tr><tr><td><strong>Composition over Inheritance</strong></td><td>Hành vi nhận sát thương được <strong>ghép</strong> từ các handler, không phải từ cây kế thừa <code>ShieldedArmoredPlayer</code></td></tr></tbody></table></div>
-<hr>
-<h2 id="giai-doan-4-advanced"><a class="anchor" href="#giai-doan-4-advanced" aria-hidden="true">#</a>Giai đoạn 4 — Advanced</h2>
+<div class="table-wrap"><table><thead><tr><th>Nguyên lý</th><th>Thể hiện ở Chain</th></tr></thead><tbody><tr><td><strong>Single Responsibility</strong></td><td>Mỗi handler một quy tắc</td></tr><tr><td><strong>Open/Closed</strong></td><td>Thêm handler không sửa pipeline</td></tr><tr><td><strong>Loose coupling</strong></td><td>Người gửi không biết người nhận</td></tr><tr><td><strong>Dependency Inversion</strong></td><td>Pipeline phụ thuộc interface handler</td></tr><tr><td><strong>Composition over Inheritance</strong></td><td><strong>Ghép</strong> từ handler thay cho class <code>ShieldedArmoredPlayer</code></td></tr></tbody></table></div>
+<button type="button" class="btn next-tab" data-tab="3">Tiếp theo: Nâng cao</button></section>
+<section class="panel" role="tabpanel" id="panel-3" aria-labelledby="tab-3"><h2 id="giai-doan-4-advanced"><a class="anchor" href="#giai-doan-4-advanced" aria-hidden="true">#</a>Giai đoạn 4 — Advanced</h2>
 <h3 id="11-variations-cac-bien-the"><a class="anchor" href="#11-variations-cac-bien-the" aria-hidden="true">#</a>11. Variations: các biến thể</h3>
-<p><strong>a) Kinh điển (dừng khi có người xử lý)</strong> và <strong>Pipeline (mọi người góp phần)</strong>. Xem mục 2.</p>
-<p><strong>b) Linked list và List + priority.</strong> Xem mục 4.</p>
-<p><strong>c) Chain dạng cây (bubbling).</strong> Sự kiện đi từ lá lên gốc trong cây Composite (uGUI, DOM). Kết hợp tự nhiên với Composite.</p>
-<p><strong>d) Middleware với <code>next</code> delegate:</strong></p>
+<details>
+<summary>a) Kinh điển (dừng khi có người xử lý)</summary>
+
+<p>Và <strong>Pipeline (mọi người góp phần)</strong>. Xem mục 2.</p>
+</details>
+
+<details>
+<summary>b) Linked list và List + priority</summary>
+
+<p>Xem mục 4.</p>
+</details>
+
+<details>
+<summary>c) Chain dạng cây (bubbling)</summary>
+
+<p>Sự kiện đi từ lá lên gốc trong cây Composite (uGUI, DOM). Kết hợp tự nhiên với Composite.</p>
+</details>
+
+<details>
+<summary>d) Middleware với <code>next</code> delegate:</summary>
+
 <div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-built_in">delegate</span> <span class="hljs-keyword">void</span> <span class="hljs-title">DamageStep</span>(<span class="hljs-params">DamageContext c, System.Action next</span>)</span>;
 <span class="hljs-comment">// Mỗi bước có thể chạy code TRƯỚC và SAU khi phần còn lại của chuỗi chạy:</span>
 DamageStep logTime = (c, next) =&gt; { <span class="hljs-keyword">var</span> t = Time.realtimeSinceStartup; next(); Debug.Log(<span class="hljs-string">$&quot;took <span class="hljs-subst">{Time.realtimeSinceStartup - t}</span>&quot;</span>); };</code></pre></div>
 <p>Kiểu này giúp làm <strong>&quot;bọc quanh&quot;</strong> (đo thời gian, try/catch, transaction). Đây là chỗ Chain giao với Decorator.</p>
-<p><strong>e) Handler dạng ScriptableObject:</strong> pipeline sát thương là một <code>List&lt;DamageModifierSO&gt;</code> trong Inspector. Designer kéo thả và sắp xếp.</p>
+</details>
+
+<details>
+<summary>e) Handler dạng ScriptableObject:</summary>
+
+<p>Pipeline sát thương là một <code>List&lt;DamageModifierSO&gt;</code> trong Inspector. Designer kéo thả và sắp xếp.</p>
+</details>
+
 <h3 id="12-related-patterns-phan-biet-theo-intent"><a class="anchor" href="#12-related-patterns-phan-biet-theo-intent" aria-hidden="true">#</a>12. Related Patterns: phân biệt theo Intent</h3>
-<h4 id="chain-of-responsibility-vs-decorator-so-sanh-chi-tiet"><a class="anchor" href="#chain-of-responsibility-vs-decorator-so-sanh-chi-tiet" aria-hidden="true">#</a>Chain of Responsibility vs Decorator (so sánh chi tiết)</h4>
-<p>Cấu trúc linked list của cả hai <strong>giống nhau</strong>: mỗi node giữ tham chiếu tới node kế tiếp có cùng interface.</p>
-<div class="table-wrap"><table><thead><tr><th>Tiêu chí</th><th>Chain of Responsibility</th><th>Decorator</th></tr></thead><tbody><tr><td><strong>Intent</strong></td><td><strong>Tìm</strong> (các) handler xử lý yêu cầu; có thể <strong>dừng giữa chừng</strong></td><td><strong>Thêm hành vi</strong> cho object; <strong>luôn</strong> gọi tới object bên trong</td></tr><tr><td><strong>Dừng chuỗi</strong></td><td>Được phép, thường là mục đích chính</td><td>Không: decorator dừng thì object gốc không chạy, phá hợp đồng</td></tr><tr><td><strong>Các node độc lập?</strong></td><td>Handler thường độc lập, không cần biết nhau</td><td>Decorator bọc <strong>một object cốt lõi</strong> có ý nghĩa riêng</td></tr><tr><td><strong>Có &quot;lõi&quot; không?</strong></td><td>Không bắt buộc</td><td>Có: component gốc ở trong cùng</td></tr></tbody></table></div>
-<h4 id="chain-of-responsibility-vs-command"><a class="anchor" href="#chain-of-responsibility-vs-command" aria-hidden="true">#</a>Chain of Responsibility vs Command</h4>
-<p>Command <strong>đóng gói yêu cầu</strong> thành object; Chain <strong>định tuyến</strong> yêu cầu đó. Hay đi cùng nhau: <code>InputCommand</code> được gửi dọc chuỗi <code>InputLayer</code>.</p>
+<h4 id="chain-of-responsibility-vs-decorator"><a class="anchor" href="#chain-of-responsibility-vs-decorator" aria-hidden="true">#</a>Chain of Responsibility vs Decorator</h4>
+<p>Dạng linked list có cấu trúc <strong>giống nhau</strong>, khác ở <strong>Intent</strong>:</p>
+<div class="table-wrap"><table><thead><tr><th></th><th>Chain of Responsibility</th><th>Decorator</th></tr></thead><tbody><tr><td><strong>Intent</strong></td><td><strong>Tìm</strong> ai xử lý</td><td><strong>Thêm hành vi</strong></td></tr><tr><td><strong>Dừng giữa chừng</strong></td><td>Được, thường là mục đích</td><td>Không, dừng là phá hợp đồng</td></tr><tr><td><strong>Các node</strong></td><td>Độc lập, không cần biết nhau</td><td>Bọc quanh <strong>một object cốt lõi</strong></td></tr><tr><td><strong>Có &quot;lõi&quot;?</strong></td><td>Không bắt buộc</td><td>Có</td></tr></tbody></table></div>
 <h4 id="chain-of-responsibility-vs-observer"><a class="anchor" href="#chain-of-responsibility-vs-observer" aria-hidden="true">#</a>Chain of Responsibility vs Observer</h4>
-<div class="table-wrap"><table><thead><tr><th></th><th>Chain</th><th>Observer</th></tr></thead><tbody><tr><td><strong>Số người nhận</strong></td><td>Đi <strong>tuần tự</strong>, có thể <strong>dừng</strong> khi một người xử lý</td><td><strong>Mọi</strong> subscriber đều nhận, không ai chặn được ai</td></tr><tr><td><strong>Thứ tự</strong></td><td>Có ý nghĩa</td><td>Thường không đảm bảo, không nên phụ thuộc</td></tr><tr><td><strong>Sửa dữ liệu</strong></td><td>Handler sửa yêu cầu cho handler sau</td><td>Subscriber chỉ nhận thông báo</td></tr></tbody></table></div>
-<h4 id="chain-of-responsibility-vs-mediator"><a class="anchor" href="#chain-of-responsibility-vs-mediator" aria-hidden="true">#</a>Chain of Responsibility vs Mediator</h4>
-<p>Mediator <strong>biết hết</strong> các bên và <strong>quyết định</strong> gửi cho ai. Chain thì <strong>không ai biết toàn cục</strong>, mỗi node chỉ biết node kế.</p>
-<h4 id="chain-of-responsibility-composite"><a class="anchor" href="#chain-of-responsibility-composite" aria-hidden="true">#</a>Chain of Responsibility + Composite</h4>
-<p>Trong cây Composite, &quot;node kế tiếp&quot; thường là <strong>cha</strong> của node hiện tại (event bubbling trong UI).</p>
+<div class="table-wrap"><table><thead><tr><th></th><th>Chain</th><th>Observer</th></tr></thead><tbody><tr><td><strong>Người nhận</strong></td><td><strong>Tuần tự</strong>, có thể <strong>dừng</strong></td><td><strong>Mọi</strong> subscriber đều nhận</td></tr><tr><td><strong>Thứ tự</strong></td><td>Có ý nghĩa</td><td>Không nên phụ thuộc</td></tr><tr><td><strong>Dữ liệu</strong></td><td>Handler sửa cho handler sau</td><td>Chỉ nhận thông báo</td></tr></tbody></table></div>
+<h4 id="cac-pattern-khac"><a class="anchor" href="#cac-pattern-khac" aria-hidden="true">#</a>Các pattern khác</h4>
+<div class="table-wrap"><table><thead><tr><th>Pattern</th><th>Quan hệ với Chain</th></tr></thead><tbody><tr><td><strong>Command</strong></td><td><strong>Đóng gói</strong> yêu cầu, Chain <strong>định tuyến</strong> nó: <code>InputCommand</code> đi dọc các <code>InputLayer</code></td></tr><tr><td><strong>Mediator</strong></td><td><strong>Biết hết</strong> các bên và quyết định. Trong Chain, mỗi node chỉ biết node kế</td></tr><tr><td><strong>Composite</strong></td><td>Trong cây, &quot;node kế tiếp&quot; thường là <strong>cha</strong> (event bubbling)</td></tr></tbody></table></div>
 <h3 id="13-pattern-combination-ket-hop-voi-pattern-khac"><a class="anchor" href="#13-pattern-combination-ket-hop-voi-pattern-khac" aria-hidden="true">#</a>13. Pattern Combination: kết hợp với pattern khác</h3>
-<ul>
-<li><strong>Chain + Command:</strong> command đi qua chuỗi handler (input layers, undo stack).</li>
-<li><strong>Chain + Composite:</strong> bubbling sự kiện từ con lên cha.</li>
-<li><strong>Chain + Strategy:</strong> mỗi handler có thể dùng strategy cho công thức (công thức giáp tuyến tính hoặc giảm dần).</li>
-<li><strong>Chain + Observer:</strong> cuối chuỗi phát event <code>Damaged(ctx)</code>, UI hiện số sát thương và log chi tiết.</li>
-<li><strong>Chain + Factory / ScriptableObject:</strong> dựng chuỗi từ dữ liệu (<code>List&lt;ModifierSO&gt;</code>), mỗi SO là factory tạo handler runtime.</li>
-</ul>
+<div class="table-wrap"><table><thead><tr><th>Kết hợp</th><th>Để làm gì</th></tr></thead><tbody><tr><td><strong>+ Command</strong></td><td>Command đi qua chuỗi input layer</td></tr><tr><td><strong>+ Composite</strong></td><td>Sự kiện nổi bọt từ con lên cha</td></tr><tr><td><strong>+ Strategy</strong></td><td>Handler dùng strategy cho công thức giáp</td></tr><tr><td><strong>+ Observer</strong></td><td>Cuối chuỗi phát <code>Damaged(ctx)</code> cho UI, combat log</td></tr><tr><td><strong>+ Factory / ScriptableObject</strong></td><td>Dựng chuỗi từ <code>List&lt;ModifierSO&gt;</code></td></tr></tbody></table></div>
 <div class="diagram"><pre class="mermaid" data-src="flowchart LR
     HIT([Va chạm đạn]) --&gt; CTX[DamageContext]
     CTX --&gt; CH
@@ -434,34 +491,35 @@ DamageStep logTime = (c, next) =&gt; { <span class="hljs-keyword">var</span> t =
     EV --&gt; UI[Số sát thương nổi]
     EV --&gt; LOG[Combat log]
     ITEM[Item / Buff] -. AddModifier .-&gt; CH</pre></div>
-<hr>
+<button type="button" class="btn next-tab" data-tab="4">Tiếp theo: Luyện tập</button></section>
+<section class="panel" role="tabpanel" id="panel-4" aria-labelledby="tab-4"><h2 id="tom-tat-5-cau-hoi-cot-loi"><a class="anchor" href="#tom-tat-5-cau-hoi-cot-loi" aria-hidden="true">#</a>Tóm tắt: 5 câu hỏi cốt lõi</h2>
+<div class="flashcards"><details class="flash"><summary><b>Why</b> Vì sao cần nó?</summary><div>Một hàm chứa mọi quy tắc tuần tự trở nên khổng lồ, khó mở rộng, không bật/tắt lúc chạy</div></details><details class="flash"><summary><b>What</b> Nó là gì?</summary><div>Chuỗi handler cùng interface, mỗi handler xử lý, sửa, chuyển tiếp hoặc dừng</div></details><details class="flash"><summary><b>How</b> Làm thế nào?</summary><div>Mỗi quy tắc một class. Nối bằng <code>next</code>, hoặc <code>List</code> + priority. Context chứa dữ liệu và cờ dừng</div></details><details class="flash"><summary><b>When</b> Khi nào dùng?</summary><div>Thứ tự quan trọng, handler đổi lúc chạy (buff, item, lớp UI). Không dùng cho 2–3 bước cố định</div></details><details class="flash"><summary><b>Trade-off</b> Được gì, mất gì?</summary><div>Được: tách rời, bật/tắt động, test riêng. Mất: khó debug, thứ tự ngầm định, có thể không ai xử lý</div></details></div>
 <h2 id="bai-tap-thuc-hanh"><a class="anchor" href="#bai-tap-thuc-hanh" aria-hidden="true">#</a>Bài tập thực hành</h2>
-<p><strong>Bài 1: tự triển khai.</strong> Viết hệ thống <strong>xử lý phím ESC</strong> cho game: chuỗi <code>DialogueLayer → InventoryLayer → MapLayer → PauseLayer</code>. Mỗi lớp chỉ xử lý khi đang mở và đóng chính nó. Nếu không lớp nào mở thì mở Pause. Không nhìn code mẫu.</p>
-<p><strong>Bài 2: refactor.</strong> Refactor hàm <code>TakeDamage</code> ở mục 1 thành pipeline. Viết test (Unity Test Framework) chứng minh kết quả trước và sau refactor giống nhau với 5 trường hợp: bất tử, né, khiên ăn hết, khiên ăn một phần rồi giáp, sát thương True.</p>
+<p><strong>Bài 1: tự triển khai.</strong> <strong>Phím ESC</strong>: <code>DialogueLayer → InventoryLayer → MapLayer → PauseLayer</code>. Mỗi lớp chỉ xử lý khi đang mở và tự đóng. Không lớp nào mở thì mở Pause.</p>
+<p><strong>Bài 2: refactor.</strong> Đổi <code>TakeDamage</code> ở mục 1 thành pipeline. Viết test chứng minh kết quả không đổi với 5 trường hợp: bất tử, né, khiên ăn hết, khiên ăn một phần rồi giáp, sát thương True.</p>
 <details>
 <summary>Xem gợi ý</summary>
 
 <p><code>DodgeModifier</code> dùng <code>Random</code>. Để test được, inject <code>System.Func&lt;float&gt; random</code> hoặc seed <code>Random.InitState(42)</code>. Đây là lợi ích phụ của việc tách: dễ thay phụ thuộc.</p>
 </details>
 
-<p><strong>Bài 3: kiểm tra khả năng mở rộng.</strong> Thêm cơ chế: (a) <strong>Life Link</strong>: chia đôi sát thương với đồng đội; (b) <strong>Last Stand</strong>: lần đầu tiên máu về 0 thì giữ lại 1 máu (mỗi trận một lần); (c) <strong>Combat log</strong> hiện chi tiết từng bước. Có phải sửa <code>Health</code> không? Last Stand nên là modifier hay xử lý sau chuỗi?</p>
+<p><strong>Bài 3: mở rộng.</strong> (a) <strong>Life Link</strong>: chia đôi sát thương với đồng đội. (b) <strong>Last Stand</strong>: lần đầu máu về 0 thì giữ 1 máu, mỗi trận một lần. (c) <strong>Combat log</strong> chi tiết. Có phải sửa <code>Health</code> không?</p>
 <details>
 <summary>Xem gợi ý</summary>
 
-<p>Last Stand cần biết <strong>máu hiện tại</strong>, nên nó là modifier priority cao (chạy cuối), đọc <code>ctx.Target.Hp</code> và kẹp <code>ctx.Amount = Hp - 1</code>. Combat log: đã có <code>ctx.Log</code>, cho UI subscribe <code>Damaged</code>.</p>
+<p>Last Stand là modifier priority cao (chạy cuối), đọc <code>ctx.Target.Hp</code> và kẹp <code>ctx.Amount = Hp - 1</code>. Combat log: đã có <code>ctx.Log</code>, cho UI nghe <code>Damaged</code>.</p>
 </details>
 
-<p><strong>Bài 4: giải bằng cách khác.</strong> Giải pipeline sát thương bằng <strong>Decorator</strong> (<code>new ArmorHealth(new ShieldHealth(baseHealth))</code>). Thêm hoặc bớt khiên lúc runtime khó hay dễ? Dừng chuỗi khi &quot;né&quot; có tự nhiên không?</p>
-<p><strong>Bài 5: tìm trong dự án của bạn.</strong> Tìm hàm có chuỗi <code>if (...) return;</code> dài, đặc biệt những hàm bị nhiều người sửa (xem <code>git log</code> file đó). Tìm các cờ <code>bool hasX</code> trên nhân vật dùng để bật một đoạn logic.</p>
-<hr>
-<h2 id="tom-tat-5-cau-hoi-cot-loi"><a class="anchor" href="#tom-tat-5-cau-hoi-cot-loi" aria-hidden="true">#</a>Tóm tắt: 5 câu hỏi cốt lõi</h2>
-<div class="table-wrap"><table><thead><tr><th>Câu hỏi</th><th>Trả lời</th></tr></thead><tbody><tr><td><strong>Why</strong></td><td>Vì một hàm chứa mọi quy tắc xử lý tuần tự trở nên khổng lồ, khó mở rộng, không bật/tắt được lúc chạy</td></tr><tr><td><strong>What</strong></td><td>Chuỗi các handler cùng interface; yêu cầu chuyển dọc chuỗi, mỗi handler xử lý, sửa, chuyển tiếp hoặc dừng</td></tr><tr><td><strong>How</strong></td><td>Mỗi quy tắc một class; nối bằng <code>next</code> (linked list) hoặc <code>List</code> + priority do pipeline duyệt; context chứa dữ liệu và cờ dừng</td></tr><tr><td><strong>When</strong></td><td>Nhiều handler tiềm năng, thứ tự quan trọng, tập handler thay đổi lúc chạy (buff, item, lớp UI). <strong>Không</strong> dùng cho 2–3 bước cố định</td></tr><tr><td><strong>Trade-off</strong></td><td>Được: tách rời, mở rộng, bật/tắt động, test riêng. Mất: khó debug, thứ tự ngầm định, có thể không ai xử lý</td></tr></tbody></table></div>
-</article><nav class="pager"><a class="pager-prev" href="flyweight.html"><span class="pager-label">← Bài trước</span><span class="pager-title">Flyweight</span></a><a class="pager-next" href="iterator.html"><span class="pager-label">Bài tiếp →</span><span class="pager-title">Iterator</span></a></nav>
+<p><strong>Bài 4: giải cách khác.</strong> Dùng <strong>Decorator</strong> (<code>new ArmorHealth(new ShieldHealth(baseHealth))</code>). Bớt khiên lúc runtime có dễ không? Dừng chuỗi khi &quot;né&quot; có tự nhiên không?</p>
+<p><strong>Bài 5: dự án của bạn.</strong> Tìm hàm có chuỗi <code>if (...) return;</code> dài, nhất là hàm nhiều người sửa (xem <code>git log</code>), và các cờ <code>bool hasX</code> bật một đoạn logic.</p>
+<button type="button" class="btn primary done-btn" data-slug="chain-of-responsibility" aria-pressed="false">Đánh dấu đã học</button></section></article><nav class="pager"><a class="pager-prev" href="flyweight.html"><span class="pager-label">← Bài trước</span><span class="pager-title">Flyweight</span></a><a class="pager-next" href="iterator.html"><span class="pager-label">Bài tiếp →</span><span class="pager-title">Iterator</span></a></nav>
   <footer class="page-foot">Nguồn markdown: <code>content/20-chain-of-responsibility.md</code></footer></main>
-  <aside class="toc" aria-label="Mục lục"><div class="toc-title">Trong bài này</div><ul><li class="toc-d2"><a href="#giai-doan-1-why-what">Giai đoạn 1 — Why &amp; What</a></li><li class="toc-d3"><a href="#1-problem-van-de-dat-ra">1. Problem: vấn đề đặt ra</a></li><li class="toc-d3"><a href="#2-solution-intent-y-tuong-giai-quyet">2. Solution &amp; Intent: ý tưởng giải quyết</a></li><li class="toc-d3"><a href="#3-applicability-khi-nao-nen-va-khong-nen-dung">3. Applicability: khi nào nên và không nên dùng</a></li><li class="toc-d2"><a href="#giai-doan-2-how">Giai đoạn 2 — How</a></li><li class="toc-d3"><a href="#4-structure-cau-truc-tong-quat">4. Structure: cấu trúc tổng quát</a></li><li class="toc-d3"><a href="#5-implementation-trien-khai-trong-unity">5. Implementation: triển khai trong Unity</a></li><li class="toc-d3"><a href="#6-refactoring-tu-ham-if-khong-lo-sang-chain">6. Refactoring: từ hàm if khổng lồ sang Chain</a></li><li class="toc-d3"><a href="#7-examples-vi-du-minh-hoa">7. Examples: ví dụ minh họa</a></li><li class="toc-d2"><a href="#giai-doan-3-trade-offs">Giai đoạn 3 — Trade-offs</a></li><li class="toc-d3"><a href="#8-pros-cons">8. Pros &amp; Cons</a></li><li class="toc-d3"><a href="#9-common-mistakes-loi-thuong-gap">9. Common Mistakes: lỗi thường gặp</a></li><li class="toc-d3"><a href="#10-design-principles-nguyen-ly-thiet-ke-lien-quan">10. Design Principles: nguyên lý thiết kế liên quan</a></li><li class="toc-d2"><a href="#giai-doan-4-advanced">Giai đoạn 4 — Advanced</a></li><li class="toc-d3"><a href="#11-variations-cac-bien-the">11. Variations: các biến thể</a></li><li class="toc-d3"><a href="#12-related-patterns-phan-biet-theo-intent">12. Related Patterns: phân biệt theo Intent</a></li><li class="toc-d3"><a href="#13-pattern-combination-ket-hop-voi-pattern-khac">13. Pattern Combination: kết hợp với pattern khác</a></li><li class="toc-d2"><a href="#bai-tap-thuc-hanh">Bài tập thực hành</a></li><li class="toc-d2"><a href="#tom-tat-5-cau-hoi-cot-loi">Tóm tắt: 5 câu hỏi cốt lõi</a></li></ul></aside>
+  <aside class="toc" aria-label="Mục lục"><div class="toc-title">Trong bài này</div><ul><li class="toc-d2"><a href="#giai-doan-1-why-what">Giai đoạn 1 — Why &amp; What</a></li><li class="toc-d3"><a href="#1-problem-van-de-dat-ra">1. Problem: vấn đề đặt ra</a></li><li class="toc-d3"><a href="#2-solution-intent-y-tuong-giai-quyet">2. Solution &amp; Intent: ý tưởng giải quyết</a></li><li class="toc-d3"><a href="#3-applicability-khi-nao-nen-va-khong-nen-dung">3. Applicability: khi nào nên và không nên dùng</a></li><li class="toc-d2"><a href="#giai-doan-2-how">Giai đoạn 2 — How</a></li><li class="toc-d3"><a href="#4-structure-cau-truc-tong-quat">4. Structure: cấu trúc tổng quát</a></li><li class="toc-d3"><a href="#5-implementation-trien-khai-trong-unity">5. Implementation: triển khai trong Unity</a></li><li class="toc-d3"><a href="#6-refactoring-tu-ham-if-khong-lo-sang-chain">6. Refactoring: từ hàm if khổng lồ sang Chain</a></li><li class="toc-d3"><a href="#7-examples-vi-du-minh-hoa">7. Examples: ví dụ minh họa</a></li><li class="toc-d2"><a href="#giai-doan-3-trade-offs">Giai đoạn 3 — Trade-offs</a></li><li class="toc-d3"><a href="#8-pros-cons">8. Pros &amp; Cons</a></li><li class="toc-d3"><a href="#9-common-mistakes-loi-thuong-gap">9. Common Mistakes: lỗi thường gặp</a></li><li class="toc-d3"><a href="#10-design-principles-nguyen-ly-thiet-ke-lien-quan">10. Design Principles: nguyên lý thiết kế liên quan</a></li><li class="toc-d2"><a href="#giai-doan-4-advanced">Giai đoạn 4 — Advanced</a></li><li class="toc-d3"><a href="#11-variations-cac-bien-the">11. Variations: các biến thể</a></li><li class="toc-d3"><a href="#12-related-patterns-phan-biet-theo-intent">12. Related Patterns: phân biệt theo Intent</a></li><li class="toc-d3"><a href="#13-pattern-combination-ket-hop-voi-pattern-khac">13. Pattern Combination: kết hợp với pattern khác</a></li><li class="toc-d2"><a href="#tom-tat-5-cau-hoi-cot-loi">Tóm tắt: 5 câu hỏi cốt lõi</a></li><li class="toc-d2"><a href="#bai-tap-thuc-hanh">Bài tập thực hành</a></li></ul></aside>
 </div>
 <div class="scrim" hidden></div>
 <script src="assets/vendor/mermaid.min.js"></script>
 <script src="assets/app.js"></script>
+<script src="assets/demo.js"></script>
+<script src="assets/demos/chain-of-responsibility.js"></script>
 </body>
 </html>

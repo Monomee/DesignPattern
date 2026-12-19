@@ -6,7 +6,7 @@
 <title>Memento — Design Patterns cho Unity Dev</title>
 <meta name="description" content="Chụp lại trạng thái nội bộ của object để khôi phục sau này, mà không phá vỡ tính đóng gói.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧩</text></svg>">
-<script>try{var t=localStorage.getItem('dp-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.dataset.theme=t;}catch(e){}</script>
+<script>try{var t=localStorage.getItem('dp-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.dataset.theme=t;}catch(e){}document.documentElement.classList.add("js")</script>
 <link rel="stylesheet" href="assets/style.css">
 </head>
 <body class="has-toc">
@@ -21,25 +21,24 @@
   <button class="theme-btn" type="button" aria-label="Đổi giao diện sáng/tối">🌓</button>
 </header>
 <div class="layout">
-  <aside class="sidebar"><nav class="sidebar-nav" aria-label="Danh sách bài học"><div class="nav-group"><div class="nav-group-title">Bắt đầu</div><ul><li><a href="index.html" class="">🏠 Trang chủ</a></li><li><a href="cach-hoc.html" class="">📖 Cách học &amp; kiến thức nền</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Chặng 1 — Gameplay hằng ngày</div><ul><li><a href="strategy.html" class=""><span class="num">01</span>Strategy</a></li><li><a href="state.html" class=""><span class="num">02</span>State</a></li><li><a href="observer.html" class=""><span class="num">03</span>Observer</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Chặng 2 — Xương sống của game</div><ul><li><a href="command.html" class=""><span class="num">04</span>Command</a></li><li><a href="object-pool.html" class=""><span class="num">05</span>Object Pool</a></li><li><a href="singleton.html" class=""><span class="num">06</span>Singleton</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Chặng 3 — Tạo và bọc object</div><ul><li><a href="factory-method.html" class=""><span class="num">07</span>Factory Method</a></li><li><a href="abstract-factory.html" class=""><span class="num">08</span>Abstract Factory</a></li><li><a href="decorator.html" class=""><span class="num">09</span>Decorator</a></li><li><a href="adapter.html" class=""><span class="num">10</span>Adapter</a></li><li><a href="facade.html" class=""><span class="num">11</span>Facade</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Chặng 4 — Tổ chức hệ thống lớn</div><ul><li><a href="mediator.html" class=""><span class="num">12</span>Mediator</a></li><li><a href="composite.html" class=""><span class="num">13</span>Composite</a></li><li><a href="template-method.html" class=""><span class="num">14</span>Template Method</a></li><li><a href="builder.html" class=""><span class="num">15</span>Builder</a></li><li><a href="prototype.html" class=""><span class="num">16</span>Prototype</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Chặng 5 — Bộ GoF còn lại</div><ul><li><a href="proxy.html" class=""><span class="num">17</span>Proxy</a></li><li><a href="bridge.html" class=""><span class="num">18</span>Bridge</a></li><li><a href="flyweight.html" class=""><span class="num">19</span>Flyweight</a></li><li><a href="chain-of-responsibility.html" class=""><span class="num">20</span>Chain of Responsibility</a></li><li><a href="iterator.html" class=""><span class="num">21</span>Iterator</a></li><li><a href="memento.html" class="active"><span class="num">22</span>Memento</a></li><li><a href="visitor.html" class=""><span class="num">23</span>Visitor</a></li><li><a href="interpreter.html" class=""><span class="num">24</span>Interpreter</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Tổng hợp</div><ul><li><a href="so-sanh.html" class="">📊 Bảng so sánh tổng hợp</a></li></ul></div></nav></aside>
-  <main id="main" class="content"><article class="prose"><div class="page-meta">
+  <aside class="sidebar"><nav class="sidebar-nav" aria-label="Danh sách bài học"><div class="nav-group"><div class="nav-group-title">Bắt đầu</div><ul><li><a href="index.html" class="">🏠 Trang chủ</a></li><li><a href="cach-hoc.html" class="">📖 Cách học &amp; kiến thức nền</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Chặng 1 — Gameplay hằng ngày</div><ul><li><a href="strategy.html" data-slug="strategy" class=""><span class="num">01</span>Strategy</a></li><li><a href="state.html" data-slug="state" class=""><span class="num">02</span>State</a></li><li><a href="observer.html" data-slug="observer" class=""><span class="num">03</span>Observer</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Chặng 2 — Xương sống của game</div><ul><li><a href="command.html" data-slug="command" class=""><span class="num">04</span>Command</a></li><li><a href="object-pool.html" data-slug="object-pool" class=""><span class="num">05</span>Object Pool</a></li><li><a href="singleton.html" data-slug="singleton" class=""><span class="num">06</span>Singleton</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Chặng 3 — Tạo và bọc object</div><ul><li><a href="factory-method.html" data-slug="factory-method" class=""><span class="num">07</span>Factory Method</a></li><li><a href="abstract-factory.html" data-slug="abstract-factory" class=""><span class="num">08</span>Abstract Factory</a></li><li><a href="decorator.html" data-slug="decorator" class=""><span class="num">09</span>Decorator</a></li><li><a href="adapter.html" data-slug="adapter" class=""><span class="num">10</span>Adapter</a></li><li><a href="facade.html" data-slug="facade" class=""><span class="num">11</span>Facade</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Chặng 4 — Tổ chức hệ thống lớn</div><ul><li><a href="mediator.html" data-slug="mediator" class=""><span class="num">12</span>Mediator</a></li><li><a href="composite.html" data-slug="composite" class=""><span class="num">13</span>Composite</a></li><li><a href="template-method.html" data-slug="template-method" class=""><span class="num">14</span>Template Method</a></li><li><a href="builder.html" data-slug="builder" class=""><span class="num">15</span>Builder</a></li><li><a href="prototype.html" data-slug="prototype" class=""><span class="num">16</span>Prototype</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Chặng 5 — Bộ GoF còn lại</div><ul><li><a href="proxy.html" data-slug="proxy" class=""><span class="num">17</span>Proxy</a></li><li><a href="bridge.html" data-slug="bridge" class=""><span class="num">18</span>Bridge</a></li><li><a href="flyweight.html" data-slug="flyweight" class=""><span class="num">19</span>Flyweight</a></li><li><a href="chain-of-responsibility.html" data-slug="chain-of-responsibility" class=""><span class="num">20</span>Chain of Responsibility</a></li><li><a href="iterator.html" data-slug="iterator" class=""><span class="num">21</span>Iterator</a></li><li><a href="memento.html" data-slug="memento" class="active"><span class="num">22</span>Memento</a></li><li><a href="visitor.html" data-slug="visitor" class=""><span class="num">23</span>Visitor</a></li><li><a href="interpreter.html" data-slug="interpreter" class=""><span class="num">24</span>Interpreter</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Tổng hợp</div><ul><li><a href="so-sanh.html" class="">📊 Bảng so sánh tổng hợp</a></li></ul></div></nav></aside>
+  <main id="main" class="content"><article class="prose lesson"><div class="page-meta">
     <span class="lesson-no">Bài 22 / 24</span>
     <span class="badge cat-behavioral" title="Behavioral">Hành vi</span>
     <span class="difficulty" title="Độ khó">●●●○○</span>
-    <span class="freq">Tần suất dùng trong Unity: <b>Trung bình</b></span>
+    <span class="freq">Mức dùng: <b>Trung bình</b></span>
   </div><h1 id="memento-pattern">Memento Pattern</h1>
-<blockquote><p><strong>Intent:</strong> <strong>Chụp lại (capture) và lưu ra ngoài</strong> trạng thái nội bộ của một object để có thể <strong>khôi phục</strong> object về trạng thái đó sau này, <strong>mà không vi phạm tính đóng gói</strong> (không phải mở các field private ra cho cả thế giới).</p>
-</blockquote>
 <div class="key-box">
 
-<p><strong>Một câu để nhớ:</strong> <em>&quot;Object tự chụp ảnh chính mình và đưa bạn tấm ảnh dán kín. Bạn cất giữ, đưa lại khi cần, nhưng không được (và không cần) xem bên trong.&quot;</em></p>
-<p><strong>Ẩn dụ trong game:</strong> Checkpoint. Người chơi chết thì quay về đúng trạng thái lúc chạm checkpoint: vị trí, máu, đạn, cửa nào đã mở. Hệ thống checkpoint <strong>không cần biết</strong> chi tiết bên trong từng object. Nó chỉ cất các &quot;tấm ảnh&quot;.</p>
+<p><strong>Object tự chụp ảnh chính mình rồi đưa bạn tấm ảnh dán kín.</strong> Bạn cất giữ, đưa lại khi cần, nhưng không cần (và không được) xem bên trong.</p>
+<p><strong>Trong game:</strong> checkpoint. Chết thì quay về đúng lúc chạm checkpoint: vị trí, máu, đạn, cửa đã mở. Hệ thống checkpoint chỉ <strong>cất ảnh</strong>, không cần biết chi tiết từng object.</p>
 </div>
 
-<hr>
-<h2 id="giai-doan-1-why-what"><a class="anchor" href="#giai-doan-1-why-what" aria-hidden="true">#</a>Giai đoạn 1 — Why &amp; What</h2>
+<section class="demo" id="demo" aria-label="Demo tương tác"></section>
+  <div class="tabs" role="tablist" aria-label="Các phần của bài"><button type="button" role="tab" id="tab-0" aria-controls="panel-0">Vì sao</button><button type="button" role="tab" id="tab-1" aria-controls="panel-1">Cách làm</button><button type="button" role="tab" id="tab-2" aria-controls="panel-2">Đánh đổi</button><button type="button" role="tab" id="tab-3" aria-controls="panel-3">Nâng cao</button><button type="button" role="tab" id="tab-4" aria-controls="panel-4">Luyện tập</button></div>
+  <section class="panel" role="tabpanel" id="panel-0" aria-labelledby="tab-0"><h2 id="giai-doan-1-why-what"><a class="anchor" href="#giai-doan-1-why-what" aria-hidden="true">#</a>Giai đoạn 1 — Why &amp; What</h2>
 <h3 id="1-problem-van-de-dat-ra"><a class="anchor" href="#1-problem-van-de-dat-ra" aria-hidden="true">#</a>1. Problem: vấn đề đặt ra</h3>
-<p>Bạn cần làm <strong>checkpoint</strong> cho game platformer. Cách đầu tiên ai cũng nghĩ tới: <code>CheckpointManager</code> tự đọc và ghi dữ liệu của mọi object.</p>
+<p>Làm <strong>checkpoint</strong> cho game platformer. Cách đầu tiên ai cũng nghĩ tới: <code>CheckpointManager</code> tự đọc và ghi dữ liệu của mọi object.</p>
 <div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title">CheckpointManager</span> : <span class="hljs-title">MonoBehaviour</span>
 {
     <span class="hljs-keyword">private</span> Vector3 _pos; <span class="hljs-keyword">private</span> <span class="hljs-built_in">float</span> _hp; <span class="hljs-keyword">private</span> <span class="hljs-built_in">int</span> _ammo; <span class="hljs-keyword">private</span> <span class="hljs-built_in">bool</span> _hasKey;
@@ -62,15 +61,15 @@
         <span class="hljs-comment">// quên khôi phục buff đang có, cooldown skill, trạng thái animation...</span>
     }
 }</code></pre></div>
-<p>Rồi bạn cần thêm <strong>undo</strong> cho level editor, <strong>tua thời gian 5 giây</strong> như kỹ năng của nhân vật, và <strong>save game</strong> ra file. Mỗi hệ thống lại tự đi đọc field của object khác.</p>
-<p><strong>Code thông thường gãy ở đâu?</strong></p>
-<div class="table-wrap"><table><thead><tr><th>Vấn đề</th><th>Hậu quả thực tế</th></tr></thead><tbody><tr><td><strong>Phá đóng gói</strong></td><td>Mọi field phải <code>public</code> để manager đọc và ghi; ai cũng sửa được</td></tr><tr><td><strong>Manager biết quá nhiều</strong></td><td>Thêm field vào <code>Player</code> thì phải nhớ sửa <code>CheckpointManager</code>, <code>UndoSystem</code>, <code>SaveSystem</code>…</td></tr><tr><td><strong>Khôi phục sai</strong></td><td>Set thẳng field bỏ qua bất biến (invariant) và sự kiện. UI không cập nhật, trạng thái nửa vời</td></tr><tr><td><strong>Quên trường</strong></td><td>Không ai nhớ hết object có những gì, dẫn tới bug &quot;load lại vẫn còn buff&quot;</td></tr></tbody></table></div>
+<p>Rồi cần thêm <strong>undo</strong> cho level editor, <strong>tua thời gian 5 giây</strong>, <strong>save game</strong>. Mỗi hệ thống lại tự đọc field của object khác.</p>
+<p><strong>Gãy ở đâu?</strong></p>
+<div class="table-wrap"><table><thead><tr><th>Vấn đề</th><th>Hậu quả</th></tr></thead><tbody><tr><td><strong>Phá đóng gói</strong></td><td>Mọi field phải <code>public</code>, ai cũng sửa được</td></tr><tr><td><strong>Manager biết quá nhiều</strong></td><td>Thêm field vào <code>Player</code> phải nhớ sửa <code>CheckpointManager</code>, <code>UndoSystem</code>, <code>SaveSystem</code>…</td></tr><tr><td><strong>Khôi phục sai</strong></td><td>Set thẳng field bỏ qua bất biến và sự kiện: UI không cập nhật, trạng thái nửa vời</td></tr><tr><td><strong>Quên trường</strong></td><td>Bug &quot;load lại vẫn còn buff&quot;</td></tr></tbody></table></div>
 <h3 id="2-solution-intent-y-tuong-giai-quyet"><a class="anchor" href="#2-solution-intent-y-tuong-giai-quyet" aria-hidden="true">#</a>2. Solution &amp; Intent: ý tưởng giải quyết</h3>
-<p>Giao trách nhiệm chụp và khôi phục trạng thái cho <strong>chính object sở hữu trạng thái đó</strong> (<strong>Originator</strong>):</p>
+<p>Để <strong>chính object sở hữu trạng thái</strong> (<strong>Originator</strong>) lo việc chụp và khôi phục:</p>
 <ol>
-<li>Originator có <code>CreateMemento()</code>: tự đóng gói trạng thái của mình vào một object <strong>Memento</strong>.</li>
-<li>Originator có <code>Restore(memento)</code>: tự đọc memento và khôi phục, <strong>qua logic của chính nó</strong> (cập nhật UI, kiểm tra bất biến).</li>
-<li>Một bên thứ ba (<strong>Caretaker</strong>: hệ thống checkpoint, undo, rewind) chỉ <strong>giữ</strong> memento, <strong>không đọc nội dung</strong>.</li>
+<li><code>CreateMemento()</code>: tự đóng gói trạng thái vào một <strong>Memento</strong>.</li>
+<li><code>Restore(memento)</code>: tự khôi phục <strong>qua logic của chính nó</strong> (cập nhật UI, kiểm tra hợp lệ).</li>
+<li><strong>Caretaker</strong> (checkpoint, undo, rewind) chỉ <strong>giữ</strong> memento, <strong>không đọc</strong>.</li>
 </ol>
 <div class="diagram"><pre class="mermaid" data-src="sequenceDiagram
     participant CT as Caretaker (CheckpointSystem)
@@ -93,29 +92,38 @@
     CT-&gt;&gt;O: Restore(memento)
     O-&gt;&gt;M: đọc trạng thái
     O-&gt;&gt;O: áp dụng + cập nhật UI + kiểm tra hợp lệ</pre></div>
-<p><strong>Điểm then chốt:</strong> Memento có <strong>hai &quot;mặt&quot;</strong>:</p>
+<p><strong>Memento có hai &quot;mặt&quot;:</strong></p>
 <ul>
-<li><strong>Mặt hẹp</strong> cho Caretaker: chỉ là một object mờ (opaque), có thể kèm metadata như thời điểm, tên.</li>
+<li><strong>Mặt hẹp</strong> cho Caretaker: hộp kín, cùng lắm kèm thời điểm, tên.</li>
 <li><strong>Mặt rộng</strong> cho Originator: toàn bộ dữ liệu để khôi phục.</li>
 </ul>
 <h3 id="3-applicability-khi-nao-nen-va-khong-nen-dung"><a class="anchor" href="#3-applicability-khi-nao-nen-va-khong-nen-dung" aria-hidden="true">#</a>3. Applicability: khi nào nên và không nên dùng</h3>
-<p><strong>✅ Nên dùng khi:</strong></p>
+<div class="cols">
+<div>
+
+<p><strong>✅ Nên dùng</strong></p>
 <ul>
-<li>Cần <strong>snapshot</strong> trạng thái để quay lại: <strong>undo/redo, checkpoint, rewind, replay, rollback netcode</strong>.</li>
-<li>Đọc và ghi trực tiếp các field sẽ <strong>phá đóng gói</strong> của object.</li>
-<li>Trạng thái có <strong>bất biến</strong> cần object tự đảm bảo khi khôi phục.</li>
-<li>Nhiều hệ thống (save, undo, checkpoint) cần cùng một khả năng &quot;chụp và khôi phục&quot;.</li>
+<li>Cần <strong>quay lại</strong> trạng thái cũ: <strong>undo/redo, checkpoint, rewind, replay, rollback netcode</strong></li>
+<li>Đọc ghi thẳng field sẽ <strong>phá đóng gói</strong></li>
+<li>Trạng thái có <strong>bất biến</strong> phải đảm bảo khi khôi phục</li>
+<li>Nhiều hệ thống cùng cần &quot;chụp và khôi phục&quot;</li>
 </ul>
-<p><strong>❌ Không nên dùng khi:</strong></p>
-<ul>
-<li>Trạng thái <strong>rất lớn</strong> và chụp thường xuyên, gây tốn bộ nhớ (cân nhắc Command undo: lưu <strong>thao tác</strong> thay vì <strong>trạng thái</strong>).</li>
-<li>Object chỉ có vài field public đơn giản, không có bất biến: một struct dữ liệu là đủ.</li>
-<li>Bạn chỉ cần save game <strong>một lần</strong> mà dữ liệu đã tách sẵn khỏi logic (đã có <code>PlayerData</code> serializable).</li>
-</ul>
-<div class="callout callout-tip"><div class="callout-title">💡 Mẹo từ senior</div><p><strong>&quot;Chỉ cần lưu vị trí người chơi khi chạm checkpoint thì có cần Memento không?&quot;</strong> Không. <code>Vector3 lastCheckpoint</code> là đủ. Memento có giá trị khi trạng thái <strong>nhiều thành phần</strong>, <strong>có logic khi khôi phục</strong>, và <strong>nhiều hệ thống</strong> cùng cần chụp.</p>
 </div>
-<hr>
-<h2 id="giai-doan-2-how"><a class="anchor" href="#giai-doan-2-how" aria-hidden="true">#</a>Giai đoạn 2 — How</h2>
+<div>
+
+<p><strong>❌ Không nên</strong></p>
+<ul>
+<li>Trạng thái <strong>rất lớn</strong>, chụp liên tục: cân nhắc Command (lưu <strong>thao tác</strong> thay vì <strong>trạng thái</strong>)</li>
+<li>Vài field đơn giản, không có bất biến: một struct là đủ</li>
+<li>Chỉ save <strong>một lần</strong> và dữ liệu đã tách sẵn (<code>PlayerData</code> serializable)</li>
+</ul>
+</div>
+</div>
+
+<div class="callout callout-tip"><div class="callout-title">💡 Mẹo từ senior</div><p>Chỉ lưu vị trí khi chạm checkpoint thì <code>Vector3 lastCheckpoint</code> là đủ. Memento đáng giá khi trạng thái <strong>nhiều thành phần</strong>, <strong>có logic khi khôi phục</strong>, và <strong>nhiều hệ thống</strong> cần chụp.</p>
+</div>
+<button type="button" class="btn next-tab" data-tab="1">Tiếp theo: Cách làm</button></section>
+<section class="panel" role="tabpanel" id="panel-1" aria-labelledby="tab-1"><h2 id="giai-doan-2-how"><a class="anchor" href="#giai-doan-2-how" aria-hidden="true">#</a>Giai đoạn 2 — How</h2>
 <h3 id="4-structure-cau-truc-tong-quat"><a class="anchor" href="#4-structure-cau-truc-tong-quat" aria-hidden="true">#</a>4. Structure: cấu trúc tổng quát</h3>
 <div class="diagram"><pre class="mermaid" data-src="classDiagram
     class Originator {
@@ -152,16 +160,16 @@
     Originator ..&gt; Memento : tạo / đọc
     Caretaker o--&gt; Memento : chỉ giữ, không đọc
     Caretaker --&gt; Originator</pre></div>
-<div class="table-wrap"><table><thead><tr><th>Vai trò</th><th>Trách nhiệm</th><th>Trong game</th></tr></thead><tbody><tr><td><strong>Originator</strong></td><td>Sở hữu trạng thái; tạo memento và khôi phục từ memento</td><td><code>Player</code>, <code>Door</code>, <code>Enemy</code>, <code>Level</code></td></tr><tr><td><strong>Memento</strong></td><td>Lưu bản chụp trạng thái, <strong>bất biến</strong>; nội dung chỉ Originator hiểu</td><td><code>PlayerSnapshot</code></td></tr><tr><td><strong>Caretaker</strong></td><td>Quyết định <strong>khi nào</strong> chụp và khôi phục; giữ lịch sử</td><td><code>CheckpointSystem</code>, <code>UndoStack</code>, <code>RewindRecorder</code></td></tr></tbody></table></div>
-<p><strong>Làm sao để &quot;chỉ Originator đọc được&quot; trong C#?</strong> Có vài cách, từ chặt đến lỏng:</p>
+<div class="table-wrap"><table><thead><tr><th>Vai trò</th><th>Trách nhiệm</th><th>Trong ví dụ</th></tr></thead><tbody><tr><td><strong>Originator</strong></td><td>Sở hữu trạng thái, tạo và khôi phục từ memento</td><td><code>Player</code>, <code>Door</code></td></tr><tr><td><strong>Memento</strong></td><td>Bản chụp <strong>bất biến</strong>, chỉ Originator hiểu nội dung</td><td><code>Player.Snapshot</code>, <code>TransformState</code></td></tr><tr><td><strong>Caretaker</strong></td><td>Quyết định <strong>khi nào</strong> chụp, khôi phục. Giữ lịch sử</td><td><code>CheckpointSystem</code>, <code>History&lt;TMemento&gt;</code></td></tr></tbody></table></div>
+<p><strong>Làm sao để &quot;chỉ Originator đọc được&quot; trong C#?</strong> Từ chặt tới lỏng:</p>
 <ol>
-<li><strong>Memento là nested class private</strong> của Originator, trả ra ngoài dưới dạng interface rỗng <code>IMemento</code>. Đây là cách chặt nhất, chuẩn GoF.</li>
-<li><strong>Field <code>internal</code></strong> + để Originator và Memento trong cùng assembly (asmdef).</li>
-<li><strong><code>record</code>/struct bất biến public</strong>, chấp nhận Caretaker thấy được nhưng không sửa được. Cách này thực dụng, phổ biến nhất trong game vì cần <strong>serialize</strong> ra file.</li>
+<li><strong>Nested class <code>private</code></strong> trong Originator, trả ra ngoài qua interface hẹp <code>IMemento</code>. Chuẩn GoF.</li>
+<li><strong>Field <code>internal</code></strong>, Originator và Memento cùng assembly (asmdef).</li>
+<li><strong><code>record</code>/struct bất biến, public</strong>: Caretaker xem được nhưng không sửa được. Phổ biến nhất trong game vì cần <strong>serialize</strong>.</li>
 </ol>
 <h3 id="5-implementation-trien-khai-trong-unity"><a class="anchor" href="#5-implementation-trien-khai-trong-unity" aria-hidden="true">#</a>5. Implementation: triển khai trong Unity</h3>
 <h4 id="a-memento-chat-che-nested-class-cho-checkpoint"><a class="anchor" href="#a-memento-chat-che-nested-class-cho-checkpoint" aria-hidden="true">#</a>A. Memento chặt chẽ (nested class) cho checkpoint</h4>
-<div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-keyword">public</span> <span class="hljs-keyword">interface</span> <span class="hljs-title">IMemento</span> { <span class="hljs-built_in">float</span> Time { <span class="hljs-keyword">get</span>; } }    <span class="hljs-comment">// mặt hẹp: Caretaker chỉ thấy cái này</span>
+<div class="code-block long" data-lines="38"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-keyword">public</span> <span class="hljs-keyword">interface</span> <span class="hljs-title">IMemento</span> { <span class="hljs-built_in">float</span> Time { <span class="hljs-keyword">get</span>; } }    <span class="hljs-comment">// mặt hẹp: Caretaker chỉ thấy cái này</span>
 
 <span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title">Player</span> : <span class="hljs-title">MonoBehaviour</span>
 {
@@ -220,9 +228,9 @@
         <span class="hljs-keyword">foreach</span> (<span class="hljs-keyword">var</span> (door, m) <span class="hljs-keyword">in</span> _doors) <span class="hljs-keyword">if</span> (door != <span class="hljs-literal">null</span>) door.Restore(m);
     }
 }</code></pre></div>
-<p>Thêm field mới vào <code>Player</code> (VD: <code>stamina</code>)? <strong>Chỉ sửa <code>Player</code></strong> (Snapshot + Create + Restore). <code>CheckpointSystem</code> không đổi.</p>
-<h4 id="c-rewind-tua-thoi-gian-voi-ring-buffer"><a class="anchor" href="#c-rewind-tua-thoi-gian-voi-ring-buffer" aria-hidden="true">#</a>C. Rewind (tua thời gian) với ring buffer</h4>
-<div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-keyword">public</span> <span class="hljs-keyword">struct</span> TransformState       <span class="hljs-comment">// memento nhẹ dạng struct, lưu hàng trăm cái mỗi giây</span>
+<p>Thêm field <code>stamina</code> vào <code>Player</code>? <strong>Chỉ sửa <code>Player</code></strong> (Snapshot + Create + Restore). <code>CheckpointSystem</code> không đổi.</p>
+<h4 id="c-tua-thoi-gian-voi-ring-buffer"><a class="anchor" href="#c-tua-thoi-gian-voi-ring-buffer" aria-hidden="true">#</a>C. Tua thời gian với ring buffer</h4>
+<div class="code-block long" data-lines="38"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-keyword">public</span> <span class="hljs-keyword">struct</span> TransformState       <span class="hljs-comment">// memento nhẹ dạng struct, lưu hàng trăm cái mỗi giây</span>
 {
     <span class="hljs-keyword">public</span> Vector3 Pos; <span class="hljs-keyword">public</span> Quaternion Rot; <span class="hljs-keyword">public</span> Vector3 Vel;
 }
@@ -260,10 +268,10 @@
         }
     }
 }</code></pre></div>
-<p>Bộ nhớ cố định: 5 giây × 50 lần/giây × khoảng 40 byte, chưa tới 10KB mỗi object, <strong>không cấp phát</strong> lúc chạy.</p>
-<div class="callout callout-note"><div class="callout-title">ℹ️ Ghi chú</div><p>Từ Unity 6, <code>Rigidbody.velocity</code> được đổi tên thành <code>linearVelocity</code> (tên cũ bị đánh dấu obsolete). Nếu dùng Unity 6, hãy đổi cho phù hợp.</p>
+<p>Bộ nhớ cố định: 5 giây × 50 lần/giây × khoảng 40 byte, <strong>chưa tới 10KB</strong> mỗi object, không cấp phát lúc chạy.</p>
+<div class="callout callout-note"><div class="callout-title">ℹ️ Ghi chú</div><p>Từ Unity 6, <code>Rigidbody.velocity</code> đổi tên thành <code>linearVelocity</code> (tên cũ bị đánh dấu obsolete).</p>
 </div>
-<h4 id="d-memento-de-save-ra-file-serializable"><a class="anchor" href="#d-memento-de-save-ra-file-serializable" aria-hidden="true">#</a>D. Memento để save ra file (serializable)</h4>
+<h4 id="d-memento-de-save-ra-file"><a class="anchor" href="#d-memento-de-save-ra-file" aria-hidden="true">#</a>D. Memento để save ra file</h4>
 <div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp">[<span class="hljs-meta">System.Serializable</span>]
 <span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title">PlayerSaveData</span>           <span class="hljs-comment">// memento dạng dữ liệu: public field để JsonUtility serialize</span>
 {
@@ -280,15 +288,15 @@
     <span class="hljs-function"><span class="hljs-built_in">object</span> <span class="hljs-title">CaptureState</span>()</span>;                 <span class="hljs-comment">// trả về memento serializable</span>
     <span class="hljs-function"><span class="hljs-keyword">void</span> <span class="hljs-title">RestoreState</span>(<span class="hljs-params"><span class="hljs-built_in">object</span> state</span>)</span>;
 }</code></pre></div>
-<p>Mỗi component implement <code>ISaveable</code> và tự chụp phần của mình. <code>SaveSystem</code> (caretaker) chỉ gom <code>Dictionary&lt;SaveId, state&gt;</code> rồi ghi xuống đĩa. Đây là kiến trúc save phổ biến nhất trong Unity.</p>
-<div class="callout callout-warning"><div class="callout-title">⚠️ Cẩn thận</div><p>Khi memento được <strong>ghi ra file</strong>, nó trở thành <strong>hợp đồng lâu dài</strong>: bản cập nhật game sau phải đọc được file save cũ. Luôn có trường <code>version</code> và code <strong>migrate</strong> dữ liệu cũ. Đừng serialize thẳng class runtime có tham chiếu tới <code>GameObject</code> hay <code>ScriptableObject</code>. Hãy lưu <strong>id</strong>, rồi tra lại khi load.</p>
+<p>Mỗi component implement <code>ISaveable</code> và tự chụp phần của mình. <code>SaveSystem</code> (caretaker) chỉ gom <code>Dictionary&lt;SaveId, state&gt;</code> rồi ghi đĩa. Đây là kiến trúc save rất phổ biến trong Unity.</p>
+<div class="callout callout-warning"><div class="callout-title">⚠️ Cẩn thận</div><p>Memento <strong>ghi ra file</strong> là <strong>hợp đồng lâu dài</strong>: bản game sau phải đọc được save cũ. Luôn có <code>version</code> và code <strong>migrate</strong>. Đừng serialize tham chiếu tới <code>GameObject</code> hay <code>ScriptableObject</code>: hãy lưu <strong>id</strong> rồi tra lại khi load.</p>
 </div>
 <h3 id="6-refactoring-tu-manager-doc-field-sang-memento"><a class="anchor" href="#6-refactoring-tu-manager-doc-field-sang-memento" aria-hidden="true">#</a>6. Refactoring: từ manager đọc field sang Memento</h3>
 <p><strong>Bước 1: liệt kê trạng thái</strong> mà manager đang đọc từ mỗi object.</p>
 <p><strong>Bước 2: trong mỗi object, tạo memento</strong> (nested class, record hoặc struct) chứa đúng phần đó.</p>
-<p><strong>Bước 3: thêm <code>CreateMemento()</code> và <code>Restore()</code></strong> vào object. Logic khôi phục dùng các method có sẵn (<code>SetCurrent</code>, <code>SetAmmo</code>) thay vì set field.</p>
-<p><strong>Bước 4: manager chuyển sang giữ memento</strong>, xóa mọi chỗ đọc và ghi field trực tiếp.</p>
-<p><strong>Bước 5: đổi các field <code>public</code> về <code>private</code>.</strong> Compiler chỉ ra nơi còn phá đóng gói.</p>
+<p><strong>Bước 3: thêm <code>CreateMemento()</code> và <code>Restore()</code>.</strong> Khôi phục qua method có sẵn (<code>SetCurrent</code>, <code>SetAmmo</code>), không set thẳng field.</p>
+<p><strong>Bước 4: manager chỉ giữ memento</strong>, xóa mọi chỗ đọc ghi field trực tiếp.</p>
+<p><strong>Bước 5: đổi field <code>public</code> về <code>private</code>.</strong> Compiler chỉ ra nơi còn phá đóng gói.</p>
 <div class="ba">
 <div class="before">
 <div class="ba-title">Before: manager móc vào nội tạng của Player</div>
@@ -316,10 +324,15 @@ player.Restore(_save);
 </div>
 </div>
 
-<blockquote><p><strong>Vì sao cần interface <code>IMemento</code> (mặt hẹp)?</strong> Để Caretaker <strong>giữ</strong> được memento mà không <strong>phụ thuộc</strong> vào nội dung, và không thể sửa. Đó là cách giữ đóng gói.</p>
-</blockquote>
-<blockquote><p><strong>Vì sao để Originator tự khôi phục thay vì manager set field?</strong> Vì chỉ Originator biết <strong>bất biến</strong> của nó: máu không vượt max, hồi sinh khi máu &gt; 0, phát event cho UI, tắt CharacterController trước khi dịch chuyển. Manager set field sẽ bỏ qua tất cả.</p>
-</blockquote>
+<details>
+<summary>Vì sao cần IMemento và để Originator tự khôi phục?</summary>
+
+<ul>
+<li><strong>Interface <code>IMemento</code> (mặt hẹp):</strong> Caretaker <strong>giữ</strong> được memento mà không <strong>phụ thuộc</strong> nội dung, và không thể sửa.</li>
+<li><strong>Originator tự khôi phục:</strong> chỉ nó biết <strong>bất biến</strong> của mình: máu không vượt max, hồi sinh khi máu &gt; 0, phát event cho UI, tắt CharacterController trước khi dịch chuyển. Manager set field sẽ bỏ qua hết.</li>
+</ul>
+</details>
+
 <h3 id="7-examples-vi-du-minh-hoa"><a class="anchor" href="#7-examples-vi-du-minh-hoa" aria-hidden="true">#</a>7. Examples: ví dụ minh họa</h3>
 <h4 id="vi-du-co-ban-undo-redo-bang-hai-stack"><a class="anchor" href="#vi-du-co-ban-undo-redo-bang-hai-stack" aria-hidden="true">#</a>Ví dụ cơ bản: undo/redo bằng hai stack</h4>
 <div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title">History</span>&lt;<span class="hljs-title">TMemento</span>&gt;
@@ -332,56 +345,101 @@ player.Restore(_save);
 }
 <span class="hljs-comment">// Mỗi lần người dùng sửa xong: history.Push(canvas.CreateMemento())</span>
 <span class="hljs-comment">// Ctrl+Z: canvas.Restore(history.Undo())</span></code></pre></div>
-<p>(Ở đây <code>_undo</code> luôn chứa <strong>trạng thái hiện tại</strong> ở đỉnh, nên Undo trả về trạng thái <strong>trước</strong> đó.)</p>
-<h4 id="vi-du-thuc-te-1-undo-trong-level-editor-runtime"><a class="anchor" href="#vi-du-thuc-te-1-undo-trong-level-editor-runtime" aria-hidden="true">#</a>Ví dụ thực tế 1: undo trong level editor runtime</h4>
-<p>Mỗi thao tác kéo thả xong, editor chụp <code>LevelMemento</code> (danh sách <code>(prefabId, pos, rot, scale)</code>). Ctrl+Z thì xóa scene và dựng lại từ memento. Đơn giản và <strong>đúng tuyệt đối</strong>, dù tốn bộ nhớ hơn Command undo. Hay dùng cho level nhỏ, hoặc kết hợp với Command (xem mục 12).</p>
+<p>Đỉnh <code>_undo</code> luôn là <strong>trạng thái hiện tại</strong>, nên Undo trả về trạng thái <strong>trước</strong> đó.</p>
+<h4 id="vi-du-thuc-te-1-undo-trong-level-editor"><a class="anchor" href="#vi-du-thuc-te-1-undo-trong-level-editor" aria-hidden="true">#</a>Ví dụ thực tế 1: undo trong level editor</h4>
+<p>Mỗi thao tác xong, chụp <code>LevelMemento</code> (danh sách <code>(prefabId, pos, rot, scale)</code>). Ctrl+Z thì xóa scene và dựng lại. Đơn giản, <strong>đúng tuyệt đối</strong>, nhưng tốn bộ nhớ hơn Command. Hợp với level nhỏ, hoặc kết hợp Command (mục 12).</p>
 <h4 id="vi-du-thuc-te-2-rollback-netcode-game-doi-khang"><a class="anchor" href="#vi-du-thuc-te-2-rollback-netcode-game-doi-khang" aria-hidden="true">#</a>Ví dụ thực tế 2: rollback netcode (game đối kháng)</h4>
-<p>Mỗi frame, game lưu memento của <strong>toàn bộ trạng thái mô phỏng</strong> (vị trí, máu, frame animation của hai nhân vật). Khi input của đối thủ tới <strong>trễ</strong>, game <strong>khôi phục</strong> memento ở frame trong quá khứ, áp input đúng, rồi <strong>mô phỏng lại</strong> tới hiện tại trong một frame. Yêu cầu: memento <strong>nhỏ</strong> và chụp/khôi phục <strong>cực nhanh</strong>, nên trạng thái thường được thiết kế thành struct thuần dữ liệu.</p>
-<h4 id="memento-co-san-trong-unity"><a class="anchor" href="#memento-co-san-trong-unity" aria-hidden="true">#</a>Memento có sẵn trong Unity</h4>
+<p>Mỗi frame lưu memento của <strong>toàn bộ mô phỏng</strong>. Input đối thủ tới <strong>trễ</strong> thì <strong>khôi phục</strong> frame quá khứ, áp input đúng, <strong>mô phỏng lại</strong> tới hiện tại trong một frame. Memento phải <strong>nhỏ</strong> và <strong>cực nhanh</strong>, nên thường là struct thuần dữ liệu.</p>
+<h4 id="co-san-trong-unity"><a class="anchor" href="#co-san-trong-unity" aria-hidden="true">#</a>Có sẵn trong Unity</h4>
 <ul>
-<li><strong><code>Undo.RecordObject</code></strong> (Editor): Unity chụp trạng thái serialize của object trước khi bạn sửa, để Ctrl+Z hoạt động.</li>
-<li><strong><code>JsonUtility.ToJson</code> / <code>FromJsonOverwrite</code></strong>: chụp và khôi phục trạng thái serialize được của một object.</li>
-<li><strong>Animation/Playable <code>time</code></strong>: lưu thời điểm để tua.</li>
+<li><strong><code>Undo.RecordObject</code></strong> (Editor): chụp object trước khi sửa, để Ctrl+Z hoạt động</li>
+<li><strong><code>JsonUtility.ToJson</code> / <code>FromJsonOverwrite</code></strong>: chụp và khôi phục phần serialize được</li>
+<li><strong><code>time</code> của Animation/Playable</strong>: lưu thời điểm để tua</li>
 </ul>
-<hr>
-<h2 id="giai-doan-3-trade-offs"><a class="anchor" href="#giai-doan-3-trade-offs" aria-hidden="true">#</a>Giai đoạn 3 — Trade-offs</h2>
+<button type="button" class="btn next-tab" data-tab="2">Tiếp theo: Đánh đổi</button></section>
+<section class="panel" role="tabpanel" id="panel-2" aria-labelledby="tab-2"><h2 id="giai-doan-3-trade-offs"><a class="anchor" href="#giai-doan-3-trade-offs" aria-hidden="true">#</a>Giai đoạn 3 — Trade-offs</h2>
 <h3 id="8-pros-cons"><a class="anchor" href="#8-pros-cons" aria-hidden="true">#</a>8. Pros &amp; Cons</h3>
-<div class="table-wrap"><table><thead><tr><th>✅ Ưu điểm</th><th>❌ Nhược điểm</th></tr></thead><tbody><tr><td><strong>Giữ đóng gói</strong>: không cần public field</td><td><strong>Tốn bộ nhớ</strong> nếu trạng thái lớn hoặc chụp thường xuyên</td></tr><tr><td>Originator <strong>tự khôi phục đúng</strong> (bất biến, event)</td><td>Caretaker phải <strong>quản lý vòng đời</strong> memento (giới hạn lịch sử)</td></tr><tr><td>Caretaker <strong>đơn giản</strong>, dùng lại cho nhiều loại object</td><td>Chụp <strong>đồng bộ</strong> các object liên quan khó (tham chiếu chéo giữa object)</td></tr><tr><td>Nền tảng cho undo, checkpoint, rewind, replay, save</td><td>Memento lưu ra file trở thành <strong>hợp đồng phiên bản</strong></td></tr><tr><td>Thêm field chỉ sửa Originator</td><td>Ngôn ngữ như C# khó giới hạn &quot;chỉ Originator đọc&quot; một cách hoàn hảo</td></tr></tbody></table></div>
+<div class="table-wrap"><table><thead><tr><th>✅ Ưu điểm</th><th>❌ Nhược điểm</th></tr></thead><tbody><tr><td><strong>Giữ đóng gói</strong>, không cần field public</td><td><strong>Tốn bộ nhớ</strong> nếu trạng thái lớn hoặc chụp thường xuyên</td></tr><tr><td>Originator <strong>tự khôi phục đúng</strong></td><td>Caretaker phải <strong>giới hạn lịch sử</strong></td></tr><tr><td>Caretaker <strong>đơn giản</strong>, dùng lại cho nhiều loại object</td><td>Khó chụp <strong>đồng bộ</strong> các object tham chiếu chéo nhau</td></tr><tr><td>Nền tảng cho undo, checkpoint, rewind, save</td><td>Lưu ra file thành <strong>hợp đồng phiên bản</strong></td></tr><tr><td>Thêm field chỉ sửa Originator</td><td>C# khó giới hạn &quot;chỉ Originator đọc&quot; một cách hoàn hảo</td></tr></tbody></table></div>
 <h3 id="9-common-mistakes-loi-thuong-gap"><a class="anchor" href="#9-common-mistakes-loi-thuong-gap" aria-hidden="true">#</a>9. Common Mistakes: lỗi thường gặp</h3>
-<p><strong>❌ 1. Memento giữ tham chiếu thay vì bản sao.</strong> <code>Snapshot { List&lt;Buff&gt; buffs = this.buffs; }</code>: list vẫn là <strong>cùng object</strong>, buff thay đổi thì memento cũng thay đổi theo. ✅ <strong>Deep copy</strong> dữ liệu có thể thay đổi (<code>new List&lt;Buff&gt;(buffs)</code>, và copy cả từng buff nếu buff có trạng thái).</p>
-<p><strong>❌ 2. Memento có thể bị sửa.</strong> ✅ Memento nên <strong>bất biến</strong>: field <code>readonly</code>, <code>record</code>, <code>IReadOnlyList</code>.</p>
-<p><strong>❌ 3. Lịch sử undo không giới hạn.</strong> Chụp toàn bộ level mỗi thao tác, 2 tiếng sau hết RAM. ✅ Giới hạn số bước (ring buffer), hoặc nén, hoặc dùng Command.</p>
-<p><strong>❌ 4. Khôi phục bằng set field thô.</strong> Bỏ qua event, UI không cập nhật, physics bị lệch (CharacterController, Rigidbody interpolation). ✅ Khôi phục qua API của object; tắt hoặc bật component vật lý đúng cách.</p>
-<p><strong>❌ 5. Serialize tham chiếu Unity Object.</strong> Memento chứa <code>GameObject target</code> rồi ghi ra JSON: khi load, tham chiếu đã mất. ✅ Lưu <strong>id ổn định</strong> (GUID, tên asset) và tra lại.</p>
-<p><strong>❌ 6. Chụp không nhất quán.</strong> Chụp Player ở frame 100, chụp Door ở frame 101. ✅ Caretaker chụp <strong>mọi thứ trong cùng một thời điểm</strong> (cùng frame, sau khi logic đã chạy xong).</p>
+<details>
+<summary>1. Memento giữ tham chiếu thay vì bản sao</summary>
+
+<p><code>Snapshot { List&lt;Buff&gt; buffs = this.buffs; }</code>: list vẫn là <strong>cùng object</strong>, buff thay đổi thì memento cũng thay đổi theo. ✅ <strong>Deep copy</strong> dữ liệu có thể thay đổi (<code>new List&lt;Buff&gt;(buffs)</code>, và copy cả từng buff nếu buff có trạng thái).</p>
+</details>
+
+<details>
+<summary>2. Memento có thể bị sửa</summary>
+
+<p>✅ Memento nên <strong>bất biến</strong>: field <code>readonly</code>, <code>record</code>, <code>IReadOnlyList</code>.</p>
+</details>
+
+<details>
+<summary>3. Lịch sử undo không giới hạn</summary>
+
+<p>Chụp toàn bộ level mỗi thao tác, 2 tiếng sau hết RAM. ✅ Giới hạn số bước (ring buffer), hoặc nén, hoặc dùng Command.</p>
+</details>
+
+<details>
+<summary>4. Khôi phục bằng set field thô</summary>
+
+<p>Bỏ qua event, UI không cập nhật, physics bị lệch (CharacterController, Rigidbody interpolation). ✅ Khôi phục qua API của object; tắt hoặc bật component vật lý đúng cách.</p>
+</details>
+
+<details>
+<summary>5. Serialize tham chiếu Unity Object</summary>
+
+<p>Memento chứa <code>GameObject target</code> rồi ghi ra JSON: khi load, tham chiếu đã mất. ✅ Lưu <strong>id ổn định</strong> (GUID, tên asset) và tra lại.</p>
+</details>
+
+<details>
+<summary>6. Chụp không nhất quán</summary>
+
+<p>Chụp Player ở frame 100, chụp Door ở frame 101. ✅ Caretaker chụp <strong>mọi thứ trong cùng một thời điểm</strong> (cùng frame, sau khi logic đã chạy xong).</p>
+</details>
+
 <h3 id="10-design-principles-nguyen-ly-thiet-ke-lien-quan"><a class="anchor" href="#10-design-principles-nguyen-ly-thiet-ke-lien-quan" aria-hidden="true">#</a>10. Design Principles: nguyên lý thiết kế liên quan</h3>
-<div class="table-wrap"><table><thead><tr><th>Nguyên lý</th><th>Memento thể hiện nó thế nào</th></tr></thead><tbody><tr><td><strong>Encapsulation</strong></td><td>Lưu trạng thái mà không lộ trạng thái, đây là lý do pattern tồn tại</td></tr><tr><td><strong>Single Responsibility (S)</strong></td><td>Originator lo trạng thái của mình; Caretaker lo lịch sử và thời điểm</td></tr><tr><td><strong>Information Expert (GRASP)</strong></td><td>Object có dữ liệu là object nên chụp và khôi phục dữ liệu đó</td></tr><tr><td><strong>Immutability</strong></td><td>Memento bất biến nên an toàn để lưu lâu</td></tr></tbody></table></div>
-<hr>
-<h2 id="giai-doan-4-advanced"><a class="anchor" href="#giai-doan-4-advanced" aria-hidden="true">#</a>Giai đoạn 4 — Advanced</h2>
+<div class="table-wrap"><table><thead><tr><th>Nguyên lý</th><th>Thể hiện ở Memento</th></tr></thead><tbody><tr><td><strong>Encapsulation</strong></td><td>Lưu trạng thái mà không lộ trạng thái. Lý do pattern tồn tại</td></tr><tr><td><strong>Single Responsibility</strong></td><td>Originator lo trạng thái, Caretaker lo lịch sử</td></tr><tr><td><strong>Information Expert (GRASP)</strong></td><td>Object nào có dữ liệu thì tự chụp và khôi phục</td></tr><tr><td><strong>Immutability</strong></td><td>Bất biến nên cất lâu vẫn an toàn</td></tr></tbody></table></div>
+<button type="button" class="btn next-tab" data-tab="3">Tiếp theo: Nâng cao</button></section>
+<section class="panel" role="tabpanel" id="panel-3" aria-labelledby="tab-3"><h2 id="giai-doan-4-advanced"><a class="anchor" href="#giai-doan-4-advanced" aria-hidden="true">#</a>Giai đoạn 4 — Advanced</h2>
 <h3 id="11-variations-cac-bien-the"><a class="anchor" href="#11-variations-cac-bien-the" aria-hidden="true">#</a>11. Variations: các biến thể</h3>
-<p><strong>a) Full snapshot và Incremental (delta).</strong> Full: chụp toàn bộ, đơn giản, tốn bộ nhớ. Delta: chỉ lưu <strong>thay đổi</strong> so với snapshot trước, tiết kiệm nhưng khôi phục phải áp nhiều delta. Replay và video game thường dùng <strong>keyframe + delta</strong>.</p>
-<p><strong>b) Memento dạng struct (giá trị).</strong> Cho rewind và rollback: không cấp phát, copy nhanh, lưu trong mảng.</p>
-<p><strong>c) Memento serializable.</strong> Save game: thêm version, migrate.</p>
-<p><strong>d) Memento có &quot;mặt hẹp&quot; qua interface</strong> và <strong>memento public bất biến.</strong> Xem mục 4.</p>
-<p><strong>e) Originator tổng hợp (Composite memento).</strong> <code>LevelMemento</code> gồm memento của mọi <code>ISaveable</code> trong scene. Mỗi component tự chụp phần của mình.</p>
+<details>
+<summary>a) Full snapshot và Incremental (delta)</summary>
+
+<p>Full: chụp toàn bộ, đơn giản, tốn bộ nhớ. Delta: chỉ lưu <strong>thay đổi</strong> so với snapshot trước, tiết kiệm nhưng khôi phục phải áp nhiều delta. Replay và video game thường dùng <strong>keyframe + delta</strong>.</p>
+</details>
+
+<details>
+<summary>b) Memento dạng struct (giá trị)</summary>
+
+<p>Cho rewind và rollback: không cấp phát, copy nhanh, lưu trong mảng.</p>
+</details>
+
+<details>
+<summary>c) Memento serializable</summary>
+
+<p>Save game: thêm version, migrate.</p>
+</details>
+
+<details>
+<summary>d) Memento có "mặt hẹp" qua interface</summary>
+
+<p>Và <strong>memento public bất biến.</strong> Xem mục 4.</p>
+</details>
+
+<details>
+<summary>e) Originator tổng hợp (Composite memento)</summary>
+
+<p><code>LevelMemento</code> gồm memento của mọi <code>ISaveable</code> trong scene. Mỗi component tự chụp phần của mình.</p>
+</details>
+
 <h3 id="12-related-patterns-phan-biet-theo-intent"><a class="anchor" href="#12-related-patterns-phan-biet-theo-intent" aria-hidden="true">#</a>12. Related Patterns: phân biệt theo Intent</h3>
-<h4 id="memento-vs-command-cho-undo-so-sanh-chi-tiet"><a class="anchor" href="#memento-vs-command-cho-undo-so-sanh-chi-tiet" aria-hidden="true">#</a>Memento vs Command cho Undo (so sánh chi tiết)</h4>
-<div class="table-wrap"><table><thead><tr><th>Tiêu chí</th><th>Memento (lưu <strong>trạng thái</strong>)</th><th>Command (lưu <strong>thao tác</strong>)</th></tr></thead><tbody><tr><td><strong>Lưu gì</strong></td><td>Ảnh chụp trạng thái <strong>trước</strong> (hoặc sau) thao tác</td><td>Thao tác + đủ thông tin để <strong>đảo ngược</strong> (<code>Undo()</code>)</td></tr><tr><td><strong>Bộ nhớ</strong></td><td>Lớn (tỷ lệ với kích thước trạng thái)</td><td>Nhỏ (tỷ lệ với thao tác)</td></tr><tr><td><strong>Độ đúng</strong></td><td><strong>Luôn đúng</strong>: khôi phục nguyên trạng</td><td>Dễ sai nếu <code>Undo()</code> viết thiếu trường hợp</td></tr><tr><td><strong>Viết code</strong></td><td>Một lần cho Originator, dùng cho mọi thao tác</td><td>Mỗi command phải tự viết <code>Undo()</code></td></tr><tr><td><strong>Khi nào chọn</strong></td><td>Trạng thái nhỏ, thao tác phức tạp, khó đảo ngược</td><td>Trạng thái lớn, thao tác đơn giản, dễ đảo ngược</td></tr></tbody></table></div>
-<p><strong>Kết hợp thường gặp:</strong> Command lưu một memento nhỏ của <strong>phần bị ảnh hưởng</strong> trong <code>Execute()</code>, rồi <code>Undo()</code> chỉ việc <code>Restore(memento)</code>. Tức là Command lo &quot;cái gì đã xảy ra&quot;, Memento lo &quot;quay về thế nào&quot;.</p>
-<h4 id="memento-vs-prototype"><a class="anchor" href="#memento-vs-prototype" aria-hidden="true">#</a>Memento vs Prototype</h4>
-<p>Cả hai đều &quot;copy trạng thái&quot;. <strong>Prototype</strong> copy để tạo <strong>object mới hoạt động độc lập</strong>. <strong>Memento</strong> copy để <strong>cất đi</strong> và <strong>khôi phục object cũ</strong>, bản thân memento không phải object hoạt động.</p>
-<h4 id="memento-vs-state"><a class="anchor" href="#memento-vs-state" aria-hidden="true">#</a>Memento vs State</h4>
-<p>State pattern đổi <strong>hành vi</strong> theo trạng thái; Memento <strong>lưu</strong> giá trị trạng thái. Có thể lưu &quot;state hiện tại của FSM&quot; vào memento.</p>
-<h4 id="memento-vs-iterator"><a class="anchor" href="#memento-vs-iterator" aria-hidden="true">#</a>Memento vs Iterator</h4>
-<p>Memento có thể lưu vị trí của iterator để duyệt tiếp sau.</p>
+<h4 id="memento-vs-command-khi-lam-undo"><a class="anchor" href="#memento-vs-command-khi-lam-undo" aria-hidden="true">#</a>Memento vs Command khi làm Undo</h4>
+<div class="table-wrap"><table><thead><tr><th></th><th>Memento (lưu <strong>trạng thái</strong>)</th><th>Command (lưu <strong>thao tác</strong>)</th></tr></thead><tbody><tr><td><strong>Lưu gì</strong></td><td>Ảnh chụp trước (hoặc sau) thao tác</td><td>Thao tác + đủ thông tin để <strong>đảo ngược</strong></td></tr><tr><td><strong>Bộ nhớ</strong></td><td>Lớn, theo kích thước trạng thái</td><td>Nhỏ, theo thao tác</td></tr><tr><td><strong>Độ đúng</strong></td><td><strong>Luôn đúng</strong></td><td>Dễ sai nếu <code>Undo()</code> thiếu trường hợp</td></tr><tr><td><strong>Viết code</strong></td><td>Một lần cho Originator</td><td>Mỗi command tự viết <code>Undo()</code></td></tr><tr><td><strong>Chọn khi</strong></td><td>Trạng thái nhỏ, thao tác khó đảo ngược</td><td>Trạng thái lớn, thao tác dễ đảo ngược</td></tr></tbody></table></div>
+<p><strong>Hay kết hợp:</strong> command lưu memento nhỏ của <strong>phần bị ảnh hưởng</strong> trong <code>Execute()</code>, rồi <code>Undo()</code> chỉ việc <code>Restore(memento)</code>.</p>
+<h4 id="cac-pattern-khac"><a class="anchor" href="#cac-pattern-khac" aria-hidden="true">#</a>Các pattern khác</h4>
+<div class="table-wrap"><table><thead><tr><th>Pattern</th><th>Khác Memento ở đâu</th></tr></thead><tbody><tr><td><strong>Prototype</strong></td><td>Copy để tạo <strong>object mới hoạt động</strong>. Memento copy để <strong>cất đi</strong> và khôi phục object cũ</td></tr><tr><td><strong>State</strong></td><td>Đổi <strong>hành vi</strong>. Memento <strong>lưu giá trị</strong>, kể cả &quot;state hiện tại của FSM&quot;</td></tr><tr><td><strong>Iterator</strong></td><td>Memento lưu được vị trí của iterator để duyệt tiếp</td></tr></tbody></table></div>
 <h3 id="13-pattern-combination-ket-hop-voi-pattern-khac"><a class="anchor" href="#13-pattern-combination-ket-hop-voi-pattern-khac" aria-hidden="true">#</a>13. Pattern Combination: kết hợp với pattern khác</h3>
-<ul>
-<li><strong>Memento + Command:</strong> undo/redo lai: command chụp memento của phần bị ảnh hưởng.</li>
-<li><strong>Memento + Composite:</strong> chụp toàn bộ cây (scene, level) bằng cách gom memento của từng node.</li>
-<li><strong>Memento + Observer:</strong> sau khi <code>Restore</code>, Originator phát event để UI và hệ thống khác đồng bộ.</li>
-<li><strong>Memento + Prototype:</strong> dùng clone để tạo memento nhanh (copy sâu).</li>
-<li><strong>Memento + Facade:</strong> <code>SaveSystem</code> facade che đi việc gom memento, serialize, mã hóa, ghi file, cloud save.</li>
-</ul>
+<div class="table-wrap"><table><thead><tr><th>Kết hợp</th><th>Để làm gì</th></tr></thead><tbody><tr><td><strong>+ Command</strong></td><td>Undo/redo lai: chụp phần bị ảnh hưởng</td></tr><tr><td><strong>+ Composite</strong></td><td>Chụp cả cây (scene, level) bằng cách gom từng node</td></tr><tr><td><strong>+ Observer</strong></td><td>Sau <code>Restore</code>, phát event để UI đồng bộ</td></tr><tr><td><strong>+ Prototype</strong></td><td>Clone (copy sâu) để tạo memento nhanh</td></tr><tr><td><strong>+ Facade</strong></td><td><code>SaveSystem</code> che việc gom, serialize, mã hóa, ghi file, cloud save</td></tr></tbody></table></div>
 <div class="diagram"><pre class="mermaid" data-src="flowchart LR
     subgraph Originators
         P[Player] 
@@ -405,34 +463,35 @@ player.Restore(_save);
     SS --&gt; SER[Serialize + version] --&gt; FILE[(save.json / cloud)]
     FILE --&gt; SS -- RestoreState --&gt; Originators
     Originators -. event Restored .-&gt; UI[UI]</pre></div>
-<hr>
+<button type="button" class="btn next-tab" data-tab="4">Tiếp theo: Luyện tập</button></section>
+<section class="panel" role="tabpanel" id="panel-4" aria-labelledby="tab-4"><h2 id="tom-tat-5-cau-hoi-cot-loi"><a class="anchor" href="#tom-tat-5-cau-hoi-cot-loi" aria-hidden="true">#</a>Tóm tắt: 5 câu hỏi cốt lõi</h2>
+<div class="flashcards"><details class="flash"><summary><b>Why</b> Vì sao cần nó?</summary><div>Hệ thống bên ngoài tự đọc ghi field sẽ phá đóng gói, dễ quên trường, khôi phục sai logic</div></details><details class="flash"><summary><b>What</b> Nó là gì?</summary><div>Object tự chụp trạng thái vào memento kín, bên khác chỉ cất giữ và trả lại</div></details><details class="flash"><summary><b>How</b> Làm thế nào?</summary><div>Originator có <code>CreateMemento()</code>/<code>Restore()</code>, Memento bất biến, Caretaker giữ lịch sử</div></details><details class="flash"><summary><b>When</b> Khi nào dùng?</summary><div>Undo/redo, checkpoint, rewind, replay, rollback, save. Không cần khi chỉ có vài giá trị đơn giản</div></details><details class="flash"><summary><b>Trade-off</b> Được gì, mất gì?</summary><div>Được: đóng gói, khôi phục đúng, caretaker tái dùng. Mất: bộ nhớ, deep copy, quản lý phiên bản file save</div></details></div>
 <h2 id="bai-tap-thuc-hanh"><a class="anchor" href="#bai-tap-thuc-hanh" aria-hidden="true">#</a>Bài tập thực hành</h2>
-<p><strong>Bài 1: tự triển khai.</strong> Viết <code>ISaveable</code> cho 3 component: <code>Health</code> (hp, maxHp), <code>Inventory</code> (danh sách itemId + số lượng), <code>QuestLog</code> (quest đang làm và tiến độ). Viết <code>SaveSystem</code> gom tất cả thành một JSON và load lại. Không nhìn code mẫu.</p>
+<p><strong>Bài 1: tự triển khai.</strong> <code>ISaveable</code> cho <code>Health</code> (hp, maxHp), <code>Inventory</code> (itemId + số lượng), <code>QuestLog</code> (quest, tiến độ). <code>SaveSystem</code> gom thành một JSON và load lại.</p>
 <details>
 <summary>Xem gợi ý</summary>
 
-<p><code>JsonUtility</code> không serialize được <code>Dictionary</code> và <code>object</code>. Dùng list các <code>SaveEntry { string id; string json; }</code> với <code>json</code> là <code>JsonUtility.ToJson(state)</code> của từng component, hoặc dùng Newtonsoft Json (<code>com.unity.nuget.newtonsoft-json</code>).</p>
+<p><code>JsonUtility</code> không serialize được <code>Dictionary</code> và <code>object</code>. Dùng list các <code>SaveEntry { string id; string json; }</code> với <code>json</code> là <code>JsonUtility.ToJson(state)</code>, hoặc Newtonsoft Json (<code>com.unity.nuget.newtonsoft-json</code>).</p>
 </details>
 
-<p><strong>Bài 2: refactor.</strong> Cho <code>UndoManager</code> của level editor đang lưu <code>List&lt;(GameObject go, Vector3 oldPos)&gt;</code> và set thẳng <code>go.transform.position</code>. Refactor để mỗi <code>EditorPlaceable</code> tự chụp và khôi phục (vị trí, xoay, scale, màu, prefabId) và hỗ trợ undo cả <strong>xóa object</strong>.</p>
+<p><strong>Bài 2: refactor.</strong> <code>UndoManager</code> của level editor lưu <code>List&lt;(GameObject go, Vector3 oldPos)&gt;</code> và set thẳng <code>go.transform.position</code>. Để mỗi <code>EditorPlaceable</code> tự chụp, khôi phục (vị trí, xoay, scale, màu, prefabId), và undo được cả <strong>xóa object</strong>.</p>
 <details>
 <summary>Xem gợi ý</summary>
 
-<p>Undo xóa object nghĩa là object không còn tồn tại để <code>Restore</code>. Memento cần đủ thông tin để <strong>tạo lại</strong> (prefabId + trạng thái), và cần id ổn định thay vì tham chiếu <code>GameObject</code>.</p>
+<p>Object đã xóa thì không còn để <code>Restore</code>. Memento cần đủ thông tin để <strong>tạo lại</strong> (prefabId + trạng thái), và id ổn định thay cho tham chiếu <code>GameObject</code>.</p>
 </details>
 
-<p><strong>Bài 3: kiểm tra khả năng mở rộng.</strong> Thêm vào checkpoint: (a) kẻ địch đã chết <strong>vẫn chết</strong> sau khi load checkpoint, nhưng máu của kẻ địch còn sống được khôi phục; (b) bản cập nhật 1.1 thêm <code>stamina</code> vào Player, save của bản 1.0 vẫn load được.</p>
-<p><strong>Bài 4: giải bằng cách khác.</strong> Làm undo cho editor bằng <strong>Command</strong> (<code>MoveCommand</code>, <code>RotateCommand</code>, <code>DeleteCommand</code> với <code>Undo()</code>). So sánh với Memento: lượng code, bộ nhớ sau 1.000 thao tác, rủi ro bug.</p>
-<p><strong>Bài 5: tìm trong dự án của bạn.</strong> Hệ thống save hiện tại của bạn đọc field của object khác không? Tìm các field <code>public</code> chỉ để phục vụ save/load. Có field nào bị &quot;quên&quot; không được lưu không?</p>
-<hr>
-<h2 id="tom-tat-5-cau-hoi-cot-loi"><a class="anchor" href="#tom-tat-5-cau-hoi-cot-loi" aria-hidden="true">#</a>Tóm tắt: 5 câu hỏi cốt lõi</h2>
-<div class="table-wrap"><table><thead><tr><th>Câu hỏi</th><th>Trả lời</th></tr></thead><tbody><tr><td><strong>Why</strong></td><td>Vì hệ thống bên ngoài tự đọc và ghi field để lưu hoặc khôi phục sẽ phá đóng gói, dễ quên trường, khôi phục sai logic</td></tr><tr><td><strong>What</strong></td><td>Object tự chụp trạng thái vào một memento kín; bên khác chỉ cất giữ và trả lại</td></tr><tr><td><strong>How</strong></td><td>Originator có <code>CreateMemento()</code>/<code>Restore()</code>; Memento bất biến (nested private hoặc record); Caretaker giữ lịch sử</td></tr><tr><td><strong>When</strong></td><td>Undo/redo, checkpoint, rewind, replay, rollback, save. <strong>Không</strong> cần khi trạng thái chỉ vài giá trị đơn giản</td></tr><tr><td><strong>Trade-off</strong></td><td>Được: đóng gói, khôi phục đúng, caretaker tái dùng. Mất: bộ nhớ, deep copy, quản lý phiên bản khi lưu ra file</td></tr></tbody></table></div>
-</article><nav class="pager"><a class="pager-prev" href="iterator.html"><span class="pager-label">← Bài trước</span><span class="pager-title">Iterator</span></a><a class="pager-next" href="visitor.html"><span class="pager-label">Bài tiếp →</span><span class="pager-title">Visitor</span></a></nav>
+<p><strong>Bài 3: mở rộng.</strong> (a) Kẻ địch đã chết <strong>vẫn chết</strong> sau khi load checkpoint, nhưng máu kẻ còn sống được khôi phục. (b) Bản 1.1 thêm <code>stamina</code>, save bản 1.0 vẫn load được.</p>
+<p><strong>Bài 4: giải cách khác.</strong> Làm undo bằng <strong>Command</strong> (<code>MoveCommand</code>, <code>RotateCommand</code>, <code>DeleteCommand</code>). So sánh lượng code, bộ nhớ sau 1.000 thao tác, rủi ro bug.</p>
+<p><strong>Bài 5: dự án của bạn.</strong> Hệ thống save có đọc field của object khác không? Field nào <code>public</code> chỉ để save/load? Có field nào bị &quot;quên&quot; không?</p>
+<button type="button" class="btn primary done-btn" data-slug="memento" aria-pressed="false">Đánh dấu đã học</button></section></article><nav class="pager"><a class="pager-prev" href="iterator.html"><span class="pager-label">← Bài trước</span><span class="pager-title">Iterator</span></a><a class="pager-next" href="visitor.html"><span class="pager-label">Bài tiếp →</span><span class="pager-title">Visitor</span></a></nav>
   <footer class="page-foot">Nguồn markdown: <code>content/22-memento.md</code></footer></main>
-  <aside class="toc" aria-label="Mục lục"><div class="toc-title">Trong bài này</div><ul><li class="toc-d2"><a href="#giai-doan-1-why-what">Giai đoạn 1 — Why &amp; What</a></li><li class="toc-d3"><a href="#1-problem-van-de-dat-ra">1. Problem: vấn đề đặt ra</a></li><li class="toc-d3"><a href="#2-solution-intent-y-tuong-giai-quyet">2. Solution &amp; Intent: ý tưởng giải quyết</a></li><li class="toc-d3"><a href="#3-applicability-khi-nao-nen-va-khong-nen-dung">3. Applicability: khi nào nên và không nên dùng</a></li><li class="toc-d2"><a href="#giai-doan-2-how">Giai đoạn 2 — How</a></li><li class="toc-d3"><a href="#4-structure-cau-truc-tong-quat">4. Structure: cấu trúc tổng quát</a></li><li class="toc-d3"><a href="#5-implementation-trien-khai-trong-unity">5. Implementation: triển khai trong Unity</a></li><li class="toc-d3"><a href="#6-refactoring-tu-manager-doc-field-sang-memento">6. Refactoring: từ manager đọc field sang Memento</a></li><li class="toc-d3"><a href="#7-examples-vi-du-minh-hoa">7. Examples: ví dụ minh họa</a></li><li class="toc-d2"><a href="#giai-doan-3-trade-offs">Giai đoạn 3 — Trade-offs</a></li><li class="toc-d3"><a href="#8-pros-cons">8. Pros &amp; Cons</a></li><li class="toc-d3"><a href="#9-common-mistakes-loi-thuong-gap">9. Common Mistakes: lỗi thường gặp</a></li><li class="toc-d3"><a href="#10-design-principles-nguyen-ly-thiet-ke-lien-quan">10. Design Principles: nguyên lý thiết kế liên quan</a></li><li class="toc-d2"><a href="#giai-doan-4-advanced">Giai đoạn 4 — Advanced</a></li><li class="toc-d3"><a href="#11-variations-cac-bien-the">11. Variations: các biến thể</a></li><li class="toc-d3"><a href="#12-related-patterns-phan-biet-theo-intent">12. Related Patterns: phân biệt theo Intent</a></li><li class="toc-d3"><a href="#13-pattern-combination-ket-hop-voi-pattern-khac">13. Pattern Combination: kết hợp với pattern khác</a></li><li class="toc-d2"><a href="#bai-tap-thuc-hanh">Bài tập thực hành</a></li><li class="toc-d2"><a href="#tom-tat-5-cau-hoi-cot-loi">Tóm tắt: 5 câu hỏi cốt lõi</a></li></ul></aside>
+  <aside class="toc" aria-label="Mục lục"><div class="toc-title">Trong bài này</div><ul><li class="toc-d2"><a href="#giai-doan-1-why-what">Giai đoạn 1 — Why &amp; What</a></li><li class="toc-d3"><a href="#1-problem-van-de-dat-ra">1. Problem: vấn đề đặt ra</a></li><li class="toc-d3"><a href="#2-solution-intent-y-tuong-giai-quyet">2. Solution &amp; Intent: ý tưởng giải quyết</a></li><li class="toc-d3"><a href="#3-applicability-khi-nao-nen-va-khong-nen-dung">3. Applicability: khi nào nên và không nên dùng</a></li><li class="toc-d2"><a href="#giai-doan-2-how">Giai đoạn 2 — How</a></li><li class="toc-d3"><a href="#4-structure-cau-truc-tong-quat">4. Structure: cấu trúc tổng quát</a></li><li class="toc-d3"><a href="#5-implementation-trien-khai-trong-unity">5. Implementation: triển khai trong Unity</a></li><li class="toc-d3"><a href="#6-refactoring-tu-manager-doc-field-sang-memento">6. Refactoring: từ manager đọc field sang Memento</a></li><li class="toc-d3"><a href="#7-examples-vi-du-minh-hoa">7. Examples: ví dụ minh họa</a></li><li class="toc-d2"><a href="#giai-doan-3-trade-offs">Giai đoạn 3 — Trade-offs</a></li><li class="toc-d3"><a href="#8-pros-cons">8. Pros &amp; Cons</a></li><li class="toc-d3"><a href="#9-common-mistakes-loi-thuong-gap">9. Common Mistakes: lỗi thường gặp</a></li><li class="toc-d3"><a href="#10-design-principles-nguyen-ly-thiet-ke-lien-quan">10. Design Principles: nguyên lý thiết kế liên quan</a></li><li class="toc-d2"><a href="#giai-doan-4-advanced">Giai đoạn 4 — Advanced</a></li><li class="toc-d3"><a href="#11-variations-cac-bien-the">11. Variations: các biến thể</a></li><li class="toc-d3"><a href="#12-related-patterns-phan-biet-theo-intent">12. Related Patterns: phân biệt theo Intent</a></li><li class="toc-d3"><a href="#13-pattern-combination-ket-hop-voi-pattern-khac">13. Pattern Combination: kết hợp với pattern khác</a></li><li class="toc-d2"><a href="#tom-tat-5-cau-hoi-cot-loi">Tóm tắt: 5 câu hỏi cốt lõi</a></li><li class="toc-d2"><a href="#bai-tap-thuc-hanh">Bài tập thực hành</a></li></ul></aside>
 </div>
 <div class="scrim" hidden></div>
 <script src="assets/vendor/mermaid.min.js"></script>
 <script src="assets/app.js"></script>
+<script src="assets/demo.js"></script>
+<script src="assets/demos/memento.js"></script>
 </body>
 </html>

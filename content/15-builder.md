@@ -7,19 +7,18 @@ stage: Chặng 4 — Tổ chức hệ thống lớn
 category: Creational
 difficulty: 2
 frequency: Trung bình
+hook: Dựng object phức tạp từng bước
 tagline: Tách việc xây dựng một object phức tạp ra khỏi biểu diễn của nó, để cùng một quy trình xây có thể tạo ra các biểu diễn khác nhau.
 unity: Dựng enemy/vũ khí nhiều tùy chọn, sinh dungeon theo bước, dựng Mesh, Behaviour Tree, dữ liệu test
 ---
 
 # Builder Pattern
 
-> **Intent:** **Tách việc xây dựng** một object phức tạp **khỏi biểu diễn** của nó, để **cùng một quy trình xây dựng** có thể tạo ra **các biểu diễn khác nhau**.
-
 <div class="key-box">
 
-**Một câu để nhớ:** *"Lắp ráp từng bước, nhận thành phẩm ở cuối." Thay vì một constructor 12 tham số, bạn gọi `.WithHp(200).WithArmor(10).Flying().Build()`, đọc lên như một câu văn.*
+**Lắp ráp từng bước, nhận thành phẩm ở cuối.** Thay vì constructor 12 tham số, gọi `.WithHp(200).WithArmor(10).Flying().Build()`, đọc như một câu văn.
 
-**Ẩn dụ đời thường:** Đặt bánh mì ở quầy: "Một ổ, **thêm** pate, **thêm** chả, **không** hành, **thêm** ớt, **nướng** giòn." Người bán (builder) lắp từng bước theo yêu cầu của bạn, xong mới đưa ổ bánh. Một "combo đặc biệt" (director) là một chuỗi bước định sẵn.
+**Ví dụ đời thường:** gọi bánh mì: **thêm** pate, **thêm** chả, **không** hành, **nướng** giòn. Người bán (builder) lắp từng bước, xong mới đưa bánh. "Combo đặc biệt" (director) là chuỗi bước định sẵn.
 
 </div>
 
@@ -29,7 +28,7 @@ unity: Dựng enemy/vũ khí nhiều tùy chọn, sinh dungeon theo bước, d�
 
 ### 1. Problem: vấn đề đặt ra
 
-Game có hệ thống sinh enemy với rất nhiều tùy chọn:
+Sinh enemy với rất nhiều tùy chọn:
 
 ```csharp
 public class EnemyConfig
@@ -45,27 +44,27 @@ var e = new EnemyConfig("Bat", 30, 0, 6f, true, false, 1.2f, 5, Element.None, 0f
                         new[] { "bat_wing" }, false, false, AIProfile.Erratic, Color.white);
 ```
 
-**Code thông thường gãy ở đâu?**
+**Gãy ở đâu?**
 
-| Vấn đề | Hậu quả thực tế |
+| Vấn đề | Hậu quả |
 |---|---|
-| **"Telescoping constructor"**: quá nhiều tham số | Đọc `new EnemyConfig("Bat", 30, 0, 6f, true, false, 1.2f, 5, ...)`: `true` thứ nhất là gì? `0` là armor hay crit? |
-| **Dễ truyền nhầm thứ tự** | Đổi chỗ `hp` và `damage` (cùng kiểu `int`), compiler không báo lỗi |
-| **Phần lớn tham số là mặc định** | 80% enemy không bay, không phải elite, không có element. Vẫn phải truyền đủ |
-| **Ràng buộc giữa các tham số không được kiểm tra** | `ranged = true` nhưng `attackRange = 1.2f`? `isBoss = true` nhưng `hp = 30`? |
-| **Object có thể ở trạng thái "nửa vời"** | Nếu dùng setter (`e.Hp = ...; e.Armor = ...;`), object tồn tại trước khi được cấu hình xong, ai đó có thể dùng nó giữa chừng |
-| **Quy trình tạo nhiều bước** | Tạo boss cần: tạo base → gắn AI → gắn health bar → thêm phase → đăng ký với BossUI. Bước nào quên là bug |
+| **Quá nhiều tham số** | `("Bat", 30, 0, 6f, true, false, …)`: `true` thứ nhất là gì? |
+| **Dễ truyền nhầm** | Đổi chỗ `hp` và `damage`, compiler không báo |
+| **Phần lớn là mặc định** | 80% enemy không bay, không elite, vẫn phải truyền đủ |
+| **Không ai kiểm tra ràng buộc** | `ranged = true` mà `attackRange = 1.2f`? Boss mà `hp = 30`? |
+| **Trạng thái "nửa vời"** | Dùng setter thì object bị dùng trước khi cấu hình xong |
+| **Tạo qua nhiều bước** | Boss: base → AI → health bar → phase → BossUI. Quên bước nào là bug |
 
 > [!NOTE]
-> Mùi code cần nhận ra: **constructor với nhiều tham số** (từ khoảng 5 trở lên, nhất là nhiều tham số cùng kiểu hoặc kiểu `bool`), **nhiều overload constructor**, hoặc **chuỗi setter dài** để cấu hình một object trước khi dùng.
+> Mùi code: **constructor từ khoảng 5 tham số** (nhất là cùng kiểu hoặc `bool`), **nhiều overload**, hoặc **chuỗi setter dài** trước khi dùng.
 
 ### 2. Solution & Intent: ý tưởng giải quyết
 
-1. Tách việc **cấu hình** sang một object riêng: **Builder**.
-2. Builder có các method **đặt tên rõ ràng** cho từng bước: `WithHp()`, `Flying()`, `Elite()`. Mỗi method **trả về chính builder** để gọi nối tiếp (*fluent interface*).
-3. Builder giữ **giá trị mặc định hợp lý**, nên chỉ cần gọi những bước khác mặc định.
-4. Method **`Build()`** ở cuối **kiểm tra ràng buộc** và trả về object **hoàn chỉnh, hợp lệ** (lý tưởng là bất biến).
-5. (Tùy chọn) Một **Director** đóng gói các **công thức** xây dựng hay dùng: `MakeBat()`, `MakeEliteOrc()`.
+1. Chuyển việc **cấu hình** sang một object riêng: **Builder**.
+2. Mỗi bước một method **có tên rõ ràng**, **trả về chính builder** để gọi nối tiếp.
+3. Builder giữ **giá trị mặc định**, chỉ gọi những gì khác mặc định.
+4. **`Build()`** kiểm tra ràng buộc rồi trả object **hoàn chỉnh**.
+5. (Tùy chọn) **Director** đóng gói các công thức hay dùng.
 
 ```mermaid
 flowchart LR
@@ -77,31 +76,39 @@ flowchart LR
     D["Director<br/>EnemyRecipes.Bat(builder)"] -.->|gọi chuỗi bước định sẵn| B
 ```
 
-**Bản chất:** Builder biến **"một lời gọi khổng lồ khó đọc"** thành **"một chuỗi bước nhỏ có tên"**, và chỉ trao ra sản phẩm khi nó **đã đầy đủ và hợp lệ**.
+**Bản chất:** biến **một lời gọi khổng lồ** thành **chuỗi bước nhỏ có tên**, chỉ trao sản phẩm khi nó **đầy đủ và hợp lệ**.
 
 ### 3. Applicability: khi nào nên và không nên dùng
 
-**✅ Nên dùng khi:**
+<div class="cols">
+<div>
 
-- Object có **nhiều tham số tùy chọn** (đa số có giá trị mặc định).
-- Việc tạo object gồm **nhiều bước theo thứ tự** (sinh dungeon: layout → phòng → hành lang → cửa → enemy → loot).
-- Muốn **cùng một quy trình** tạo ra **nhiều biểu diễn khác nhau** (cùng các bước "thêm tường, thêm cửa" nhưng một builder tạo GameObject thật, một builder tạo minimap texture, một builder xuất JSON).
-- Muốn sản phẩm **bất biến (immutable)** và **luôn hợp lệ** khi được tạo ra.
-- Tạo **dữ liệu test** dễ đọc: `new PlayerBuilder().WithLevel(10).WithItem("sword").Build()`.
+**✅ Nên dùng**
 
-**❌ Không nên dùng khi:**
+- **Nhiều tham số tùy chọn**
+- Tạo qua **nhiều bước theo thứ tự** (sinh dungeon)
+- **Cùng quy trình, nhiều biểu diễn**: scene thật, minimap, JSON
+- Cần sản phẩm **bất biến, luôn hợp lệ**
+- **Dữ liệu test** dễ đọc
 
-- Object **đơn giản**, chỉ vài tham số. Constructor hoặc **object initializer** của C# là đủ (xem tip bên dưới).
-- Trong Unity, dữ liệu cấu hình **do designer nhập trong Inspector**. **ScriptableObject** đã là "builder trực quan" rồi.
-- Bạn không cần kiểm tra ràng buộc, không cần bất biến, không có nhiều bước. Builder chỉ thêm boilerplate.
+</div>
+<div>
+
+**❌ Không nên**
+
+- Object **đơn giản**: constructor là đủ
+- Dữ liệu **designer nhập trong Inspector**: dùng ScriptableObject
+- Không ràng buộc, không bất biến, không nhiều bước
+
+</div>
+</div>
 
 > [!TIP]
-> **"Chỉ có 3–4 tham số thì có cần Builder không?"** Không. C# có sẵn những thứ giải quyết phần lớn vấn đề "đọc khó":
+> Chỉ 3–4 tham số thì C# có sẵn:
+>
 > - **Named arguments:** `new EnemyConfig(name: "Bat", hp: 30, flying: true)`
 > - **Optional parameters:** `EnemyConfig(string name, int hp = 100, bool flying = false)`
 > - **Object initializer:** `new EnemyConfig { Name = "Bat", Hp = 30, Flying = true }`
->
-> Builder chỉ thực sự cần khi có thêm **ràng buộc phức tạp**, **nhiều bước theo thứ tự**, **nhiều biểu diễn**, hoặc cần **bất biến** sau khi tạo.
 
 ---
 
@@ -147,17 +154,17 @@ classDiagram
 
 | Vai trò | Trách nhiệm | Trong ví dụ |
 |---|---|---|
-| **Builder** (interface) | Khai báo các bước xây dựng | `IDungeonBuilder` |
-| **Concrete Builder** | Cài đặt các bước, giữ sản phẩm đang dựng, trả về sản phẩm | `SceneDungeonBuilder`, `MinimapDungeonBuilder` |
-| **Product** | Object kết quả. Các builder khác nhau có thể tạo ra **các loại sản phẩm khác nhau** | `GameObject` dungeon, `Texture2D` minimap |
-| **Director** (tùy chọn) | Biết **thứ tự** gọi các bước để tạo một cấu hình cụ thể | `DungeonGenerator` |
+| **Builder** | Khai báo các bước | `IDungeonBuilder` |
+| **Concrete Builder** | Cài đặt các bước, giữ và trả sản phẩm | `SceneDungeonBuilder`, `MinimapDungeonBuilder` |
+| **Product** | Kết quả, mỗi builder có thể ra **loại khác nhau** | Dungeon trong scene, `Texture2D` minimap |
+| **Director** (tùy chọn) | Biết **thứ tự** gọi các bước | `DungeonGenerator` |
 
-> [!NOTE]
-> Trong thực tế có **hai "trường phái" Builder**:
-> 1. **GoF Builder** (có Director và nhiều Concrete Builder): giải quyết bài toán "cùng quy trình, nhiều biểu diễn".
-> 2. **Fluent Builder** (kiểu *Effective Java* của Joshua Bloch): giải quyết bài toán "constructor quá nhiều tham số, cần object bất biến". Thường không có director và chỉ một builder.
->
-> Bài này trình bày cả hai, vì cả hai đều rất phổ biến.
+**Hai "trường phái" Builder:**
+
+| | Giải quyết | Cấu tạo |
+|---|---|---|
+| **Fluent Builder** (Joshua Bloch) | Constructor quá nhiều tham số, cần bất biến | Một builder, thường không có director |
+| **GoF Builder** | Cùng quy trình, nhiều biểu diễn | Director và nhiều concrete builder |
 
 ### 5. Implementation: triển khai trong Unity
 
@@ -250,9 +257,14 @@ var eliteFireArcher = new EnemyBuilder()
 ```
 
 > [!WARNING]
-> **Thứ tự các bước có thể quan trọng.** Trong ví dụ trên, `Elite()` nhân HP **hiện tại** lên 2.5, nên `.WithHp(80).Elite()` cho ra 200 HP, còn `.Elite().WithHp(80)` cho ra 80 HP. Nếu thứ tự không nên ảnh hưởng, hãy để `Elite()` chỉ **đặt cờ** và tính toán trong `Build()`. Đây là quyết định thiết kế bạn cần đưa ra có chủ đích.
+> **Thứ tự có thể quan trọng.** `Elite()` nhân HP **hiện tại** lên 2.5:
+>
+> - `.WithHp(80).Elite()` ra 200 HP
+> - `.Elite().WithHp(80)` ra 80 HP
+>
+> Không muốn phụ thuộc thứ tự thì để `Elite()` chỉ **đặt cờ**, tính trong `Build()`.
 
-#### Phần B: GoF Builder, cùng quy trình nhưng nhiều biểu diễn (sinh dungeon)
+#### Phần B: GoF Builder, một quy trình nhiều biểu diễn
 
 ```csharp
 // ===== Builder interface: các bước dựng dungeon =====
@@ -331,24 +343,22 @@ public class DungeonGenerator
 ```
 
 > [!IMPORTANT]
-> Đây là ý nghĩa thật của "**tách quy trình khỏi biểu diễn**": thuật toán sinh dungeon (director) **viết một lần**, rồi cắm builder khác để được sản phẩm khác: scene 3D, minimap, file JSON để lưu, hay bản debug vẽ bằng `Gizmos`.
+> Thuật toán sinh dungeon **viết một lần**, cắm builder khác thì ra sản phẩm khác: scene 3D, minimap, file JSON, bản debug vẽ bằng `Gizmos`.
 
 > [!NOTE]
-> Ví dụ trên tạo một `Instantiate` cho mỗi ô sàn để dễ hiểu. Dungeon thật nên dùng `Tilemap`, gộp mesh, hoặc GPU instancing để không tạo hàng nghìn GameObject.
+> Ví dụ `Instantiate` từng ô sàn cho dễ hiểu. Dungeon thật nên dùng `Tilemap`, gộp mesh, hoặc GPU instancing.
 
 ### 6. Refactoring: từ constructor khổng lồ sang Builder
 
-**Bước 0: nhận diện.** `new EnemyConfig(...)` có 15 tham số. Đếm số chỗ gọi: có 40 chỗ, và mỗi chỗ phải truyền đủ 15 giá trị. Đã có 2 bug do truyền nhầm thứ tự (`hp` ↔ `damage`).
+**Bước 0: nhận diện.** 15 tham số, 40 chỗ gọi, đã có 2 bug do truyền nhầm `hp` và `damage`.
 
-**Bước 1: liệt kê tham số và phân loại:** bắt buộc (`name`), có mặc định (`armor = 0`, `flying = false`…), có ràng buộc với nhau (`ranged` ↔ `attackRange`).
+**Bước 1: phân loại tham số:** bắt buộc (`name`), có mặc định (`armor`, `flying`), ràng buộc nhau (`ranged` và `attackRange`).
 
-**Bước 2: tạo Builder với giá trị mặc định** và một method có tên cho từng tham số (hoặc nhóm tham số liên quan: `Ranged(dmg, range)` đặt 3 thứ cùng lúc, nên không thể có "ranged nhưng tầm 1.2m").
+**Bước 2: tạo Builder** có mặc định, mỗi tham số hoặc nhóm liên quan một method. `Ranged(dmg, range)` đặt 3 thứ cùng lúc.
 
-> **Builder có cần interface không?** Với **Fluent Builder**: thường **không**, vì chỉ có một builder. Với **GoF Builder** (nhiều biểu diễn): **có**, `IDungeonBuilder` là thứ cho phép director làm việc với mọi builder.
+**Bước 3: chuyển mọi kiểm tra vào `Build()`.**
 
-**Bước 3: chuyển logic kiểm tra vào `Build()`.** Mọi ràng buộc trước đây rải ở nơi gọi (hoặc không có) giờ nằm một chỗ.
-
-**Bước 4: thay dần các chỗ gọi.**
+**Bước 4: thay dần các chỗ gọi:**
 
 <div class="ba">
 <div class="before">
@@ -377,9 +387,15 @@ new EnemyBuilder()
 </div>
 </div>
 
-> **Vì sao tách việc xây dựng sang class riêng thay vì dùng setter trên chính `EnemySpec`?** (1) Sản phẩm **không bao giờ ở trạng thái nửa vời**: chỉ tồn tại sau `Build()`. (2) Sản phẩm có thể **bất biến**, nên an toàn khi chia sẻ (nhiều spawner cùng dùng một `EnemySpec`). (3) **Ràng buộc kiểm tra một chỗ**, trước khi ai đó dùng sản phẩm.
+<details>
+<summary>Có cần interface không? Vì sao không dùng setter?</summary>
 
-**Bước 5: (tùy chọn) thêm Director / recipes** cho các cấu hình lặp lại:
+- **Interface:** Fluent Builder thường **không cần**, vì chỉ có một builder. GoF Builder thì **cần**, để director làm việc với mọi builder.
+- **Không dùng setter** vì sản phẩm chỉ tồn tại sau `Build()` nên **không bao giờ nửa vời**, có thể **bất biến** (nhiều spawner dùng chung), và **ràng buộc kiểm tra ở một chỗ**.
+
+</details>
+
+**Bước 5 (tùy chọn): thêm công thức** cho cấu hình hay lặp:
 
 ```csharp
 public static class EnemyRecipes
@@ -392,7 +408,7 @@ public static class EnemyRecipes
 
 ### 7. Examples: ví dụ minh họa
 
-#### Ví dụ cơ bản: `StringBuilder` (Builder trong .NET)
+#### Ví dụ cơ bản: `StringBuilder` của .NET
 
 ```csharp
 var sb = new System.Text.StringBuilder();
@@ -400,7 +416,7 @@ sb.Append("HP: ").Append(hp).Append('/').Append(maxHp).AppendLine();
 string text = sb.ToString();   // Build()
 ```
 
-Nối chuỗi bằng `+` trong vòng lặp tạo ra rất nhiều string tạm (GC). `StringBuilder` dựng từng phần vào buffer rồi tạo string **một lần** ở cuối.
+Nối bằng `+` trong vòng lặp tạo nhiều string tạm (GC). `StringBuilder` dựng vào buffer rồi tạo string **một lần**.
 
 #### Ví dụ thực tế 1: dựng `Mesh` thủ tục
 
@@ -432,7 +448,7 @@ public class MeshBuilder
 // Dùng để sinh địa hình voxel, đường đua, tường tự động…
 ```
 
-#### Ví dụ thực tế 2: dữ liệu test dễ đọc (Test Data Builder)
+#### Ví dụ thực tế 2: dữ liệu test dễ đọc
 
 ```csharp
 [Test]
@@ -444,7 +460,7 @@ public void Player_WithFireResist_TakesHalfFireDamage()
 }
 ```
 
-Test chỉ nêu **những gì quan trọng với test đó**. Mọi thứ còn lại dùng giá trị mặc định của builder. Đây là một trong những ứng dụng Builder mình khuyên dùng nhất.
+Test chỉ nêu **những gì quan trọng**, phần còn lại là mặc định. Đây là một trong những cách dùng Builder đáng học nhất.
 
 #### Ví dụ thực tế 3: Behaviour Tree builder
 
@@ -460,7 +476,7 @@ var tree = new BTBuilder()
     .Build();
 ```
 
-Builder dùng một **stack** nội bộ để biết đang thêm node vào composite nào (`Selector()`/`Sequence()` push, `End()` pop). Đây là sự kết hợp **Builder + Composite**.
+Bên trong là một **stack**: `Selector()`/`Sequence()` push, `End()` pop. Đây là **Builder + Composite**.
 
 ---
 
@@ -470,20 +486,31 @@ Builder dùng một **stack** nội bộ để biết đang thêm node vào comp
 
 | ✅ Ưu điểm | ❌ Nhược điểm |
 |---|---|
-| **Code tạo object dễ đọc**, tự giải thích | **Thêm class** (builder) và nhiều method, nhiều boilerplate |
-| **Không truyền nhầm tham số** (mỗi bước có tên) | Phải **giữ builder đồng bộ** với product khi thêm field |
-| **Giá trị mặc định** rõ ràng, chỉ nêu điểm khác biệt | Lỗi ràng buộc chỉ phát hiện **lúc runtime** (khi `Build()`), không phải compile time |
-| **Kiểm tra ràng buộc tập trung** trong `Build()` | Overkill cho object đơn giản (C# đã có named args, object initializer) |
-| Sản phẩm có thể **bất biến** và luôn hợp lệ | Fluent API có thể **che giấu thứ tự quan trọng** giữa các bước |
-| (GoF) **cùng quy trình, nhiều biểu diễn** | |
+| **Dễ đọc**, tự giải thích | Thêm class, nhiều boilerplate |
+| **Không truyền nhầm tham số** | Thêm field phải sửa cả builder |
+| Mặc định rõ ràng | Lỗi ràng buộc chỉ lộ **lúc runtime** |
+| **Kiểm tra tập trung** trong `Build()` | Thừa với object đơn giản |
+| Sản phẩm **bất biến**, luôn hợp lệ | Có thể **che giấu thứ tự quan trọng** |
+| (GoF) cùng quy trình, nhiều biểu diễn | |
 
 ### 9. Common Mistakes: lỗi thường gặp
 
-**❌ 1. Builder cho object 3 tham số.** ✅ Dùng constructor, named arguments hoặc object initializer.
+<details>
+<summary>1. Builder cho object 3 tham số</summary>
 
-**❌ 2. `Build()` không kiểm tra gì.** Builder chỉ là "setter đội lốt", mất một nửa giá trị. ✅ Đặt mọi ràng buộc vào `Build()`.
+✅ Dùng constructor, named arguments hoặc object initializer.
 
-**❌ 3. Tái sử dụng builder sau `Build()` và vô tình chia sẻ state.**
+</details>
+
+<details>
+<summary>2. <code>Build()</code> không kiểm tra gì</summary>
+
+Builder chỉ là "setter đội lốt", mất một nửa giá trị. ✅ Đặt mọi ràng buộc vào `Build()`.
+
+</details>
+
+<details>
+<summary>3. Tái sử dụng builder sau <code>Build()</code> và vô tình chia sẻ state</summary>
 
 ```csharp
 var b = new EnemyBuilder().Drops("coin");
@@ -494,21 +521,38 @@ var e2 = b.Build();   // e1.Loot có bị dính "gem" không?
 
 Nếu `EnemySpec` giữ **tham chiếu** tới `List` của builder thì e1 bị ảnh hưởng. ✅ **Copy** dữ liệu khi `Build()` (như `loot.ToArray()` ở ví dụ). Hoặc quy ước rõ builder chỉ dùng một lần.
 
-**❌ 4. Product vẫn có public setter.** Builder đảm bảo hợp lệ lúc tạo, rồi ai đó `spec.Hp = -5` sau đó. ✅ Product chỉ có getter (hoặc `init`-only setter nếu phiên bản C# cho phép).
+</details>
 
-**❌ 5. Nhầm Builder với Factory.** Gọi `EnemyBuilder.Create(type)` (một bước, chọn loại) là Factory. Builder là **nhiều bước cấu hình** cho **một** sản phẩm.
+<details>
+<summary>4. Product vẫn có public setter</summary>
 
-**❌ 6. Bỏ qua ScriptableObject.** Viết builder cho dữ liệu mà designer cần chỉnh. ✅ Dữ liệu tĩnh do designer chỉnh dùng SO + Inspector. Builder dành cho cấu hình **lúc runtime bằng code** (sinh thủ tục, test, modding).
+Builder đảm bảo hợp lệ lúc tạo, rồi ai đó `spec.Hp = -5` sau đó. ✅ Product chỉ có getter (hoặc `init`-only setter nếu phiên bản C# cho phép).
+
+</details>
+
+<details>
+<summary>5. Nhầm Builder với Factory</summary>
+
+Gọi `EnemyBuilder.Create(type)` (một bước, chọn loại) là Factory. Builder là **nhiều bước cấu hình** cho **một** sản phẩm.
+
+</details>
+
+<details>
+<summary>6. Bỏ qua ScriptableObject</summary>
+
+Viết builder cho dữ liệu mà designer cần chỉnh. ✅ Dữ liệu tĩnh do designer chỉnh dùng SO + Inspector. Builder dành cho cấu hình **lúc runtime bằng code** (sinh thủ tục, test, modding).
+
+</details>
 
 ### 10. Design Principles: nguyên lý thiết kế liên quan
 
-| Nguyên lý | Builder thể hiện nó thế nào |
+| Nguyên lý | Thể hiện ở Builder |
 |---|---|
-| **Single Responsibility (S)** | Tách "cách xây" khỏi "sản phẩm là gì" |
-| **Open/Closed (O)** | (GoF) Thêm biểu diễn mới = thêm builder mới, director không đổi |
-| **Make illegal states unrepresentable** | Sản phẩm chỉ tồn tại sau khi đã hợp lệ |
-| **Immutability** | Sản phẩm bất biến, an toàn khi chia sẻ |
-| **Readability / Intention-revealing names** | Mỗi bước có tên nói rõ ý định |
+| **Single Responsibility** | Tách "cách xây" khỏi "sản phẩm là gì" |
+| **Open/Closed** | (GoF) Biểu diễn mới là builder mới, director không đổi |
+| **Make illegal states unrepresentable** | Sản phẩm chỉ tồn tại khi đã hợp lệ |
+| **Immutability** | An toàn khi chia sẻ |
+| **Intention-revealing names** | Mỗi bước có tên nói rõ ý định |
 
 ---
 
@@ -516,11 +560,24 @@ Nếu `EnemySpec` giữ **tham chiếu** tới `List` của builder thì e1 bị
 
 ### 11. Variations: các biến thể
 
-**a) Fluent Builder** (Bloch style): như phần A ở mục 5. Phổ biến nhất.
+<details>
+<summary>a) Fluent Builder</summary>
 
-**b) GoF Builder + Director**: như phần B ở mục 5. Dùng khi có nhiều biểu diễn.
+(Bloch style): như phần A ở mục 5. Phổ biến nhất.
 
-**c) Step Builder (type-safe).** Dùng **các interface khác nhau cho từng bước** để compiler **bắt buộc** thứ tự và các bước bắt buộc:
+</details>
+
+<details>
+<summary>b) GoF Builder + Director</summary>
+
+: như phần B ở mục 5. Dùng khi có nhiều biểu diễn.
+
+</details>
+
+<details>
+<summary>c) Step Builder (type-safe)</summary>
+
+Dùng **các interface khác nhau cho từng bước** để compiler **bắt buộc** thứ tự và các bước bắt buộc:
 
 ```csharp
 public interface INeedName   { INeedHp Named(string n); }
@@ -531,46 +588,60 @@ public interface IOptional   { IOptional Flying(); IOptional Elite(); EnemySpec 
 
 Chặt chẽ nhất, nhưng nhiều boilerplate. Dùng cho API công khai hoặc thư viện.
 
-**d) Builder dạng `record` + `with` (C# 9+).** Nếu phiên bản C# của Unity hỗ trợ: `var elite = baseSpec with { Hp = 200, Rank = Rank.Elite };`. Đây là "builder" sao chép và sửa có sẵn trong ngôn ngữ. Lưu ý: Unity 2021.2+ dùng C# 9, nhưng `record` cần thêm một type `IsExternalInit` do bạn tự khai báo.
+</details>
 
-**e) Builder kèm preset (Director nhẹ).** Các static method trả về builder đã cấu hình sẵn (`EnemyRecipes.Bat()`), rồi client tùy biến tiếp.
+<details>
+<summary>d) Builder dạng <code>record</code> + <code>with</code> (C# 9+)</summary>
 
-**f) Builder không trả về `this` mà trả về builder mới (immutable builder).** Mỗi bước tạo một builder mới, nên an toàn khi chia nhánh: `var baseB = ...; var a = baseB.Flying(); var b = baseB.Elite();`.
+Nếu phiên bản C# của Unity hỗ trợ: `var elite = baseSpec with { Hp = 200, Rank = Rank.Elite };`. Đây là "builder" sao chép và sửa có sẵn trong ngôn ngữ. Lưu ý: Unity 2021.2+ dùng C# 9, nhưng `record` cần thêm một type `IsExternalInit` do bạn tự khai báo.
+
+</details>
+
+<details>
+<summary>e) Builder kèm preset (Director nhẹ)</summary>
+
+Các static method trả về builder đã cấu hình sẵn (`EnemyRecipes.Bat()`), rồi client tùy biến tiếp.
+
+</details>
+
+<details>
+<summary>f) Builder không trả về <code>this</code> mà trả về builder mới (immutable builder)</summary>
+
+Mỗi bước tạo một builder mới, nên an toàn khi chia nhánh: `var baseB = ...; var a = baseB.Flying(); var b = baseB.Elite();`.
+
+</details>
 
 ### 12. Related Patterns: phân biệt theo Intent
 
-#### Builder vs Abstract Factory / Factory Method
+#### Builder vs Factory
 
-| Tiêu chí | Builder | Factory (Method / Abstract) |
+| | Builder | Factory (Method / Abstract) |
 |---|---|---|
-| **Intent** | Xây **một** object phức tạp **qua nhiều bước** | Quyết định **tạo loại nào**, trong **một bước** |
-| **Câu hỏi trả lời** | "Cấu hình **như thế nào**?" | "Tạo **cái gì**?" |
-| **Trả về sản phẩm** | Ở **cuối** (`Build()`) | **Ngay** |
-| **Client tham gia** | Client gọi từng bước (hoặc director) | Client chỉ gọi một method |
+| **Trả lời** | "Cấu hình **như thế nào**?" | "Tạo **cái gì**?" |
+| **Số bước** | **Nhiều bước** | **Một bước** |
+| **Trả sản phẩm** | Ở **cuối** (`Build()`) | **Ngay** |
 | **Ví dụ** | `new EnemyBuilder().Flying().Elite().Build()` | `factory.CreateEnemy(EnemyType.Bat)` |
 
-Chúng thường **kết hợp**: một factory dùng builder bên trong (`EnemyFactory.Create(type)` → `EnemyRecipes.For(type).Build()`).
+Hay **kết hợp**: `EnemyFactory.Create(type)` gọi `EnemyRecipes.For(type).Build()`.
 
-#### Builder vs Template Method
+#### Các pattern khác
 
-Director của Builder giống template method (thứ tự bước cố định). Nhưng **Builder dùng composition** (director gọi các method của một builder được truyền vào), còn **Template Method dùng kế thừa** (class con override bước).
-
-#### Builder vs Composite
-
-Builder thường được dùng để **dựng cây Composite** (Behaviour Tree, UI hierarchy, menu) một cách dễ đọc.
-
-#### Builder vs Prototype
-
-**Prototype**: tạo mới bằng cách **clone một mẫu có sẵn** rồi sửa. **Builder**: tạo mới **từ đầu** qua các bước. Khi cần nhiều biến thể *gần giống* một mẫu, Prototype (hoặc `with` expression) có thể gọn hơn.
+| Pattern | Khác Builder ở đâu |
+|---|---|
+| **Template Method** | Cũng cố định thứ tự bước, nhưng bằng **kế thừa**. Builder dùng **composition** |
+| **Composite** | Là *cấu trúc* cây. Builder thường dùng để **dựng** cây đó |
+| **Prototype** | **Clone mẫu có sẵn** rồi sửa, gọn hơn khi các biến thể gần giống nhau. Builder xây **từ đầu** |
 
 ### 13. Pattern Combination: kết hợp với pattern khác
 
-- **Builder + Composite:** dựng cây (Behaviour Tree, dungeon gồm phòng chứa phòng).
-- **Builder + Factory:** factory chọn recipe (builder đã cấu hình sẵn) theo loại.
-- **Builder + Director + Strategy:** director là thuật toán sinh map (BSP, Cellular Automata, Wave Function Collapse), builder là biểu diễn. Hai trục thay đổi độc lập.
-- **Builder + Decorator:** builder dựng chuỗi decorator (vũ khí + các nâng cấp) từ danh sách đã lưu (bài 09).
-- **Builder + Prototype:** builder bắt đầu từ một prototype rồi sửa thêm.
-- **Builder + Singleton/Flyweight:** sản phẩm bất biến từ builder có thể được cache và chia sẻ (flyweight).
+| Kết hợp | Để làm gì |
+|---|---|
+| **+ Composite** | Dựng Behaviour Tree, dungeon gồm phòng chứa phòng |
+| **+ Factory** | Factory chọn công thức theo loại |
+| **+ Strategy** | Director là thuật toán sinh map (BSP, Cellular Automata, WFC), builder là biểu diễn |
+| **+ Decorator** | Dựng chuỗi nâng cấp vũ khí từ save ([bài 09](decorator.html)) |
+| **+ Prototype** | Bắt đầu từ một mẫu rồi sửa thêm |
+| **+ Flyweight** | Sản phẩm bất biến có thể cache và chia sẻ |
 
 ```mermaid
 flowchart LR
@@ -585,30 +656,30 @@ flowchart LR
 
 ## Bài tập thực hành
 
-**Bài 1: tự triển khai.** Viết `WeaponBuilder` fluent: `.Base(WeaponType.Sword)`, `.WithDamage(int)`, `.WithRarity(Rarity)` (rarity tự động nhân damage và thêm số dòng chỉ số phụ), `.AddAffix(Affix)`, `.Build()`. Ràng buộc: tối đa 3 affix với Rare, 5 với Legendary; không có hai affix trùng loại. Không nhìn code mẫu.
+**Bài 1: tự triển khai.** `WeaponBuilder`: `.Base(WeaponType.Sword)`, `.WithDamage(int)`, `.WithRarity(Rarity)` (nhân damage, thêm dòng chỉ số phụ), `.AddAffix(Affix)`, `.Build()`. Tối đa 3 affix với Rare, 5 với Legendary, không trùng loại.
 
 <details>
 <summary>Xem gợi ý</summary>
 
-- Kiểm tra ràng buộc affix trong `Build()`, hay ngay trong `AddAffix()`? Cách nào cho thông báo lỗi tốt hơn? Nếu `WithRarity()` được gọi **sau** `AddAffix()` thì sao?
-- Viết thêm `WeaponRecipes.StarterSword()` làm preset.
+- Kiểm tra affix trong `Build()` hay ngay trong `AddAffix()`? Nếu `WithRarity()` được gọi **sau** `AddAffix()` thì sao?
+- Viết thêm preset `WeaponRecipes.StarterSword()`.
 
 </details>
 
-**Bài 2: refactor.** Có `new Projectile(prefab, speed, damage, lifetime, gravity, homing, homingStrength, pierce, bounce, explodeOnHit, explodeRadius, trailColor)` được gọi ở 25 chỗ. Refactor bằng Builder. Ràng buộc: `homingStrength > 0` chỉ khi `homing`; `explodeRadius > 0` chỉ khi `explodeOnHit`.
+**Bài 2: refactor.** `new Projectile(prefab, speed, damage, lifetime, gravity, homing, homingStrength, pierce, bounce, explodeOnHit, explodeRadius, trailColor)` ở 25 chỗ. `homingStrength > 0` chỉ khi `homing`, `explodeRadius > 0` chỉ khi `explodeOnHit`.
 
 <details>
 <summary>Xem gợi ý</summary>
 
-Gộp tham số liên quan thành một bước: `.Homing(strength)` (đặt cả `homing = true` và `strength`), `.Explodes(radius)`. Như vậy trạng thái sai (homing tắt nhưng có strength) **không thể tạo ra**, và `Build()` không cần kiểm tra điều đó nữa.
+Gộp tham số liên quan: `.Homing(strength)`, `.Explodes(radius)`. Trạng thái sai **không thể tạo ra** nên `Build()` khỏi kiểm tra.
 
 </details>
 
-**Bài 3: kiểm tra khả năng mở rộng.** Thêm vào ví dụ dungeon (mục 5B) một **builder thứ ba** xuất ra JSON để lưu và chia sẻ dungeon theo seed. Director có phải sửa không? Thêm bước mới `AddTrap(Vector2Int)`: bao nhiêu builder phải sửa?
+**Bài 3: mở rộng.** Thêm **builder thứ ba** cho dungeon (mục 5B), xuất JSON. Director có phải sửa không? Thêm bước `AddTrap(Vector2Int)` thì bao nhiêu builder phải sửa?
 
-**Bài 4: giải bằng cách khác.** Giải bài 2 bằng **named arguments + optional parameters** của C#. So sánh: đọc dễ hơn hay khó hơn? Ràng buộc kiểm tra ở đâu? Có tạo được object bất biến không?
+**Bài 4: giải cách khác.** Làm bài 2 bằng **named arguments + optional parameters**. Đọc dễ hơn không? Kiểm tra ràng buộc ở đâu? Có bất biến được không?
 
-**Bài 5: tìm trong dự án của bạn.** Tìm constructor hoặc method có từ 6 tham số trở lên, hoặc các đoạn "tạo object rồi set 8 property liên tiếp". Builder, named arguments, hay ScriptableObject sẽ hợp nhất?
+**Bài 5: dự án của bạn.** Tìm constructor từ 6 tham số, hoặc đoạn "tạo object rồi set 8 property". Builder, named arguments hay ScriptableObject hợp nhất?
 
 ---
 
@@ -616,8 +687,8 @@ Gộp tham số liên quan thành một bước: `.Homing(strength)` (đặt c�
 
 | Câu hỏi | Trả lời |
 |---|---|
-| **Why** | Vì constructor nhiều tham số khó đọc, dễ truyền nhầm, không kiểm tra ràng buộc, và object dựng bằng setter có thể ở trạng thái nửa vời |
-| **What** | Tách việc xây dựng ra một object riêng, gồm các bước có tên, và trả sản phẩm hoàn chỉnh ở `Build()` |
-| **How** | Fluent builder: method trả về `this`, giá trị mặc định, `Build()` kiểm tra rồi tạo product bất biến. GoF: director gọi các bước trên `IBuilder`, mỗi builder tạo một biểu diễn khác nhau |
-| **When** | Nhiều tham số tùy chọn và ràng buộc, nhiều bước, nhiều biểu diễn, cần bất biến, dữ liệu test. **Không** dùng cho object đơn giản hoặc dữ liệu designer chỉnh (dùng SO) |
-| **Trade-off** | Được: dễ đọc, an toàn, hợp lệ, linh hoạt biểu diễn. Mất: boilerplate, phải đồng bộ với product, lỗi phát hiện lúc runtime |
+| **Why** | Constructor nhiều tham số khó đọc, dễ nhầm, không kiểm tra ràng buộc; dùng setter thì object nửa vời |
+| **What** | Tách việc xây dựng ra object riêng gồm các bước có tên, trả sản phẩm ở `Build()` |
+| **How** | Fluent: method trả `this`, `Build()` kiểm tra rồi tạo product bất biến. GoF: director gọi các bước trên `IBuilder` |
+| **When** | Nhiều tùy chọn và ràng buộc, nhiều bước, nhiều biểu diễn, dữ liệu test. Không dùng cho object đơn giản |
+| **Trade-off** | Được: dễ đọc, an toàn, hợp lệ. Mất: boilerplate, phải đồng bộ với product, lỗi lộ lúc runtime |

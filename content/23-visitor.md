@@ -7,24 +7,23 @@ stage: Chặng 5 — Bộ GoF còn lại
 category: Behavioral
 difficulty: 5
 frequency: Thấp
+hook: Thêm thao tác, không sửa class phần tử
 tagline: Tách thao tác ra khỏi cấu trúc object, để thêm thao tác mới mà không sửa các class phần tử.
 unity: Xuất dữ liệu level, validate scene, tính chỉ số trên cây trang bị, xử lý AST của ngôn ngữ script hoặc hội thoại
 ---
 
 # Visitor Pattern
 
-> **Intent:** Biểu diễn một **thao tác** cần thực hiện trên các phần tử của một cấu trúc object. Visitor cho phép **định nghĩa thao tác mới mà không thay đổi class của các phần tử** mà nó thao tác.
-
 <div class="key-box">
 
-**Một câu để nhớ:** *"Các loại phần tử thì ít khi thay đổi, còn các việc cần làm với chúng thì cứ tăng mãi. Hãy gom mỗi việc vào một class (visitor), thay vì nhét thêm một method vào mọi loại phần tử."*
+**Loại phần tử ít đổi, còn việc cần làm với chúng cứ tăng mãi.** Hãy gom mỗi **việc** vào một class (visitor), thay vì nhét thêm method vào mọi loại phần tử.
 
-**Ẩn dụ đời thường:** Nhân viên thu thuế đi qua từng hộ trong khu phố: nhà ở, cửa hàng, nhà máy. Với mỗi loại, cách tính thuế khác nhau. Năm sau có thêm **thanh tra phòng cháy** đi qua đúng những hộ đó với quy tắc riêng. Các hộ **không phải thay đổi** gì; họ chỉ "mở cửa đón khách" (`Accept`).
+**Ví dụ đời thường:** nhân viên thuế đi qua nhà ở, cửa hàng, nhà máy, mỗi loại tính một kiểu. Năm sau có thêm **thanh tra phòng cháy** đi qua đúng những hộ đó. Các hộ **không phải đổi gì**, chỉ "mở cửa đón khách" (`Accept`).
 
 </div>
 
 > [!WARNING]
-> Visitor là một trong những pattern **khó nhất** và **dễ lạm dụng nhất**. Nó có giá trị trong những tình huống rất cụ thể (cây cú pháp, cấu trúc dữ liệu ổn định với nhiều thao tác). Với C# hiện đại, **pattern matching (`switch` theo kiểu)** thường là lựa chọn đơn giản hơn. Bài này dạy cả hai và chỉ rõ khi nào chọn cái nào.
+> Đây là một trong những pattern **khó nhất** và **dễ lạm dụng nhất**. Với C# hiện đại, **`switch` theo kiểu** thường đơn giản hơn. Bài này dạy cả hai và chỉ rõ khi nào chọn cái nào.
 
 ---
 
@@ -32,13 +31,13 @@ unity: Xuất dữ liệu level, validate scene, tính chỉ số trên cây tra
 
 ### 1. Problem: vấn đề đặt ra
 
-Level của bạn gồm các loại object: `SpawnPoint`, `Trigger`, `Door`, `Pickup`, `Npc`. Mỗi loại là một class. Dần dần, các yêu cầu thao tác trên **toàn bộ level** xuất hiện:
+Level gồm `SpawnPoint`, `Trigger`, `Door`, `Pickup`, `Npc`. Dần dần có nhiều việc cần làm trên **toàn bộ level**:
 
-1. **Xuất level ra JSON** để gửi lên server.
-2. **Validate** trước khi build: cửa phải có chìa khóa tồn tại, trigger phải có target, NPC phải có hội thoại.
-3. **Thống kê** cho designer: bao nhiêu vàng có thể nhặt, bao nhiêu kẻ địch.
-4. **Vẽ minimap**: mỗi loại một icon.
-5. **Tính độ khó** của level.
+1. **Xuất JSON** gửi lên server
+2. **Validate** trước khi build: cửa phải có chìa, trigger phải có target
+3. **Thống kê** cho designer: bao nhiêu vàng, bao nhiêu quái
+4. **Vẽ minimap**
+5. **Tính độ khó**
 
 Cách tự nhiên là thêm method vào mọi class:
 
@@ -65,16 +64,16 @@ public class Door : LevelObject
 // × 5 class
 ```
 
-**Code thông thường gãy ở đâu?**
+**Gãy ở đâu?**
 
-| Vấn đề | Hậu quả thực tế |
+| Vấn đề | Hậu quả |
 |---|---|
-| **Mỗi thao tác mới sửa mọi class** | Thêm "xuất ra định dạng mod" phải mở 5 file, thêm method vào cả 5 |
-| **Class phần tử phình to, lẫn lộn trách nhiệm** | `Door` chứa code JSON, code minimap, code validate, code thống kê. Đó là gameplay lẫn tooling lẫn UI |
-| **Phụ thuộc sai chiều** | Class runtime `Door` phụ thuộc `MinimapCanvas`, thư viện JSON, code chỉ dành cho Editor (`#if UNITY_EDITOR` khắp nơi) |
-| **Logic một thao tác bị rải rác** | Muốn đọc toàn bộ "luật validate" phải mở 5 file |
+| **Mỗi thao tác mới sửa mọi class** | Thêm "xuất định dạng mod" phải mở cả 5 file |
+| **Class phình to, lẫn trách nhiệm** | `Door` chứa JSON, minimap, validate, thống kê |
+| **Phụ thuộc sai chiều** | `Door` runtime phụ thuộc `MinimapCanvas`, thư viện JSON, code Editor |
+| **Logic một thao tác bị rải rác** | Muốn đọc "luật validate" phải mở 5 file |
 
-Cách thứ hai, dùng `if/is` ở một chỗ:
+Cách thứ hai, gom vào một chỗ bằng `if/is`:
 
 ```csharp
 foreach (var o in level.Objects)
@@ -88,9 +87,9 @@ foreach (var o in level.Objects)
 
 ### 2. Solution & Intent: ý tưởng giải quyết
 
-1. Mỗi **thao tác** thành một class **Visitor**, có **một method cho mỗi loại phần tử**: `VisitDoor(Door)`, `VisitTrigger(Trigger)`…
-2. Mỗi **phần tử** có đúng **một** method `Accept(visitor)`, trong đó gọi lại **đúng method** của visitor dành cho kiểu của mình: `visitor.VisitDoor(this)`.
-3. Muốn thêm thao tác mới thì viết visitor mới. **Không sửa class phần tử nào.**
+1. Mỗi **thao tác** là một class **Visitor**, có **một method cho mỗi loại phần tử**.
+2. Mỗi **phần tử** có đúng **một** method `Accept(visitor)`, gọi lại đúng method dành cho kiểu của mình: `visitor.VisitDoor(this)`.
+3. Thao tác mới là visitor mới. **Không sửa phần tử nào.**
 
 ```mermaid
 sequenceDiagram
@@ -106,38 +105,45 @@ sequenceDiagram
 
 #### Double dispatch: trái tim của Visitor
 
-Method nào được gọi phụ thuộc vào **hai** kiểu cùng lúc: **kiểu của phần tử** (Door hay Trigger) và **kiểu của visitor** (Validate hay Export). C# (như phần lớn ngôn ngữ OOP) chỉ có **single dispatch**: method ảo được chọn theo kiểu runtime của **một** object (`this`). Visitor tạo ra double dispatch bằng **hai lần gọi ảo**:
+Code nào chạy phụ thuộc **hai** kiểu cùng lúc: phần tử (Door hay Trigger) và visitor (Validate hay Export). C# chỉ có **single dispatch** (method ảo chọn theo kiểu của **một** object), nên Visitor **gọi ảo hai lần**:
 
-1. `element.Accept(visitor)` chọn theo kiểu thật của **element**, nên vào `Door.Accept`.
-2. Bên trong, `visitor.VisitDoor(this)` chọn theo kiểu thật của **visitor**, nên vào `ValidateVisitor.VisitDoor`.
+1. `element.Accept(visitor)` chọn theo kiểu thật của **element**, vào `Door.Accept`.
+2. `visitor.VisitDoor(this)` chọn theo kiểu thật của **visitor**, vào `ValidateVisitor.VisitDoor`.
 
-#### Sự đánh đổi cốt lõi (Expression Problem)
+#### Đánh đổi cốt lõi (Expression Problem)
 
 | | Thêm **thao tác** mới | Thêm **loại phần tử** mới |
 |---|---|---|
-| **OOP thông thường** (method trong mỗi class) | Khó: sửa mọi class | Dễ: thêm một class |
+| **OOP thông thường** | Khó: sửa mọi class | Dễ: thêm một class |
 | **Visitor** | **Dễ**: thêm một visitor | **Khó**: thêm method vào **mọi** visitor |
-
-Visitor **đảo ngược** đánh đổi. Chỉ dùng khi tập **loại phần tử ổn định** còn tập **thao tác thay đổi nhiều**.
 
 ### 3. Applicability: khi nào nên và không nên dùng
 
-**✅ Nên dùng khi:**
+<div class="cols">
+<div>
 
-- Cấu trúc object có **nhiều loại phần tử khác nhau** và tập loại này **ổn định** (ít khi thêm loại mới).
-- Có **nhiều thao tác không liên quan** cần làm trên cấu trúc đó, và thao tác **tăng dần**.
-- Muốn giữ class phần tử **sạch**, không bị lẫn code tooling, xuất dữ liệu, UI.
-- Thao tác cần **tích lũy trạng thái** khi duyệt (tổng, danh sách lỗi, string builder).
-- Kinh điển: **cây cú pháp (AST)** của ngôn ngữ, gồm trình biên dịch, interpreter, formatter, linter.
+**✅ Nên dùng**
 
-**❌ Không nên dùng khi:**
+- **Nhiều loại phần tử**, tập loại **ổn định**
+- **Nhiều thao tác không liên quan**, và còn **tăng dần**
+- Muốn phần tử **sạch**, không lẫn tooling, export, UI
+- Thao tác cần **tích lũy** khi duyệt (tổng, danh sách lỗi)
+- Kinh điển: **cây cú pháp (AST)**
 
-- Loại phần tử **thường xuyên thay đổi**. Mỗi lần thêm phải sửa mọi visitor.
-- Chỉ có **1–2 thao tác**: để method trong class là đủ.
-- Có thể dùng **pattern matching `switch`** với số loại nhỏ, đặc biệt khi hệ phân cấp là `sealed` hoặc nằm gọn trong một module.
+</div>
+<div>
+
+**❌ Không nên**
+
+- Loại phần tử **hay thay đổi**: mỗi lần thêm phải sửa mọi visitor
+- Chỉ có **1–2 thao tác**: để method trong class là đủ
+- **`switch` theo kiểu** đủ dùng: số loại nhỏ, nằm gọn trong một module
+
+</div>
+</div>
 
 > [!TIP]
-> **"Chỉ có 2 thao tác (export và validate) thì có cần Visitor không?"** Thường là **không**. Một `switch (obj) { case Door d: ...; case Trigger t: ...; }` trong `LevelExporter` và `LevelValidator` rõ ràng hơn nhiều. Visitor có lợi thế khi bạn có **nhiều thao tác** và muốn **compiler ép** mọi thao tác xử lý đủ mọi loại phần tử (quên `VisitTeleporter` thì lỗi compile).
+> Chỉ có export và validate thì hai lệnh `switch` rõ ràng hơn nhiều. Visitor có lợi khi **nhiều thao tác** và bạn muốn **compiler ép** xử lý đủ mọi loại (quên `Teleporter` là lỗi compile).
 
 ---
 
@@ -193,11 +199,11 @@ classDiagram
 
 | Vai trò | Trách nhiệm | Trong ví dụ |
 |---|---|---|
-| **Visitor** (interface) | Một method `Visit` cho **mỗi** loại phần tử cụ thể | `ILevelVisitor` |
-| **Concrete Visitor** | Một thao tác; có thể giữ trạng thái tích lũy | `ValidateVisitor`, `StatsVisitor`, `JsonExportVisitor` |
-| **Element** (interface) | `Accept(visitor)` | `ILevelElement` |
-| **Concrete Element** | Cài `Accept` bằng cách gọi đúng `Visit` của mình | `Door`, `Trigger`, `Pickup` |
-| **Object Structure** | Tập hợp hoặc cây phần tử, cho phép duyệt | `LevelData` |
+| **Visitor** | Một method cho **mỗi** loại phần tử | `ILevelVisitor` |
+| **Concrete Visitor** | Một thao tác, có thể tích lũy trạng thái | `ValidateVisitor`, `StatsVisitor` |
+| **Element** | `Accept(visitor)` | `ILevelElement` |
+| **Concrete Element** | Gọi đúng `Visit` của mình | `SpawnPoint`, `Door`, `Trigger`, `Pickup` |
+| **Object Structure** | Tập hợp hoặc cây phần tử, cho duyệt | `LevelData` |
 
 ### 5. Implementation: triển khai trong Unity
 
@@ -238,9 +244,9 @@ public class Pickup : MonoBehaviour, ILevelElement
 }
 ```
 
-Class phần tử giờ **không biết gì** về validate, export, thống kê. Mỗi class chỉ có đúng **một dòng** `Accept`.
+Phần tử giờ **không biết gì** về validate, export, thống kê. Mỗi class chỉ có **một dòng** `Accept`.
 
-#### B. Các visitor: mỗi thao tác gom vào một chỗ
+#### B. Mỗi thao tác gom vào một chỗ
 
 ```csharp
 public class ValidateVisitor : ILevelVisitor
@@ -308,9 +314,9 @@ public static class LevelTools
 ```
 
 > [!NOTE]
-> Lưu ý tách code Editor: `LevelTools` nằm trong `#if UNITY_EDITOR` (hoặc thư mục `Editor/`). Các class phần tử runtime **không chứa** code tooling nào. Đây là một lợi ích lớn của Visitor trong Unity.
+> `LevelTools` nằm trong `#if UNITY_EDITOR` (hoặc thư mục `Editor/`). Các class runtime **không chứa** code tooling nào: lợi ích lớn của Visitor trong Unity.
 
-#### D. Cách hiện đại: pattern matching (`switch` theo kiểu)
+#### D. Cách hiện đại: `switch` theo kiểu
 
 ```csharp
 public static class LevelStatsCalculator
@@ -333,26 +339,26 @@ public static class LevelStatsCalculator
 }
 ```
 
-Không cần `Accept`, không cần interface visitor. **Nhược điểm:** thêm loại `Teleporter` thì compiler **không** báo lỗi ở các `switch` (chỉ có `default` ném exception lúc chạy). C# có cảnh báo exhaustiveness cho **switch expression**, nhưng với hệ phân cấp class mở thì compiler không biết hết các lớp con.
+Không cần `Accept`, không cần interface. Đổi lại, thêm `Teleporter` thì compiler **không** báo lỗi, chỉ có `default` ném exception lúc chạy. (Switch expression có cảnh báo thiếu trường hợp, nhưng với hệ class mở, compiler không biết hết lớp con.)
 
-| | Visitor kinh điển | Pattern matching |
+| | Visitor kinh điển | `switch` theo kiểu |
 |---|---|---|
-| **Thêm loại phần tử** | Compiler **bắt lỗi** ở mọi visitor | Chỉ phát hiện lúc chạy (`default`) |
-| **Lượng code nghi thức** | Nhiều (`Accept` mỗi class, interface) | Ít |
-| **Phần tử phải "hợp tác"** | Có (phải có `Accept`) | Không, dùng được với class bạn không sở hữu |
-| **Khi nào chọn** | Nhiều thao tác, cần an toàn compile-time, AST | Ít thao tác, ít loại, code nội bộ |
+| **Thêm loại phần tử** | Compiler **bắt lỗi** ở mọi visitor | Chỉ phát hiện lúc chạy |
+| **Code nghi thức** | Nhiều (`Accept`, interface) | Ít |
+| **Phần tử phải "hợp tác"** | Có | Không, dùng được với class không phải của bạn |
+| **Chọn khi** | Nhiều thao tác, cần an toàn compile-time, AST | Ít thao tác, ít loại, code nội bộ |
 
 ### 6. Refactoring: từ method rải rác sang Visitor
 
-**Bước 1: xác nhận điều kiện.** Tập loại phần tử có ổn định không? Có ≥ 3 thao tác không liên quan đến nghiệp vụ chính không? Nếu không thì dừng lại, dùng pattern matching.
+**Bước 1: xác nhận điều kiện.** Loại phần tử ổn định? Từ 3 thao tác trở lên, ngoài nghiệp vụ chính? Nếu không, dừng lại và dùng `switch` theo kiểu.
 
-**Bước 2: tạo interface Visitor** với một `Visit` cho mỗi loại phần tử.
+**Bước 2: tạo interface Visitor**, một `Visit` cho mỗi loại.
 
 **Bước 3: thêm `Accept`** vào mỗi phần tử (một dòng).
 
-**Bước 4: chuyển từng thao tác** (`Validate`, `CollectStats`…) từ các class phần tử **vào một visitor**: gom code của `Door.Validate`, `Trigger.Validate`… vào `ValidateVisitor`.
+**Bước 4: gom từng thao tác** vào một visitor: `Door.Validate`, `Trigger.Validate`… về `ValidateVisitor`.
 
-**Bước 5: xóa method cũ** khỏi các phần tử. Dọn `#if UNITY_EDITOR` và using thừa.
+**Bước 5: xóa method cũ**, dọn `#if UNITY_EDITOR` và `using` thừa.
 
 <div class="ba">
 <div class="before">
@@ -388,13 +394,17 @@ class JsonExportVisitor : ILevelVisitor {...}
 </div>
 </div>
 
-> **Vì sao cần interface `ILevelVisitor` và `Accept`?** Để có **double dispatch**: chọn đúng code theo *cả* loại phần tử *lẫn* loại thao tác, mà không cần `if/is`. Và để compiler **ép** mọi visitor xử lý đủ mọi loại phần tử.
+<details>
+<summary>Vì sao cần Accept và tách thao tác ra ngoài?</summary>
 
-> **Vì sao tách thao tác ra khỏi phần tử?** (1) Toàn bộ "luật validate" nằm ở **một file**. (2) Class runtime không phụ thuộc code Editor hay thư viện JSON. (3) Thêm thao tác không đụng vào class đã ổn định và đã test.
+- **`ILevelVisitor` và `Accept`:** tạo **double dispatch**, chọn đúng code theo *cả* loại phần tử *lẫn* thao tác mà không cần `if/is`. Compiler cũng **ép** mọi visitor xử lý đủ mọi loại.
+- **Tách thao tác:** toàn bộ "luật validate" ở **một file**, class runtime không phụ thuộc code Editor hay thư viện JSON, thêm thao tác không đụng class đã ổn định.
+
+</details>
 
 ### 7. Examples: ví dụ minh họa
 
-#### Ví dụ cơ bản: tính tổng chỉ số trên cây trang bị (Composite + Visitor)
+#### Ví dụ cơ bản: tổng chỉ số trên cây trang bị (Composite + Visitor)
 
 ```csharp
 public interface IGearVisitor { void Visit(Weapon w); void Visit(Armor a); void Visit(Gem g); void Visit(GearSet s); }
@@ -417,16 +427,16 @@ public class TotalStatsVisitor : IGearVisitor
 
 #### Ví dụ thực tế 1: cây cú pháp của hệ thống hội thoại
 
-Ngôn ngữ hội thoại (Yarn, Ink hoặc ngôn ngữ tự làm) được phân tích thành AST: `LineNode`, `ChoiceNode`, `IfNode`, `SetVarNode`, `JumpNode`. Các thao tác: **chạy** (interpreter), **kiểm tra** (biến chưa khai báo, node không tới được), **xuất file dịch** (lấy mọi câu thoại cho bản địa hóa), **đếm số chữ** để ước tính chi phí lồng tiếng. Loại node **ổn định**, thao tác **tăng mãi**. Đây là tình huống lý tưởng cho Visitor. Xem bài [Interpreter](interpreter.html).
+Ngôn ngữ hội thoại (Yarn, Ink, tự làm) được phân tích thành AST: `LineNode`, `ChoiceNode`, `IfNode`, `SetVarNode`, `JumpNode`. Thao tác: **chạy**, **kiểm tra** (biến chưa khai báo, node không tới được), **xuất file dịch**, **đếm chữ** để tính chi phí lồng tiếng. Loại node **ổn định**, thao tác **tăng mãi**: tình huống lý tưởng. Xem [Interpreter](interpreter.html).
 
 #### Ví dụ thực tế 2: SceneValidator cho CI
 
-Visitor duyệt mọi component "quan trọng" trong mọi scene để kiểm tra: collider thiếu layer, AudioSource không có mixer, Light baked mà object không static. Chạy trong pipeline build, fail build nếu có lỗi.
+Duyệt mọi component quan trọng trong mọi scene: collider thiếu layer, AudioSource không có mixer, Light baked mà object không static. Có lỗi thì fail build.
 
-#### Visitor có sẵn trong .NET
+#### Có sẵn trong .NET
 
-- **Roslyn** (`CSharpSyntaxVisitor`, `CSharpSyntaxWalker`): công cụ phân tích code C# được xây dựng quanh Visitor.
-- **`System.Linq.Expressions.ExpressionVisitor`**: duyệt và biến đổi cây biểu thức (LINQ to SQL).
+- **Roslyn** (`CSharpSyntaxVisitor`, `CSharpSyntaxWalker`): phân tích code C#
+- **`System.Linq.Expressions.ExpressionVisitor`**: duyệt, biến đổi cây biểu thức (LINQ to SQL)
 
 ---
 
@@ -436,32 +446,57 @@ Visitor duyệt mọi component "quan trọng" trong mọi scene để kiểm tr
 
 | ✅ Ưu điểm | ❌ Nhược điểm |
 |---|---|
-| **Thêm thao tác mới dễ** (Open/Closed cho thao tác) | **Thêm loại phần tử khó**: phải sửa mọi visitor |
-| Mỗi thao tác **gom vào một chỗ** (Single Responsibility) | **Khó hiểu** với người mới (double dispatch) |
-| Class phần tử **sạch**, không lẫn tooling/UI | Visitor thường cần **truy cập dữ liệu nội bộ** của phần tử, nên phần tử phải public nhiều hơn (phá đóng gói) |
-| Visitor **tích lũy trạng thái** khi duyệt rất tự nhiên | Nhiều code nghi thức (`Accept`, interface) |
-| Compiler đảm bảo mọi thao tác xử lý **đủ mọi loại** | Không hợp với hệ phân cấp **mở** (plugin, mod thêm loại mới) |
+| **Thêm thao tác dễ** | **Thêm loại phần tử khó**: sửa mọi visitor |
+| Mỗi thao tác **gom một chỗ** | **Khó hiểu** với người mới (double dispatch) |
+| Phần tử **sạch**, không lẫn tooling/UI | Phần tử phải **public nhiều hơn** (phá đóng gói) |
+| **Tích lũy trạng thái** khi duyệt rất tự nhiên | Nhiều code nghi thức |
+| Compiler đảm bảo xử lý **đủ mọi loại** | Không hợp hệ phân cấp **mở** (plugin, mod) |
 
 ### 9. Common Mistakes: lỗi thường gặp
 
-**❌ 1. Dùng Visitor cho hệ phân cấp hay thay đổi.** Mỗi sprint thêm một loại kẻ địch, mỗi lần sửa 8 visitor. ✅ Visitor chỉ cho tập loại **ổn định**. Nếu không, để method ảo trong class hoặc dùng component.
+<details>
+<summary>1. Dùng Visitor cho hệ phân cấp hay thay đổi</summary>
 
-**❌ 2. Dùng Visitor khi chỉ có 1–2 thao tác.** ✅ Pattern matching hoặc method trong class.
+Mỗi sprint thêm một loại kẻ địch, mỗi lần sửa 8 visitor. ✅ Visitor chỉ cho tập loại **ổn định**. Nếu không, để method ảo trong class hoặc dùng component.
 
-**❌ 3. Quên duyệt con trong cấu trúc cây.** `GearSet.Accept` chỉ gọi `v.Visit(this)` mà quên duyệt `parts`. ✅ Quy ước rõ **ai chịu trách nhiệm duyệt**: element (trong `Accept`), visitor (trong `Visit`), hay object structure.
+</details>
 
-**❌ 4. Visitor sửa cấu trúc khi đang duyệt.** Xóa phần tử trong `Visit` gây lỗi iterator. ✅ Gom thay đổi lại, áp dụng sau khi duyệt.
+<details>
+<summary>2. Dùng Visitor khi chỉ có 1–2 thao tác</summary>
 
-**❌ 5. Nhầm overload và double dispatch.** Viết `visitor.Visit(element)` với `element` có kiểu tĩnh `ILevelElement` sẽ không compile (không có overload `Visit(ILevelElement)`), hoặc nếu có overload chung thì luôn vào overload chung. ✅ Luôn gọi qua `element.Accept(visitor)` để kiểu tĩnh của `this` chọn đúng overload.
+✅ Pattern matching hoặc method trong class.
+
+</details>
+
+<details>
+<summary>3. Quên duyệt con trong cấu trúc cây</summary>
+
+`GearSet.Accept` chỉ gọi `v.Visit(this)` mà quên duyệt `parts`. ✅ Quy ước rõ **ai chịu trách nhiệm duyệt**: element (trong `Accept`), visitor (trong `Visit`), hay object structure.
+
+</details>
+
+<details>
+<summary>4. Visitor sửa cấu trúc khi đang duyệt</summary>
+
+Xóa phần tử trong `Visit` gây lỗi iterator. ✅ Gom thay đổi lại, áp dụng sau khi duyệt.
+
+</details>
+
+<details>
+<summary>5. Nhầm overload và double dispatch</summary>
+
+Viết `visitor.Visit(element)` với `element` có kiểu tĩnh `ILevelElement` sẽ không compile (không có overload `Visit(ILevelElement)`), hoặc nếu có overload chung thì luôn vào overload chung. ✅ Luôn gọi qua `element.Accept(visitor)` để kiểu tĩnh của `this` chọn đúng overload.
+
+</details>
 
 ### 10. Design Principles: nguyên lý thiết kế liên quan
 
-| Nguyên lý | Visitor thể hiện nó thế nào |
+| Nguyên lý | Thể hiện ở Visitor |
 |---|---|
-| **Open/Closed (O)** | Mở cho thao tác mới, đóng với class phần tử (nhưng ngược lại với loại phần tử mới) |
-| **Single Responsibility (S)** | Mỗi visitor một thao tác; phần tử chỉ lo dữ liệu và hành vi cốt lõi |
+| **Open/Closed** | Mở cho thao tác mới, đóng với phần tử (ngược lại với loại phần tử mới) |
+| **Single Responsibility** | Mỗi visitor một thao tác, phần tử chỉ lo phần cốt lõi |
 | **Separation of Concerns** | Tooling, export, UI tách khỏi gameplay |
-| **Expression Problem** | Visitor là một lời giải chọn phía "thao tác dễ mở rộng" |
+| **Expression Problem** | Chọn phía "thao tác dễ mở rộng" |
 
 ---
 
@@ -469,50 +504,70 @@ Visitor duyệt mọi component "quan trọng" trong mọi scene để kiểm tr
 
 ### 11. Variations: các biến thể
 
-**a) Visitor trả giá trị:** `interface IVisitor<TResult> { TResult Visit(Door d); ... }` và `TResult Accept<TResult>(IVisitor<TResult> v)`. Rất tiện cho interpreter (`Evaluate` trả về giá trị) hoặc export (trả về `JObject`).
+<details>
+<summary>a) Visitor trả giá trị:</summary>
 
-**b) Hierarchical/Walker visitor:** base visitor cài sẵn việc **duyệt con**. Lớp con chỉ override những `Visit` nó quan tâm (như `CSharpSyntaxWalker`).
+`interface IVisitor<TResult> { TResult Visit(Door d); ... }` và `TResult Accept<TResult>(IVisitor<TResult> v)`. Rất tiện cho interpreter (`Evaluate` trả về giá trị) hoặc export (trả về `JObject`).
 
-**c) Acyclic visitor:** mỗi loại phần tử có interface visitor riêng (`IDoorVisitor`), phần tử kiểm tra `if (v is IDoorVisitor dv) dv.Visit(this)`. Thêm loại mới không ép mọi visitor sửa, đổi lại mất kiểm tra compile-time.
+</details>
 
-**d) Pattern matching thay Visitor:** xem mục 5D. Với C# 9+ và `record`, hệ phân cấp nhỏ thường dùng `switch` expression.
+<details>
+<summary>b) Hierarchical/Walker visitor:</summary>
 
-**e) Dictionary dispatch:** `Dictionary<Type, Action<object>>` đăng ký handler theo kiểu. Linh hoạt (plugin thêm được) nhưng mất an toàn kiểu.
+Base visitor cài sẵn việc **duyệt con**. Lớp con chỉ override những `Visit` nó quan tâm (như `CSharpSyntaxWalker`).
+
+</details>
+
+<details>
+<summary>c) Acyclic visitor:</summary>
+
+Mỗi loại phần tử có interface visitor riêng (`IDoorVisitor`), phần tử kiểm tra `if (v is IDoorVisitor dv) dv.Visit(this)`. Thêm loại mới không ép mọi visitor sửa, đổi lại mất kiểm tra compile-time.
+
+</details>
+
+<details>
+<summary>d) Pattern matching thay Visitor:</summary>
+
+Xem mục 5D. Với C# 9+ và `record`, hệ phân cấp nhỏ thường dùng `switch` expression.
+
+</details>
+
+<details>
+<summary>e) Dictionary dispatch:</summary>
+
+`Dictionary<Type, Action<object>>` đăng ký handler theo kiểu. Linh hoạt (plugin thêm được) nhưng mất an toàn kiểu.
+
+</details>
 
 ### 12. Related Patterns: phân biệt theo Intent
 
-#### Visitor vs Strategy (so sánh chi tiết)
+#### Visitor vs Strategy
 
-| Tiêu chí | Visitor | Strategy |
+| | Visitor | Strategy |
 |---|---|---|
-| **Intent** | Thêm **thao tác** trên **nhiều loại phần tử** khác nhau | Hoán đổi **thuật toán** cho **một** context |
-| **Số kiểu nhận vào** | Nhiều (`Visit(Door)`, `Visit(Trigger)`) | Một (context hoặc dữ liệu đầu vào) |
+| **Intent** | Thêm **thao tác** trên **nhiều loại phần tử** | Hoán đổi **thuật toán** cho **một** context |
+| **Số kiểu nhận vào** | Nhiều (`Visit(Door)`, `Visit(Trigger)`) | Một |
 | **Dispatch** | Double dispatch | Single dispatch |
-| **Ví dụ** | `ValidateVisitor` trên mọi loại object level | `IDamageFormula` trong `Weapon` |
+| **Ví dụ** | `ValidateVisitor` trên mọi object level | `IDamageFormula` trong `Weapon` |
 
-#### Visitor vs Iterator
+#### Các pattern khác
 
-Iterator **đi qua** cấu trúc; Visitor **làm việc** tại mỗi phần tử. Hay dùng chung: object structure dùng iterator để gọi `Accept` lên từng phần tử.
-
-#### Visitor vs Composite
-
-Composite tạo **cây**; Visitor là cách thêm thao tác trên cây đó mà không làm phình các node. Đây là cặp đôi kinh điển.
-
-#### Visitor vs Command
-
-Visitor có thể xem như một "command" được áp lên nhiều loại phần tử, với code riêng cho từng loại.
-
-#### Visitor vs Interpreter
-
-Interpreter định nghĩa **ngữ pháp** thành cây class; thao tác "chạy" có thể đặt trong node (`Interpret()`) hoặc tách ra thành Visitor (`EvaluateVisitor`). Khi có nhiều thao tác trên AST (chạy, in đẹp, kiểm tra kiểu), Visitor thắng.
+| Pattern | Quan hệ với Visitor |
+|---|---|
+| **Iterator** | **Đi qua** cấu trúc, Visitor **làm việc** tại mỗi phần tử |
+| **Composite** | Tạo **cây**, Visitor thêm thao tác mà không làm phình node. Cặp đôi kinh điển |
+| **Command** | Visitor giống một "command" áp lên nhiều loại, mỗi loại có code riêng |
+| **Interpreter** | Đặt thao tác "chạy" trong node. Khi AST có **nhiều** thao tác (chạy, in đẹp, kiểm tra kiểu), Visitor thắng |
 
 ### 13. Pattern Combination: kết hợp với pattern khác
 
-- **Visitor + Composite:** thao tác trên cây (trang bị, scene, AST).
-- **Visitor + Interpreter:** visitor đánh giá, kiểm tra, in AST.
-- **Visitor + Iterator:** duyệt cấu trúc phức tạp và gọi `Accept`.
-- **Visitor + Builder:** `JsonExportVisitor` dùng builder để dựng output.
-- **Visitor + Memento:** visitor gom trạng thái của mọi phần tử thành snapshot level.
+| Kết hợp | Để làm gì |
+|---|---|
+| **+ Composite** | Thao tác trên cây (trang bị, scene, AST) |
+| **+ Interpreter** | Visitor đánh giá, kiểm tra, in AST |
+| **+ Iterator** | Duyệt cấu trúc phức tạp rồi gọi `Accept` |
+| **+ Builder** | `JsonExportVisitor` dùng builder dựng output |
+| **+ Memento** | Gom trạng thái mọi phần tử thành snapshot level |
 
 ```mermaid
 flowchart LR
@@ -527,22 +582,22 @@ flowchart LR
 
 ## Bài tập thực hành
 
-**Bài 1: tự triển khai.** Với cây trang bị ở mục 7, viết thêm `SellPriceVisitor` (giá bán = tổng giá thành phần × 0.6, set bonus +20%) và `TooltipVisitor` (dựng chuỗi mô tả có thụt lề theo độ sâu). Không nhìn code mẫu.
+**Bài 1: tự triển khai.** Với cây trang bị ở mục 7, viết `SellPriceVisitor` (tổng giá thành phần × 0.6, set bonus +20%) và `TooltipVisitor` (mô tả thụt lề theo độ sâu).
 
 <details>
 <summary>Xem gợi ý</summary>
 
-Thụt lề theo độ sâu cần visitor biết **đang ở cấp nào**. Hoặc để visitor tự duyệt con (không để `Accept` duyệt) để tăng/giảm `_depth` quanh vòng lặp. Đây là lúc quyết định "ai duyệt" quan trọng.
+Thụt lề cần biết **đang ở cấp nào**. Để visitor tự duyệt con (thay vì `Accept` duyệt) thì tăng/giảm `_depth` được quanh vòng lặp. Đây là lúc câu hỏi "ai duyệt" trở nên quan trọng.
 
 </details>
 
-**Bài 2: refactor.** Cho 4 class `Quest`, `Achievement`, `DailyTask`, `Event` mỗi class có `ToSaveJson()`, `ToAnalytics()`, `ToUIModel()`, `Validate()`. Refactor sang Visitor. Sau đó cân nhắc lại: pattern matching có đủ không?
+**Bài 2: refactor.** `Quest`, `Achievement`, `DailyTask`, `Event` mỗi class có `ToSaveJson()`, `ToAnalytics()`, `ToUIModel()`, `Validate()`. Đổi sang Visitor, rồi cân nhắc lại: `switch` theo kiểu có đủ không?
 
-**Bài 3: kiểm tra khả năng mở rộng.** (a) Thêm thao tác `MinimapIconVisitor`: bao nhiêu file thay đổi? (b) Thêm loại phần tử `Teleporter`: bao nhiêu file thay đổi? Ghi lại con số và giải thích bằng Expression Problem.
+**Bài 3: mở rộng.** (a) Thêm `MinimapIconVisitor`: bao nhiêu file đổi? (b) Thêm phần tử `Teleporter`: bao nhiêu file đổi? Giải thích bằng Expression Problem.
 
-**Bài 4: giải bằng cách khác.** Giải bài validate level bằng (1) method ảo `Validate()` trong mỗi class, (2) `switch` theo kiểu, (3) Visitor. Lập bảng so sánh: số file sửa khi thêm thao tác, khi thêm loại, an toàn compile-time, độ dễ đọc.
+**Bài 4: giải cách khác.** Validate level bằng (1) method ảo `Validate()`, (2) `switch` theo kiểu, (3) Visitor. Lập bảng: số file sửa khi thêm thao tác, khi thêm loại, an toàn compile-time, dễ đọc.
 
-**Bài 5: tìm trong dự án của bạn.** Tìm chuỗi `if (x is A) ... else if (x is B) ...` lặp lại ở nhiều nơi trên cùng một hệ phân cấp. Tìm class gameplay chứa code `#if UNITY_EDITOR` chỉ để phục vụ tool. Đó là ứng viên cho Visitor (hoặc pattern matching tập trung).
+**Bài 5: dự án của bạn.** Tìm chuỗi `if (x is A) … else if (x is B) …` lặp ở nhiều nơi, và class gameplay chứa `#if UNITY_EDITOR` chỉ để phục vụ tool.
 
 ---
 
@@ -550,8 +605,8 @@ Thụt lề theo độ sâu cần visitor biết **đang ở cấp nào**. Hoặ
 
 | Câu hỏi | Trả lời |
 |---|---|
-| **Why** | Vì thêm thao tác mới trên nhiều loại phần tử buộc sửa mọi class, làm class phình to và lẫn trách nhiệm |
-| **What** | Gom mỗi thao tác vào một class visitor có method cho từng loại phần tử; phần tử chỉ có `Accept` |
-| **How** | Double dispatch: `element.Accept(v)` → `v.Visit(this)`; overload theo kiểu tĩnh của `this` chọn đúng method |
-| **When** | Tập loại phần tử ổn định, nhiều thao tác tăng dần (AST, tooling, export). **Không** dùng khi loại thay đổi thường xuyên hoặc ít thao tác |
+| **Why** | Thêm thao tác trên nhiều loại phần tử buộc sửa mọi class, làm class phình to, lẫn trách nhiệm |
+| **What** | Mỗi thao tác là một visitor có method cho từng loại, phần tử chỉ có `Accept` |
+| **How** | Double dispatch: `element.Accept(v)` → `v.Visit(this)`, overload chọn theo kiểu tĩnh của `this` |
+| **When** | Loại phần tử ổn định, thao tác tăng dần (AST, tooling, export). Không dùng khi loại hay đổi hoặc ít thao tác |
 | **Trade-off** | Được: thêm thao tác dễ, code gom theo thao tác, compiler kiểm tra đủ loại. Mất: thêm loại khó, phức tạp, phần tử phải lộ dữ liệu |

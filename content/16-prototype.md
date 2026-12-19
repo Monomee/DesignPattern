@@ -7,24 +7,23 @@ stage: Chặng 4 — Tổ chức hệ thống lớn
 category: Creational
 difficulty: 2
 frequency: Rất cao (qua Instantiate)
+hook: Tạo mới bằng cách sao chép mẫu
 tagline: Tạo object mới bằng cách sao chép (clone) một object mẫu có sẵn, thay vì khởi tạo từ đầu.
 unity: Instantiate(prefab), prefab variant, clone ScriptableObject lúc runtime, nhân bản enemy đã cấu hình, copy-paste trong level editor
 ---
 
 # Prototype Pattern
 
-> **Intent:** Chỉ định loại object cần tạo bằng một **instance mẫu (prototype)**, và tạo object mới bằng cách **sao chép (clone)** mẫu đó.
-
 <div class="key-box">
 
-**Một câu để nhớ:** *"Đừng xây lại từ đầu, hãy photocopy bản mẫu." Mẫu đã được cấu hình kỹ, và mỗi bản copy chỉ cần chỉnh vài chi tiết.*
+**Đừng xây lại từ đầu, hãy photocopy bản mẫu.** Mẫu đã cấu hình kỹ, mỗi bản copy chỉ chỉnh vài chi tiết.
 
-**Ẩn dụ đời thường:** Tế bào phân chia. Tế bào không lắp ráp tế bào mới từ các phân tử. Nó **tự nhân bản** thành bản sao giống hệt, rồi mỗi bản sao phát triển theo cách riêng.
+**Ví dụ đời thường:** tế bào không lắp tế bào mới từ phân tử. Nó **tự nhân bản**, rồi mỗi bản phát triển riêng.
 
 </div>
 
 > [!IMPORTANT]
-> **Bạn đã dùng Prototype hàng nghìn lần mà không biết.** `Object.Instantiate(prefab)` trong Unity **chính là Prototype pattern**: prefab là prototype, `Instantiate` là `Clone()`. Bài này giúp bạn hiểu điều đó một cách có ý thức, và biết khi nào cần tự làm Prototype cho các object **không phải** GameObject (class C# thuần, dữ liệu runtime).
+> **Bạn đã dùng Prototype hàng nghìn lần.** `Instantiate(prefab)` **chính là Prototype**: prefab là mẫu, `Instantiate` là `Clone()`. Bài này giúp bạn dùng nó có ý thức, và tự làm cho class C# thuần.
 
 ---
 
@@ -32,7 +31,7 @@ unity: Instantiate(prefab), prefab variant, clone ScriptableObject lúc runtime,
 
 ### 1. Problem: vấn đề đặt ra
 
-**Tình huống 1: enemy đã được "nâng cấp" lúc runtime.** Game roguelike có chế độ *"Nemesis"*: enemy giết được người chơi thì **được thăng cấp** (thêm máu, thêm kỹ năng, đổi màu, đổi tên "Gorbak Kẻ Đồ Tể"). Màn sau, cần spawn **5 bản sao** của chính con nemesis đó:
+**Tình huống 1: enemy thay đổi lúc runtime.** Chế độ *Nemesis*: enemy giết được người chơi thì **thăng cấp** (thêm máu, kỹ năng, đổi tên). Màn sau cần **5 bản sao** của chính nó:
 
 ```csharp
 // ❌ Không thể dùng prefab: con nemesis là kết quả của runtime, không có prefab nào như vậy
@@ -47,27 +46,27 @@ copy.title = nemesis.title;
 // ...và 20 field nữa. Có field private không truy cập được. Thêm field mới thì quên copy.
 ```
 
-**Tình huống 2: cấu hình item phức tạp.** Item "Kiếm lửa +3" gồm: base stats, danh sách affix (mỗi affix có loại, giá trị, điều kiện), socket chứa gem (mỗi gem có hiệu ứng riêng)… Người chơi bấm "Sao chép build" để thử nghiệm biến thể mà không ảnh hưởng bản gốc.
+**Tình huống 2: "Sao chép build".** Kiếm lửa +3 có affix, socket, gem. Người chơi muốn thử biến thể mà không hỏng bản gốc.
 
-**Code thông thường gãy ở đâu?**
+**Gãy ở đâu?**
 
-| Vấn đề | Hậu quả thực tế |
+| Vấn đề | Hậu quả |
 |---|---|
-| **Code bên ngoài phải biết mọi field** để copy | Vi phạm encapsulation: field private không copy được, hoặc phải lộ ra public |
-| **Quên copy field mới** | Thêm field `critChance`, quên cập nhật đoạn copy → bản sao có crit = 0 |
-| **Shallow copy vô tình** | Copy tham chiếu list/object con → hai bản "dùng chung ruột", sửa một bên thì bên kia đổi theo |
-| **Phải biết class cụ thể** | Muốn copy một `IItem` mà không biết nó là `Sword`, `Bow` hay `Staff`? `new ???()` |
-| **Khởi tạo tốn kém** | Object cần load dữ liệu, tính toán nặng lúc tạo. Copy từ bản đã khởi tạo nhanh hơn nhiều |
+| **Bên ngoài phải biết mọi field** | Field private không copy được, hoặc phải lộ ra public |
+| **Quên field mới** | Thêm `critChance`, bản sao có crit = 0 |
+| **Shallow copy vô tình** | Hai bản **chung ruột**, sửa bên này đổi bên kia |
+| **Phải biết class cụ thể** | Copy một `IItem` mà không biết là `Sword` hay `Bow`? `new ???()` |
+| **Khởi tạo tốn kém** | Copy từ bản đã khởi tạo nhanh hơn nhiều |
 
 > [!NOTE]
-> Mùi code cần nhận ra: **đoạn code copy từng field** từ object này sang object khác, nằm **bên ngoài** class đó; hoặc cần tạo object **giống một object có sẵn** nhưng **không biết class cụ thể** của nó.
+> Mùi code: **copy từng field từ bên ngoài class**, hoặc cần tạo object **giống một object có sẵn** mà **không biết class** của nó.
 
 ### 2. Solution & Intent: ý tưởng giải quyết
 
-1. Giao trách nhiệm sao chép cho **chính object đó**: thêm method `Clone()`.
-2. Object **tự biết** mọi field của nó (kể cả private) và **tự quyết định** field nào copy nông, field nào copy sâu.
-3. Client chỉ cần gọi `prototype.Clone()`, **không cần biết class cụ thể**.
-4. (Tùy chọn) Một **Prototype Registry** giữ các mẫu có tên: `registry.Get("goblin_elite").Clone()`.
+1. Object **tự sao chép**: thêm method `Clone()`.
+2. Nó **tự biết** mọi field (kể cả private) và **tự quyết** field nào copy nông, field nào copy sâu.
+3. Client gọi `prototype.Clone()`, **không cần biết class cụ thể**.
+4. (Tùy chọn) **Registry** giữ các mẫu có tên.
 
 ```mermaid
 flowchart LR
@@ -78,26 +77,35 @@ flowchart LR
     R[(Prototype Registry<br/>'goblin' · 'orc_elite' · 'nemesis_01')] -. "Get(id).Clone()" .-> C1
 ```
 
-**Bản chất:** Prototype thay việc **"tạo từ class"** (cần biết class, cần truyền đủ tham số) bằng **"tạo từ instance"** (chỉ cần có một object mẫu). Đây là cách tạo object **dựa trên dữ liệu** thay vì **dựa trên kiểu**.
+**Bản chất:** thay **"tạo từ class"** bằng **"tạo từ instance"**.
 
 ### 3. Applicability: khi nào nên và không nên dùng
 
-**✅ Nên dùng khi:**
+<div class="cols">
+<div>
 
-- Cần tạo object **giống một object có sẵn** (đã được cấu hình, đã thay đổi lúc runtime).
-- Code **không nên phụ thuộc** vào class cụ thể của object cần copy (chỉ biết `IItem`, `IEnemy`).
-- **Khởi tạo tốn kém** (load, tính toán), còn copy thì rẻ.
-- Có **nhiều biến thể chỉ khác nhau một chút** so với vài mẫu cơ bản. Dùng vài prototype thay vì hàng chục class con.
-- Cần **snapshot** để thử nghiệm và hoàn tác (copy build để thử, copy state để mô phỏng AI "nếu tôi đi nước này thì sao").
+**✅ Nên dùng**
 
-**❌ Không nên dùng khi:**
+- Tạo object **giống một object có sẵn**, đã đổi lúc runtime
+- Không được phụ thuộc class cụ thể (chỉ biết `IItem`)
+- **Khởi tạo tốn kém**, copy thì rẻ
+- **Nhiều biến thể khác nhau chút ít**, thay cho hàng chục class con
+- Cần **bản nháp**: thử build, AI mô phỏng nước đi
 
-- Object đơn giản, tạo từ constructor đã dễ.
-- Object có **tham chiếu vòng phức tạp** hoặc giữ **tài nguyên không thể copy** (file handle, socket, native resource). Deep copy rất khó làm đúng.
-- Với **GameObject có sẵn prefab**, cứ dùng `Instantiate(prefab)`, đừng tự viết lại.
+</div>
+<div>
+
+**❌ Không nên**
+
+- Object đơn giản, constructor đã dễ
+- Có **tham chiếu vòng phức tạp** hoặc giữ **tài nguyên không copy được** (file, socket)
+- **GameObject đã có prefab**: cứ dùng `Instantiate`
+
+</div>
+</div>
 
 > [!TIP]
-> **"Chỉ có 1–2 loại object thì có cần Prototype không?"** Câu hỏi này hơi đặc biệt với Prototype: nếu đó là GameObject, **bạn đã đang dùng** Prototype qua prefab. Còn với class C# thuần, chỉ cần `Clone()` khi có nhu cầu copy *object đã thay đổi lúc runtime*. Nếu chỉ tạo mới từ cấu hình tĩnh thì constructor hoặc ScriptableObject là đủ.
+> GameObject thì bạn **đã dùng Prototype** qua prefab. Class C# thuần chỉ cần `Clone()` khi phải copy *object đã đổi lúc runtime*. Tạo từ cấu hình tĩnh thì constructor hoặc ScriptableObject là đủ.
 
 ---
 
@@ -135,12 +143,12 @@ classDiagram
 
 | Vai trò | Trách nhiệm | Trong ví dụ |
 |---|---|---|
-| **Prototype** (interface) | Khai báo `Clone()` | `IPrototype<T>` |
-| **Concrete Prototype** | Cài đặt `Clone()`, **tự quyết định copy nông hay sâu** cho từng field | `EnemyData`, `Item` |
-| **Registry** (tùy chọn) | Lưu các prototype theo key, trả về bản clone | `EnemyCatalog` |
-| **Client** | Tạo object mới bằng `Clone()` mà không biết class cụ thể | Spawner, level editor |
+| **Prototype** | Khai báo `Clone()` | `IPrototype<T>` |
+| **Concrete Prototype** | Cài đặt `Clone()`, **tự quyết copy nông hay sâu** | `EnemyData`, `Skill` |
+| **Registry** (tùy chọn) | Lưu mẫu theo key, trả bản clone | `PrototypeRegistry<T>` |
+| **Client** | Tạo object mới bằng `Clone()` | `NemesisSpawner` |
 
-#### Shallow copy vs Deep copy: khái niệm quan trọng nhất của bài
+#### Shallow copy vs Deep copy: khái niệm quan trọng nhất
 
 ```mermaid
 flowchart TB
@@ -156,17 +164,17 @@ flowchart TB
 
 | | Shallow copy | Deep copy |
 |---|---|---|
-| Field kiểu giá trị (`int`, `float`, `struct`, `enum`) | Copy giá trị ✅ | Copy giá trị ✅ |
-| `string` | Copy tham chiếu, nhưng **an toàn** vì string bất biến ✅ | Như shallow ✅ |
-| Field tham chiếu (`List`, `class`, mảng) | **Copy tham chiếu**: hai object dùng chung ⚠️ | **Tạo bản sao mới** của object con ✅ |
-| Tham chiếu tới asset Unity (`Sprite`, `AudioClip`, `Material` dùng chung) | Thường **đây là điều bạn muốn** (dùng chung asset) ✅ | Thường **không nên** copy asset ❌ |
+| **`int`, `float`, `struct`, `enum`** | Copy giá trị ✅ | Copy giá trị ✅ |
+| **`string`** | Chung tham chiếu, **an toàn** vì bất biến ✅ | Như shallow ✅ |
+| **`List`, `class`, mảng** | **Dùng chung** ⚠️ | **Bản riêng** ✅ |
+| **Asset Unity** (`Sprite`, `AudioClip`) | Dùng chung, thường **đúng ý bạn** ✅ | Thường **không nên** ❌ |
 
 > [!WARNING]
-> **Không có câu trả lời "luôn deep copy".** Bạn phải quyết định **từng field**: danh sách skill của riêng enemy thì deep copy, còn `Sprite icon` là asset dùng chung thì shallow copy. Đây chính là lý do `Clone()` phải nằm **trong** class: chỉ class đó mới biết ý nghĩa của từng field.
+> **Không có "luôn deep copy".** Phải quyết định **từng field**: skill của riêng enemy thì deep, `Sprite icon` dùng chung thì shallow. Vì vậy `Clone()` phải nằm **trong** class.
 
 ### 5. Implementation: triển khai trong Unity
 
-#### A. Prototype cho class C# thuần (dữ liệu runtime)
+#### A. Class C# thuần (dữ liệu runtime)
 
 ```csharp
 public interface IPrototype<out T> { T Clone(); }
@@ -227,7 +235,7 @@ public class NemesisSpawner : MonoBehaviour
 ```
 
 > [!NOTE]
-> `MemberwiseClone()` là method `protected` có sẵn của `System.Object`. Nó tạo shallow copy rất nhanh, copy **mọi field** kể cả private, và **không gọi constructor**. Đó là lý do nó hợp làm bước 1 của `Clone()`, rồi bạn sửa lại các field cần deep copy.
+> `MemberwiseClone()` có sẵn trong `System.Object`: shallow copy nhanh, copy **mọi field** kể cả private, **không gọi constructor**. Dùng làm bước 1, rồi sửa lại field cần deep copy.
 
 #### B. `Instantiate`: Prototype có sẵn của Unity
 
@@ -243,14 +251,14 @@ var twin = Instantiate(existingGoblin.gameObject, pos + Vector3.right * 2, rot);
 
 | `Instantiate` copy gì? | |
 |---|---|
-| Toàn bộ hierarchy con | ✅ |
-| Mọi component và **field được Unity serialize** (public hoặc `[SerializeField]`) | ✅ (giá trị *hiện tại*, kể cả đã đổi lúc runtime) |
-| Field `private` **không** có `[SerializeField]`, `static`, property tự động | ❌ về giá trị mặc định |
-| Tham chiếu tới object **bên trong** hierarchy được clone | ✅ được **chuyển sang** object tương ứng trong bản clone |
-| Tham chiếu tới object **bên ngoài** (asset, object khác trong scene) | Giữ nguyên tham chiếu (shallow) |
-| Coroutine đang chạy, `Invoke` đã lên lịch | ❌ |
+| Hierarchy con, mọi component | ✅ |
+| **Field được serialize** (public, `[SerializeField]`) | ✅ giá trị *hiện tại* |
+| Field private không `[SerializeField]`, property tự động | ❌ về mặc định |
+| Tham chiếu tới object **bên trong** hierarchy | ✅ **chuyển sang** object tương ứng trong bản clone |
+| Tham chiếu ra **bên ngoài** (asset, object khác) | Giữ nguyên (shallow) |
+| Coroutine đang chạy, `Invoke` đã hẹn | ❌ |
 
-#### C. Clone ScriptableObject lúc runtime (tránh sửa asset gốc)
+#### C. Clone ScriptableObject lúc runtime
 
 ```csharp
 public class EnemyRuntime : MonoBehaviour
@@ -268,7 +276,7 @@ public class EnemyRuntime : MonoBehaviour
 ```
 
 > [!CAUTION]
-> **Lỗi kinh điển của Unity:** sửa trực tiếp `statsAsset.maxHp = 999` lúc Play trong Editor. Thay đổi đó **được ghi vào asset** và **còn nguyên sau khi thoát Play Mode** (ở bản build thì không lưu, gây hành vi khác nhau giữa Editor và build). Luôn **clone SO** nếu cần sửa lúc runtime.
+> **Lỗi kinh điển:** sửa thẳng `statsAsset.maxHp = 999` khi Play trong Editor. Thay đổi **còn nguyên trong asset** sau khi thoát Play Mode, còn bản build thì không lưu. Luôn **clone SO** nếu cần sửa lúc runtime.
 
 #### D. Prototype Registry
 
@@ -290,13 +298,11 @@ enemies.Register("goblin_shaman", enemies.Create("goblin").With(e => { e.display
 
 ### 6. Refactoring: từ copy từng field sang `Clone()`
 
-**Bước 0: nhận diện.** Tìm đoạn code ở `NemesisSpawner` copy 25 field từ `nemesis` sang `copy`. Có ít nhất một bug: `copy.skills = nemesis.skills` (dùng chung list).
+**Bước 0: nhận diện.** `NemesisSpawner` copy 25 field từ `nemesis`, có sẵn một bug: `copy.skills = nemesis.skills`.
 
-**Bước 1: chuyển đoạn copy vào trong class**, thành method `Clone()`.
+**Bước 1: chuyển đoạn copy vào trong class**, thành `Clone()`.
 
-> **Vì sao `Clone()` phải nằm trong class mà không phải bên ngoài?** (1) Chỉ class mới truy cập được **field private**. (2) Chỉ class mới biết **ý nghĩa** của từng field: cái nào là "của riêng" (deep copy), cái nào là "dùng chung" (shallow). (3) Thêm field mới thì người thêm thấy ngay `Clone()` ngay bên cạnh, khó quên hơn.
-
-**Bước 2: dùng `MemberwiseClone()` làm nền,** rồi xử lý riêng các field tham chiếu cần tách.
+**Bước 2: dùng `MemberwiseClone()` làm nền**, rồi tách riêng các field tham chiếu:
 
 <div class="ba">
 <div class="before">
@@ -331,9 +337,18 @@ var copy = nemesis.Clone();
 </div>
 </div>
 
-**Bước 3: đưa `Clone()` lên interface** nếu cần copy mà không biết kiểu cụ thể (`IItem.Clone()`).
+<details>
+<summary>Vì sao Clone() phải nằm trong class?</summary>
 
-**Bước 4: viết test cho tính độc lập:** sửa bản sao (thêm skill, đổi HP) rồi assert bản gốc **không đổi**. Đây là test quan trọng nhất của mọi `Clone()`.
+- Chỉ class mới đọc được **field private**.
+- Chỉ class mới biết field nào là "của riêng" (deep), field nào "dùng chung" (shallow).
+- Thêm field mới thì thấy ngay `Clone()` bên cạnh, khó quên hơn.
+
+</details>
+
+**Bước 3: đưa `Clone()` lên interface** nếu cần copy mà không biết kiểu cụ thể.
+
+**Bước 4: test tính độc lập.** Sửa bản sao rồi kiểm tra bản gốc **không đổi**. Đây là test quan trọng nhất của mọi `Clone()`.
 
 ```csharp
 [Test]
@@ -350,7 +365,7 @@ public void Clone_IsIndependent()
 
 ### 7. Examples: ví dụ minh họa
 
-#### Ví dụ cơ bản: spawner dùng prototype thay vì enum
+#### Ví dụ cơ bản: spawner dùng prototype
 
 ```csharp
 public class Spawner : MonoBehaviour
@@ -361,9 +376,9 @@ public class Spawner : MonoBehaviour
 }
 ```
 
-Đây là ví dụ kinh điển trong *Game Programming Patterns*: một class `Spawner` dùng được cho mọi loại monster, thay vì `GhostSpawner`, `DemonSpawner`…
+Ví dụ kinh điển trong *Game Programming Patterns*: một `Spawner` cho mọi loại monster, khỏi cần `GhostSpawner`, `DemonSpawner`…
 
-#### Ví dụ thực tế 1: "Sao chép build" trong màn hình chế đồ
+#### Ví dụ thực tế 1: "Sao chép build"
 
 ```csharp
 public class ItemBuild : IPrototype<ItemBuild>
@@ -384,7 +399,7 @@ public class ItemBuild : IPrototype<ItemBuild>
 // Nút "Thử biến thể": var draft = currentBuild.Clone();  → người chơi chỉnh draft, bấm Cancel thì bỏ, Apply thì gán
 ```
 
-#### Ví dụ thực tế 2: AI mô phỏng nước đi (game chiến thuật, cờ)
+#### Ví dụ thực tế 2: AI mô phỏng nước đi
 
 ```csharp
 BoardState best = null; int bestScore = int.MinValue;
@@ -403,16 +418,16 @@ foreach (var move in board.LegalMoves())
 public static T DeepCopyViaJson<T>(T source) => JsonUtility.FromJson<T>(JsonUtility.ToJson(source));
 ```
 
-Tiện để copy nhanh dữ liệu `[Serializable]` phức tạp. **Lưu ý:** chậm hơn `Clone()` viết tay, có tạo rác (GC), `JsonUtility` không hỗ trợ `Dictionary` hay đa hình (trừ khi dùng `[SerializeReference]`), và **copy sâu cả tham chiếu asset** theo cách không mong muốn (asset Unity được serialize thành instance ID, chỉ dùng được trong Editor). Phù hợp cho dữ liệu thuần, không hợp với object có tham chiếu asset.
+Tiện cho dữ liệu `[Serializable]` thuần. **Không hợp** khi có tham chiếu asset (serialize thành instance ID), `Dictionary`, hoặc đa hình (trừ `[SerializeReference]`). Chậm hơn `Clone()` viết tay và có tạo rác.
 
-#### Prototype có sẵn trong Unity
+#### Có sẵn trong Unity
 
-- **Prefab** và **Prefab Variant**: variant là "prototype của prototype", kế thừa prefab gốc và override một số giá trị.
-- **Ctrl+D (Duplicate)** trong Editor: clone object kèm mọi cấu hình.
-- `Object.Instantiate`, `ScriptableObject` clone, `Mesh` (`Instantiate(mesh)` hoặc `meshFilter.mesh` tự clone mesh chia sẻ), `renderer.material` (tự clone material khi bạn truy cập lần đầu).
+- **Prefab Variant**: "prototype của prototype", kế thừa rồi override vài giá trị
+- **Ctrl+D** trong Editor
+- `Instantiate(mesh)`, `meshFilter.mesh`, `renderer.material`: tự clone khi truy cập
 
 > [!WARNING]
-> `renderer.material` **tự động clone** material (Prototype ngầm) để bạn sửa riêng cho object này. Truy cập nó trên 500 object sẽ tạo 500 material instance, làm hỏng batching và rò bộ nhớ nếu không `Destroy`. Muốn đổi màu riêng từng object mà không tạo material mới thì dùng `MaterialPropertyBlock`. Muốn sửa cho tất cả thì dùng `sharedMaterial`.
+> `renderer.material` **tự clone** material. Chạy trên 500 object là 500 material instance, hỏng batching và rò bộ nhớ nếu không `Destroy`. Đổi màu riêng từng object thì dùng `MaterialPropertyBlock`, đổi tất cả thì dùng `sharedMaterial`.
 
 ---
 
@@ -422,35 +437,65 @@ Tiện để copy nhanh dữ liệu `[Serializable]` phức tạp. **Lưu ý:** 
 
 | ✅ Ưu điểm | ❌ Nhược điểm |
 |---|---|
-| **Copy object mà không phụ thuộc class cụ thể** | **Deep copy khó làm đúng** với cấu trúc phức tạp, tham chiếu vòng |
-| **Object tự đóng gói** việc copy (kể cả field private) | **Phải duy trì `Clone()`** khi thêm field (vẫn có thể quên deep copy field mới) |
-| **Giảm số class con**: biến thể là dữ liệu (prototype đã chỉnh) thay vì class | Ranh giới shallow/deep **không hiển nhiên**, dễ gây bug "dùng chung ruột" |
-| **Nhanh** hơn khởi tạo tốn kém | `MemberwiseClone` **không gọi constructor**: logic khởi tạo bị bỏ qua |
-| Tạo object từ cấu hình runtime (nemesis, build của người chơi) | Object giữ tài nguyên (file, native handle, event subscription) **không nên clone** |
+| Copy mà **không phụ thuộc class cụ thể** | **Deep copy khó làm đúng** khi cấu trúc phức tạp |
+| Object **tự lo** việc copy, kể cả field private | Phải **duy trì `Clone()`** khi thêm field |
+| **Ít class con**: biến thể là dữ liệu | Ranh giới shallow/deep dễ gây bug "chung ruột" |
+| **Nhanh** hơn khởi tạo tốn kém | `MemberwiseClone` **bỏ qua constructor** |
+| Tạo từ trạng thái runtime | Không hợp object giữ tài nguyên, event |
 
 ### 9. Common Mistakes: lỗi thường gặp
 
-**❌ 1. Shallow copy vô tình** (lỗi số 1). `copy.skills = original.skills`. Bản sao thêm skill thì bản gốc cũng có. ✅ Deep copy mọi collection và object "của riêng". Viết test độc lập (mục 6, bước 4).
+<details>
+<summary>1. Shallow copy vô tình</summary>
 
-**❌ 2. Deep copy cả asset dùng chung.** Clone luôn `Sprite`, `Material`, `AudioClip` → hàng trăm bản sao tốn bộ nhớ, mất batching. ✅ Asset Unity giữ **tham chiếu** (shallow).
+(lỗi số 1). `copy.skills = original.skills`. Bản sao thêm skill thì bản gốc cũng có. ✅ Deep copy mọi collection và object "của riêng". Viết test độc lập (mục 6, bước 4).
 
-**❌ 3. Sửa ScriptableObject asset lúc runtime thay vì clone.** Giá trị bị ghi vào asset trong Editor. ✅ `Instantiate(so)` cho bản runtime.
+</details>
 
-**❌ 4. Clone copy cả event subscription.** Object có `public event Action Died;`: `MemberwiseClone` copy luôn delegate, nên bản sao chết thì **các listener của bản gốc** bị gọi. ✅ Trong `Clone()`, reset event về `null` (với field-like event, gán `Died = null` trong class).
+<details>
+<summary>2. Deep copy cả asset dùng chung</summary>
 
-**❌ 5. Clone ID duy nhất.** Bản sao giữ nguyên `uniqueId` của bản gốc → save/load lẫn lộn, dictionary bị ghi đè. ✅ Sinh ID mới trong `Clone()`.
+Clone luôn `Sprite`, `Material`, `AudioClip` → hàng trăm bản sao tốn bộ nhớ, mất batching. ✅ Asset Unity giữ **tham chiếu** (shallow).
 
-**❌ 6. Dùng `ICloneable` của .NET.** `ICloneable.Clone()` trả về `object` (phải cast) và **không nói rõ** là shallow hay deep. Microsoft khuyên không dùng nó cho API public. ✅ Tự định nghĩa `IPrototype<T>` với tên và tài liệu rõ ràng (`Clone()` = deep theo ngữ nghĩa của class).
+</details>
+
+<details>
+<summary>3. Sửa ScriptableObject asset lúc runtime thay vì clone</summary>
+
+Giá trị bị ghi vào asset trong Editor. ✅ `Instantiate(so)` cho bản runtime.
+
+</details>
+
+<details>
+<summary>4. Clone copy cả event subscription</summary>
+
+Object có `public event Action Died;`: `MemberwiseClone` copy luôn delegate, nên bản sao chết thì **các listener của bản gốc** bị gọi. ✅ Trong `Clone()`, reset event về `null` (với field-like event, gán `Died = null` trong class).
+
+</details>
+
+<details>
+<summary>5. Clone ID duy nhất</summary>
+
+Bản sao giữ nguyên `uniqueId` của bản gốc → save/load lẫn lộn, dictionary bị ghi đè. ✅ Sinh ID mới trong `Clone()`.
+
+</details>
+
+<details>
+<summary>6. Dùng <code>ICloneable</code> của .NET</summary>
+
+`ICloneable.Clone()` trả về `object` (phải cast) và **không nói rõ** là shallow hay deep. Microsoft khuyên không dùng nó cho API public. ✅ Tự định nghĩa `IPrototype<T>` với tên và tài liệu rõ ràng (`Clone()` = deep theo ngữ nghĩa của class).
+
+</details>
 
 ### 10. Design Principles: nguyên lý thiết kế liên quan
 
-| Nguyên lý | Prototype thể hiện nó thế nào |
+| Nguyên lý | Thể hiện ở Prototype |
 |---|---|
-| **Encapsulation** | Object tự biết cách copy mình, không lộ field ra ngoài |
-| **Dependency Inversion (D)** | Client tạo object qua `IPrototype.Clone()`, không phụ thuộc class cụ thể |
-| **Open/Closed (O)** | Thêm "loại" mới = đăng ký prototype mới (dữ liệu), không thêm class |
-| **Composition / data over classes** | Biến thể được biểu diễn bằng dữ liệu (instance đã cấu hình) thay vì cây class con |
-| **Single Responsibility (S)** | Việc nhân bản là trách nhiệm của chính object |
+| **Encapsulation** | Object tự copy mình, không lộ field |
+| **Dependency Inversion** | Client dùng `Clone()`, không phụ thuộc class cụ thể |
+| **Open/Closed** | "Loại" mới là một prototype mới, không thêm class |
+| **Data over classes** | Biến thể là dữ liệu thay vì cây class con |
+| **Single Responsibility** | Nhân bản là trách nhiệm của chính object |
 
 ---
 
@@ -458,60 +503,85 @@ Tiện để copy nhanh dữ liệu `[Serializable]` phức tạp. **Lưu ý:** 
 
 ### 11. Variations: các biến thể
 
-**a) Prototype Registry / Manager.** Như mục 5D. Thường được nạp từ dữ liệu (JSON, SO) lúc khởi động.
+<details>
+<summary>a) Prototype Registry / Manager</summary>
 
-**b) Prototype kế thừa dữ liệu (delegation).** Thay vì copy, object mới **trỏ tới prototype** và chỉ lưu **các giá trị override**. Đọc field nào không có thì hỏi prototype. Đây là mô hình của JavaScript, và của **Prefab Variant** trong Unity (variant chỉ lưu phần override). Nó cũng là pattern *Type Object* trong *Game Programming Patterns* (một "loại" monster là dữ liệu, có thể kế thừa từ loại khác).
+Như mục 5D. Thường được nạp từ dữ liệu (JSON, SO) lúc khởi động.
+
+</details>
+
+<details>
+<summary>b) Prototype kế thừa dữ liệu (delegation)</summary>
+
+Thay vì copy, object mới **trỏ tới prototype** và chỉ lưu **các giá trị override**. Đọc field nào không có thì hỏi prototype. Đây là mô hình của JavaScript, và của **Prefab Variant** trong Unity (variant chỉ lưu phần override). Nó cũng là pattern *Type Object* trong *Game Programming Patterns* (một "loại" monster là dữ liệu, có thể kế thừa từ loại khác).
 
 ```json
 { "goblin":        { "hp": 30, "damage": 4, "sprite": "goblin.png" },
   "goblin_archer": { "prototype": "goblin", "damage": 6, "ranged": true } }
 ```
 
-**c) Copy constructor.** `public EnemyData(EnemyData other) { ... }`. Phổ biến trong C++/Java. Nhược điểm: phải biết class cụ thể khi gọi (`new EnemyData(x)`), nên không đa hình được như `Clone()`.
+</details>
 
-**d) Deep copy bằng serialization** (JSON, binary, MessagePack). Nhanh để viết, chậm khi chạy. Hợp cho tool, snapshot, undo.
+<details>
+<summary>c) Copy constructor</summary>
 
-**e) Copy-on-write.** Bản sao dùng chung dữ liệu với bản gốc cho tới khi một bên **ghi** thì mới thật sự copy. Tiết kiệm bộ nhớ khi có nhiều bản sao ít khi bị sửa.
+`public EnemyData(EnemyData other) { ... }`. Phổ biến trong C++/Java. Nhược điểm: phải biết class cụ thể khi gọi (`new EnemyData(x)`), nên không đa hình được như `Clone()`.
 
-**f) `record` + `with` (C# 9+).** `var elite = goblin with { Hp = 90 };` là shallow copy có sửa đổi, được ngôn ngữ hỗ trợ sẵn.
+</details>
+
+<details>
+<summary>d) Deep copy bằng serialization</summary>
+
+(JSON, binary, MessagePack). Nhanh để viết, chậm khi chạy. Hợp cho tool, snapshot, undo.
+
+</details>
+
+<details>
+<summary>e) Copy-on-write</summary>
+
+Bản sao dùng chung dữ liệu với bản gốc cho tới khi một bên **ghi** thì mới thật sự copy. Tiết kiệm bộ nhớ khi có nhiều bản sao ít khi bị sửa.
+
+</details>
+
+<details>
+<summary>f) <code>record</code> + <code>with</code> (C# 9+)</summary>
+
+`var elite = goblin with { Hp = 90 };` là shallow copy có sửa đổi, được ngôn ngữ hỗ trợ sẵn.
+
+</details>
 
 ### 12. Related Patterns: phân biệt theo Intent
 
-#### Prototype vs Factory Method / Abstract Factory
+#### Prototype vs Factory
 
-| Tiêu chí | Prototype | Factory |
+| | Prototype | Factory |
 |---|---|---|
-| **Intent** | Tạo bằng cách **clone một instance** có sẵn | Tạo bằng cách **gọi constructor của class** được chọn |
-| **Cần class con cho mỗi biến thể?** | **Không**: biến thể là instance đã cấu hình | Factory Method cần creator con. Abstract Factory cần concrete factory |
-| **Copy được trạng thái runtime?** | ✅ (nemesis đã thăng cấp) | ❌ (luôn tạo từ đầu) |
-| **Chi phí** | Cài đặt `Clone()` (deep copy khó) | Cây class creator |
+| **Cách tạo** | **Clone một instance** | **Gọi constructor** của class được chọn |
+| **Class con mỗi biến thể?** | **Không** | Cần creator con hoặc concrete factory |
+| **Copy trạng thái runtime?** | ✅ | ❌ luôn tạo từ đầu |
+| **Cái giá** | `Clone()` khó làm đúng | Cây class creator |
 
-Chúng thường **kết hợp**: Abstract Factory có thể được cài đặt bằng một bộ prototype (factory giữ các prefab và clone chúng). Đây chính là cách làm tự nhiên trong Unity.
+Trong Unity hay **kết hợp**: factory giữ các prefab rồi clone chúng.
 
-#### Prototype vs Object Pool
+#### Các pattern khác
 
-**Prototype tạo object mới** (clone). **Pool tránh tạo mới** (dùng lại). Pool thường dùng Prototype (`Instantiate(prefab)`) khi kho trống.
-
-#### Prototype vs Memento
-
-Cả hai đều "chụp" trạng thái object. **Prototype** tạo ra **một object mới đầy đủ, dùng được ngay** (một enemy thứ hai). **Memento** tạo ra **một snapshot thụ động** chỉ dùng để **khôi phục** object gốc, và chỉ object gốc đọc được nội dung của nó (bảo toàn encapsulation).
-
-#### Prototype vs Flyweight
-
-**Prototype**: mỗi bản sao là một object **độc lập**, có trạng thái riêng. **Flyweight**: nhiều object **dùng chung** một instance (không copy). Prefab là prototype, còn `sharedMaterial` mà mọi instance cùng trỏ tới là flyweight.
-
-#### Prototype vs Builder
-
-**Builder** xây từ đầu qua nhiều bước. **Prototype** bắt đầu từ một bản có sẵn. Có thể kết hợp: builder nhận một prototype làm điểm khởi đầu.
+| Pattern | Khác Prototype ở đâu |
+|---|---|
+| **Object Pool** | **Tránh tạo mới**. Khi kho trống thì pool dùng Prototype để tạo thêm |
+| **Memento** | Cũng "chụp" trạng thái, nhưng là **snapshot thụ động để khôi phục**. Prototype cho ra **object mới dùng được ngay** |
+| **Flyweight** | Nhiều object **dùng chung** một instance. Bản sao của Prototype thì **độc lập** |
+| **Builder** | Xây **từ đầu** qua nhiều bước, có thể lấy một prototype làm điểm khởi đầu |
 
 ### 13. Pattern Combination: kết hợp với pattern khác
 
-- **Prototype + Abstract Factory:** factory giữ prototype (prefab) cho mỗi sản phẩm và clone chúng.
-- **Prototype + Object Pool:** pool clone prototype khi cần thêm object.
-- **Prototype + Composite:** clone cả một cây (copy túi đồ kèm mọi thứ bên trong, copy nhóm object trong level editor).
-- **Prototype + Command / Memento:** clone trạng thái trước khi thực hiện command để undo.
-- **Prototype + Registry + Data-driven:** toàn bộ enemy, item định nghĩa bằng dữ liệu, kế thừa nhau (Type Object).
-- **Prototype + Decorator:** clone một object đã được decorate (vũ khí kèm mọi nâng cấp), nhưng phải clone cả chuỗi decorator.
+| Kết hợp | Để làm gì |
+|---|---|
+| **+ Abstract Factory** | Factory giữ prefab cho mỗi sản phẩm |
+| **+ Object Pool** | Pool clone thêm khi cần |
+| **+ Composite** | Clone cả túi đồ với mọi thứ bên trong |
+| **+ Command / Memento** | Clone trạng thái trước khi thực hiện để undo |
+| **+ Registry + dữ liệu** | Enemy, item định nghĩa bằng dữ liệu, kế thừa nhau (Type Object) |
+| **+ Decorator** | Clone vũ khí kèm mọi nâng cấp (phải clone cả chuỗi) |
 
 ```mermaid
 flowchart LR
@@ -525,30 +595,30 @@ flowchart LR
 
 ## Bài tập thực hành
 
-**Bài 1: tự triển khai.** Viết `Character` (class C# thuần) với: tên, level, `Stats` (class con có STR/AGI/INT), `List<Item> inventory`, `Item equippedWeapon` (phải là **một trong các item trong inventory**), và `Sprite portrait`. Viết `Clone()` sao cho bản sao độc lập, **và** `equippedWeapon` của bản sao trỏ tới item **trong inventory của bản sao** (không phải của bản gốc). Không nhìn code mẫu.
+**Bài 1: tự triển khai.** `Character` có tên, level, `Stats`, `List<Item> inventory`, `Item equippedWeapon` (phải là **một item trong inventory**), `Sprite portrait`. `Clone()` phải độc lập, **và** `equippedWeapon` của bản sao trỏ vào **inventory của bản sao**.
 
 <details>
 <summary>Xem gợi ý</summary>
 
-- Clone inventory trước, ghi lại vị trí (index) của vũ khí đang trang bị trong list gốc, rồi trỏ `equippedWeapon` của bản sao tới phần tử cùng index trong list mới.
-- Đây là bài toán "tham chiếu nội bộ" (giống cách `Instantiate` remap tham chiếu bên trong hierarchy). Viết test kiểm tra `ReferenceEquals(copy.equippedWeapon, copy.inventory[i])`.
+- Clone inventory trước, nhớ index của vũ khí, rồi trỏ tới phần tử cùng index trong list mới.
+- Giống cách `Instantiate` chuyển tham chiếu nội bộ. Test: `ReferenceEquals(copy.equippedWeapon, copy.inventory[i])`.
 
 </details>
 
-**Bài 2: refactor.** Có 6 class `GoblinWarrior`, `GoblinArcher`, `GoblinShaman`, `OrcWarrior`, `OrcArcher`, `OrcShaman`, chỉ khác nhau số liệu và danh sách skill. Refactor thành **dữ liệu + Prototype Registry** (gợi ý: biến thể 11b, kế thừa prototype).
+**Bài 2: refactor.** 6 class `GoblinWarrior`, `GoblinArcher`, `GoblinShaman`, `OrcWarrior`, `OrcArcher`, `OrcShaman` chỉ khác số liệu và skill. Đổi thành **dữ liệu + Registry** (biến thể 11b).
 
 <details>
 <summary>Xem gợi ý</summary>
 
-Một class `EnemyData`. Registry có `goblin`, `orc` làm gốc; `goblin_archer` = clone `goblin` + chỉnh; `orc_archer` = clone `orc` + cùng chỉnh như archer. Câu hỏi: "archer" là một trục biến đổi độc lập với "chủng tộc". Có nên tách thành hai lớp dữ liệu (race × role) không? (Liên hệ với Bridge ở bài 18.)
+Một class `EnemyData`. `goblin_archer` = clone `goblin` + chỉnh, `orc_archer` = clone `orc` + chỉnh y vậy. "Archer" là trục độc lập với "chủng tộc": có nên tách thành race × role không? (Xem Bridge, [bài 18](bridge.html).)
 
 </details>
 
-**Bài 3: kiểm tra khả năng mở rộng.** Thêm vào `EnemyData` (mục 5A): (a) field `Dictionary<string, int> resistances`; (b) `event Action<EnemyData> Died`; (c) `Guid id`. Sửa `Clone()` cho đúng cả 3. Viết test cho từng field.
+**Bài 3: mở rộng.** Thêm vào `EnemyData`: (a) `Dictionary<string, int> resistances`; (b) `event Action<EnemyData> Died`; (c) `Guid id`. Sửa `Clone()` và viết test cho từng field.
 
-**Bài 4: giải bằng cách khác.** Làm deep copy cho `ItemBuild` bằng `JsonUtility` (mục 7). Đo thời gian clone 10.000 lần so với `Clone()` viết tay. Liệt kê những field nào bị sai sau khi copy bằng JSON (gợi ý: `Sprite`, `Dictionary`, đa hình).
+**Bài 4: giải cách khác.** Deep copy `ItemBuild` bằng `JsonUtility`, đo 10.000 lần so với `Clone()`. Field nào bị sai (gợi ý: `Sprite`, `Dictionary`, đa hình)?
 
-**Bài 5: tìm trong dự án của bạn.** (a) Tìm `renderer.material` (không phải `sharedMaterial`) trong code. Có cái nào chạy trên nhiều object không? (b) Tìm chỗ sửa ScriptableObject asset lúc runtime. (c) Tìm đoạn copy từng field bằng tay.
+**Bài 5: dự án của bạn.** Tìm `renderer.material` chạy trên nhiều object, chỗ sửa ScriptableObject asset lúc runtime, và đoạn copy từng field bằng tay.
 
 ---
 
@@ -556,8 +626,8 @@ Một class `EnemyData`. Registry có `goblin`, `orc` làm gốc; `goblin_archer
 
 | Câu hỏi | Trả lời |
 |---|---|
-| **Why** | Vì copy object từ bên ngoài phải biết mọi field (kể cả private), dễ quên field mới, dễ shallow copy nhầm, và phải biết class cụ thể |
-| **What** | Tạo object mới bằng cách clone một instance mẫu. Object tự biết cách nhân bản chính nó |
-| **How** | `Clone()` dùng `MemberwiseClone()` làm nền, rồi deep copy các field "của riêng". Trong Unity: `Instantiate(prefab)`, clone SO bằng `Instantiate(so)` |
-| **When** | Cần copy object đã cấu hình hoặc đã thay đổi lúc runtime, không biết class cụ thể, khởi tạo tốn kém, nhiều biến thể dạng dữ liệu. **Không** dùng cho object giữ tài nguyên không copy được |
-| **Trade-off** | Được: tạo từ instance, ít class con, đóng gói việc copy. Mất: deep copy khó, phải duy trì `Clone()`, bỏ qua constructor |
+| **Why** | Copy từ bên ngoài phải biết mọi field, dễ quên, dễ shallow copy nhầm, phải biết class cụ thể |
+| **What** | Tạo object mới bằng cách clone một instance mẫu, object tự nhân bản chính nó |
+| **How** | `MemberwiseClone()` làm nền, deep copy field "của riêng". Unity: `Instantiate(prefab)`, `Instantiate(so)` |
+| **When** | Copy object đã đổi lúc runtime, không biết class, khởi tạo đắt, nhiều biến thể dạng dữ liệu. Không dùng khi giữ tài nguyên không copy được |
+| **Trade-off** | Được: ít class con, đóng gói việc copy. Mất: deep copy khó, phải duy trì `Clone()`, bỏ qua constructor |
