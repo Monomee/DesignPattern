@@ -21,11 +21,11 @@
   <button class="theme-btn" type="button" aria-label="Đổi giao diện sáng/tối">🌓</button>
 </header>
 <div class="layout">
-  <aside class="sidebar"><nav class="sidebar-nav" aria-label="Danh sách bài học"><div class="nav-group"><div class="nav-group-title">Bắt đầu</div><ul><li><a href="index.html" class="active">🏠 Trang chủ</a></li><li><a href="cach-hoc.html" class="">📖 Cách học &amp; kiến thức nền</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Chặng 1 — Gameplay hằng ngày</div><ul><li><a href="strategy.html" class=""><span class="num">01</span>Strategy</a></li></ul></div></nav></aside>
+  <aside class="sidebar"><nav class="sidebar-nav" aria-label="Danh sách bài học"><div class="nav-group"><div class="nav-group-title">Bắt đầu</div><ul><li><a href="index.html" class="active">🏠 Trang chủ</a></li><li><a href="cach-hoc.html" class="">📖 Cách học &amp; kiến thức nền</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Chặng 1 — Gameplay hằng ngày</div><ul><li><a href="strategy.html" class=""><span class="num">01</span>Strategy</a></li><li><a href="state.html" class=""><span class="num">02</span>State</a></li><li><a href="observer.html" class=""><span class="num">03</span>Observer</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Chặng 2 — Xương sống của game</div><ul><li><a href="command.html" class=""><span class="num">04</span>Command</a></li><li><a href="object-pool.html" class=""><span class="num">05</span>Object Pool</a></li><li><a href="singleton.html" class=""><span class="num">06</span>Singleton</a></li></ul></div></nav></aside>
   <main id="main" class="content"><section class="hero">
     <div class="hero-kicker">Từ senior Unity dev cho intern</div>
     <h1>Học Design Pattern bằng <span class="hl">Before &amp; After</span></h1>
-    <p class="hero-sub">1 pattern, mỗi bài đi qua đủ 4 giai đoạn: hiểu <b>vì sao</b> pattern tồn tại, <b>triển khai</b> trong Unity bằng C#, <b>đánh giá đánh đổi</b>, rồi <b>mở rộng</b> và so sánh với các pattern dễ nhầm.</p>
+    <p class="hero-sub">6 pattern, mỗi bài đi qua đủ 4 giai đoạn: hiểu <b>vì sao</b> pattern tồn tại, <b>triển khai</b> trong Unity bằng C#, <b>đánh giá đánh đổi</b>, rồi <b>mở rộng</b> và so sánh với các pattern dễ nhầm.</p>
     <div class="hero-cta">
       <a class="btn primary" href="cach-hoc.html">Đọc cách học trước →</a>
       <a class="btn" href="strategy.html">Vào thẳng bài 01: Strategy</a>
@@ -46,6 +46,31 @@
         <div class="card-title">Strategy</div>
         <div class="card-intent">Đóng gói từng thuật toán vào class riêng để có thể hoán đổi chúng lúc chạy mà không sửa code nơi dùng.</div>
         <div class="card-unity">🎮 Kiểu tấn công của Enemy, AI targeting, công thức tính damage</div>
+      </a><a class="card" href="state.html">
+        <div class="card-top"><span class="num">02</span><span class="badge cat-behavioral" title="Behavioral">Hành vi</span></div>
+        <div class="card-title">State</div>
+        <div class="card-intent">Cho phép object thay đổi hành vi khi trạng thái nội tại thay đổi, như thể nó đổi sang một class khác.</div>
+        <div class="card-unity">🎮 AI Enemy (Idle/Patrol/Chase/Attack), Player controller, luồng game (Menu/Playing/Paused)</div>
+      </a><a class="card" href="observer.html">
+        <div class="card-top"><span class="num">03</span><span class="badge cat-behavioral" title="Behavioral">Hành vi</span></div>
+        <div class="card-title">Observer</div>
+        <div class="card-intent">Định nghĩa quan hệ một-nhiều: khi một object thay đổi, mọi object phụ thuộc được thông báo tự động.</div>
+        <div class="card-unity">🎮 C# event, UnityEvent, HP bar, achievement, analytics, âm thanh khi nhặt đồ</div>
+      </a></div></section><section class="stage"><h2 id="chang-2-xuong-song-cua-game"><span class="stage-no">Chặng 2</span> Xương sống của game</h2><p class="stage-note">Input và undo, hiệu năng, và &quot;manager toàn cục&quot;. Ba thứ gần như game nào cũng có.</p><div class="cards"><a class="card" href="command.html">
+        <div class="card-top"><span class="num">04</span><span class="badge cat-behavioral" title="Behavioral">Hành vi</span></div>
+        <div class="card-title">Command</div>
+        <div class="card-intent">Biến một yêu cầu thành object để có thể truyền đi, xếp hàng, ghi lại, hoàn tác (undo) và làm lại (redo).</div>
+        <div class="card-unity">🎮 Rebind phím, Undo trong level editor/puzzle, replay, AI dùng chung lệnh với player, turn-based</div>
+      </a><a class="card" href="object-pool.html">
+        <div class="card-top"><span class="num">05</span><span class="badge cat-game" title="Game Programming">Game</span></div>
+        <div class="card-title">Object Pool</div>
+        <div class="card-intent">Tái sử dụng một tập object đã tạo sẵn thay vì liên tục tạo mới và hủy, để tránh giật do GC và chi phí Instantiate.</div>
+        <div class="card-unity">🎮 Đạn, hiệu ứng nổ, số damage bay lên, enemy trong wave, item rơi, ô list UI</div>
+      </a><a class="card" href="singleton.html">
+        <div class="card-top"><span class="num">06</span><span class="badge cat-creational" title="Creational">Khởi tạo</span></div>
+        <div class="card-title">Singleton</div>
+        <div class="card-intent">Đảm bảo một class chỉ có đúng một instance và cung cấp một điểm truy cập toàn cục tới nó.</div>
+        <div class="card-unity">🎮 AudioManager, GameManager, SaveSystem. Cùng các lựa chọn thay thế: Service Locator, DI, ScriptableObject</div>
       </a></div></section></main>
   
 </div>

@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Command — Design Patterns cho Unity Dev</title>
+<meta name="description" content="Biến một yêu cầu thành object để có thể truyền đi, xếp hàng, ghi lại, hoàn tác (undo) và làm lại (redo).">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧩</text></svg>">
+<script>try{var t=localStorage.getItem('dp-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.dataset.theme=t;}catch(e){}</script>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body class="has-toc">
+<a class="skip" href="#main">Bỏ qua tới nội dung</a>
+<header class="topbar">
+  <button class="menu-btn" type="button" aria-label="Mở menu" aria-expanded="false">☰</button>
+  <a class="brand" href="index.html"><span class="logo">🧩</span><span>Design Patterns cho Unity Dev</span></a>
+  <div class="search">
+    <input id="search-input" type="search" placeholder="Tìm pattern, khái niệm…  ( / )" autocomplete="off" aria-label="Tìm kiếm">
+    <div id="search-results" class="search-results" hidden></div>
+  </div>
+  <button class="theme-btn" type="button" aria-label="Đổi giao diện sáng/tối">🌓</button>
+</header>
+<div class="layout">
+  <aside class="sidebar"><nav class="sidebar-nav" aria-label="Danh sách bài học"><div class="nav-group"><div class="nav-group-title">Bắt đầu</div><ul><li><a href="index.html" class="">🏠 Trang chủ</a></li><li><a href="cach-hoc.html" class="">📖 Cách học &amp; kiến thức nền</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Chặng 1 — Gameplay hằng ngày</div><ul><li><a href="strategy.html" class=""><span class="num">01</span>Strategy</a></li><li><a href="state.html" class=""><span class="num">02</span>State</a></li><li><a href="observer.html" class=""><span class="num">03</span>Observer</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Chặng 2 — Xương sống của game</div><ul><li><a href="command.html" class="active"><span class="num">04</span>Command</a></li><li><a href="object-pool.html" class=""><span class="num">05</span>Object Pool</a></li><li><a href="singleton.html" class=""><span class="num">06</span>Singleton</a></li></ul></div></nav></aside>
+  <main id="main" class="content"><article class="prose"><div class="page-meta">
+    <span class="lesson-no">Bài 04 / 6</span>
+    <span class="badge cat-behavioral" title="Behavioral">Hành vi</span>
+    <span class="difficulty" title="Độ khó">●●○○○</span>
+    <span class="freq">Tần suất dùng trong Unity: <b>Cao</b></span>
+  </div><h1 id="command-pattern">Command Pattern</h1>
+<blockquote><p><strong>Intent:</strong> <strong>Đóng gói một yêu cầu thành một object.</strong> Nhờ đó có thể tham số hóa client bằng các yêu cầu khác nhau, <strong>xếp hàng</strong> hoặc <strong>ghi lại</strong> yêu cầu, và hỗ trợ các thao tác <strong>hoàn tác (undo)</strong>.</p>
+</blockquote>
+<div class="key-box">
+
+<p><strong>Một câu để nhớ:</strong> <em>&quot;Biến động từ thành danh từ.&quot; Thay vì gọi <code>player.Jump()</code> ngay lập tức, tạo ra một object <code>JumpCommand</code> có thể cầm, cất, gửi đi, chạy sau, hoặc chạy ngược lại.</em></p>
+<p><strong>Ẩn dụ đời thường:</strong> Phục vụ ghi order vào phiếu rồi gắn lên bếp. Phục vụ không cần biết nấu ăn, đầu bếp không cần biết ai gọi món. Phiếu order (command) có thể xếp hàng, hủy, và còn lưu lại để tính tiền.</p>
+</div>
+
+<hr>
+<h2 id="giai-doan-1-why-what"><a class="anchor" href="#giai-doan-1-why-what" aria-hidden="true">#</a>Giai đoạn 1 — Why &amp; What</h2>
+<h3 id="1-problem-van-de-dat-ra"><a class="anchor" href="#1-problem-van-de-dat-ra" aria-hidden="true">#</a>1. Problem: vấn đề đặt ra</h3>
+<p>Code input &quot;đời đầu&quot; của gần như mọi game:</p>
+<div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title">InputHandler</span> : <span class="hljs-title">MonoBehaviour</span>
+{
+    [<span class="hljs-meta">SerializeField</span>] <span class="hljs-keyword">private</span> PlayerController player;
+
+    <span class="hljs-function"><span class="hljs-keyword">void</span> <span class="hljs-title">Update</span>()</span>
+    {
+        <span class="hljs-keyword">if</span> (Input.GetKeyDown(KeyCode.Space)) player.Jump();
+        <span class="hljs-keyword">if</span> (Input.GetKeyDown(KeyCode.J))     player.Attack();
+        <span class="hljs-keyword">if</span> (Input.GetKeyDown(KeyCode.K))     player.Dodge();
+        <span class="hljs-keyword">if</span> (Input.GetKeyDown(KeyCode.L))     player.UsePotion();
+    }
+}</code></pre></div>
+<p>Các yêu cầu tiếp theo:</p>
+<ol>
+<li><strong>&quot;Cho người chơi đổi phím&quot;</strong> (rebind). Phím Space không còn gắn cứng với <code>Jump()</code>.</li>
+<li><strong>Game puzzle cần Undo/Redo</strong> (kiểu Sokoban: đẩy thùng sai thì quay lại).</li>
+<li><strong>Replay</strong>: xem lại trận đấu, hoặc gửi danh sách thao tác cho server để chống cheat.</li>
+<li><strong>AI dùng chung bộ hành động với player</strong>, kiểu &quot;AI bấm nút&quot; giống người chơi.</li>
+<li><strong>Turn-based</strong>: người chơi chọn hành động cho cả đội, xong mới thực thi <strong>lần lượt</strong>.</li>
+</ol>
+<p><strong>Code thông thường gãy ở đâu?</strong></p>
+<div class="table-wrap"><table><thead><tr><th>Vấn đề</th><th>Hậu quả thực tế</th></tr></thead><tbody><tr><td><strong>Phím gắn cứng với method</strong></td><td>Rebind phải viết <code>if (key == jumpKey)</code> cho từng hành động, hoặc một <code>switch</code> khổng lồ</td></tr><tr><td><strong>Hành động xảy ra ngay và biến mất</strong></td><td>Không có gì để lưu lại, nên không undo được, không replay được, không gửi qua mạng được</td></tr><tr><td><strong>Người gọi phải biết người nhận</strong></td><td><code>InputHandler</code> phải biết <code>PlayerController</code> và mọi method của nó. AI cũng phải biết y như vậy, gây trùng lặp</td></tr><tr><td><strong>Không trì hoãn được</strong></td><td>Turn-based cần &quot;chọn bây giờ, chạy sau&quot;. Một lời gọi method thì không thể &quot;chạy sau&quot;</td></tr></tbody></table></div>
+<div class="callout callout-note"><div class="callout-title">ℹ️ Ghi chú</div><p>Mùi code cần nhận ra: bạn cần làm gì đó với <strong>chính hành động</strong> (lưu, đếm, đảo ngược, gửi đi, chạy sau), nhưng hành động hiện chỉ là một <strong>lời gọi method</strong>, chạy xong là mất.</p>
+</div>
+<h3 id="2-solution-intent-y-tuong-giai-quyet"><a class="anchor" href="#2-solution-intent-y-tuong-giai-quyet" aria-hidden="true">#</a>2. Solution &amp; Intent: ý tưởng giải quyết</h3>
+<p>Gói mỗi hành động vào <strong>một object</strong> có method <code>Execute()</code> (và <code>Undo()</code> nếu cần):</p>
+<ul>
+<li><strong>Invoker</strong> (người kích hoạt: input, nút UI, AI, replay) chỉ giữ và gọi <code>ICommand.Execute()</code>. Nó <strong>không biết</strong> command làm gì.</li>
+<li><strong>Command</strong> biết <strong>receiver</strong> (đối tượng thực hiện, như <code>PlayerController</code>) và <strong>tham số</strong> cần thiết.</li>
+<li><strong>Receiver</strong> vẫn làm việc thật như cũ (<code>player.Jump()</code>).</li>
+</ul>
+<div class="diagram"><pre class="mermaid" data-src="flowchart LR
+    I1[Bàn phím] --&gt; INV
+    I2[Nút UI] --&gt; INV
+    I3[AI] --&gt; INV
+    I4[Replay file] --&gt; INV
+    INV[Invoker&lt;br/&gt;chỉ gọi Execute] --&gt; C{{ICommand}}
+    C --&gt; J[JumpCommand] --&gt; R[(PlayerController&lt;br/&gt;Receiver)]
+    C --&gt; M[MoveCommand + dir] --&gt; R
+    INV -. lưu .-&gt; H[(History stack&lt;br/&gt;Undo / Redo / Replay)]">flowchart LR
+    I1[Bàn phím] --&gt; INV
+    I2[Nút UI] --&gt; INV
+    I3[AI] --&gt; INV
+    I4[Replay file] --&gt; INV
+    INV[Invoker&lt;br/&gt;chỉ gọi Execute] --&gt; C{{ICommand}}
+    C --&gt; J[JumpCommand] --&gt; R[(PlayerController&lt;br/&gt;Receiver)]
+    C --&gt; M[MoveCommand + dir] --&gt; R
+    INV -. lưu .-&gt; H[(History stack&lt;br/&gt;Undo / Redo / Replay)]</pre></div>
+<p><strong>Bản chất:</strong> khi hành động đã thành <strong>dữ liệu</strong> (object), bạn có thể làm với nó mọi thứ làm được với dữ liệu: lưu vào list, đảo ngược, serialize, gửi qua mạng, sắp xếp, trì hoãn.</p>
+<h3 id="3-applicability-khi-nao-nen-va-khong-nen-dung"><a class="anchor" href="#3-applicability-khi-nao-nen-va-khong-nen-dung" aria-hidden="true">#</a>3. Applicability: khi nào nên và không nên dùng</h3>
+<p><strong>✅ Nên dùng khi:</strong></p>
+<ul>
+<li>Cần <strong>Undo/Redo</strong>: level editor, puzzle, tool trong Editor, game chiến thuật cho phép &quot;đi lại&quot;.</li>
+<li>Cần <strong>ghi lại / phát lại</strong> thao tác: replay, kill-cam, ghost run trong game đua xe, lockstep networking.</li>
+<li>Cần <strong>xếp hàng / trì hoãn</strong>: turn-based, combo input buffer, hàng lệnh RTS (Shift + click).</li>
+<li>Muốn <strong>tách người kích hoạt khỏi người thực hiện</strong>: input có thể rebind, AI và player dùng chung command.</li>
+<li>Muốn <strong>tham số hóa</strong> UI: một <code>Button</code> generic nhận command bất kỳ.</li>
+</ul>
+<p><strong>❌ Không nên dùng khi:</strong></p>
+<ul>
+<li>Hành động <strong>chỉ đơn giản là gọi method</strong>, không cần undo, replay, xếp hàng hay rebind. <code>button.onClick.AddListener(player.Jump)</code> là đủ.</li>
+<li>Bạn chỉ cần <strong>rebind phím</strong>: <strong>Unity Input System</strong> đã giải quyết việc đó qua <code>InputAction</code> (bản thân nó đã là một tầng gián tiếp giữa phím và hành động). Đừng tự viết lại.</li>
+<li>Mỗi command chỉ là một lớp bọc mỏng không thêm giá trị gì, kiểu &quot;class cho có&quot;.</li>
+</ul>
+<div class="callout callout-tip"><div class="callout-title">💡 Mẹo từ senior</div><p><strong>&quot;Game chỉ có 2–3 hành động, không cần undo, thì có cần Command không?&quot;</strong> <strong>Không.</strong> Dùng Input System với các action <code>Jump</code>, <code>Attack</code> là đủ. Command đáng giá khi bạn cần <strong>làm gì đó với chính hành động</strong>: undo, replay, queue, gửi mạng. Nếu không có nhu cầu đó, Command chỉ làm thêm file.</p>
+</div>
+<hr>
+<h2 id="giai-doan-2-how"><a class="anchor" href="#giai-doan-2-how" aria-hidden="true">#</a>Giai đoạn 2 — How</h2>
+<h3 id="4-structure-cau-truc-tong-quat"><a class="anchor" href="#4-structure-cau-truc-tong-quat" aria-hidden="true">#</a>4. Structure: cấu trúc tổng quát</h3>
+<div class="diagram"><pre class="mermaid" data-src="classDiagram
+    class ICommand {
+        &lt;&lt;interface&gt;&gt;
+        +Execute()
+        +Undo()
+    }
+    class ConcreteCommand {
+        -Receiver receiver
+        -params
+        +Execute()
+        +Undo()
+    }
+    class Receiver {
+        +Action(params)
+    }
+    class Invoker {
+        -ICommand command
+        -Stack~ICommand~ history
+        +SetCommand(ICommand c)
+        +Run()
+    }
+    class Client
+    ICommand &lt;|.. ConcreteCommand
+    ConcreteCommand --&gt; Receiver : calls
+    Invoker o--&gt; ICommand
+    Client ..&gt; ConcreteCommand : creates
+    Client ..&gt; Receiver">classDiagram
+    class ICommand {
+        &lt;&lt;interface&gt;&gt;
+        +Execute()
+        +Undo()
+    }
+    class ConcreteCommand {
+        -Receiver receiver
+        -params
+        +Execute()
+        +Undo()
+    }
+    class Receiver {
+        +Action(params)
+    }
+    class Invoker {
+        -ICommand command
+        -Stack~ICommand~ history
+        +SetCommand(ICommand c)
+        +Run()
+    }
+    class Client
+    ICommand &lt;|.. ConcreteCommand
+    ConcreteCommand --&gt; Receiver : calls
+    Invoker o--&gt; ICommand
+    Client ..&gt; ConcreteCommand : creates
+    Client ..&gt; Receiver</pre></div>
+<div class="table-wrap"><table><thead><tr><th>Vai trò</th><th>Trách nhiệm</th><th>Trong ví dụ</th></tr></thead><tbody><tr><td><strong>Command</strong> (interface)</td><td>Khai báo <code>Execute()</code> (và <code>Undo()</code>)</td><td><code>ICommand</code></td></tr><tr><td><strong>Concrete Command</strong></td><td>Giữ receiver và tham số. <code>Execute</code> gọi receiver làm việc. <code>Undo</code> đảo ngược</td><td><code>MoveCommand(unit, direction)</code></td></tr><tr><td><strong>Receiver</strong></td><td>Đối tượng biết cách làm việc thật</td><td><code>Unit</code>, <code>PlayerController</code>, <code>Tilemap</code></td></tr><tr><td><strong>Invoker</strong></td><td>Kích hoạt command, có thể lưu lịch sử</td><td><code>InputHandler</code>, <code>CommandHistory</code>, <code>ReplayPlayer</code></td></tr><tr><td><strong>Client</strong></td><td>Tạo command và gắn receiver</td><td>Code setup, AI brain</td></tr></tbody></table></div>
+<h3 id="5-implementation-trien-khai-trong-unity"><a class="anchor" href="#5-implementation-trien-khai-trong-unity" aria-hidden="true">#</a>5. Implementation: triển khai trong Unity</h3>
+<h4 id="vi-du-chinh-game-puzzle-luoi-kieu-sokoban-voi-undo-redo"><a class="anchor" href="#vi-du-chinh-game-puzzle-luoi-kieu-sokoban-voi-undo-redo" aria-hidden="true">#</a>Ví dụ chính: game puzzle lưới (kiểu Sokoban) với Undo/Redo</h4>
+<div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-comment">// ===== Command =====</span>
+<span class="hljs-keyword">public</span> <span class="hljs-keyword">interface</span> <span class="hljs-title">ICommand</span>
+{
+    <span class="hljs-function"><span class="hljs-built_in">bool</span> <span class="hljs-title">Execute</span>()</span>;   <span class="hljs-comment">// trả về false nếu không thực hiện được (VD: đâm tường), khi đó KHÔNG lưu lịch sử</span>
+    <span class="hljs-function"><span class="hljs-keyword">void</span> <span class="hljs-title">Undo</span>()</span>;
+}
+
+<span class="hljs-comment">// ===== Receiver =====</span>
+<span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title">GridUnit</span> : <span class="hljs-title">MonoBehaviour</span>
+{
+    <span class="hljs-keyword">public</span> Vector2Int Cell { <span class="hljs-keyword">get</span>; <span class="hljs-keyword">private</span> <span class="hljs-keyword">set</span>; }
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">void</span> <span class="hljs-title">Place</span>(<span class="hljs-params">Vector2Int cell</span>)</span> { Cell = cell; transform.position = <span class="hljs-keyword">new</span> Vector3(cell.x, cell.y, <span class="hljs-number">0</span>); }
+}
+
+<span class="hljs-comment">// ===== Concrete Command =====</span>
+<span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title">MoveCommand</span> : <span class="hljs-title">ICommand</span>
+{
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">readonly</span> GridUnit _unit;
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">readonly</span> Vector2Int _dir;
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">readonly</span> GridMap _map;
+    <span class="hljs-keyword">private</span> Vector2Int _from;              <span class="hljs-comment">// trạng thái cần để Undo, lưu lúc Execute</span>
+
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-title">MoveCommand</span>(<span class="hljs-params">GridUnit unit, Vector2Int dir, GridMap map</span>)</span> { _unit = unit; _dir = dir; _map = map; }
+
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-built_in">bool</span> <span class="hljs-title">Execute</span>()</span>
+    {
+        <span class="hljs-keyword">var</span> to = _unit.Cell + _dir;
+        <span class="hljs-keyword">if</span> (!_map.IsWalkable(to)) <span class="hljs-keyword">return</span> <span class="hljs-literal">false</span>;
+        _from = _unit.Cell;
+        _unit.Place(to);
+        <span class="hljs-keyword">return</span> <span class="hljs-literal">true</span>;
+    }
+
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">void</span> <span class="hljs-title">Undo</span>()</span> =&gt; _unit.Place(_from);
+}
+
+<span class="hljs-comment">// Đẩy thùng = di chuyển player + di chuyển thùng → MỘT command (để Undo một lần là quay lại cả hai)</span>
+<span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title">PushCommand</span> : <span class="hljs-title">ICommand</span>
+{
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">readonly</span> GridUnit _player, _box;
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">readonly</span> Vector2Int _dir;
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">readonly</span> GridMap _map;
+    <span class="hljs-keyword">private</span> Vector2Int _playerFrom, _boxFrom;
+
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-title">PushCommand</span>(<span class="hljs-params">GridUnit player, GridUnit box, Vector2Int dir, GridMap map</span>)</span>
+    { _player = player; _box = box; _dir = dir; _map = map; }
+
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-built_in">bool</span> <span class="hljs-title">Execute</span>()</span>
+    {
+        <span class="hljs-keyword">var</span> boxTo = _box.Cell + _dir;
+        <span class="hljs-keyword">if</span> (!_map.IsWalkable(boxTo) || _map.HasBox(boxTo)) <span class="hljs-keyword">return</span> <span class="hljs-literal">false</span>;
+        _playerFrom = _player.Cell; _boxFrom = _box.Cell;
+        _box.Place(boxTo);
+        _player.Place(_boxFrom);
+        <span class="hljs-keyword">return</span> <span class="hljs-literal">true</span>;
+    }
+
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">void</span> <span class="hljs-title">Undo</span>()</span> { _box.Place(_boxFrom); _player.Place(_playerFrom); }
+}</code></pre></div>
+<div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-comment">// ===== Invoker có lịch sử =====</span>
+<span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title">CommandHistory</span>
+{
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">readonly</span> Stack&lt;ICommand&gt; _undo = <span class="hljs-keyword">new</span>();
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">readonly</span> Stack&lt;ICommand&gt; _redo = <span class="hljs-keyword">new</span>();
+    <span class="hljs-keyword">public</span> <span class="hljs-keyword">event</span> System.Action Changed;   <span class="hljs-comment">// để UI bật/tắt nút Undo/Redo</span>
+
+    <span class="hljs-keyword">public</span> <span class="hljs-built_in">bool</span> CanUndo =&gt; _undo.Count &gt; <span class="hljs-number">0</span>;
+    <span class="hljs-keyword">public</span> <span class="hljs-built_in">bool</span> CanRedo =&gt; _redo.Count &gt; <span class="hljs-number">0</span>;
+
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">void</span> <span class="hljs-title">Run</span>(<span class="hljs-params">ICommand cmd</span>)</span>
+    {
+        <span class="hljs-keyword">if</span> (!cmd.Execute()) <span class="hljs-keyword">return</span>;   <span class="hljs-comment">// thất bại → không ghi lịch sử</span>
+        _undo.Push(cmd);
+        _redo.Clear();                <span class="hljs-comment">// làm hành động MỚI thì nhánh redo cũ không còn hợp lệ</span>
+        Changed?.Invoke();
+    }
+
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">void</span> <span class="hljs-title">Undo</span>()</span>
+    {
+        <span class="hljs-keyword">if</span> (!CanUndo) <span class="hljs-keyword">return</span>;
+        <span class="hljs-keyword">var</span> cmd = _undo.Pop();
+        cmd.Undo();
+        _redo.Push(cmd);
+        Changed?.Invoke();
+    }
+
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">void</span> <span class="hljs-title">Redo</span>()</span>
+    {
+        <span class="hljs-keyword">if</span> (!CanRedo) <span class="hljs-keyword">return</span>;
+        <span class="hljs-keyword">var</span> cmd = _redo.Pop();
+        <span class="hljs-keyword">if</span> (cmd.Execute()) _undo.Push(cmd);
+        Changed?.Invoke();
+    }
+}</code></pre></div>
+<div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-comment">// ===== Client / Input: chỉ việc TẠO command và giao cho history =====</span>
+<span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title">PuzzleInput</span> : <span class="hljs-title">MonoBehaviour</span>
+{
+    [<span class="hljs-meta">SerializeField</span>] <span class="hljs-keyword">private</span> GridUnit player;
+    [<span class="hljs-meta">SerializeField</span>] <span class="hljs-keyword">private</span> GridMap map;
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">readonly</span> CommandHistory _history = <span class="hljs-keyword">new</span>();
+
+    <span class="hljs-function"><span class="hljs-keyword">void</span> <span class="hljs-title">Update</span>()</span>
+    {
+        <span class="hljs-keyword">if</span> (Input.GetKeyDown(KeyCode.Z)) { _history.Undo(); <span class="hljs-keyword">return</span>; }
+        <span class="hljs-keyword">if</span> (Input.GetKeyDown(KeyCode.Y)) { _history.Redo(); <span class="hljs-keyword">return</span>; }
+
+        Vector2Int dir = ReadDirection();
+        <span class="hljs-keyword">if</span> (dir == Vector2Int.zero) <span class="hljs-keyword">return</span>;
+
+        <span class="hljs-keyword">var</span> next = player.Cell + dir;
+        ICommand cmd = map.TryGetBox(next, <span class="hljs-keyword">out</span> <span class="hljs-keyword">var</span> box)
+            ? <span class="hljs-keyword">new</span> PushCommand(player, box, dir, map)
+            : <span class="hljs-keyword">new</span> MoveCommand(player, dir, map);
+        _history.Run(cmd);
+    }
+
+    <span class="hljs-function"><span class="hljs-keyword">private</span> <span class="hljs-keyword">static</span> Vector2Int <span class="hljs-title">ReadDirection</span>()</span>
+    {
+        <span class="hljs-keyword">if</span> (Input.GetKeyDown(KeyCode.UpArrow))    <span class="hljs-keyword">return</span> Vector2Int.up;
+        <span class="hljs-keyword">if</span> (Input.GetKeyDown(KeyCode.DownArrow))  <span class="hljs-keyword">return</span> Vector2Int.down;
+        <span class="hljs-keyword">if</span> (Input.GetKeyDown(KeyCode.LeftArrow))  <span class="hljs-keyword">return</span> Vector2Int.left;
+        <span class="hljs-keyword">if</span> (Input.GetKeyDown(KeyCode.RightArrow)) <span class="hljs-keyword">return</span> Vector2Int.right;
+        <span class="hljs-keyword">return</span> Vector2Int.zero;
+    }
+}</code></pre></div>
+<div class="callout callout-important"><div class="callout-title">📌 Quan trọng</div><p><strong>Undo cần dữ liệu &quot;trước khi làm&quot;.</strong> <code>MoveCommand</code> lưu <code>_from</code> <strong>ngay lúc <code>Execute</code></strong>, không phải lúc khởi tạo. Đây là mấu chốt để Redo cũng chạy đúng: lúc Redo, <code>Execute</code> chạy lại và ghi lại <code>_from</code> mới.</p>
+</div>
+<h4 id="hai-cach-lam-undo"><a class="anchor" href="#hai-cach-lam-undo" aria-hidden="true">#</a>Hai cách làm Undo</h4>
+<div class="table-wrap"><table><thead><tr><th>Cách</th><th>Ý tưởng</th><th>Khi nào dùng</th></tr></thead><tbody><tr><td><strong>Inverse operation</strong> (phép ngược)</td><td><code>Undo</code> làm phép ngược: di chuyển lùi, cộng lại máu</td><td>Hành động có phép ngược rõ ràng, dữ liệu nhỏ</td></tr><tr><td><strong>Snapshot</strong> (lưu trạng thái cũ)</td><td>Lưu trạng thái trước khi <code>Execute</code>, rồi <code>Undo</code> thì gán lại</td><td>Hành động khó đảo ngược (random, vật lý, xóa object). Đây là chỗ kết hợp với <strong>Memento</strong> (bài 22)</td></tr></tbody></table></div>
+<h3 id="6-refactoring-tu-goi-truc-tiep-sang-command"><a class="anchor" href="#6-refactoring-tu-goi-truc-tiep-sang-command" aria-hidden="true">#</a>6. Refactoring: từ gọi trực tiếp sang Command</h3>
+<p><strong>Bước 0: nhận diện nhu cầu.</strong> Designer yêu cầu Undo cho puzzle. Hiện tại input gọi thẳng <code>player.Move(dir)</code>. Không có gì để undo vì hành động đã &quot;bốc hơi&quot;.</p>
+<p><strong>Bước 1: định nghĩa interface <code>ICommand { bool Execute(); void Undo(); }</code>.</strong></p>
+<blockquote><p><strong>Vì sao cần interface?</strong> Để <code>CommandHistory</code> lưu <strong>mọi loại hành động</strong> (move, push, xoay, đặt bom…) trong <strong>cùng một</strong> <code>Stack&lt;ICommand&gt;</code> và undo chúng mà không cần biết loại cụ thể. Nếu không có interface, history phải <code>if (action is Move) ... else if (action is Push)</code>.</p>
+</blockquote>
+<p><strong>Bước 2: chuyển lời gọi trực tiếp thành class command.</strong> Mang theo mọi thứ lời gọi cần: receiver, tham số, và dữ liệu cần cho undo.</p>
+<div class="ba">
+<div class="before">
+<div class="ba-title">Before: hành động "bốc hơi"</div>
+
+<div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-function"><span class="hljs-keyword">void</span> <span class="hljs-title">Update</span>()</span>
+{
+    <span class="hljs-keyword">var</span> dir = ReadDirection();
+    <span class="hljs-keyword">if</span> (dir != Vector2Int.zero)
+        player.Move(dir);   <span class="hljs-comment">// làm xong là mất</span>
+}
+<span class="hljs-comment">// Undo? Không có gì để undo.</span></code></pre></div>
+</div>
+<div class="after">
+<div class="ba-title">After: hành động là object</div>
+
+<div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-function"><span class="hljs-keyword">void</span> <span class="hljs-title">Update</span>()</span>
+{
+    <span class="hljs-keyword">var</span> dir = ReadDirection();
+    <span class="hljs-keyword">if</span> (dir != Vector2Int.zero)
+        _history.Run(<span class="hljs-keyword">new</span> MoveCommand(player, dir, map));
+    <span class="hljs-keyword">if</span> (Input.GetKeyDown(KeyCode.Z))
+        _history.Undo();
+}</code></pre></div>
+</div>
+</div>
+
+<blockquote><p><strong>Vì sao tách sang class riêng thay vì lưu lambda <code>Action</code>?</strong> Lambda chỉ có &quot;làm&quot;, không có &quot;hoàn tác&quot;. Command class gói <strong>cả hai chiều</strong> (<code>Execute</code> + <code>Undo</code>) <strong>cùng với dữ liệu</strong> cần cho cả hai. Ngoài ra class còn đặt tên được, serialize được (cho replay hoặc mạng), và debug được (<code>history</code> hiện rõ &quot;Move(Up), Push(Left)…&quot;).</p>
+</blockquote>
+<p><strong>Bước 3: thêm <code>CommandHistory</code> (invoker)</strong> với 2 stack Undo/Redo.</p>
+<p><strong>Bước 4: thêm hành động mới</strong> (<code>RotateMirrorCommand</code> cho puzzle gương): tạo class mới, implement <code>Execute/Undo</code>. <strong>History, input và UI nút Undo không đổi.</strong></p>
+<p><strong>Bước 5: tặng kèm Replay.</strong> Vì mọi thao tác đã là command, replay chỉ là: reset level, rồi chạy lại list command theo thứ tự. Bạn có replay gần như miễn phí.</p>
+<h3 id="7-examples-vi-du-minh-hoa"><a class="anchor" href="#7-examples-vi-du-minh-hoa" aria-hidden="true">#</a>7. Examples: ví dụ minh họa</h3>
+<h4 id="vi-du-co-ban-nut-ui-generic"><a class="anchor" href="#vi-du-co-ban-nut-ui-generic" aria-hidden="true">#</a>Ví dụ cơ bản: nút UI generic</h4>
+<div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title">CommandButton</span> : <span class="hljs-title">MonoBehaviour</span>
+{
+    <span class="hljs-keyword">private</span> ICommand _command;
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">void</span> <span class="hljs-title">Bind</span>(<span class="hljs-params">ICommand cmd</span>)</span> =&gt; _command = cmd;
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">void</span> <span class="hljs-title">OnClick</span>()</span> =&gt; _command?.Execute();   <span class="hljs-comment">// nút không biết nó đang &quot;mua đồ&quot; hay &quot;mở map&quot;</span>
+}</code></pre></div>
+<h4 id="vi-du-thuc-te-1-turn-based-chon-truoc-thuc-thi-sau"><a class="anchor" href="#vi-du-thuc-te-1-turn-based-chon-truoc-thuc-thi-sau" aria-hidden="true">#</a>Ví dụ thực tế 1: Turn-based, chọn trước, thực thi sau</h4>
+<div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title">TurnQueue</span> : <span class="hljs-title">MonoBehaviour</span>
+{
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">readonly</span> Queue&lt;ICommand&gt; _planned = <span class="hljs-keyword">new</span>();
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">void</span> <span class="hljs-title">Plan</span>(<span class="hljs-params">ICommand cmd</span>)</span> =&gt; _planned.Enqueue(cmd);   <span class="hljs-comment">// người chơi chọn cho từng nhân vật</span>
+
+    <span class="hljs-function"><span class="hljs-keyword">public</span> IEnumerator <span class="hljs-title">ExecuteTurn</span>()</span>
+    {
+        <span class="hljs-keyword">while</span> (_planned.Count &gt; <span class="hljs-number">0</span>)
+        {
+            <span class="hljs-keyword">var</span> cmd = _planned.Dequeue();
+            cmd.Execute();
+            <span class="hljs-function"><span class="hljs-keyword">yield</span> <span class="hljs-keyword">return</span> <span class="hljs-keyword">new</span> <span class="hljs-title">WaitForSeconds</span>(<span class="hljs-params"><span class="hljs-number">0.6f</span></span>)</span>;              <span class="hljs-comment">// chờ animation từng hành động</span>
+        }
+    }
+}
+<span class="hljs-comment">// Plan(new AttackCommand(knight, goblin)); Plan(new HealCommand(priest, knight)); StartCoroutine(ExecuteTurn());</span></code></pre></div>
+<h4 id="vi-du-thuc-te-2-ai-va-player-dung-chung-command"><a class="anchor" href="#vi-du-thuc-te-2-ai-va-player-dung-chung-command" aria-hidden="true">#</a>Ví dụ thực tế 2: AI và Player dùng chung command</h4>
+<div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-keyword">public</span> <span class="hljs-keyword">interface</span> <span class="hljs-title">IUnitCommand</span> { <span class="hljs-function"><span class="hljs-keyword">void</span> <span class="hljs-title">Execute</span>(<span class="hljs-params">Unit unit</span>)</span>; }   <span class="hljs-comment">// receiver được truyền lúc Execute</span>
+
+<span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title">MoveToCommand</span> : <span class="hljs-title">IUnitCommand</span>
+{
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">readonly</span> Vector3 _target;
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-title">MoveToCommand</span>(<span class="hljs-params">Vector3 target</span>)</span> =&gt; _target = target;
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">void</span> <span class="hljs-title">Execute</span>(<span class="hljs-params">Unit unit</span>)</span> =&gt; unit.Agent.SetDestination(_target);
+}
+
+<span class="hljs-comment">// Player: click chuột → new MoveToCommand(hitPoint).Execute(selectedUnit)</span>
+<span class="hljs-comment">// AI:     brain quyết định → new MoveToCommand(coverPoint).Execute(myUnit)</span>
+<span class="hljs-comment">// Cùng một command, khác nguồn ra quyết định. Unit không biết ai ra lệnh.</span></code></pre></div>
+<p>Biến thể này truyền receiver lúc <code>Execute(unit)</code> (theo cách trình bày trong <em>Game Programming Patterns</em>), nên một command dùng được cho nhiều unit.</p>
+<h4 id="vi-du-thuc-te-3-replay-ghost"><a class="anchor" href="#vi-du-thuc-te-3-replay-ghost" aria-hidden="true">#</a>Ví dụ thực tế 3: Replay / Ghost</h4>
+<div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp">[<span class="hljs-meta">System.Serializable</span>]
+<span class="hljs-keyword">public</span> <span class="hljs-keyword">struct</span> RecordedInput { <span class="hljs-keyword">public</span> <span class="hljs-built_in">int</span> frame; <span class="hljs-keyword">public</span> Vector2 move; <span class="hljs-keyword">public</span> <span class="hljs-built_in">bool</span> jump; }
+<span class="hljs-comment">// Ghi mỗi frame một RecordedInput → lưu JSON → phát lại bằng cách &quot;bơm&quot; input này vào cùng controller.</span></code></pre></div>
+<div class="callout callout-warning"><div class="callout-title">⚠️ Cẩn thận</div><p>Replay bằng cách phát lại input chỉ chính xác nếu game <strong>deterministic</strong>: cùng input cho ra cùng kết quả. Vật lý Unity (PhysX) với <code>Time.deltaTime</code> thay đổi <strong>không đảm bảo deterministic</strong>. Game cần replay chính xác thường chạy logic ở fixed timestep, dùng random có seed, và tránh phụ thuộc vào thứ tự <code>Update</code> giữa các object. Phương án khác là ghi lại <strong>trạng thái</strong> (vị trí mỗi frame) thay vì input.</p>
+</div>
+<h4 id="command-co-san-trong-unity"><a class="anchor" href="#command-co-san-trong-unity" aria-hidden="true">#</a>Command có sẵn trong Unity</h4>
+<ul>
+<li><strong><code>Undo.RecordObject(obj, &quot;Name&quot;)</code></strong> trong Editor scripting: hệ thống Undo của chính Unity Editor, dựa trên snapshot.</li>
+<li><strong>Input System <code>InputAction</code></strong>: tầng gián tiếp giữa phím và hành động. Nó không phải Command theo GoF (không có undo, không phải object để lưu), nhưng giải quyết đúng vấn đề rebind.</li>
+</ul>
+<hr>
+<h2 id="giai-doan-3-trade-offs"><a class="anchor" href="#giai-doan-3-trade-offs" aria-hidden="true">#</a>Giai đoạn 3 — Trade-offs</h2>
+<h3 id="8-pros-cons"><a class="anchor" href="#8-pros-cons" aria-hidden="true">#</a>8. Pros &amp; Cons</h3>
+<div class="table-wrap"><table><thead><tr><th>✅ Ưu điểm</th><th>❌ Nhược điểm</th></tr></thead><tbody><tr><td><strong>Undo/Redo</strong> có cấu trúc rõ ràng</td><td><strong>Rất nhiều class nhỏ:</strong> mỗi hành động một class</td></tr><tr><td><strong>Replay, queue, macro, gửi qua mạng</strong> trở thành khả thi</td><td>Undo <strong>khó</strong> với hành động có hiệu ứng phụ (spawn, random, vật lý, gửi server)</td></tr><tr><td><strong>Tách invoker khỏi receiver</strong>: input, AI và UI dùng chung</td><td><strong>Tốn bộ nhớ</strong> nếu lịch sử dài và mỗi command giữ snapshot lớn</td></tr><tr><td><strong>Single Responsibility:</strong> mỗi command lo một hành động</td><td><strong>GC alloc</strong> nếu <code>new</code> command mỗi frame (nên pool hoặc dùng struct nếu cần)</td></tr><tr><td><strong>Open/Closed:</strong> thêm hành động mới không sửa invoker</td><td>Overkill khi chỉ cần gọi method</td></tr></tbody></table></div>
+<h3 id="9-common-mistakes-loi-thuong-gap"><a class="anchor" href="#9-common-mistakes-loi-thuong-gap" aria-hidden="true">#</a>9. Common Mistakes: lỗi thường gặp</h3>
+<p><strong>❌ 1. Command &quot;câm&quot;: chỉ bọc lại một lời gọi, không thêm giá trị gì</strong></p>
+<div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title">JumpCommand</span> : <span class="hljs-title">ICommand</span> { <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">void</span> <span class="hljs-title">Execute</span>()</span> =&gt; player.Jump(); }
+<span class="hljs-comment">// ...và không có Undo, không lưu, không queue, không replay.</span></code></pre></div>
+<p>Bạn vừa thêm một class mà không được lợi ích gì so với <code>player.Jump()</code>. ✅ Chỉ dùng Command khi bạn <strong>thật sự làm gì đó với object command</strong>.</p>
+<p><strong>❌ 2. Undo sai vì lưu trạng thái ở constructor</strong></p>
+<div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-title">MoveCommand</span>(<span class="hljs-params">GridUnit u, Vector2Int dir</span>)</span> { _unit = u; _from = u.Cell; }   <span class="hljs-comment">// ❌</span></code></pre></div>
+<p>Nếu command được tạo trước rồi mới chạy (queue), hoặc bị redo, thì <code>_from</code> đã sai. ✅ Lưu trạng thái trong <code>Execute()</code>.</p>
+<p><strong>❌ 3. Undo một hành động &quot;kép&quot; phải bấm 2 lần</strong></p>
+<p>Đẩy thùng được làm thành 2 command riêng (move thùng, move player), nên người chơi phải Ctrl+Z hai lần, và nếu undo một nửa thì trạng thái bị hỏng. ✅ Một <strong>hành động của người dùng</strong> = một command. Cần ghép thì dùng <strong>Macro/Composite Command</strong> (mục 11).</p>
+<p><strong>❌ 4. Không xóa stack Redo khi có hành động mới.</strong> Làm A, B, undo B, làm C, rồi redo B: B được thực hiện trên một trạng thái nó không được thiết kế cho. ✅ <code>_redo.Clear()</code> trong <code>Run()</code>.</p>
+<p><strong>❌ 5. Command giữ tham chiếu tới object đã bị Destroy.</strong> Undo <code>SpawnEnemyCommand</code> thì destroy enemy, Redo thì spawn ra enemy <em>mới</em>, nhưng các command sau đó trong history vẫn trỏ tới enemy <em>cũ</em> đã chết. ✅ Với hành động tạo/xóa object, cân nhắc <strong>ẩn hoặc hiện</strong> thay vì Destroy/Instantiate, hoặc dùng <strong>ID</strong> thay vì tham chiếu trực tiếp.</p>
+<p><strong>❌ 6. Lịch sử vô hạn.</strong> Level editor chạy 2 tiếng, 50.000 command, mỗi command giữ snapshot texture. ✅ Giới hạn độ dài lịch sử (dùng <code>LinkedList</code> hoặc ring buffer, bỏ command cũ nhất).</p>
+<h3 id="10-design-principles-nguyen-ly-thiet-ke-lien-quan"><a class="anchor" href="#10-design-principles-nguyen-ly-thiet-ke-lien-quan" aria-hidden="true">#</a>10. Design Principles: nguyên lý thiết kế liên quan</h3>
+<div class="table-wrap"><table><thead><tr><th>Nguyên lý</th><th>Command thể hiện nó thế nào</th></tr></thead><tbody><tr><td><strong>Single Responsibility (S)</strong></td><td>Tách &quot;ai kích hoạt&quot; (invoker), &quot;làm gì&quot; (command) và &quot;ai làm&quot; (receiver)</td></tr><tr><td><strong>Open/Closed (O)</strong></td><td>Thêm command mới không sửa invoker hay history</td></tr><tr><td><strong>Dependency Inversion (D)</strong></td><td>Invoker phụ thuộc <code>ICommand</code>, không phụ thuộc receiver cụ thể</td></tr><tr><td><strong>Encapsulation</strong></td><td>Command gói mọi thứ cần cho một yêu cầu: receiver, tham số, dữ liệu undo</td></tr><tr><td><strong>Reify</strong> (cụ thể hóa)</td><td>Biến một khái niệm trừu tượng (lời gọi method) thành dữ liệu cụ thể</td></tr></tbody></table></div>
+<hr>
+<h2 id="giai-doan-4-advanced"><a class="anchor" href="#giai-doan-4-advanced" aria-hidden="true">#</a>Giai đoạn 4 — Advanced</h2>
+<h3 id="11-variations-cac-bien-the"><a class="anchor" href="#11-variations-cac-bien-the" aria-hidden="true">#</a>11. Variations: các biến thể</h3>
+<p><strong>a) Macro / Composite Command.</strong> Một command chứa nhiều command con. <code>Execute</code> chạy lần lượt, <code>Undo</code> chạy <strong>ngược thứ tự</strong>:</p>
+<div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title">MacroCommand</span> : <span class="hljs-title">ICommand</span>
+{
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">readonly</span> List&lt;ICommand&gt; _steps;
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-title">MacroCommand</span>(<span class="hljs-params"><span class="hljs-keyword">params</span> ICommand[] steps</span>)</span> =&gt; _steps = <span class="hljs-keyword">new</span> List&lt;ICommand&gt;(steps);
+
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-built_in">bool</span> <span class="hljs-title">Execute</span>()</span>
+    {
+        <span class="hljs-keyword">for</span> (<span class="hljs-built_in">int</span> i = <span class="hljs-number">0</span>; i &lt; _steps.Count; i++)
+        {
+            <span class="hljs-keyword">if</span> (!_steps[i].Execute())
+            {
+                <span class="hljs-keyword">for</span> (<span class="hljs-built_in">int</span> j = i - <span class="hljs-number">1</span>; j &gt;= <span class="hljs-number">0</span>; j--) _steps[j].Undo();   <span class="hljs-comment">// rollback phần đã làm</span>
+                <span class="hljs-keyword">return</span> <span class="hljs-literal">false</span>;
+            }
+        }
+        <span class="hljs-keyword">return</span> <span class="hljs-literal">true</span>;
+    }
+
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">void</span> <span class="hljs-title">Undo</span>()</span> { <span class="hljs-keyword">for</span> (<span class="hljs-built_in">int</span> i = _steps.Count - <span class="hljs-number">1</span>; i &gt;= <span class="hljs-number">0</span>; i--) _steps[i].Undo(); }
+}</code></pre></div>
+<p><strong>b) Command có receiver truyền lúc Execute</strong> (<code>Execute(Unit actor)</code>). Command trở thành <em>stateless</em>, nên dùng chung được cho nhiều actor (đây cũng là Flyweight). Hợp với input mapping và AI.</p>
+<p><strong>c) Command dạng dữ liệu thuần (serializable).</strong> Command chỉ chứa dữ liệu (<code>struct MoveCmd { int unitId; Vector2Int dir; int tick; }</code>), còn một hệ thống khác thực thi. Đây là nền tảng của <strong>lockstep networking</strong> (RTS): client chỉ gửi command, mọi máy cùng mô phỏng.</p>
+<p><strong>d) Command với <code>Func</code>/<code>Action</code> cặp.</strong> Nhẹ, dùng nhanh cho tool nhỏ:</p>
+<div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title">LambdaCommand</span> : <span class="hljs-title">ICommand</span>
+{
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">readonly</span> System.Func&lt;<span class="hljs-built_in">bool</span>&gt; _do; <span class="hljs-keyword">private</span> <span class="hljs-keyword">readonly</span> System.Action _undo;
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-title">LambdaCommand</span>(<span class="hljs-params">System.Func&lt;<span class="hljs-built_in">bool</span>&gt; doIt, System.Action undo</span>)</span> { _do = doIt; _undo = undo; }
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-built_in">bool</span> <span class="hljs-title">Execute</span>()</span> =&gt; _do(); <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">void</span> <span class="hljs-title">Undo</span>()</span> =&gt; _undo();
+}</code></pre></div>
+<p><strong>e) Input buffer.</strong> Lưu command vào hàng đợi trong vài frame để &quot;bắt&quot; input sớm (bấm nhảy trước khi chạm đất 0.1 giây vẫn nhảy được). Đây là kỹ thuật làm game &quot;mượt tay&quot; hay gặp trong game hành động.</p>
+<p><strong>f) Command có thể bị từ chối / hủy.</strong> <code>CanExecute()</code> để UI disable nút (giống <code>ICommand.CanExecute</code> trong WPF/MVVM).</p>
+<h3 id="12-related-patterns-phan-biet-theo-intent"><a class="anchor" href="#12-related-patterns-phan-biet-theo-intent" aria-hidden="true">#</a>12. Related Patterns: phân biệt theo Intent</h3>
+<h4 id="command-vs-strategy"><a class="anchor" href="#command-vs-strategy" aria-hidden="true">#</a>Command vs Strategy</h4>
+<div class="table-wrap"><table><thead><tr><th>Tiêu chí</th><th>Command</th><th>Strategy</th></tr></thead><tbody><tr><td><strong>Intent</strong></td><td>Đóng gói <strong>một yêu cầu</strong> (việc cần làm)</td><td>Đóng gói <strong>một thuật toán</strong> (cách làm một việc)</td></tr><tr><td><strong>Các implementation</strong></td><td><strong>Các việc khác nhau</strong>: Move, Attack, Heal</td><td><strong>Các cách khác nhau cho cùng một việc</strong>: Melee/Ranged tấn công</td></tr><tr><td><strong>Thường có</strong></td><td>Undo, lịch sử, queue, tham số riêng mỗi lần</td><td>Không có lịch sử. Gắn một lần, gọi nhiều lần</td></tr><tr><td><strong>Vòng đời</strong></td><td>Mỗi lần thực hiện thường là một object mới</td><td>Một object dùng đi dùng lại</td></tr><tr><td><strong>Câu hỏi</strong></td><td>&quot;Làm <strong>việc gì</strong>?&quot;</td><td>&quot;Làm việc này <strong>bằng cách nào</strong>?&quot;</td></tr></tbody></table></div>
+<h4 id="command-vs-memento"><a class="anchor" href="#command-vs-memento" aria-hidden="true">#</a>Command vs Memento</h4>
+<p>Cả hai đều dùng cho undo. <strong>Command</strong> lưu <em>hành động</em> (và biết cách đảo ngược nó). <strong>Memento</strong> lưu <em>trạng thái</em> (ảnh chụp). Kết hợp: command dùng memento để undo các hành động khó đảo ngược.</p>
+<h4 id="command-vs-observer"><a class="anchor" href="#command-vs-observer" aria-hidden="true">#</a>Command vs Observer</h4>
+<p>Event (Observer) báo <strong>&quot;đã xảy ra&quot;</strong>, không ai bắt buộc phải phản ứng. Command là <strong>&quot;hãy làm&quot;</strong>, có một receiver chắc chắn thực hiện.</p>
+<h4 id="command-vs-chain-of-responsibility"><a class="anchor" href="#command-vs-chain-of-responsibility" aria-hidden="true">#</a>Command vs Chain of Responsibility</h4>
+<p>Command thường là <strong>thứ được truyền đi</strong> trong chuỗi Chain of Responsibility: request chính là một command, và các handler lần lượt quyết định xử lý nó hay không.</p>
+<h3 id="13-pattern-combination-ket-hop-voi-pattern-khac"><a class="anchor" href="#13-pattern-combination-ket-hop-voi-pattern-khac" aria-hidden="true">#</a>13. Pattern Combination: kết hợp với pattern khác</h3>
+<ul>
+<li><strong>Command + Memento:</strong> undo bằng snapshot cho hành động phức tạp.</li>
+<li><strong>Command + Composite:</strong> Macro command (mục 11a).</li>
+<li><strong>Command + Object Pool:</strong> pool command object khi tạo hàng nghìn command mỗi giây (replay, input buffer).</li>
+<li><strong>Command + State:</strong> state hiện tại quyết định command có được phép thực thi không.</li>
+<li><strong>Command + Factory:</strong> factory tạo command từ dữ liệu (đọc replay file, nhận gói tin mạng).</li>
+<li><strong>Command + Observer:</strong> <code>CommandHistory.Changed</code> để UI cập nhật nút Undo/Redo.</li>
+</ul>
+<div class="diagram"><pre class="mermaid" data-src="flowchart LR
+    IN[Input System action] --&gt;|Factory tạo| C[MoveCommand]
+    C --&gt; FSM{State cho phép?}
+    FSM --&gt;|Có| H[CommandHistory.Run]
+    H --&gt; R[Receiver]
+    H -- Changed --&gt; UI[Nút Undo/Redo]
+    H -. ghi .-&gt; REP[(Replay file)]">flowchart LR
+    IN[Input System action] --&gt;|Factory tạo| C[MoveCommand]
+    C --&gt; FSM{State cho phép?}
+    FSM --&gt;|Có| H[CommandHistory.Run]
+    H --&gt; R[Receiver]
+    H -- Changed --&gt; UI[Nút Undo/Redo]
+    H -. ghi .-&gt; REP[(Replay file)]</pre></div>
+<hr>
+<h2 id="bai-tap-thuc-hanh"><a class="anchor" href="#bai-tap-thuc-hanh" aria-hidden="true">#</a>Bài tập thực hành</h2>
+<p><strong>Bài 1: tự triển khai.</strong> Viết một &quot;pixel art editor&quot; mini: lưới 16×16 ô, click để tô màu. Hỗ trợ Ctrl+Z / Ctrl+Y. Không nhìn code mẫu.</p>
+<details>
+<summary>Xem gợi ý</summary>
+
+<ul>
+<li><code>PaintCellCommand(grid, x, y, newColor)</code> lưu <code>oldColor</code> trong <code>Execute</code>.</li>
+<li>Tính năng &quot;kéo chuột tô liên tục&quot;: mỗi ô một command thì undo phải bấm 50 lần. Hãy gom cả nét vẽ (từ MouseDown tới MouseUp) thành <strong>một</strong> <code>MacroCommand</code>.</li>
+</ul>
+</details>
+
+<p><strong>Bài 2: refactor.</strong> Game chiến thuật theo lượt có code: <code>if (selected == &quot;attack&quot;) unit.Attack(target); else if (selected == &quot;defend&quot;) unit.Defend(); else if (selected == &quot;item&quot;) unit.UseItem(item);</code>, chạy ngay lập tức. Hãy refactor để người chơi <strong>chọn hành động cho cả 4 nhân vật trước</strong>, rồi mới thực thi theo thứ tự tốc độ (speed).</p>
+<details>
+<summary>Xem gợi ý</summary>
+
+<p>Mỗi lựa chọn tạo một <code>IBattleCommand</code> có <code>Actor</code> (để lấy speed). Lưu vào list, sắp xếp theo <code>Actor.Speed</code>, rồi chạy bằng coroutine. Câu hỏi thêm: nếu target bị chết trước khi tới lượt thì command xử lý thế nào?</p>
+</details>
+
+<p><strong>Bài 3: kiểm tra khả năng mở rộng.</strong> Thêm vào puzzle ở mục 5 tính năng <strong>&quot;Restart level nhưng có thể Undo cái Restart&quot;</strong>. Gợi ý: <code>RestartCommand</code> cần lưu gì? Snapshot (Memento) có giúp gì không?</p>
+<p><strong>Bài 4: giải bằng pattern khác.</strong> Làm Undo cho puzzle bằng <strong>Memento thuần</strong>: mỗi bước lưu toàn bộ vị trí mọi object. So sánh với cách Command: bộ nhớ, độ phức tạp code, và độ an toàn (cách nào ít bug hơn?).</p>
+<p><strong>Bài 5: tìm trong dự án của bạn.</strong> Dự án của bạn có tính năng nào mà designer hoặc QA từng ước có &quot;Undo&quot; hay &quot;xem lại&quot; không? Có chỗ nào đang <code>if (Input.GetKeyDown(...))</code> gắn cứng không, và Input System đã đủ giải quyết chưa?</p>
+<hr>
+<h2 id="tom-tat-5-cau-hoi-cot-loi"><a class="anchor" href="#tom-tat-5-cau-hoi-cot-loi" aria-hidden="true">#</a>Tóm tắt: 5 câu hỏi cốt lõi</h2>
+<div class="table-wrap"><table><thead><tr><th>Câu hỏi</th><th>Trả lời</th></tr></thead><tbody><tr><td><strong>Why</strong></td><td>Vì lời gọi method chạy xong là mất, nên không undo, replay, xếp hàng hay gửi đi được. Input cũng bị gắn chặt với receiver</td></tr><tr><td><strong>What</strong></td><td>Đóng gói một yêu cầu thành object có <code>Execute()</code> (và <code>Undo()</code>)</td></tr><tr><td><strong>How</strong></td><td>Command giữ receiver và tham số. Invoker gọi <code>Execute</code> và lưu lịch sử vào stack để Undo/Redo</td></tr><tr><td><strong>When</strong></td><td>Cần undo/redo, replay, queue, macro, networking, hoặc tách người kích hoạt khỏi người thực hiện. <strong>Không</strong> dùng chỉ để bọc một lời gọi method</td></tr><tr><td><strong>Trade-off</strong></td><td>Được: undo, replay, queue, tách rời. Mất: nhiều class nhỏ, undo khó với hiệu ứng phụ, tốn bộ nhớ cho lịch sử</td></tr></tbody></table></div>
+</article><nav class="pager"><a class="pager-prev" href="observer.html"><span class="pager-label">← Bài trước</span><span class="pager-title">Observer</span></a><a class="pager-next" href="object-pool.html"><span class="pager-label">Bài tiếp →</span><span class="pager-title">Object Pool</span></a></nav>
+  <footer class="page-foot">Nguồn markdown: <code>content/04-command.md</code></footer></main>
+  <aside class="toc" aria-label="Mục lục"><div class="toc-title">Trong bài này</div><ul><li class="toc-d2"><a href="#giai-doan-1-why-what">Giai đoạn 1 — Why &amp; What</a></li><li class="toc-d3"><a href="#1-problem-van-de-dat-ra">1. Problem: vấn đề đặt ra</a></li><li class="toc-d3"><a href="#2-solution-intent-y-tuong-giai-quyet">2. Solution &amp; Intent: ý tưởng giải quyết</a></li><li class="toc-d3"><a href="#3-applicability-khi-nao-nen-va-khong-nen-dung">3. Applicability: khi nào nên và không nên dùng</a></li><li class="toc-d2"><a href="#giai-doan-2-how">Giai đoạn 2 — How</a></li><li class="toc-d3"><a href="#4-structure-cau-truc-tong-quat">4. Structure: cấu trúc tổng quát</a></li><li class="toc-d3"><a href="#5-implementation-trien-khai-trong-unity">5. Implementation: triển khai trong Unity</a></li><li class="toc-d3"><a href="#6-refactoring-tu-goi-truc-tiep-sang-command">6. Refactoring: từ gọi trực tiếp sang Command</a></li><li class="toc-d3"><a href="#7-examples-vi-du-minh-hoa">7. Examples: ví dụ minh họa</a></li><li class="toc-d2"><a href="#giai-doan-3-trade-offs">Giai đoạn 3 — Trade-offs</a></li><li class="toc-d3"><a href="#8-pros-cons">8. Pros &amp; Cons</a></li><li class="toc-d3"><a href="#9-common-mistakes-loi-thuong-gap">9. Common Mistakes: lỗi thường gặp</a></li><li class="toc-d3"><a href="#10-design-principles-nguyen-ly-thiet-ke-lien-quan">10. Design Principles: nguyên lý thiết kế liên quan</a></li><li class="toc-d2"><a href="#giai-doan-4-advanced">Giai đoạn 4 — Advanced</a></li><li class="toc-d3"><a href="#11-variations-cac-bien-the">11. Variations: các biến thể</a></li><li class="toc-d3"><a href="#12-related-patterns-phan-biet-theo-intent">12. Related Patterns: phân biệt theo Intent</a></li><li class="toc-d3"><a href="#13-pattern-combination-ket-hop-voi-pattern-khac">13. Pattern Combination: kết hợp với pattern khác</a></li><li class="toc-d2"><a href="#bai-tap-thuc-hanh">Bài tập thực hành</a></li><li class="toc-d2"><a href="#tom-tat-5-cau-hoi-cot-loi">Tóm tắt: 5 câu hỏi cốt lõi</a></li></ul></aside>
+</div>
+<div class="scrim" hidden></div>
+<script src="assets/vendor/mermaid.min.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>
