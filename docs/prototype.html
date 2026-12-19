@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prototype — Design Patterns cho Unity Dev</title>
+<meta name="description" content="Tạo object mới bằng cách sao chép (clone) một object mẫu có sẵn, thay vì khởi tạo từ đầu.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧩</text></svg>">
+<script>try{var t=localStorage.getItem('dp-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.dataset.theme=t;}catch(e){}</script>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body class="has-toc">
+<a class="skip" href="#main">Bỏ qua tới nội dung</a>
+<header class="topbar">
+  <button class="menu-btn" type="button" aria-label="Mở menu" aria-expanded="false">☰</button>
+  <a class="brand" href="index.html"><span class="logo">🧩</span><span>Design Patterns cho Unity Dev</span></a>
+  <div class="search">
+    <input id="search-input" type="search" placeholder="Tìm pattern, khái niệm…  ( / )" autocomplete="off" aria-label="Tìm kiếm">
+    <div id="search-results" class="search-results" hidden></div>
+  </div>
+  <button class="theme-btn" type="button" aria-label="Đổi giao diện sáng/tối">🌓</button>
+</header>
+<div class="layout">
+  <aside class="sidebar"><nav class="sidebar-nav" aria-label="Danh sách bài học"><div class="nav-group"><div class="nav-group-title">Bắt đầu</div><ul><li><a href="index.html" class="">🏠 Trang chủ</a></li><li><a href="cach-hoc.html" class="">📖 Cách học &amp; kiến thức nền</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Chặng 1 — Gameplay hằng ngày</div><ul><li><a href="strategy.html" class=""><span class="num">01</span>Strategy</a></li><li><a href="state.html" class=""><span class="num">02</span>State</a></li><li><a href="observer.html" class=""><span class="num">03</span>Observer</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Chặng 2 — Xương sống của game</div><ul><li><a href="command.html" class=""><span class="num">04</span>Command</a></li><li><a href="object-pool.html" class=""><span class="num">05</span>Object Pool</a></li><li><a href="singleton.html" class=""><span class="num">06</span>Singleton</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Chặng 3 — Tạo và bọc object</div><ul><li><a href="factory-method.html" class=""><span class="num">07</span>Factory Method</a></li><li><a href="abstract-factory.html" class=""><span class="num">08</span>Abstract Factory</a></li><li><a href="decorator.html" class=""><span class="num">09</span>Decorator</a></li><li><a href="adapter.html" class=""><span class="num">10</span>Adapter</a></li><li><a href="facade.html" class=""><span class="num">11</span>Facade</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Chặng 4 — Tổ chức hệ thống lớn</div><ul><li><a href="mediator.html" class=""><span class="num">12</span>Mediator</a></li><li><a href="composite.html" class=""><span class="num">13</span>Composite</a></li><li><a href="template-method.html" class=""><span class="num">14</span>Template Method</a></li><li><a href="builder.html" class=""><span class="num">15</span>Builder</a></li><li><a href="prototype.html" class="active"><span class="num">16</span>Prototype</a></li></ul></div></nav></aside>
+  <main id="main" class="content"><article class="prose"><div class="page-meta">
+    <span class="lesson-no">Bài 16 / 16</span>
+    <span class="badge cat-creational" title="Creational">Khởi tạo</span>
+    <span class="difficulty" title="Độ khó">●●○○○</span>
+    <span class="freq">Tần suất dùng trong Unity: <b>Rất cao (qua Instantiate)</b></span>
+  </div><h1 id="prototype-pattern">Prototype Pattern</h1>
+<blockquote><p><strong>Intent:</strong> Chỉ định loại object cần tạo bằng một <strong>instance mẫu (prototype)</strong>, và tạo object mới bằng cách <strong>sao chép (clone)</strong> mẫu đó.</p>
+</blockquote>
+<div class="key-box">
+
+<p><strong>Một câu để nhớ:</strong> <em>&quot;Đừng xây lại từ đầu, hãy photocopy bản mẫu.&quot; Mẫu đã được cấu hình kỹ, và mỗi bản copy chỉ cần chỉnh vài chi tiết.</em></p>
+<p><strong>Ẩn dụ đời thường:</strong> Tế bào phân chia. Tế bào không lắp ráp tế bào mới từ các phân tử. Nó <strong>tự nhân bản</strong> thành bản sao giống hệt, rồi mỗi bản sao phát triển theo cách riêng.</p>
+</div>
+
+<div class="callout callout-important"><div class="callout-title">📌 Quan trọng</div><p><strong>Bạn đã dùng Prototype hàng nghìn lần mà không biết.</strong> <code>Object.Instantiate(prefab)</code> trong Unity <strong>chính là Prototype pattern</strong>: prefab là prototype, <code>Instantiate</code> là <code>Clone()</code>. Bài này giúp bạn hiểu điều đó một cách có ý thức, và biết khi nào cần tự làm Prototype cho các object <strong>không phải</strong> GameObject (class C# thuần, dữ liệu runtime).</p>
+</div>
+<hr>
+<h2 id="giai-doan-1-why-what"><a class="anchor" href="#giai-doan-1-why-what" aria-hidden="true">#</a>Giai đoạn 1 — Why &amp; What</h2>
+<h3 id="1-problem-van-de-dat-ra"><a class="anchor" href="#1-problem-van-de-dat-ra" aria-hidden="true">#</a>1. Problem: vấn đề đặt ra</h3>
+<p><strong>Tình huống 1: enemy đã được &quot;nâng cấp&quot; lúc runtime.</strong> Game roguelike có chế độ <em>&quot;Nemesis&quot;</em>: enemy giết được người chơi thì <strong>được thăng cấp</strong> (thêm máu, thêm kỹ năng, đổi màu, đổi tên &quot;Gorbak Kẻ Đồ Tể&quot;). Màn sau, cần spawn <strong>5 bản sao</strong> của chính con nemesis đó:</p>
+<div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-comment">// ❌ Không thể dùng prefab: con nemesis là kết quả của runtime, không có prefab nào như vậy</span>
+<span class="hljs-keyword">var</span> copy = <span class="hljs-keyword">new</span> Enemy();
+copy.name = nemesis.name;
+copy.maxHp = nemesis.maxHp;
+copy.hp = nemesis.maxHp;
+copy.damage = nemesis.damage;
+copy.skills = nemesis.skills;              <span class="hljs-comment">// ⚠️ copy tham chiếu list → hai con dùng CHUNG một list!</span>
+copy.tint = nemesis.tint;
+copy.title = nemesis.title;
+<span class="hljs-comment">// ...và 20 field nữa. Có field private không truy cập được. Thêm field mới thì quên copy.</span></code></pre></div>
+<p><strong>Tình huống 2: cấu hình item phức tạp.</strong> Item &quot;Kiếm lửa +3&quot; gồm: base stats, danh sách affix (mỗi affix có loại, giá trị, điều kiện), socket chứa gem (mỗi gem có hiệu ứng riêng)… Người chơi bấm &quot;Sao chép build&quot; để thử nghiệm biến thể mà không ảnh hưởng bản gốc.</p>
+<p><strong>Code thông thường gãy ở đâu?</strong></p>
+<div class="table-wrap"><table><thead><tr><th>Vấn đề</th><th>Hậu quả thực tế</th></tr></thead><tbody><tr><td><strong>Code bên ngoài phải biết mọi field</strong> để copy</td><td>Vi phạm encapsulation: field private không copy được, hoặc phải lộ ra public</td></tr><tr><td><strong>Quên copy field mới</strong></td><td>Thêm field <code>critChance</code>, quên cập nhật đoạn copy → bản sao có crit = 0</td></tr><tr><td><strong>Shallow copy vô tình</strong></td><td>Copy tham chiếu list/object con → hai bản &quot;dùng chung ruột&quot;, sửa một bên thì bên kia đổi theo</td></tr><tr><td><strong>Phải biết class cụ thể</strong></td><td>Muốn copy một <code>IItem</code> mà không biết nó là <code>Sword</code>, <code>Bow</code> hay <code>Staff</code>? <code>new ???()</code></td></tr><tr><td><strong>Khởi tạo tốn kém</strong></td><td>Object cần load dữ liệu, tính toán nặng lúc tạo. Copy từ bản đã khởi tạo nhanh hơn nhiều</td></tr></tbody></table></div>
+<div class="callout callout-note"><div class="callout-title">ℹ️ Ghi chú</div><p>Mùi code cần nhận ra: <strong>đoạn code copy từng field</strong> từ object này sang object khác, nằm <strong>bên ngoài</strong> class đó; hoặc cần tạo object <strong>giống một object có sẵn</strong> nhưng <strong>không biết class cụ thể</strong> của nó.</p>
+</div>
+<h3 id="2-solution-intent-y-tuong-giai-quyet"><a class="anchor" href="#2-solution-intent-y-tuong-giai-quyet" aria-hidden="true">#</a>2. Solution &amp; Intent: ý tưởng giải quyết</h3>
+<ol>
+<li>Giao trách nhiệm sao chép cho <strong>chính object đó</strong>: thêm method <code>Clone()</code>.</li>
+<li>Object <strong>tự biết</strong> mọi field của nó (kể cả private) và <strong>tự quyết định</strong> field nào copy nông, field nào copy sâu.</li>
+<li>Client chỉ cần gọi <code>prototype.Clone()</code>, <strong>không cần biết class cụ thể</strong>.</li>
+<li>(Tùy chọn) Một <strong>Prototype Registry</strong> giữ các mẫu có tên: <code>registry.Get(&quot;goblin_elite&quot;).Clone()</code>.</li>
+</ol>
+<div class="diagram"><pre class="mermaid" data-src="flowchart LR
+    P[&quot;🧬 Prototype&lt;br/&gt;Gorbak (đã thăng cấp)&quot;] -- &quot;Clone()&quot; --&gt; C1[&quot;Bản sao 1&quot;]
+    P -- &quot;Clone()&quot; --&gt; C2[&quot;Bản sao 2&quot;]
+    P -- &quot;Clone()&quot; --&gt; C3[&quot;Bản sao 3&quot;]
+    C2 -. &quot;chỉnh: tên, vị trí&quot; .-&gt; C2b[&quot;Gorbak #2 ở cổng Bắc&quot;]
+    R[(Prototype Registry&lt;br/&gt;'goblin' · 'orc_elite' · 'nemesis_01')] -. &quot;Get(id).Clone()&quot; .-&gt; C1">flowchart LR
+    P[&quot;🧬 Prototype&lt;br/&gt;Gorbak (đã thăng cấp)&quot;] -- &quot;Clone()&quot; --&gt; C1[&quot;Bản sao 1&quot;]
+    P -- &quot;Clone()&quot; --&gt; C2[&quot;Bản sao 2&quot;]
+    P -- &quot;Clone()&quot; --&gt; C3[&quot;Bản sao 3&quot;]
+    C2 -. &quot;chỉnh: tên, vị trí&quot; .-&gt; C2b[&quot;Gorbak #2 ở cổng Bắc&quot;]
+    R[(Prototype Registry&lt;br/&gt;'goblin' · 'orc_elite' · 'nemesis_01')] -. &quot;Get(id).Clone()&quot; .-&gt; C1</pre></div>
+<p><strong>Bản chất:</strong> Prototype thay việc <strong>&quot;tạo từ class&quot;</strong> (cần biết class, cần truyền đủ tham số) bằng <strong>&quot;tạo từ instance&quot;</strong> (chỉ cần có một object mẫu). Đây là cách tạo object <strong>dựa trên dữ liệu</strong> thay vì <strong>dựa trên kiểu</strong>.</p>
+<h3 id="3-applicability-khi-nao-nen-va-khong-nen-dung"><a class="anchor" href="#3-applicability-khi-nao-nen-va-khong-nen-dung" aria-hidden="true">#</a>3. Applicability: khi nào nên và không nên dùng</h3>
+<p><strong>✅ Nên dùng khi:</strong></p>
+<ul>
+<li>Cần tạo object <strong>giống một object có sẵn</strong> (đã được cấu hình, đã thay đổi lúc runtime).</li>
+<li>Code <strong>không nên phụ thuộc</strong> vào class cụ thể của object cần copy (chỉ biết <code>IItem</code>, <code>IEnemy</code>).</li>
+<li><strong>Khởi tạo tốn kém</strong> (load, tính toán), còn copy thì rẻ.</li>
+<li>Có <strong>nhiều biến thể chỉ khác nhau một chút</strong> so với vài mẫu cơ bản. Dùng vài prototype thay vì hàng chục class con.</li>
+<li>Cần <strong>snapshot</strong> để thử nghiệm và hoàn tác (copy build để thử, copy state để mô phỏng AI &quot;nếu tôi đi nước này thì sao&quot;).</li>
+</ul>
+<p><strong>❌ Không nên dùng khi:</strong></p>
+<ul>
+<li>Object đơn giản, tạo từ constructor đã dễ.</li>
+<li>Object có <strong>tham chiếu vòng phức tạp</strong> hoặc giữ <strong>tài nguyên không thể copy</strong> (file handle, socket, native resource). Deep copy rất khó làm đúng.</li>
+<li>Với <strong>GameObject có sẵn prefab</strong>, cứ dùng <code>Instantiate(prefab)</code>, đừng tự viết lại.</li>
+</ul>
+<div class="callout callout-tip"><div class="callout-title">💡 Mẹo từ senior</div><p><strong>&quot;Chỉ có 1–2 loại object thì có cần Prototype không?&quot;</strong> Câu hỏi này hơi đặc biệt với Prototype: nếu đó là GameObject, <strong>bạn đã đang dùng</strong> Prototype qua prefab. Còn với class C# thuần, chỉ cần <code>Clone()</code> khi có nhu cầu copy <em>object đã thay đổi lúc runtime</em>. Nếu chỉ tạo mới từ cấu hình tĩnh thì constructor hoặc ScriptableObject là đủ.</p>
+</div>
+<hr>
+<h2 id="giai-doan-2-how"><a class="anchor" href="#giai-doan-2-how" aria-hidden="true">#</a>Giai đoạn 2 — How</h2>
+<h3 id="4-structure-cau-truc-tong-quat"><a class="anchor" href="#4-structure-cau-truc-tong-quat" aria-hidden="true">#</a>4. Structure: cấu trúc tổng quát</h3>
+<div class="diagram"><pre class="mermaid" data-src="classDiagram
+    class IPrototype {
+        &lt;&lt;interface&gt;&gt;
+        +Clone() IPrototype
+    }
+    class ConcretePrototypeA {
+        -field1
+        -List children
+        +Clone() IPrototype
+    }
+    class ConcretePrototypeB {
+        -field2
+        +Clone() IPrototype
+    }
+    class PrototypeRegistry {
+        -Dictionary~string, IPrototype~ items
+        +Register(id, IPrototype p)
+        +Create(id) IPrototype
+    }
+    class Client
+    IPrototype &lt;|.. ConcretePrototypeA
+    IPrototype &lt;|.. ConcretePrototypeB
+    PrototypeRegistry o--&gt; IPrototype
+    Client --&gt; IPrototype : Clone()
+    Client --&gt; PrototypeRegistry">classDiagram
+    class IPrototype {
+        &lt;&lt;interface&gt;&gt;
+        +Clone() IPrototype
+    }
+    class ConcretePrototypeA {
+        -field1
+        -List children
+        +Clone() IPrototype
+    }
+    class ConcretePrototypeB {
+        -field2
+        +Clone() IPrototype
+    }
+    class PrototypeRegistry {
+        -Dictionary~string, IPrototype~ items
+        +Register(id, IPrototype p)
+        +Create(id) IPrototype
+    }
+    class Client
+    IPrototype &lt;|.. ConcretePrototypeA
+    IPrototype &lt;|.. ConcretePrototypeB
+    PrototypeRegistry o--&gt; IPrototype
+    Client --&gt; IPrototype : Clone()
+    Client --&gt; PrototypeRegistry</pre></div>
+<div class="table-wrap"><table><thead><tr><th>Vai trò</th><th>Trách nhiệm</th><th>Trong ví dụ</th></tr></thead><tbody><tr><td><strong>Prototype</strong> (interface)</td><td>Khai báo <code>Clone()</code></td><td><code>IPrototype&lt;T&gt;</code></td></tr><tr><td><strong>Concrete Prototype</strong></td><td>Cài đặt <code>Clone()</code>, <strong>tự quyết định copy nông hay sâu</strong> cho từng field</td><td><code>EnemyData</code>, <code>Item</code></td></tr><tr><td><strong>Registry</strong> (tùy chọn)</td><td>Lưu các prototype theo key, trả về bản clone</td><td><code>EnemyCatalog</code></td></tr><tr><td><strong>Client</strong></td><td>Tạo object mới bằng <code>Clone()</code> mà không biết class cụ thể</td><td>Spawner, level editor</td></tr></tbody></table></div>
+<h4 id="shallow-copy-vs-deep-copy-khai-niem-quan-trong-nhat-cua-bai"><a class="anchor" href="#shallow-copy-vs-deep-copy-khai-niem-quan-trong-nhat-cua-bai" aria-hidden="true">#</a>Shallow copy vs Deep copy: khái niệm quan trọng nhất của bài</h4>
+<div class="diagram"><pre class="mermaid" data-src="flowchart TB
+    subgraph S[&quot;Shallow copy (MemberwiseClone)&quot;]
+        A1[Gốc] --&gt; L1[(List skills)]
+        B1[Bản sao] --&gt; L1
+    end
+    subgraph D[&quot;Deep copy&quot;]
+        A2[Gốc] --&gt; L2[(List skills)]
+        B2[Bản sao] --&gt; L3[(List skills — bản riêng)]
+    end">flowchart TB
+    subgraph S[&quot;Shallow copy (MemberwiseClone)&quot;]
+        A1[Gốc] --&gt; L1[(List skills)]
+        B1[Bản sao] --&gt; L1
+    end
+    subgraph D[&quot;Deep copy&quot;]
+        A2[Gốc] --&gt; L2[(List skills)]
+        B2[Bản sao] --&gt; L3[(List skills — bản riêng)]
+    end</pre></div>
+<div class="table-wrap"><table><thead><tr><th></th><th>Shallow copy</th><th>Deep copy</th></tr></thead><tbody><tr><td>Field kiểu giá trị (<code>int</code>, <code>float</code>, <code>struct</code>, <code>enum</code>)</td><td>Copy giá trị ✅</td><td>Copy giá trị ✅</td></tr><tr><td><code>string</code></td><td>Copy tham chiếu, nhưng <strong>an toàn</strong> vì string bất biến ✅</td><td>Như shallow ✅</td></tr><tr><td>Field tham chiếu (<code>List</code>, <code>class</code>, mảng)</td><td><strong>Copy tham chiếu</strong>: hai object dùng chung ⚠️</td><td><strong>Tạo bản sao mới</strong> của object con ✅</td></tr><tr><td>Tham chiếu tới asset Unity (<code>Sprite</code>, <code>AudioClip</code>, <code>Material</code> dùng chung)</td><td>Thường <strong>đây là điều bạn muốn</strong> (dùng chung asset) ✅</td><td>Thường <strong>không nên</strong> copy asset ❌</td></tr></tbody></table></div>
+<div class="callout callout-warning"><div class="callout-title">⚠️ Cẩn thận</div><p><strong>Không có câu trả lời &quot;luôn deep copy&quot;.</strong> Bạn phải quyết định <strong>từng field</strong>: danh sách skill của riêng enemy thì deep copy, còn <code>Sprite icon</code> là asset dùng chung thì shallow copy. Đây chính là lý do <code>Clone()</code> phải nằm <strong>trong</strong> class: chỉ class đó mới biết ý nghĩa của từng field.</p>
+</div>
+<h3 id="5-implementation-trien-khai-trong-unity"><a class="anchor" href="#5-implementation-trien-khai-trong-unity" aria-hidden="true">#</a>5. Implementation: triển khai trong Unity</h3>
+<h4 id="a-prototype-cho-class-c-thuan-du-lieu-runtime"><a class="anchor" href="#a-prototype-cho-class-c-thuan-du-lieu-runtime" aria-hidden="true">#</a>A. Prototype cho class C# thuần (dữ liệu runtime)</h4>
+<div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-keyword">public</span> <span class="hljs-keyword">interface</span> <span class="hljs-title">IPrototype</span>&lt;<span class="hljs-keyword">out</span> <span class="hljs-title">T</span>&gt; { <span class="hljs-function">T <span class="hljs-title">Clone</span>()</span>; }
+
+[<span class="hljs-meta">System.Serializable</span>]
+<span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title">Skill</span> : <span class="hljs-title">IPrototype</span>&lt;<span class="hljs-title">Skill</span>&gt;
+{
+    <span class="hljs-keyword">public</span> <span class="hljs-built_in">string</span> id;
+    <span class="hljs-keyword">public</span> <span class="hljs-built_in">int</span> level;
+    <span class="hljs-keyword">public</span> <span class="hljs-built_in">float</span> cooldown;
+    <span class="hljs-function"><span class="hljs-keyword">public</span> Skill <span class="hljs-title">Clone</span>()</span> =&gt; (Skill)MemberwiseClone();   <span class="hljs-comment">// chỉ có field giá trị/string → shallow là đủ</span>
+}
+
+[<span class="hljs-meta">System.Serializable</span>]
+<span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title">EnemyData</span> : <span class="hljs-title">IPrototype</span>&lt;<span class="hljs-title">EnemyData</span>&gt;
+{
+    <span class="hljs-keyword">public</span> <span class="hljs-built_in">string</span> displayName;
+    <span class="hljs-keyword">public</span> <span class="hljs-built_in">string</span> title;
+    <span class="hljs-keyword">public</span> <span class="hljs-built_in">int</span> maxHp, damage;
+    <span class="hljs-keyword">public</span> Color tint;
+    <span class="hljs-keyword">public</span> Sprite portrait;                       <span class="hljs-comment">// asset dùng chung → copy tham chiếu (shallow) là ĐÚNG</span>
+    <span class="hljs-keyword">public</span> List&lt;Skill&gt; skills = <span class="hljs-keyword">new</span>();            <span class="hljs-comment">// của riêng mỗi enemy → phải DEEP copy</span>
+    <span class="hljs-keyword">private</span> <span class="hljs-built_in">int</span> _killCount;                       <span class="hljs-comment">// private: chỉ class này copy được</span>
+
+    <span class="hljs-function"><span class="hljs-keyword">public</span> EnemyData <span class="hljs-title">Clone</span>()</span>
+    {
+        <span class="hljs-keyword">var</span> copy = (EnemyData)MemberwiseClone();  <span class="hljs-comment">// 1. shallow copy toàn bộ (kể cả field private)</span>
+        copy.skills = <span class="hljs-keyword">new</span> List&lt;Skill&gt;(skills.Count);
+        <span class="hljs-keyword">foreach</span> (<span class="hljs-keyword">var</span> s <span class="hljs-keyword">in</span> skills) copy.skills.Add(s.Clone());   <span class="hljs-comment">// 2. deep copy những gì cần tách riêng</span>
+        <span class="hljs-keyword">return</span> copy;
+    }
+
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">void</span> <span class="hljs-title">Promote</span>(<span class="hljs-params"><span class="hljs-built_in">string</span> newTitle</span>)          <span class="hljs-comment">// thăng cấp nemesis</span></span>
+    {
+        title = newTitle; maxHp = Mathf.RoundToInt(maxHp * <span class="hljs-number">1.5f</span>); damage += <span class="hljs-number">5</span>; _killCount++;
+        skills.Add(<span class="hljs-keyword">new</span> Skill { id = <span class="hljs-string">&quot;enrage&quot;</span>, level = <span class="hljs-number">1</span>, cooldown = <span class="hljs-number">20</span> });
+    }
+}</code></pre></div>
+<div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-comment">// Client</span>
+<span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title">NemesisSpawner</span> : <span class="hljs-title">MonoBehaviour</span>
+{
+    [<span class="hljs-meta">SerializeField</span>] <span class="hljs-keyword">private</span> EnemyView enemyPrefab;   <span class="hljs-comment">// GameObject: dùng Instantiate (Prototype của Unity)</span>
+
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">void</span> <span class="hljs-title">SpawnClones</span>(<span class="hljs-params">EnemyData nemesis, Vector3[] points</span>)</span>
+    {
+        <span class="hljs-keyword">for</span> (<span class="hljs-built_in">int</span> i = <span class="hljs-number">0</span>; i &lt; points.Length; i++)
+        {
+            <span class="hljs-keyword">var</span> data = nemesis.Clone();                         <span class="hljs-comment">// Prototype cho dữ liệu</span>
+            data.displayName = <span class="hljs-string">$&quot;<span class="hljs-subst">{nemesis.displayName}</span> #<span class="hljs-subst">{i + <span class="hljs-number">2</span>}</span>&quot;</span>;
+            <span class="hljs-keyword">var</span> view = Instantiate(enemyPrefab, points[i], Quaternion.identity);   <span class="hljs-comment">// Prototype cho GameObject</span>
+            view.Bind(data);
+        }
+    }
+}</code></pre></div>
+<div class="callout callout-note"><div class="callout-title">ℹ️ Ghi chú</div><p><code>MemberwiseClone()</code> là method <code>protected</code> có sẵn của <code>System.Object</code>. Nó tạo shallow copy rất nhanh, copy <strong>mọi field</strong> kể cả private, và <strong>không gọi constructor</strong>. Đó là lý do nó hợp làm bước 1 của <code>Clone()</code>, rồi bạn sửa lại các field cần deep copy.</p>
+</div>
+<h4 id="b-instantiate-prototype-co-san-cua-unity"><a class="anchor" href="#b-instantiate-prototype-co-san-cua-unity" aria-hidden="true">#</a>B. <code>Instantiate</code>: Prototype có sẵn của Unity</h4>
+<div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-comment">// Clone một prefab (asset)</span>
+<span class="hljs-keyword">var</span> goblin = Instantiate(goblinPrefab, pos, rot);
+
+<span class="hljs-comment">// Clone một object ĐANG CÓ trong scene, kèm mọi thay đổi runtime của nó!</span>
+<span class="hljs-keyword">var</span> twin = Instantiate(existingGoblin.gameObject, pos + Vector3.right * <span class="hljs-number">2</span>, rot);
+<span class="hljs-comment">// twin có cùng HP hiện tại, cùng material đã đổi màu, cùng component đã AddComponent…</span>
+<span class="hljs-comment">// (các field được Unity serialize sẽ được copy; field không serialize sẽ là giá trị mặc định)</span></code></pre></div>
+<div class="table-wrap"><table><thead><tr><th><code>Instantiate</code> copy gì?</th><th></th></tr></thead><tbody><tr><td>Toàn bộ hierarchy con</td><td>✅</td></tr><tr><td>Mọi component và <strong>field được Unity serialize</strong> (public hoặc <code>[SerializeField]</code>)</td><td>✅ (giá trị <em>hiện tại</em>, kể cả đã đổi lúc runtime)</td></tr><tr><td>Field <code>private</code> <strong>không</strong> có <code>[SerializeField]</code>, <code>static</code>, property tự động</td><td>❌ về giá trị mặc định</td></tr><tr><td>Tham chiếu tới object <strong>bên trong</strong> hierarchy được clone</td><td>✅ được <strong>chuyển sang</strong> object tương ứng trong bản clone</td></tr><tr><td>Tham chiếu tới object <strong>bên ngoài</strong> (asset, object khác trong scene)</td><td>Giữ nguyên tham chiếu (shallow)</td></tr><tr><td>Coroutine đang chạy, <code>Invoke</code> đã lên lịch</td><td>❌</td></tr></tbody></table></div>
+<h4 id="c-clone-scriptableobject-luc-runtime-tranh-sua-asset-goc"><a class="anchor" href="#c-clone-scriptableobject-luc-runtime-tranh-sua-asset-goc" aria-hidden="true">#</a>C. Clone ScriptableObject lúc runtime (tránh sửa asset gốc)</h4>
+<div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title">EnemyRuntime</span> : <span class="hljs-title">MonoBehaviour</span>
+{
+    [<span class="hljs-meta">SerializeField</span>] <span class="hljs-keyword">private</span> EnemyStatsSO statsAsset;   <span class="hljs-comment">// asset gốc trong project</span>
+    <span class="hljs-keyword">private</span> EnemyStatsSO _stats;                         <span class="hljs-comment">// bản sao riêng</span>
+
+    <span class="hljs-function"><span class="hljs-keyword">void</span> <span class="hljs-title">Awake</span>()</span>
+    {
+        _stats = Instantiate(statsAsset);   <span class="hljs-comment">// clone SO → sửa thoải mái mà không đụng asset gốc</span>
+        _stats.maxHp *= DifficultyScale();
+    }
+    <span class="hljs-function"><span class="hljs-keyword">void</span> <span class="hljs-title">OnDestroy</span>()</span> =&gt; Destroy(_stats);    <span class="hljs-comment">// SO clone lúc runtime nên được hủy để tránh leak</span>
+}</code></pre></div>
+<div class="callout callout-caution"><div class="callout-title">🛑 Sai lầm hay gặp</div><p><strong>Lỗi kinh điển của Unity:</strong> sửa trực tiếp <code>statsAsset.maxHp = 999</code> lúc Play trong Editor. Thay đổi đó <strong>được ghi vào asset</strong> và <strong>còn nguyên sau khi thoát Play Mode</strong> (ở bản build thì không lưu, gây hành vi khác nhau giữa Editor và build). Luôn <strong>clone SO</strong> nếu cần sửa lúc runtime.</p>
+</div>
+<h4 id="d-prototype-registry"><a class="anchor" href="#d-prototype-registry" aria-hidden="true">#</a>D. Prototype Registry</h4>
+<div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title">PrototypeRegistry</span>&lt;<span class="hljs-title">T</span>&gt; <span class="hljs-keyword">where</span> <span class="hljs-title">T</span> : <span class="hljs-keyword">class</span>, <span class="hljs-title">IPrototype</span>&lt;<span class="hljs-title">T</span>&gt;
+{
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">readonly</span> Dictionary&lt;<span class="hljs-built_in">string</span>, T&gt; _protos = <span class="hljs-keyword">new</span>();
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">void</span> <span class="hljs-title">Register</span>(<span class="hljs-params"><span class="hljs-built_in">string</span> id, T proto</span>)</span> =&gt; _protos[id] = proto;
+    <span class="hljs-function"><span class="hljs-keyword">public</span> T <span class="hljs-title">Create</span>(<span class="hljs-params"><span class="hljs-built_in">string</span> id</span>)</span> =&gt; _protos.TryGetValue(id, <span class="hljs-keyword">out</span> <span class="hljs-keyword">var</span> p) ? p.Clone() : <span class="hljs-literal">null</span>;
+}
+
+<span class="hljs-comment">// Khởi tạo một lần (từ JSON, SO, hoặc code)</span>
+<span class="hljs-keyword">var</span> enemies = <span class="hljs-keyword">new</span> PrototypeRegistry&lt;EnemyData&gt;();
+enemies.Register(<span class="hljs-string">&quot;goblin&quot;</span>, <span class="hljs-keyword">new</span> EnemyData { displayName = <span class="hljs-string">&quot;Goblin&quot;</span>, maxHp = <span class="hljs-number">30</span>, damage = <span class="hljs-number">4</span> });
+enemies.Register(<span class="hljs-string">&quot;goblin_shaman&quot;</span>, enemies.Create(<span class="hljs-string">&quot;goblin&quot;</span>).With(e =&gt; { e.displayName = <span class="hljs-string">&quot;Goblin Shaman&quot;</span>; e.skills.Add(<span class="hljs-keyword">new</span> Skill { id = <span class="hljs-string">&quot;heal&quot;</span> }); }));
+<span class="hljs-comment">// Spawn: var e = enemies.Create(&quot;goblin_shaman&quot;);   ← không cần class GoblinShaman</span>
+<span class="hljs-comment">// (With là một extension method nhỏ: áp action lên object rồi trả lại chính nó)</span></code></pre></div>
+<h3 id="6-refactoring-tu-copy-tung-field-sang-clone"><a class="anchor" href="#6-refactoring-tu-copy-tung-field-sang-clone" aria-hidden="true">#</a>6. Refactoring: từ copy từng field sang <code>Clone()</code></h3>
+<p><strong>Bước 0: nhận diện.</strong> Tìm đoạn code ở <code>NemesisSpawner</code> copy 25 field từ <code>nemesis</code> sang <code>copy</code>. Có ít nhất một bug: <code>copy.skills = nemesis.skills</code> (dùng chung list).</p>
+<p><strong>Bước 1: chuyển đoạn copy vào trong class</strong>, thành method <code>Clone()</code>.</p>
+<blockquote><p><strong>Vì sao <code>Clone()</code> phải nằm trong class mà không phải bên ngoài?</strong> (1) Chỉ class mới truy cập được <strong>field private</strong>. (2) Chỉ class mới biết <strong>ý nghĩa</strong> của từng field: cái nào là &quot;của riêng&quot; (deep copy), cái nào là &quot;dùng chung&quot; (shallow). (3) Thêm field mới thì người thêm thấy ngay <code>Clone()</code> ngay bên cạnh, khó quên hơn.</p>
+</blockquote>
+<p><strong>Bước 2: dùng <code>MemberwiseClone()</code> làm nền,</strong> rồi xử lý riêng các field tham chiếu cần tách.</p>
+<div class="ba">
+<div class="before">
+<div class="ba-title">Before: bên ngoài copy từng field</div>
+
+<div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-keyword">var</span> copy = <span class="hljs-keyword">new</span> EnemyData();
+copy.displayName = nemesis.displayName;
+copy.maxHp = nemesis.maxHp;
+copy.damage = nemesis.damage;
+copy.skills = nemesis.skills;   <span class="hljs-comment">// ❌ dùng chung</span>
+<span class="hljs-comment">// _killCount private: không copy được</span>
+<span class="hljs-comment">// thêm field critChance: quên copy</span></code></pre></div>
+</div>
+<div class="after">
+<div class="ba-title">After: object tự nhân bản</div>
+
+<div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-comment">// Trong EnemyData:</span>
+<span class="hljs-function"><span class="hljs-keyword">public</span> EnemyData <span class="hljs-title">Clone</span>()</span>
+{
+    <span class="hljs-keyword">var</span> c = (EnemyData)MemberwiseClone();
+    c.skills = skills.Select(s =&gt; s.Clone()).ToList();
+    <span class="hljs-keyword">return</span> c;
+}
+<span class="hljs-comment">// Client:</span>
+<span class="hljs-keyword">var</span> copy = nemesis.Clone();</code></pre></div>
+</div>
+</div>
+
+<p><strong>Bước 3: đưa <code>Clone()</code> lên interface</strong> nếu cần copy mà không biết kiểu cụ thể (<code>IItem.Clone()</code>).</p>
+<p><strong>Bước 4: viết test cho tính độc lập:</strong> sửa bản sao (thêm skill, đổi HP) rồi assert bản gốc <strong>không đổi</strong>. Đây là test quan trọng nhất của mọi <code>Clone()</code>.</p>
+<div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp">[<span class="hljs-meta">Test</span>]
+<span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">void</span> <span class="hljs-title">Clone_IsIndependent</span>()</span>
+{
+    <span class="hljs-keyword">var</span> a = <span class="hljs-keyword">new</span> EnemyData { maxHp = <span class="hljs-number">10</span>, skills = { <span class="hljs-keyword">new</span> Skill { id = <span class="hljs-string">&quot;slash&quot;</span> } } };
+    <span class="hljs-keyword">var</span> b = a.Clone();
+    b.skills.Add(<span class="hljs-keyword">new</span> Skill { id = <span class="hljs-string">&quot;fire&quot;</span> });
+    b.skills[<span class="hljs-number">0</span>].level = <span class="hljs-number">5</span>;
+    Assert.AreEqual(<span class="hljs-number">1</span>, a.skills.Count);        <span class="hljs-comment">// list độc lập</span>
+    Assert.AreEqual(<span class="hljs-number">0</span>, a.skills[<span class="hljs-number">0</span>].level);     <span class="hljs-comment">// phần tử độc lập</span>
+}</code></pre></div>
+<h3 id="7-examples-vi-du-minh-hoa"><a class="anchor" href="#7-examples-vi-du-minh-hoa" aria-hidden="true">#</a>7. Examples: ví dụ minh họa</h3>
+<h4 id="vi-du-co-ban-spawner-dung-prototype-thay-vi-enum"><a class="anchor" href="#vi-du-co-ban-spawner-dung-prototype-thay-vi-enum" aria-hidden="true">#</a>Ví dụ cơ bản: spawner dùng prototype thay vì enum</h4>
+<div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title">Spawner</span> : <span class="hljs-title">MonoBehaviour</span>
+{
+    [<span class="hljs-meta">SerializeField</span>] <span class="hljs-keyword">private</span> GameObject prototype;    <span class="hljs-comment">// kéo BẤT KỲ prefab nào vào: Spawner không cần biết loại</span>
+    [<span class="hljs-meta">SerializeField</span>] <span class="hljs-keyword">private</span> <span class="hljs-built_in">float</span> interval = <span class="hljs-number">2f</span>;
+    <span class="hljs-function">IEnumerator <span class="hljs-title">Start</span>()</span> { <span class="hljs-keyword">while</span> (<span class="hljs-literal">true</span>) { Instantiate(prototype, transform.position, transform.rotation); <span class="hljs-function"><span class="hljs-keyword">yield</span> <span class="hljs-keyword">return</span> <span class="hljs-keyword">new</span> <span class="hljs-title">WaitForSeconds</span>(<span class="hljs-params">interval</span>)</span>; } }
+}</code></pre></div>
+<p>Đây là ví dụ kinh điển trong <em>Game Programming Patterns</em>: một class <code>Spawner</code> dùng được cho mọi loại monster, thay vì <code>GhostSpawner</code>, <code>DemonSpawner</code>…</p>
+<h4 id="vi-du-thuc-te-1-sao-chep-build-trong-man-hinh-che-do"><a class="anchor" href="#vi-du-thuc-te-1-sao-chep-build-trong-man-hinh-che-do" aria-hidden="true">#</a>Ví dụ thực tế 1: &quot;Sao chép build&quot; trong màn hình chế đồ</h4>
+<div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title">ItemBuild</span> : <span class="hljs-title">IPrototype</span>&lt;<span class="hljs-title">ItemBuild</span>&gt;
+{
+    <span class="hljs-keyword">public</span> ItemBase baseItem;                 <span class="hljs-comment">// SO asset → dùng chung</span>
+    <span class="hljs-keyword">public</span> List&lt;Affix&gt; affixes = <span class="hljs-keyword">new</span>();       <span class="hljs-comment">// của riêng → deep</span>
+    <span class="hljs-keyword">public</span> Gem[] sockets = <span class="hljs-keyword">new</span> Gem[<span class="hljs-number">3</span>];        <span class="hljs-comment">// của riêng → deep (mảng phải copy, gem cũng phải clone)</span>
+
+    <span class="hljs-function"><span class="hljs-keyword">public</span> ItemBuild <span class="hljs-title">Clone</span>()</span>
+    {
+        <span class="hljs-keyword">var</span> c = (ItemBuild)MemberwiseClone();
+        c.affixes = affixes.ConvertAll(a =&gt; a.Clone());
+        c.sockets = <span class="hljs-keyword">new</span> Gem[sockets.Length];
+        <span class="hljs-keyword">for</span> (<span class="hljs-built_in">int</span> i = <span class="hljs-number">0</span>; i &lt; sockets.Length; i++) c.sockets[i] = sockets[i]?.Clone();
+        <span class="hljs-keyword">return</span> c;
+    }
+}
+<span class="hljs-comment">// Nút &quot;Thử biến thể&quot;: var draft = currentBuild.Clone();  → người chơi chỉnh draft, bấm Cancel thì bỏ, Apply thì gán</span></code></pre></div>
+<h4 id="vi-du-thuc-te-2-ai-mo-phong-nuoc-di-game-chien-thuat-co"><a class="anchor" href="#vi-du-thuc-te-2-ai-mo-phong-nuoc-di-game-chien-thuat-co" aria-hidden="true">#</a>Ví dụ thực tế 2: AI mô phỏng nước đi (game chiến thuật, cờ)</h4>
+<div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp">BoardState best = <span class="hljs-literal">null</span>; <span class="hljs-built_in">int</span> bestScore = <span class="hljs-built_in">int</span>.MinValue;
+<span class="hljs-keyword">foreach</span> (<span class="hljs-keyword">var</span> move <span class="hljs-keyword">in</span> board.LegalMoves())
+{
+    <span class="hljs-keyword">var</span> sim = board.Clone();      <span class="hljs-comment">// copy trạng thái bàn cờ</span>
+    sim.Apply(move);              <span class="hljs-comment">// thử trên bản sao, không ảnh hưởng ván thật</span>
+    <span class="hljs-built_in">int</span> score = Evaluate(sim);
+    <span class="hljs-keyword">if</span> (score &gt; bestScore) { bestScore = score; best = sim; }
+}</code></pre></div>
+<h4 id="vi-du-thuc-te-3-deep-copy-nhanh-bang-serialization"><a class="anchor" href="#vi-du-thuc-te-3-deep-copy-nhanh-bang-serialization" aria-hidden="true">#</a>Ví dụ thực tế 3: deep copy nhanh bằng serialization</h4>
+<div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">static</span> T <span class="hljs-title">DeepCopyViaJson</span>&lt;<span class="hljs-title">T</span>&gt;(<span class="hljs-params">T source</span>)</span> =&gt; JsonUtility.FromJson&lt;T&gt;(JsonUtility.ToJson(source));</code></pre></div>
+<p>Tiện để copy nhanh dữ liệu <code>[Serializable]</code> phức tạp. <strong>Lưu ý:</strong> chậm hơn <code>Clone()</code> viết tay, có tạo rác (GC), <code>JsonUtility</code> không hỗ trợ <code>Dictionary</code> hay đa hình (trừ khi dùng <code>[SerializeReference]</code>), và <strong>copy sâu cả tham chiếu asset</strong> theo cách không mong muốn (asset Unity được serialize thành instance ID, chỉ dùng được trong Editor). Phù hợp cho dữ liệu thuần, không hợp với object có tham chiếu asset.</p>
+<h4 id="prototype-co-san-trong-unity"><a class="anchor" href="#prototype-co-san-trong-unity" aria-hidden="true">#</a>Prototype có sẵn trong Unity</h4>
+<ul>
+<li><strong>Prefab</strong> và <strong>Prefab Variant</strong>: variant là &quot;prototype của prototype&quot;, kế thừa prefab gốc và override một số giá trị.</li>
+<li><strong>Ctrl+D (Duplicate)</strong> trong Editor: clone object kèm mọi cấu hình.</li>
+<li><code>Object.Instantiate</code>, <code>ScriptableObject</code> clone, <code>Mesh</code> (<code>Instantiate(mesh)</code> hoặc <code>meshFilter.mesh</code> tự clone mesh chia sẻ), <code>renderer.material</code> (tự clone material khi bạn truy cập lần đầu).</li>
+</ul>
+<div class="callout callout-warning"><div class="callout-title">⚠️ Cẩn thận</div><p><code>renderer.material</code> <strong>tự động clone</strong> material (Prototype ngầm) để bạn sửa riêng cho object này. Truy cập nó trên 500 object sẽ tạo 500 material instance, làm hỏng batching và rò bộ nhớ nếu không <code>Destroy</code>. Muốn đổi màu riêng từng object mà không tạo material mới thì dùng <code>MaterialPropertyBlock</code>. Muốn sửa cho tất cả thì dùng <code>sharedMaterial</code>.</p>
+</div>
+<hr>
+<h2 id="giai-doan-3-trade-offs"><a class="anchor" href="#giai-doan-3-trade-offs" aria-hidden="true">#</a>Giai đoạn 3 — Trade-offs</h2>
+<h3 id="8-pros-cons"><a class="anchor" href="#8-pros-cons" aria-hidden="true">#</a>8. Pros &amp; Cons</h3>
+<div class="table-wrap"><table><thead><tr><th>✅ Ưu điểm</th><th>❌ Nhược điểm</th></tr></thead><tbody><tr><td><strong>Copy object mà không phụ thuộc class cụ thể</strong></td><td><strong>Deep copy khó làm đúng</strong> với cấu trúc phức tạp, tham chiếu vòng</td></tr><tr><td><strong>Object tự đóng gói</strong> việc copy (kể cả field private)</td><td><strong>Phải duy trì <code>Clone()</code></strong> khi thêm field (vẫn có thể quên deep copy field mới)</td></tr><tr><td><strong>Giảm số class con</strong>: biến thể là dữ liệu (prototype đã chỉnh) thay vì class</td><td>Ranh giới shallow/deep <strong>không hiển nhiên</strong>, dễ gây bug &quot;dùng chung ruột&quot;</td></tr><tr><td><strong>Nhanh</strong> hơn khởi tạo tốn kém</td><td><code>MemberwiseClone</code> <strong>không gọi constructor</strong>: logic khởi tạo bị bỏ qua</td></tr><tr><td>Tạo object từ cấu hình runtime (nemesis, build của người chơi)</td><td>Object giữ tài nguyên (file, native handle, event subscription) <strong>không nên clone</strong></td></tr></tbody></table></div>
+<h3 id="9-common-mistakes-loi-thuong-gap"><a class="anchor" href="#9-common-mistakes-loi-thuong-gap" aria-hidden="true">#</a>9. Common Mistakes: lỗi thường gặp</h3>
+<p><strong>❌ 1. Shallow copy vô tình</strong> (lỗi số 1). <code>copy.skills = original.skills</code>. Bản sao thêm skill thì bản gốc cũng có. ✅ Deep copy mọi collection và object &quot;của riêng&quot;. Viết test độc lập (mục 6, bước 4).</p>
+<p><strong>❌ 2. Deep copy cả asset dùng chung.</strong> Clone luôn <code>Sprite</code>, <code>Material</code>, <code>AudioClip</code> → hàng trăm bản sao tốn bộ nhớ, mất batching. ✅ Asset Unity giữ <strong>tham chiếu</strong> (shallow).</p>
+<p><strong>❌ 3. Sửa ScriptableObject asset lúc runtime thay vì clone.</strong> Giá trị bị ghi vào asset trong Editor. ✅ <code>Instantiate(so)</code> cho bản runtime.</p>
+<p><strong>❌ 4. Clone copy cả event subscription.</strong> Object có <code>public event Action Died;</code>: <code>MemberwiseClone</code> copy luôn delegate, nên bản sao chết thì <strong>các listener của bản gốc</strong> bị gọi. ✅ Trong <code>Clone()</code>, reset event về <code>null</code> (với field-like event, gán <code>Died = null</code> trong class).</p>
+<p><strong>❌ 5. Clone ID duy nhất.</strong> Bản sao giữ nguyên <code>uniqueId</code> của bản gốc → save/load lẫn lộn, dictionary bị ghi đè. ✅ Sinh ID mới trong <code>Clone()</code>.</p>
+<p><strong>❌ 6. Dùng <code>ICloneable</code> của .NET.</strong> <code>ICloneable.Clone()</code> trả về <code>object</code> (phải cast) và <strong>không nói rõ</strong> là shallow hay deep. Microsoft khuyên không dùng nó cho API public. ✅ Tự định nghĩa <code>IPrototype&lt;T&gt;</code> với tên và tài liệu rõ ràng (<code>Clone()</code> = deep theo ngữ nghĩa của class).</p>
+<h3 id="10-design-principles-nguyen-ly-thiet-ke-lien-quan"><a class="anchor" href="#10-design-principles-nguyen-ly-thiet-ke-lien-quan" aria-hidden="true">#</a>10. Design Principles: nguyên lý thiết kế liên quan</h3>
+<div class="table-wrap"><table><thead><tr><th>Nguyên lý</th><th>Prototype thể hiện nó thế nào</th></tr></thead><tbody><tr><td><strong>Encapsulation</strong></td><td>Object tự biết cách copy mình, không lộ field ra ngoài</td></tr><tr><td><strong>Dependency Inversion (D)</strong></td><td>Client tạo object qua <code>IPrototype.Clone()</code>, không phụ thuộc class cụ thể</td></tr><tr><td><strong>Open/Closed (O)</strong></td><td>Thêm &quot;loại&quot; mới = đăng ký prototype mới (dữ liệu), không thêm class</td></tr><tr><td><strong>Composition / data over classes</strong></td><td>Biến thể được biểu diễn bằng dữ liệu (instance đã cấu hình) thay vì cây class con</td></tr><tr><td><strong>Single Responsibility (S)</strong></td><td>Việc nhân bản là trách nhiệm của chính object</td></tr></tbody></table></div>
+<hr>
+<h2 id="giai-doan-4-advanced"><a class="anchor" href="#giai-doan-4-advanced" aria-hidden="true">#</a>Giai đoạn 4 — Advanced</h2>
+<h3 id="11-variations-cac-bien-the"><a class="anchor" href="#11-variations-cac-bien-the" aria-hidden="true">#</a>11. Variations: các biến thể</h3>
+<p><strong>a) Prototype Registry / Manager.</strong> Như mục 5D. Thường được nạp từ dữ liệu (JSON, SO) lúc khởi động.</p>
+<p><strong>b) Prototype kế thừa dữ liệu (delegation).</strong> Thay vì copy, object mới <strong>trỏ tới prototype</strong> và chỉ lưu <strong>các giá trị override</strong>. Đọc field nào không có thì hỏi prototype. Đây là mô hình của JavaScript, và của <strong>Prefab Variant</strong> trong Unity (variant chỉ lưu phần override). Nó cũng là pattern <em>Type Object</em> trong <em>Game Programming Patterns</em> (một &quot;loại&quot; monster là dữ liệu, có thể kế thừa từ loại khác).</p>
+<div class="code-block"><div class="code-head"><span>json</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-json"><span class="hljs-punctuation">{</span> <span class="hljs-attr">&quot;goblin&quot;</span><span class="hljs-punctuation">:</span>        <span class="hljs-punctuation">{</span> <span class="hljs-attr">&quot;hp&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-number">30</span><span class="hljs-punctuation">,</span> <span class="hljs-attr">&quot;damage&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-number">4</span><span class="hljs-punctuation">,</span> <span class="hljs-attr">&quot;sprite&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;goblin.png&quot;</span> <span class="hljs-punctuation">}</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;goblin_archer&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">{</span> <span class="hljs-attr">&quot;prototype&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;goblin&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-attr">&quot;damage&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-number">6</span><span class="hljs-punctuation">,</span> <span class="hljs-attr">&quot;ranged&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-literal"><span class="hljs-keyword">true</span></span> <span class="hljs-punctuation">}</span> <span class="hljs-punctuation">}</span></code></pre></div>
+<p><strong>c) Copy constructor.</strong> <code>public EnemyData(EnemyData other) { ... }</code>. Phổ biến trong C++/Java. Nhược điểm: phải biết class cụ thể khi gọi (<code>new EnemyData(x)</code>), nên không đa hình được như <code>Clone()</code>.</p>
+<p><strong>d) Deep copy bằng serialization</strong> (JSON, binary, MessagePack). Nhanh để viết, chậm khi chạy. Hợp cho tool, snapshot, undo.</p>
+<p><strong>e) Copy-on-write.</strong> Bản sao dùng chung dữ liệu với bản gốc cho tới khi một bên <strong>ghi</strong> thì mới thật sự copy. Tiết kiệm bộ nhớ khi có nhiều bản sao ít khi bị sửa.</p>
+<p><strong>f) <code>record</code> + <code>with</code> (C# 9+).</strong> <code>var elite = goblin with { Hp = 90 };</code> là shallow copy có sửa đổi, được ngôn ngữ hỗ trợ sẵn.</p>
+<h3 id="12-related-patterns-phan-biet-theo-intent"><a class="anchor" href="#12-related-patterns-phan-biet-theo-intent" aria-hidden="true">#</a>12. Related Patterns: phân biệt theo Intent</h3>
+<h4 id="prototype-vs-factory-method-abstract-factory"><a class="anchor" href="#prototype-vs-factory-method-abstract-factory" aria-hidden="true">#</a>Prototype vs Factory Method / Abstract Factory</h4>
+<div class="table-wrap"><table><thead><tr><th>Tiêu chí</th><th>Prototype</th><th>Factory</th></tr></thead><tbody><tr><td><strong>Intent</strong></td><td>Tạo bằng cách <strong>clone một instance</strong> có sẵn</td><td>Tạo bằng cách <strong>gọi constructor của class</strong> được chọn</td></tr><tr><td><strong>Cần class con cho mỗi biến thể?</strong></td><td><strong>Không</strong>: biến thể là instance đã cấu hình</td><td>Factory Method cần creator con. Abstract Factory cần concrete factory</td></tr><tr><td><strong>Copy được trạng thái runtime?</strong></td><td>✅ (nemesis đã thăng cấp)</td><td>❌ (luôn tạo từ đầu)</td></tr><tr><td><strong>Chi phí</strong></td><td>Cài đặt <code>Clone()</code> (deep copy khó)</td><td>Cây class creator</td></tr></tbody></table></div>
+<p>Chúng thường <strong>kết hợp</strong>: Abstract Factory có thể được cài đặt bằng một bộ prototype (factory giữ các prefab và clone chúng). Đây chính là cách làm tự nhiên trong Unity.</p>
+<h4 id="prototype-vs-object-pool"><a class="anchor" href="#prototype-vs-object-pool" aria-hidden="true">#</a>Prototype vs Object Pool</h4>
+<p><strong>Prototype tạo object mới</strong> (clone). <strong>Pool tránh tạo mới</strong> (dùng lại). Pool thường dùng Prototype (<code>Instantiate(prefab)</code>) khi kho trống.</p>
+<h4 id="prototype-vs-memento"><a class="anchor" href="#prototype-vs-memento" aria-hidden="true">#</a>Prototype vs Memento</h4>
+<p>Cả hai đều &quot;chụp&quot; trạng thái object. <strong>Prototype</strong> tạo ra <strong>một object mới đầy đủ, dùng được ngay</strong> (một enemy thứ hai). <strong>Memento</strong> tạo ra <strong>một snapshot thụ động</strong> chỉ dùng để <strong>khôi phục</strong> object gốc, và chỉ object gốc đọc được nội dung của nó (bảo toàn encapsulation).</p>
+<h4 id="prototype-vs-flyweight"><a class="anchor" href="#prototype-vs-flyweight" aria-hidden="true">#</a>Prototype vs Flyweight</h4>
+<p><strong>Prototype</strong>: mỗi bản sao là một object <strong>độc lập</strong>, có trạng thái riêng. <strong>Flyweight</strong>: nhiều object <strong>dùng chung</strong> một instance (không copy). Prefab là prototype, còn <code>sharedMaterial</code> mà mọi instance cùng trỏ tới là flyweight.</p>
+<h4 id="prototype-vs-builder"><a class="anchor" href="#prototype-vs-builder" aria-hidden="true">#</a>Prototype vs Builder</h4>
+<p><strong>Builder</strong> xây từ đầu qua nhiều bước. <strong>Prototype</strong> bắt đầu từ một bản có sẵn. Có thể kết hợp: builder nhận một prototype làm điểm khởi đầu.</p>
+<h3 id="13-pattern-combination-ket-hop-voi-pattern-khac"><a class="anchor" href="#13-pattern-combination-ket-hop-voi-pattern-khac" aria-hidden="true">#</a>13. Pattern Combination: kết hợp với pattern khác</h3>
+<ul>
+<li><strong>Prototype + Abstract Factory:</strong> factory giữ prototype (prefab) cho mỗi sản phẩm và clone chúng.</li>
+<li><strong>Prototype + Object Pool:</strong> pool clone prototype khi cần thêm object.</li>
+<li><strong>Prototype + Composite:</strong> clone cả một cây (copy túi đồ kèm mọi thứ bên trong, copy nhóm object trong level editor).</li>
+<li><strong>Prototype + Command / Memento:</strong> clone trạng thái trước khi thực hiện command để undo.</li>
+<li><strong>Prototype + Registry + Data-driven:</strong> toàn bộ enemy, item định nghĩa bằng dữ liệu, kế thừa nhau (Type Object).</li>
+<li><strong>Prototype + Decorator:</strong> clone một object đã được decorate (vũ khí kèm mọi nâng cấp), nhưng phải clone cả chuỗi decorator.</li>
+</ul>
+<div class="diagram"><pre class="mermaid" data-src="flowchart LR
+    JSON[(enemies.json&lt;br/&gt;có kế thừa prototype)] --&gt; REG[PrototypeRegistry]
+    REG --&gt;|&quot;Create(id) = Clone()&quot;| F[EnemyFactory]
+    F --&gt;|&quot;Get / Instantiate(prefab)&quot;| POOL[(Object Pool)]
+    F --&gt; E[Enemy runtime]">flowchart LR
+    JSON[(enemies.json&lt;br/&gt;có kế thừa prototype)] --&gt; REG[PrototypeRegistry]
+    REG --&gt;|&quot;Create(id) = Clone()&quot;| F[EnemyFactory]
+    F --&gt;|&quot;Get / Instantiate(prefab)&quot;| POOL[(Object Pool)]
+    F --&gt; E[Enemy runtime]</pre></div>
+<hr>
+<h2 id="bai-tap-thuc-hanh"><a class="anchor" href="#bai-tap-thuc-hanh" aria-hidden="true">#</a>Bài tập thực hành</h2>
+<p><strong>Bài 1: tự triển khai.</strong> Viết <code>Character</code> (class C# thuần) với: tên, level, <code>Stats</code> (class con có STR/AGI/INT), <code>List&lt;Item&gt; inventory</code>, <code>Item equippedWeapon</code> (phải là <strong>một trong các item trong inventory</strong>), và <code>Sprite portrait</code>. Viết <code>Clone()</code> sao cho bản sao độc lập, <strong>và</strong> <code>equippedWeapon</code> của bản sao trỏ tới item <strong>trong inventory của bản sao</strong> (không phải của bản gốc). Không nhìn code mẫu.</p>
+<details>
+<summary>Xem gợi ý</summary>
+
+<ul>
+<li>Clone inventory trước, ghi lại vị trí (index) của vũ khí đang trang bị trong list gốc, rồi trỏ <code>equippedWeapon</code> của bản sao tới phần tử cùng index trong list mới.</li>
+<li>Đây là bài toán &quot;tham chiếu nội bộ&quot; (giống cách <code>Instantiate</code> remap tham chiếu bên trong hierarchy). Viết test kiểm tra <code>ReferenceEquals(copy.equippedWeapon, copy.inventory[i])</code>.</li>
+</ul>
+</details>
+
+<p><strong>Bài 2: refactor.</strong> Có 6 class <code>GoblinWarrior</code>, <code>GoblinArcher</code>, <code>GoblinShaman</code>, <code>OrcWarrior</code>, <code>OrcArcher</code>, <code>OrcShaman</code>, chỉ khác nhau số liệu và danh sách skill. Refactor thành <strong>dữ liệu + Prototype Registry</strong> (gợi ý: biến thể 11b, kế thừa prototype).</p>
+<details>
+<summary>Xem gợi ý</summary>
+
+<p>Một class <code>EnemyData</code>. Registry có <code>goblin</code>, <code>orc</code> làm gốc; <code>goblin_archer</code> = clone <code>goblin</code> + chỉnh; <code>orc_archer</code> = clone <code>orc</code> + cùng chỉnh như archer. Câu hỏi: &quot;archer&quot; là một trục biến đổi độc lập với &quot;chủng tộc&quot;. Có nên tách thành hai lớp dữ liệu (race × role) không? (Liên hệ với Bridge ở bài 18.)</p>
+</details>
+
+<p><strong>Bài 3: kiểm tra khả năng mở rộng.</strong> Thêm vào <code>EnemyData</code> (mục 5A): (a) field <code>Dictionary&lt;string, int&gt; resistances</code>; (b) <code>event Action&lt;EnemyData&gt; Died</code>; (c) <code>Guid id</code>. Sửa <code>Clone()</code> cho đúng cả 3. Viết test cho từng field.</p>
+<p><strong>Bài 4: giải bằng cách khác.</strong> Làm deep copy cho <code>ItemBuild</code> bằng <code>JsonUtility</code> (mục 7). Đo thời gian clone 10.000 lần so với <code>Clone()</code> viết tay. Liệt kê những field nào bị sai sau khi copy bằng JSON (gợi ý: <code>Sprite</code>, <code>Dictionary</code>, đa hình).</p>
+<p><strong>Bài 5: tìm trong dự án của bạn.</strong> (a) Tìm <code>renderer.material</code> (không phải <code>sharedMaterial</code>) trong code. Có cái nào chạy trên nhiều object không? (b) Tìm chỗ sửa ScriptableObject asset lúc runtime. (c) Tìm đoạn copy từng field bằng tay.</p>
+<hr>
+<h2 id="tom-tat-5-cau-hoi-cot-loi"><a class="anchor" href="#tom-tat-5-cau-hoi-cot-loi" aria-hidden="true">#</a>Tóm tắt: 5 câu hỏi cốt lõi</h2>
+<div class="table-wrap"><table><thead><tr><th>Câu hỏi</th><th>Trả lời</th></tr></thead><tbody><tr><td><strong>Why</strong></td><td>Vì copy object từ bên ngoài phải biết mọi field (kể cả private), dễ quên field mới, dễ shallow copy nhầm, và phải biết class cụ thể</td></tr><tr><td><strong>What</strong></td><td>Tạo object mới bằng cách clone một instance mẫu. Object tự biết cách nhân bản chính nó</td></tr><tr><td><strong>How</strong></td><td><code>Clone()</code> dùng <code>MemberwiseClone()</code> làm nền, rồi deep copy các field &quot;của riêng&quot;. Trong Unity: <code>Instantiate(prefab)</code>, clone SO bằng <code>Instantiate(so)</code></td></tr><tr><td><strong>When</strong></td><td>Cần copy object đã cấu hình hoặc đã thay đổi lúc runtime, không biết class cụ thể, khởi tạo tốn kém, nhiều biến thể dạng dữ liệu. <strong>Không</strong> dùng cho object giữ tài nguyên không copy được</td></tr><tr><td><strong>Trade-off</strong></td><td>Được: tạo từ instance, ít class con, đóng gói việc copy. Mất: deep copy khó, phải duy trì <code>Clone()</code>, bỏ qua constructor</td></tr></tbody></table></div>
+</article><nav class="pager"><a class="pager-prev" href="builder.html"><span class="pager-label">← Bài trước</span><span class="pager-title">Builder</span></a><span></span></nav>
+  <footer class="page-foot">Nguồn markdown: <code>content/16-prototype.md</code></footer></main>
+  <aside class="toc" aria-label="Mục lục"><div class="toc-title">Trong bài này</div><ul><li class="toc-d2"><a href="#giai-doan-1-why-what">Giai đoạn 1 — Why &amp; What</a></li><li class="toc-d3"><a href="#1-problem-van-de-dat-ra">1. Problem: vấn đề đặt ra</a></li><li class="toc-d3"><a href="#2-solution-intent-y-tuong-giai-quyet">2. Solution &amp; Intent: ý tưởng giải quyết</a></li><li class="toc-d3"><a href="#3-applicability-khi-nao-nen-va-khong-nen-dung">3. Applicability: khi nào nên và không nên dùng</a></li><li class="toc-d2"><a href="#giai-doan-2-how">Giai đoạn 2 — How</a></li><li class="toc-d3"><a href="#4-structure-cau-truc-tong-quat">4. Structure: cấu trúc tổng quát</a></li><li class="toc-d3"><a href="#5-implementation-trien-khai-trong-unity">5. Implementation: triển khai trong Unity</a></li><li class="toc-d3"><a href="#6-refactoring-tu-copy-tung-field-sang-clone">6. Refactoring: từ copy từng field sang Clone()</a></li><li class="toc-d3"><a href="#7-examples-vi-du-minh-hoa">7. Examples: ví dụ minh họa</a></li><li class="toc-d2"><a href="#giai-doan-3-trade-offs">Giai đoạn 3 — Trade-offs</a></li><li class="toc-d3"><a href="#8-pros-cons">8. Pros &amp; Cons</a></li><li class="toc-d3"><a href="#9-common-mistakes-loi-thuong-gap">9. Common Mistakes: lỗi thường gặp</a></li><li class="toc-d3"><a href="#10-design-principles-nguyen-ly-thiet-ke-lien-quan">10. Design Principles: nguyên lý thiết kế liên quan</a></li><li class="toc-d2"><a href="#giai-doan-4-advanced">Giai đoạn 4 — Advanced</a></li><li class="toc-d3"><a href="#11-variations-cac-bien-the">11. Variations: các biến thể</a></li><li class="toc-d3"><a href="#12-related-patterns-phan-biet-theo-intent">12. Related Patterns: phân biệt theo Intent</a></li><li class="toc-d3"><a href="#13-pattern-combination-ket-hop-voi-pattern-khac">13. Pattern Combination: kết hợp với pattern khác</a></li><li class="toc-d2"><a href="#bai-tap-thuc-hanh">Bài tập thực hành</a></li><li class="toc-d2"><a href="#tom-tat-5-cau-hoi-cot-loi">Tóm tắt: 5 câu hỏi cốt lõi</a></li></ul></aside>
+</div>
+<div class="scrim" hidden></div>
+<script src="assets/vendor/mermaid.min.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

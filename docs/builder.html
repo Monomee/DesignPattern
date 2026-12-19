@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Builder — Design Patterns cho Unity Dev</title>
+<meta name="description" content="Tách việc xây dựng một object phức tạp ra khỏi biểu diễn của nó, để cùng một quy trình xây có thể tạo ra các biểu diễn khác nhau.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧩</text></svg>">
+<script>try{var t=localStorage.getItem('dp-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.dataset.theme=t;}catch(e){}</script>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body class="has-toc">
+<a class="skip" href="#main">Bỏ qua tới nội dung</a>
+<header class="topbar">
+  <button class="menu-btn" type="button" aria-label="Mở menu" aria-expanded="false">☰</button>
+  <a class="brand" href="index.html"><span class="logo">🧩</span><span>Design Patterns cho Unity Dev</span></a>
+  <div class="search">
+    <input id="search-input" type="search" placeholder="Tìm pattern, khái niệm…  ( / )" autocomplete="off" aria-label="Tìm kiếm">
+    <div id="search-results" class="search-results" hidden></div>
+  </div>
+  <button class="theme-btn" type="button" aria-label="Đổi giao diện sáng/tối">🌓</button>
+</header>
+<div class="layout">
+  <aside class="sidebar"><nav class="sidebar-nav" aria-label="Danh sách bài học"><div class="nav-group"><div class="nav-group-title">Bắt đầu</div><ul><li><a href="index.html" class="">🏠 Trang chủ</a></li><li><a href="cach-hoc.html" class="">📖 Cách học &amp; kiến thức nền</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Chặng 1 — Gameplay hằng ngày</div><ul><li><a href="strategy.html" class=""><span class="num">01</span>Strategy</a></li><li><a href="state.html" class=""><span class="num">02</span>State</a></li><li><a href="observer.html" class=""><span class="num">03</span>Observer</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Chặng 2 — Xương sống của game</div><ul><li><a href="command.html" class=""><span class="num">04</span>Command</a></li><li><a href="object-pool.html" class=""><span class="num">05</span>Object Pool</a></li><li><a href="singleton.html" class=""><span class="num">06</span>Singleton</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Chặng 3 — Tạo và bọc object</div><ul><li><a href="factory-method.html" class=""><span class="num">07</span>Factory Method</a></li><li><a href="abstract-factory.html" class=""><span class="num">08</span>Abstract Factory</a></li><li><a href="decorator.html" class=""><span class="num">09</span>Decorator</a></li><li><a href="adapter.html" class=""><span class="num">10</span>Adapter</a></li><li><a href="facade.html" class=""><span class="num">11</span>Facade</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Chặng 4 — Tổ chức hệ thống lớn</div><ul><li><a href="mediator.html" class=""><span class="num">12</span>Mediator</a></li><li><a href="composite.html" class=""><span class="num">13</span>Composite</a></li><li><a href="template-method.html" class=""><span class="num">14</span>Template Method</a></li><li><a href="builder.html" class="active"><span class="num">15</span>Builder</a></li><li><a href="prototype.html" class=""><span class="num">16</span>Prototype</a></li></ul></div></nav></aside>
+  <main id="main" class="content"><article class="prose"><div class="page-meta">
+    <span class="lesson-no">Bài 15 / 16</span>
+    <span class="badge cat-creational" title="Creational">Khởi tạo</span>
+    <span class="difficulty" title="Độ khó">●●○○○</span>
+    <span class="freq">Tần suất dùng trong Unity: <b>Trung bình</b></span>
+  </div><h1 id="builder-pattern">Builder Pattern</h1>
+<blockquote><p><strong>Intent:</strong> <strong>Tách việc xây dựng</strong> một object phức tạp <strong>khỏi biểu diễn</strong> của nó, để <strong>cùng một quy trình xây dựng</strong> có thể tạo ra <strong>các biểu diễn khác nhau</strong>.</p>
+</blockquote>
+<div class="key-box">
+
+<p><strong>Một câu để nhớ:</strong> <em>&quot;Lắp ráp từng bước, nhận thành phẩm ở cuối.&quot; Thay vì một constructor 12 tham số, bạn gọi <code>.WithHp(200).WithArmor(10).Flying().Build()</code>, đọc lên như một câu văn.</em></p>
+<p><strong>Ẩn dụ đời thường:</strong> Đặt bánh mì ở quầy: &quot;Một ổ, <strong>thêm</strong> pate, <strong>thêm</strong> chả, <strong>không</strong> hành, <strong>thêm</strong> ớt, <strong>nướng</strong> giòn.&quot; Người bán (builder) lắp từng bước theo yêu cầu của bạn, xong mới đưa ổ bánh. Một &quot;combo đặc biệt&quot; (director) là một chuỗi bước định sẵn.</p>
+</div>
+
+<hr>
+<h2 id="giai-doan-1-why-what"><a class="anchor" href="#giai-doan-1-why-what" aria-hidden="true">#</a>Giai đoạn 1 — Why &amp; What</h2>
+<h3 id="1-problem-van-de-dat-ra"><a class="anchor" href="#1-problem-van-de-dat-ra" aria-hidden="true">#</a>1. Problem: vấn đề đặt ra</h3>
+<p>Game có hệ thống sinh enemy với rất nhiều tùy chọn:</p>
+<div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title">EnemyConfig</span>
+{
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-title">EnemyConfig</span>(<span class="hljs-params"><span class="hljs-built_in">string</span> name, <span class="hljs-built_in">int</span> hp, <span class="hljs-built_in">int</span> armor, <span class="hljs-built_in">float</span> speed, <span class="hljs-built_in">bool</span> flying, <span class="hljs-built_in">bool</span> ranged,
+                       <span class="hljs-built_in">float</span> attackRange, <span class="hljs-built_in">int</span> damage, Element element, <span class="hljs-built_in">float</span> critChance,
+                       <span class="hljs-built_in">string</span>[] lootTable, <span class="hljs-built_in">bool</span> isElite, <span class="hljs-built_in">bool</span> isBoss, AIProfile ai, Color tint</span>)</span>
+    { <span class="hljs-comment">/* ... */</span> }
+}
+
+<span class="hljs-comment">// Ở đâu đó:</span>
+<span class="hljs-keyword">var</span> e = <span class="hljs-keyword">new</span> EnemyConfig(<span class="hljs-string">&quot;Bat&quot;</span>, <span class="hljs-number">30</span>, <span class="hljs-number">0</span>, <span class="hljs-number">6f</span>, <span class="hljs-literal">true</span>, <span class="hljs-literal">false</span>, <span class="hljs-number">1.2f</span>, <span class="hljs-number">5</span>, Element.None, <span class="hljs-number">0f</span>,
+                        <span class="hljs-keyword">new</span>[] { <span class="hljs-string">&quot;bat_wing&quot;</span> }, <span class="hljs-literal">false</span>, <span class="hljs-literal">false</span>, AIProfile.Erratic, Color.white);</code></pre></div>
+<p><strong>Code thông thường gãy ở đâu?</strong></p>
+<div class="table-wrap"><table><thead><tr><th>Vấn đề</th><th>Hậu quả thực tế</th></tr></thead><tbody><tr><td><strong>&quot;Telescoping constructor&quot;</strong>: quá nhiều tham số</td><td>Đọc <code>new EnemyConfig(&quot;Bat&quot;, 30, 0, 6f, true, false, 1.2f, 5, ...)</code>: <code>true</code> thứ nhất là gì? <code>0</code> là armor hay crit?</td></tr><tr><td><strong>Dễ truyền nhầm thứ tự</strong></td><td>Đổi chỗ <code>hp</code> và <code>damage</code> (cùng kiểu <code>int</code>), compiler không báo lỗi</td></tr><tr><td><strong>Phần lớn tham số là mặc định</strong></td><td>80% enemy không bay, không phải elite, không có element. Vẫn phải truyền đủ</td></tr><tr><td><strong>Ràng buộc giữa các tham số không được kiểm tra</strong></td><td><code>ranged = true</code> nhưng <code>attackRange = 1.2f</code>? <code>isBoss = true</code> nhưng <code>hp = 30</code>?</td></tr><tr><td><strong>Object có thể ở trạng thái &quot;nửa vời&quot;</strong></td><td>Nếu dùng setter (<code>e.Hp = ...; e.Armor = ...;</code>), object tồn tại trước khi được cấu hình xong, ai đó có thể dùng nó giữa chừng</td></tr><tr><td><strong>Quy trình tạo nhiều bước</strong></td><td>Tạo boss cần: tạo base → gắn AI → gắn health bar → thêm phase → đăng ký với BossUI. Bước nào quên là bug</td></tr></tbody></table></div>
+<div class="callout callout-note"><div class="callout-title">ℹ️ Ghi chú</div><p>Mùi code cần nhận ra: <strong>constructor với nhiều tham số</strong> (từ khoảng 5 trở lên, nhất là nhiều tham số cùng kiểu hoặc kiểu <code>bool</code>), <strong>nhiều overload constructor</strong>, hoặc <strong>chuỗi setter dài</strong> để cấu hình một object trước khi dùng.</p>
+</div>
+<h3 id="2-solution-intent-y-tuong-giai-quyet"><a class="anchor" href="#2-solution-intent-y-tuong-giai-quyet" aria-hidden="true">#</a>2. Solution &amp; Intent: ý tưởng giải quyết</h3>
+<ol>
+<li>Tách việc <strong>cấu hình</strong> sang một object riêng: <strong>Builder</strong>.</li>
+<li>Builder có các method <strong>đặt tên rõ ràng</strong> cho từng bước: <code>WithHp()</code>, <code>Flying()</code>, <code>Elite()</code>. Mỗi method <strong>trả về chính builder</strong> để gọi nối tiếp (<em>fluent interface</em>).</li>
+<li>Builder giữ <strong>giá trị mặc định hợp lý</strong>, nên chỉ cần gọi những bước khác mặc định.</li>
+<li>Method <strong><code>Build()</code></strong> ở cuối <strong>kiểm tra ràng buộc</strong> và trả về object <strong>hoàn chỉnh, hợp lệ</strong> (lý tưởng là bất biến).</li>
+<li>(Tùy chọn) Một <strong>Director</strong> đóng gói các <strong>công thức</strong> xây dựng hay dùng: <code>MakeBat()</code>, <code>MakeEliteOrc()</code>.</li>
+</ol>
+<div class="diagram"><pre class="mermaid" data-src="flowchart LR
+    C[Client] --&gt; B[&quot;EnemyBuilder&quot;]
+    B --&gt;|&quot;.Named('Bat')&quot;| B
+    B --&gt;|&quot;.WithHp(30)&quot;| B
+    B --&gt;|&quot;.Flying()&quot;| B
+    B --&gt;|&quot;.Build() → kiểm tra ràng buộc&quot;| P([&quot;EnemyConfig&lt;br/&gt;hoàn chỉnh, bất biến&quot;])
+    D[&quot;Director&lt;br/&gt;EnemyRecipes.Bat(builder)&quot;] -.-&gt;|gọi chuỗi bước định sẵn| B">flowchart LR
+    C[Client] --&gt; B[&quot;EnemyBuilder&quot;]
+    B --&gt;|&quot;.Named('Bat')&quot;| B
+    B --&gt;|&quot;.WithHp(30)&quot;| B
+    B --&gt;|&quot;.Flying()&quot;| B
+    B --&gt;|&quot;.Build() → kiểm tra ràng buộc&quot;| P([&quot;EnemyConfig&lt;br/&gt;hoàn chỉnh, bất biến&quot;])
+    D[&quot;Director&lt;br/&gt;EnemyRecipes.Bat(builder)&quot;] -.-&gt;|gọi chuỗi bước định sẵn| B</pre></div>
+<p><strong>Bản chất:</strong> Builder biến <strong>&quot;một lời gọi khổng lồ khó đọc&quot;</strong> thành <strong>&quot;một chuỗi bước nhỏ có tên&quot;</strong>, và chỉ trao ra sản phẩm khi nó <strong>đã đầy đủ và hợp lệ</strong>.</p>
+<h3 id="3-applicability-khi-nao-nen-va-khong-nen-dung"><a class="anchor" href="#3-applicability-khi-nao-nen-va-khong-nen-dung" aria-hidden="true">#</a>3. Applicability: khi nào nên và không nên dùng</h3>
+<p><strong>✅ Nên dùng khi:</strong></p>
+<ul>
+<li>Object có <strong>nhiều tham số tùy chọn</strong> (đa số có giá trị mặc định).</li>
+<li>Việc tạo object gồm <strong>nhiều bước theo thứ tự</strong> (sinh dungeon: layout → phòng → hành lang → cửa → enemy → loot).</li>
+<li>Muốn <strong>cùng một quy trình</strong> tạo ra <strong>nhiều biểu diễn khác nhau</strong> (cùng các bước &quot;thêm tường, thêm cửa&quot; nhưng một builder tạo GameObject thật, một builder tạo minimap texture, một builder xuất JSON).</li>
+<li>Muốn sản phẩm <strong>bất biến (immutable)</strong> và <strong>luôn hợp lệ</strong> khi được tạo ra.</li>
+<li>Tạo <strong>dữ liệu test</strong> dễ đọc: <code>new PlayerBuilder().WithLevel(10).WithItem(&quot;sword&quot;).Build()</code>.</li>
+</ul>
+<p><strong>❌ Không nên dùng khi:</strong></p>
+<ul>
+<li>Object <strong>đơn giản</strong>, chỉ vài tham số. Constructor hoặc <strong>object initializer</strong> của C# là đủ (xem tip bên dưới).</li>
+<li>Trong Unity, dữ liệu cấu hình <strong>do designer nhập trong Inspector</strong>. <strong>ScriptableObject</strong> đã là &quot;builder trực quan&quot; rồi.</li>
+<li>Bạn không cần kiểm tra ràng buộc, không cần bất biến, không có nhiều bước. Builder chỉ thêm boilerplate.</li>
+</ul>
+<div class="callout callout-tip"><div class="callout-title">💡 Mẹo từ senior</div><p><strong>&quot;Chỉ có 3–4 tham số thì có cần Builder không?&quot;</strong> Không. C# có sẵn những thứ giải quyết phần lớn vấn đề &quot;đọc khó&quot;:</p>
+<ul>
+<li><strong>Named arguments:</strong> <code>new EnemyConfig(name: &quot;Bat&quot;, hp: 30, flying: true)</code></li>
+<li><strong>Optional parameters:</strong> <code>EnemyConfig(string name, int hp = 100, bool flying = false)</code></li>
+<li><strong>Object initializer:</strong> <code>new EnemyConfig { Name = &quot;Bat&quot;, Hp = 30, Flying = true }</code></li>
+</ul>
+<p>Builder chỉ thực sự cần khi có thêm <strong>ràng buộc phức tạp</strong>, <strong>nhiều bước theo thứ tự</strong>, <strong>nhiều biểu diễn</strong>, hoặc cần <strong>bất biến</strong> sau khi tạo.</p>
+</div>
+<hr>
+<h2 id="giai-doan-2-how"><a class="anchor" href="#giai-doan-2-how" aria-hidden="true">#</a>Giai đoạn 2 — How</h2>
+<h3 id="4-structure-cau-truc-tong-quat"><a class="anchor" href="#4-structure-cau-truc-tong-quat" aria-hidden="true">#</a>4. Structure: cấu trúc tổng quát</h3>
+<div class="diagram"><pre class="mermaid" data-src="classDiagram
+    class Director {
+        -IBuilder builder
+        +Construct()
+    }
+    class IBuilder {
+        &lt;&lt;interface&gt;&gt;
+        +Reset()
+        +BuildPartA()
+        +BuildPartB()
+        +BuildPartC()
+    }
+    class ConcreteBuilder1 {
+        -Product1 result
+        +BuildPartA()
+        +BuildPartB()
+        +BuildPartC()
+        +GetResult() Product1
+    }
+    class ConcreteBuilder2 {
+        -Product2 result
+        +BuildPartA()
+        +BuildPartB()
+        +BuildPartC()
+        +GetResult() Product2
+    }
+    class Product1
+    class Product2
+    Director o--&gt; IBuilder
+    IBuilder &lt;|.. ConcreteBuilder1
+    IBuilder &lt;|.. ConcreteBuilder2
+    ConcreteBuilder1 ..&gt; Product1
+    ConcreteBuilder2 ..&gt; Product2">classDiagram
+    class Director {
+        -IBuilder builder
+        +Construct()
+    }
+    class IBuilder {
+        &lt;&lt;interface&gt;&gt;
+        +Reset()
+        +BuildPartA()
+        +BuildPartB()
+        +BuildPartC()
+    }
+    class ConcreteBuilder1 {
+        -Product1 result
+        +BuildPartA()
+        +BuildPartB()
+        +BuildPartC()
+        +GetResult() Product1
+    }
+    class ConcreteBuilder2 {
+        -Product2 result
+        +BuildPartA()
+        +BuildPartB()
+        +BuildPartC()
+        +GetResult() Product2
+    }
+    class Product1
+    class Product2
+    Director o--&gt; IBuilder
+    IBuilder &lt;|.. ConcreteBuilder1
+    IBuilder &lt;|.. ConcreteBuilder2
+    ConcreteBuilder1 ..&gt; Product1
+    ConcreteBuilder2 ..&gt; Product2</pre></div>
+<div class="table-wrap"><table><thead><tr><th>Vai trò</th><th>Trách nhiệm</th><th>Trong ví dụ</th></tr></thead><tbody><tr><td><strong>Builder</strong> (interface)</td><td>Khai báo các bước xây dựng</td><td><code>IDungeonBuilder</code></td></tr><tr><td><strong>Concrete Builder</strong></td><td>Cài đặt các bước, giữ sản phẩm đang dựng, trả về sản phẩm</td><td><code>SceneDungeonBuilder</code>, <code>MinimapDungeonBuilder</code></td></tr><tr><td><strong>Product</strong></td><td>Object kết quả. Các builder khác nhau có thể tạo ra <strong>các loại sản phẩm khác nhau</strong></td><td><code>GameObject</code> dungeon, <code>Texture2D</code> minimap</td></tr><tr><td><strong>Director</strong> (tùy chọn)</td><td>Biết <strong>thứ tự</strong> gọi các bước để tạo một cấu hình cụ thể</td><td><code>DungeonGenerator</code></td></tr></tbody></table></div>
+<div class="callout callout-note"><div class="callout-title">ℹ️ Ghi chú</div><p>Trong thực tế có <strong>hai &quot;trường phái&quot; Builder</strong>:</p>
+<ol>
+<li><strong>GoF Builder</strong> (có Director và nhiều Concrete Builder): giải quyết bài toán &quot;cùng quy trình, nhiều biểu diễn&quot;.</li>
+<li><strong>Fluent Builder</strong> (kiểu <em>Effective Java</em> của Joshua Bloch): giải quyết bài toán &quot;constructor quá nhiều tham số, cần object bất biến&quot;. Thường không có director và chỉ một builder.</li>
+</ol>
+<p>Bài này trình bày cả hai, vì cả hai đều rất phổ biến.</p>
+</div>
+<h3 id="5-implementation-trien-khai-trong-unity"><a class="anchor" href="#5-implementation-trien-khai-trong-unity" aria-hidden="true">#</a>5. Implementation: triển khai trong Unity</h3>
+<h4 id="phan-a-fluent-builder-cho-cau-hinh-enemy"><a class="anchor" href="#phan-a-fluent-builder-cho-cau-hinh-enemy" aria-hidden="true">#</a>Phần A: Fluent Builder cho cấu hình enemy</h4>
+<div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-comment">// ===== Product: bất biến (chỉ có getter) =====</span>
+<span class="hljs-keyword">public</span> <span class="hljs-keyword">sealed</span> <span class="hljs-keyword">class</span> <span class="hljs-title">EnemySpec</span>
+{
+    <span class="hljs-keyword">public</span> <span class="hljs-built_in">string</span> Name { <span class="hljs-keyword">get</span>; }
+    <span class="hljs-keyword">public</span> <span class="hljs-built_in">int</span> Hp { <span class="hljs-keyword">get</span>; }
+    <span class="hljs-keyword">public</span> <span class="hljs-built_in">int</span> Armor { <span class="hljs-keyword">get</span>; }
+    <span class="hljs-keyword">public</span> <span class="hljs-built_in">float</span> Speed { <span class="hljs-keyword">get</span>; }
+    <span class="hljs-keyword">public</span> <span class="hljs-built_in">bool</span> Flying { <span class="hljs-keyword">get</span>; }
+    <span class="hljs-keyword">public</span> AttackSpec Attack { <span class="hljs-keyword">get</span>; }
+    <span class="hljs-keyword">public</span> Element Element { <span class="hljs-keyword">get</span>; }
+    <span class="hljs-keyword">public</span> IReadOnlyList&lt;<span class="hljs-built_in">string</span>&gt; Loot { <span class="hljs-keyword">get</span>; }
+    <span class="hljs-keyword">public</span> Rank Rank { <span class="hljs-keyword">get</span>; }
+
+    <span class="hljs-comment">// internal: chỉ builder (cùng assembly) tạo được → không ai tạo EnemySpec &quot;nửa vời&quot;</span>
+    <span class="hljs-function"><span class="hljs-keyword">internal</span> <span class="hljs-title">EnemySpec</span>(<span class="hljs-params">EnemyBuilder b</span>)</span>
+    {
+        Name = b.name; Hp = b.hp; Armor = b.armor; Speed = b.speed; Flying = b.flying;
+        Attack = b.attack; Element = b.element; Loot = b.loot.ToArray(); Rank = b.rank;   <span class="hljs-comment">// copy để bất biến</span>
+    }
+}
+
+<span class="hljs-keyword">public</span> <span class="hljs-keyword">readonly</span> <span class="hljs-keyword">struct</span> AttackSpec
+{
+    <span class="hljs-keyword">public</span> <span class="hljs-keyword">readonly</span> <span class="hljs-built_in">bool</span> Ranged; <span class="hljs-keyword">public</span> <span class="hljs-keyword">readonly</span> <span class="hljs-built_in">float</span> Range; <span class="hljs-keyword">public</span> <span class="hljs-keyword">readonly</span> <span class="hljs-built_in">int</span> Damage;
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-title">AttackSpec</span>(<span class="hljs-params"><span class="hljs-built_in">bool</span> ranged, <span class="hljs-built_in">float</span> range, <span class="hljs-built_in">int</span> damage</span>)</span> { Ranged = ranged; Range = range; Damage = damage; }
+}
+<span class="hljs-keyword">public</span> <span class="hljs-built_in">enum</span> Rank { Normal, Elite, Boss }</code></pre></div>
+<div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-comment">// ===== Builder =====</span>
+<span class="hljs-keyword">public</span> <span class="hljs-keyword">sealed</span> <span class="hljs-keyword">class</span> <span class="hljs-title">EnemyBuilder</span>
+{
+    <span class="hljs-comment">// Giá trị mặc định hợp lý: chỉ cần gọi những gì khác mặc định</span>
+    <span class="hljs-keyword">internal</span> <span class="hljs-built_in">string</span> name = <span class="hljs-string">&quot;Unnamed&quot;</span>;
+    <span class="hljs-keyword">internal</span> <span class="hljs-built_in">int</span> hp = <span class="hljs-number">50</span>, armor = <span class="hljs-number">0</span>;
+    <span class="hljs-keyword">internal</span> <span class="hljs-built_in">float</span> speed = <span class="hljs-number">3.5f</span>;
+    <span class="hljs-keyword">internal</span> <span class="hljs-built_in">bool</span> flying;
+    <span class="hljs-keyword">internal</span> AttackSpec attack = <span class="hljs-keyword">new</span>(<span class="hljs-literal">false</span>, <span class="hljs-number">1.5f</span>, <span class="hljs-number">10</span>);
+    <span class="hljs-keyword">internal</span> Element element = Element.None;
+    <span class="hljs-keyword">internal</span> <span class="hljs-keyword">readonly</span> List&lt;<span class="hljs-built_in">string</span>&gt; loot = <span class="hljs-keyword">new</span>();
+    <span class="hljs-keyword">internal</span> Rank rank = Rank.Normal;
+
+    <span class="hljs-function"><span class="hljs-keyword">public</span> EnemyBuilder <span class="hljs-title">Named</span>(<span class="hljs-params"><span class="hljs-built_in">string</span> n</span>)</span>          { name = n; <span class="hljs-keyword">return</span> <span class="hljs-keyword">this</span>; }
+    <span class="hljs-function"><span class="hljs-keyword">public</span> EnemyBuilder <span class="hljs-title">WithHp</span>(<span class="hljs-params"><span class="hljs-built_in">int</span> <span class="hljs-keyword">value</span></span>)</span>        { hp = <span class="hljs-keyword">value</span>; <span class="hljs-keyword">return</span> <span class="hljs-keyword">this</span>; }
+    <span class="hljs-function"><span class="hljs-keyword">public</span> EnemyBuilder <span class="hljs-title">WithArmor</span>(<span class="hljs-params"><span class="hljs-built_in">int</span> <span class="hljs-keyword">value</span></span>)</span>     { armor = <span class="hljs-keyword">value</span>; <span class="hljs-keyword">return</span> <span class="hljs-keyword">this</span>; }
+    <span class="hljs-function"><span class="hljs-keyword">public</span> EnemyBuilder <span class="hljs-title">WithSpeed</span>(<span class="hljs-params"><span class="hljs-built_in">float</span> <span class="hljs-keyword">value</span></span>)</span>   { speed = <span class="hljs-keyword">value</span>; <span class="hljs-keyword">return</span> <span class="hljs-keyword">this</span>; }
+    <span class="hljs-function"><span class="hljs-keyword">public</span> EnemyBuilder <span class="hljs-title">Flying</span>()</span>                 { flying = <span class="hljs-literal">true</span>; <span class="hljs-keyword">return</span> <span class="hljs-keyword">this</span>; }
+    <span class="hljs-function"><span class="hljs-keyword">public</span> EnemyBuilder <span class="hljs-title">Melee</span>(<span class="hljs-params"><span class="hljs-built_in">int</span> dmg, <span class="hljs-built_in">float</span> range = <span class="hljs-number">1.5f</span></span>)</span> { attack = <span class="hljs-keyword">new</span>(<span class="hljs-literal">false</span>, range, dmg); <span class="hljs-keyword">return</span> <span class="hljs-keyword">this</span>; }
+    <span class="hljs-function"><span class="hljs-keyword">public</span> EnemyBuilder <span class="hljs-title">Ranged</span>(<span class="hljs-params"><span class="hljs-built_in">int</span> dmg, <span class="hljs-built_in">float</span> range</span>)</span>       { attack = <span class="hljs-keyword">new</span>(<span class="hljs-literal">true</span>, range, dmg); <span class="hljs-keyword">return</span> <span class="hljs-keyword">this</span>; }
+    <span class="hljs-function"><span class="hljs-keyword">public</span> EnemyBuilder <span class="hljs-title">OfElement</span>(<span class="hljs-params">Element e</span>)</span>     { element = e; <span class="hljs-keyword">return</span> <span class="hljs-keyword">this</span>; }
+    <span class="hljs-function"><span class="hljs-keyword">public</span> EnemyBuilder <span class="hljs-title">Drops</span>(<span class="hljs-params"><span class="hljs-keyword">params</span> <span class="hljs-built_in">string</span>[] ids</span>)</span> { loot.AddRange(ids); <span class="hljs-keyword">return</span> <span class="hljs-keyword">this</span>; }
+
+    <span class="hljs-function"><span class="hljs-keyword">public</span> EnemyBuilder <span class="hljs-title">Elite</span>()                  <span class="hljs-comment">// một bước có thể đổi nhiều thứ cùng lúc</span></span>
+    {
+        rank = Rank.Elite; hp = Mathf.RoundToInt(hp * <span class="hljs-number">2.5f</span>); armor += <span class="hljs-number">5</span>; loot.Add(<span class="hljs-string">&quot;elite_chest&quot;</span>);
+        <span class="hljs-keyword">return</span> <span class="hljs-keyword">this</span>;
+    }
+
+    <span class="hljs-function"><span class="hljs-keyword">public</span> EnemySpec <span class="hljs-title">Build</span>()</span>
+    {
+        <span class="hljs-comment">// Kiểm tra ràng buộc TRƯỚC khi trao sản phẩm</span>
+        <span class="hljs-keyword">if</span> (<span class="hljs-built_in">string</span>.IsNullOrWhiteSpace(name)) <span class="hljs-keyword">throw</span> <span class="hljs-keyword">new</span> System.InvalidOperationException(<span class="hljs-string">&quot;Enemy cần có tên&quot;</span>);
+        <span class="hljs-keyword">if</span> (hp &lt;= <span class="hljs-number">0</span>) <span class="hljs-keyword">throw</span> <span class="hljs-keyword">new</span> System.InvalidOperationException(<span class="hljs-string">$&quot;<span class="hljs-subst">{name}</span>: HP phải &gt; 0&quot;</span>);
+        <span class="hljs-keyword">if</span> (attack.Ranged &amp;&amp; attack.Range &lt; <span class="hljs-number">3f</span>) <span class="hljs-keyword">throw</span> <span class="hljs-keyword">new</span> System.InvalidOperationException(<span class="hljs-string">$&quot;<span class="hljs-subst">{name}</span>: đánh xa nhưng tầm &lt; 3m&quot;</span>);
+        <span class="hljs-keyword">if</span> (rank == Rank.Boss &amp;&amp; hp &lt; <span class="hljs-number">500</span>) <span class="hljs-keyword">throw</span> <span class="hljs-keyword">new</span> System.InvalidOperationException(<span class="hljs-string">$&quot;<span class="hljs-subst">{name}</span>: boss mà HP &lt; 500?&quot;</span>);
+        <span class="hljs-keyword">return</span> <span class="hljs-keyword">new</span> EnemySpec(<span class="hljs-keyword">this</span>);
+    }
+}</code></pre></div>
+<div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-comment">// ===== Client: đọc như một câu văn =====</span>
+<span class="hljs-keyword">var</span> bat = <span class="hljs-keyword">new</span> EnemyBuilder()
+    .Named(<span class="hljs-string">&quot;Bat&quot;</span>).WithHp(<span class="hljs-number">30</span>).WithSpeed(<span class="hljs-number">6f</span>).Flying()
+    .Melee(<span class="hljs-number">5</span>, <span class="hljs-number">1.2f</span>).Drops(<span class="hljs-string">&quot;bat_wing&quot;</span>)
+    .Build();
+
+<span class="hljs-keyword">var</span> eliteFireArcher = <span class="hljs-keyword">new</span> EnemyBuilder()
+    .Named(<span class="hljs-string">&quot;Fire Archer&quot;</span>).WithHp(<span class="hljs-number">80</span>)
+    .Ranged(<span class="hljs-number">15</span>, <span class="hljs-number">12f</span>).OfElement(Element.Fire)
+    .Elite()
+    .Build();</code></pre></div>
+<div class="callout callout-warning"><div class="callout-title">⚠️ Cẩn thận</div><p><strong>Thứ tự các bước có thể quan trọng.</strong> Trong ví dụ trên, <code>Elite()</code> nhân HP <strong>hiện tại</strong> lên 2.5, nên <code>.WithHp(80).Elite()</code> cho ra 200 HP, còn <code>.Elite().WithHp(80)</code> cho ra 80 HP. Nếu thứ tự không nên ảnh hưởng, hãy để <code>Elite()</code> chỉ <strong>đặt cờ</strong> và tính toán trong <code>Build()</code>. Đây là quyết định thiết kế bạn cần đưa ra có chủ đích.</p>
+</div>
+<h4 id="phan-b-gof-builder-cung-quy-trinh-nhung-nhieu-bieu-dien-sinh-dungeon"><a class="anchor" href="#phan-b-gof-builder-cung-quy-trinh-nhung-nhieu-bieu-dien-sinh-dungeon" aria-hidden="true">#</a>Phần B: GoF Builder, cùng quy trình nhưng nhiều biểu diễn (sinh dungeon)</h4>
+<div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-comment">// ===== Builder interface: các bước dựng dungeon =====</span>
+<span class="hljs-keyword">public</span> <span class="hljs-keyword">interface</span> <span class="hljs-title">IDungeonBuilder</span>
+{
+    <span class="hljs-function"><span class="hljs-keyword">void</span> <span class="hljs-title">Begin</span>(<span class="hljs-params"><span class="hljs-built_in">int</span> width, <span class="hljs-built_in">int</span> height</span>)</span>;
+    <span class="hljs-function"><span class="hljs-keyword">void</span> <span class="hljs-title">AddRoom</span>(<span class="hljs-params">RectInt area, RoomType type</span>)</span>;
+    <span class="hljs-function"><span class="hljs-keyword">void</span> <span class="hljs-title">AddCorridor</span>(<span class="hljs-params">Vector2Int <span class="hljs-keyword">from</span>, Vector2Int to</span>)</span>;
+    <span class="hljs-function"><span class="hljs-keyword">void</span> <span class="hljs-title">AddDoor</span>(<span class="hljs-params">Vector2Int at</span>)</span>;
+}
+
+<span class="hljs-comment">// ===== Concrete Builder 1: dựng GameObject thật trong scene =====</span>
+<span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title">SceneDungeonBuilder</span> : <span class="hljs-title">IDungeonBuilder</span>
+{
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">readonly</span> DungeonTileset _tiles; <span class="hljs-keyword">private</span> Transform _root;
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-title">SceneDungeonBuilder</span>(<span class="hljs-params">DungeonTileset tiles</span>)</span> =&gt; _tiles = tiles;
+
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">void</span> <span class="hljs-title">Begin</span>(<span class="hljs-params"><span class="hljs-built_in">int</span> w, <span class="hljs-built_in">int</span> h</span>)</span> =&gt; _root = <span class="hljs-keyword">new</span> GameObject(<span class="hljs-string">&quot;Dungeon&quot;</span>).transform;
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">void</span> <span class="hljs-title">AddRoom</span>(<span class="hljs-params">RectInt a, RoomType t</span>)</span>
+    {
+        <span class="hljs-keyword">for</span> (<span class="hljs-built_in">int</span> x = a.xMin; x &lt; a.xMax; x++)
+            <span class="hljs-keyword">for</span> (<span class="hljs-built_in">int</span> y = a.yMin; y &lt; a.yMax; y++)
+                Object.Instantiate(_tiles.FloorFor(t), <span class="hljs-keyword">new</span> Vector3(x, <span class="hljs-number">0</span>, y), Quaternion.identity, _root);
+    }
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">void</span> <span class="hljs-title">AddCorridor</span>(<span class="hljs-params">Vector2Int f, Vector2Int to</span>)</span> { <span class="hljs-comment">/* đặt tile hành lang theo đường L */</span> }
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">void</span> <span class="hljs-title">AddDoor</span>(<span class="hljs-params">Vector2Int at</span>)</span> =&gt; Object.Instantiate(_tiles.door, <span class="hljs-keyword">new</span> Vector3(at.x, <span class="hljs-number">0</span>, at.y), Quaternion.identity, _root);
+    <span class="hljs-function"><span class="hljs-keyword">public</span> Transform <span class="hljs-title">GetResult</span>()</span> =&gt; _root;
+}
+
+<span class="hljs-comment">// ===== Concrete Builder 2: vẽ minimap (sản phẩm KHÁC LOẠI hoàn toàn) =====</span>
+<span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title">MinimapDungeonBuilder</span> : <span class="hljs-title">IDungeonBuilder</span>
+{
+    <span class="hljs-keyword">private</span> Texture2D _tex;
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">void</span> <span class="hljs-title">Begin</span>(<span class="hljs-params"><span class="hljs-built_in">int</span> w, <span class="hljs-built_in">int</span> h</span>)</span> { _tex = <span class="hljs-keyword">new</span> Texture2D(w, h) { filterMode = FilterMode.Point }; _tex.SetPixels(<span class="hljs-keyword">new</span> Color[w * h]); }
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">void</span> <span class="hljs-title">AddRoom</span>(<span class="hljs-params">RectInt a, RoomType t</span>)</span>
+    {
+        <span class="hljs-keyword">var</span> c = t == RoomType.Boss ? Color.red : t == RoomType.Treasure ? Color.yellow : Color.gray;
+        <span class="hljs-keyword">for</span> (<span class="hljs-built_in">int</span> x = a.xMin; x &lt; a.xMax; x++) <span class="hljs-keyword">for</span> (<span class="hljs-built_in">int</span> y = a.yMin; y &lt; a.yMax; y++) _tex.SetPixel(x, y, c);
+    }
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">void</span> <span class="hljs-title">AddCorridor</span>(<span class="hljs-params">Vector2Int f, Vector2Int to</span>)</span> { <span class="hljs-comment">/* vẽ đường */</span> }
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">void</span> <span class="hljs-title">AddDoor</span>(<span class="hljs-params">Vector2Int at</span>)</span> =&gt; _tex.SetPixel(at.x, at.y, Color.white);
+    <span class="hljs-function"><span class="hljs-keyword">public</span> Texture2D <span class="hljs-title">GetResult</span>()</span> { _tex.Apply(); <span class="hljs-keyword">return</span> _tex; }
+}
+
+<span class="hljs-comment">// ===== Director: thuật toán sinh dungeon, KHÔNG biết đang dựng scene hay minimap =====</span>
+<span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title">DungeonGenerator</span>
+{
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">readonly</span> System.Random _rng;
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-title">DungeonGenerator</span>(<span class="hljs-params"><span class="hljs-built_in">int</span> seed</span>)</span> =&gt; _rng = <span class="hljs-keyword">new</span> System.Random(seed);   <span class="hljs-comment">// cùng seed → cùng dungeon</span>
+
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">void</span> <span class="hljs-title">Generate</span>(<span class="hljs-params">IDungeonBuilder b, <span class="hljs-built_in">int</span> roomCount</span>)</span>
+    {
+        b.Begin(<span class="hljs-number">64</span>, <span class="hljs-number">64</span>);
+        <span class="hljs-keyword">var</span> rooms = <span class="hljs-keyword">new</span> List&lt;RectInt&gt;();
+        <span class="hljs-keyword">for</span> (<span class="hljs-built_in">int</span> i = <span class="hljs-number">0</span>; i &lt; roomCount; i++)
+        {
+            <span class="hljs-keyword">var</span> r = <span class="hljs-keyword">new</span> RectInt(_rng.Next(<span class="hljs-number">1</span>, <span class="hljs-number">54</span>), _rng.Next(<span class="hljs-number">1</span>, <span class="hljs-number">54</span>), _rng.Next(<span class="hljs-number">4</span>, <span class="hljs-number">9</span>), _rng.Next(<span class="hljs-number">4</span>, <span class="hljs-number">9</span>));
+            <span class="hljs-keyword">var</span> type = i == roomCount - <span class="hljs-number">1</span> ? RoomType.Boss : (_rng.NextDouble() &lt; <span class="hljs-number">0.15</span> ? RoomType.Treasure : RoomType.Normal);
+            b.AddRoom(r, type);
+            <span class="hljs-keyword">if</span> (rooms.Count &gt; <span class="hljs-number">0</span>)
+            {
+                <span class="hljs-keyword">var</span> prev = Vector2Int.RoundToInt(rooms[^<span class="hljs-number">1</span>].center);
+                <span class="hljs-keyword">var</span> cur = Vector2Int.RoundToInt(r.center);
+                b.AddCorridor(prev, cur);
+                b.AddDoor(cur);
+            }
+            rooms.Add(r);
+        }
+    }
+}
+
+<span class="hljs-comment">// Dùng: cùng seed, cùng quy trình → hai sản phẩm khớp nhau tuyệt đối</span>
+<span class="hljs-comment">// var sceneB = new SceneDungeonBuilder(tiles);   new DungeonGenerator(42).Generate(sceneB, 8);</span>
+<span class="hljs-comment">// var mapB   = new MinimapDungeonBuilder();      new DungeonGenerator(42).Generate(mapB, 8);</span>
+<span class="hljs-comment">// minimapImage.texture = mapB.GetResult();</span></code></pre></div>
+<div class="callout callout-important"><div class="callout-title">📌 Quan trọng</div><p>Đây là ý nghĩa thật của &quot;<strong>tách quy trình khỏi biểu diễn</strong>&quot;: thuật toán sinh dungeon (director) <strong>viết một lần</strong>, rồi cắm builder khác để được sản phẩm khác: scene 3D, minimap, file JSON để lưu, hay bản debug vẽ bằng <code>Gizmos</code>.</p>
+</div>
+<div class="callout callout-note"><div class="callout-title">ℹ️ Ghi chú</div><p>Ví dụ trên tạo một <code>Instantiate</code> cho mỗi ô sàn để dễ hiểu. Dungeon thật nên dùng <code>Tilemap</code>, gộp mesh, hoặc GPU instancing để không tạo hàng nghìn GameObject.</p>
+</div>
+<h3 id="6-refactoring-tu-constructor-khong-lo-sang-builder"><a class="anchor" href="#6-refactoring-tu-constructor-khong-lo-sang-builder" aria-hidden="true">#</a>6. Refactoring: từ constructor khổng lồ sang Builder</h3>
+<p><strong>Bước 0: nhận diện.</strong> <code>new EnemyConfig(...)</code> có 15 tham số. Đếm số chỗ gọi: có 40 chỗ, và mỗi chỗ phải truyền đủ 15 giá trị. Đã có 2 bug do truyền nhầm thứ tự (<code>hp</code> ↔ <code>damage</code>).</p>
+<p><strong>Bước 1: liệt kê tham số và phân loại:</strong> bắt buộc (<code>name</code>), có mặc định (<code>armor = 0</code>, <code>flying = false</code>…), có ràng buộc với nhau (<code>ranged</code> ↔ <code>attackRange</code>).</p>
+<p><strong>Bước 2: tạo Builder với giá trị mặc định</strong> và một method có tên cho từng tham số (hoặc nhóm tham số liên quan: <code>Ranged(dmg, range)</code> đặt 3 thứ cùng lúc, nên không thể có &quot;ranged nhưng tầm 1.2m&quot;).</p>
+<blockquote><p><strong>Builder có cần interface không?</strong> Với <strong>Fluent Builder</strong>: thường <strong>không</strong>, vì chỉ có một builder. Với <strong>GoF Builder</strong> (nhiều biểu diễn): <strong>có</strong>, <code>IDungeonBuilder</code> là thứ cho phép director làm việc với mọi builder.</p>
+</blockquote>
+<p><strong>Bước 3: chuyển logic kiểm tra vào <code>Build()</code>.</strong> Mọi ràng buộc trước đây rải ở nơi gọi (hoặc không có) giờ nằm một chỗ.</p>
+<p><strong>Bước 4: thay dần các chỗ gọi.</strong></p>
+<div class="ba">
+<div class="before">
+<div class="ba-title">Before: đoán xem `true` thứ hai là gì</div>
+
+<div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-keyword">new</span> EnemyConfig(<span class="hljs-string">&quot;Fire Archer&quot;</span>, <span class="hljs-number">200</span>, <span class="hljs-number">5</span>, <span class="hljs-number">3.5f</span>,
+    <span class="hljs-literal">false</span>, <span class="hljs-literal">true</span>, <span class="hljs-number">12f</span>, <span class="hljs-number">15</span>, Element.Fire, <span class="hljs-number">0f</span>,
+    <span class="hljs-keyword">new</span>[] { <span class="hljs-string">&quot;arrow&quot;</span>, <span class="hljs-string">&quot;elite_chest&quot;</span> },
+    <span class="hljs-literal">true</span>, <span class="hljs-literal">false</span>, AIProfile.Kite, Color.red);</code></pre></div>
+</div>
+<div class="after">
+<div class="ba-title">After: tự giải thích</div>
+
+<div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-keyword">new</span> EnemyBuilder()
+    .Named(<span class="hljs-string">&quot;Fire Archer&quot;</span>).WithHp(<span class="hljs-number">80</span>)
+    .Ranged(<span class="hljs-number">15</span>, <span class="hljs-number">12f</span>).OfElement(Element.Fire)
+    .Drops(<span class="hljs-string">&quot;arrow&quot;</span>)
+    .Elite()
+    .Build();</code></pre></div>
+</div>
+</div>
+
+<blockquote><p><strong>Vì sao tách việc xây dựng sang class riêng thay vì dùng setter trên chính <code>EnemySpec</code>?</strong> (1) Sản phẩm <strong>không bao giờ ở trạng thái nửa vời</strong>: chỉ tồn tại sau <code>Build()</code>. (2) Sản phẩm có thể <strong>bất biến</strong>, nên an toàn khi chia sẻ (nhiều spawner cùng dùng một <code>EnemySpec</code>). (3) <strong>Ràng buộc kiểm tra một chỗ</strong>, trước khi ai đó dùng sản phẩm.</p>
+</blockquote>
+<p><strong>Bước 5: (tùy chọn) thêm Director / recipes</strong> cho các cấu hình lặp lại:</p>
+<div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-keyword">public</span> <span class="hljs-keyword">static</span> <span class="hljs-keyword">class</span> <span class="hljs-title">EnemyRecipes</span>
+{
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">static</span> EnemyBuilder <span class="hljs-title">Bat</span>()</span>      =&gt; <span class="hljs-keyword">new</span> EnemyBuilder().Named(<span class="hljs-string">&quot;Bat&quot;</span>).WithHp(<span class="hljs-number">30</span>).Flying().WithSpeed(<span class="hljs-number">6f</span>).Melee(<span class="hljs-number">5</span>, <span class="hljs-number">1.2f</span>);
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">static</span> EnemyBuilder <span class="hljs-title">Skeleton</span>()</span> =&gt; <span class="hljs-keyword">new</span> EnemyBuilder().Named(<span class="hljs-string">&quot;Skeleton&quot;</span>).WithHp(<span class="hljs-number">60</span>).WithArmor(<span class="hljs-number">2</span>).Melee(<span class="hljs-number">12</span>);
+}
+<span class="hljs-comment">// Dùng và tùy biến tiếp: EnemyRecipes.Skeleton().OfElement(Element.Ice).Elite().Build();</span></code></pre></div>
+<h3 id="7-examples-vi-du-minh-hoa"><a class="anchor" href="#7-examples-vi-du-minh-hoa" aria-hidden="true">#</a>7. Examples: ví dụ minh họa</h3>
+<h4 id="vi-du-co-ban-stringbuilder-builder-trong-net"><a class="anchor" href="#vi-du-co-ban-stringbuilder-builder-trong-net" aria-hidden="true">#</a>Ví dụ cơ bản: <code>StringBuilder</code> (Builder trong .NET)</h4>
+<div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-keyword">var</span> sb = <span class="hljs-keyword">new</span> System.Text.StringBuilder();
+sb.Append(<span class="hljs-string">&quot;HP: &quot;</span>).Append(hp).Append(<span class="hljs-string">&#x27;/&#x27;</span>).Append(maxHp).AppendLine();
+<span class="hljs-built_in">string</span> text = sb.ToString();   <span class="hljs-comment">// Build()</span></code></pre></div>
+<p>Nối chuỗi bằng <code>+</code> trong vòng lặp tạo ra rất nhiều string tạm (GC). <code>StringBuilder</code> dựng từng phần vào buffer rồi tạo string <strong>một lần</strong> ở cuối.</p>
+<h4 id="vi-du-thuc-te-1-dung-mesh-thu-tuc"><a class="anchor" href="#vi-du-thuc-te-1-dung-mesh-thu-tuc" aria-hidden="true">#</a>Ví dụ thực tế 1: dựng <code>Mesh</code> thủ tục</h4>
+<div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title">MeshBuilder</span>
+{
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">readonly</span> List&lt;Vector3&gt; _verts = <span class="hljs-keyword">new</span>();
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">readonly</span> List&lt;<span class="hljs-built_in">int</span>&gt; _tris = <span class="hljs-keyword">new</span>();
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">readonly</span> List&lt;Vector2&gt; _uvs = <span class="hljs-keyword">new</span>();
+
+    <span class="hljs-function"><span class="hljs-keyword">public</span> MeshBuilder <span class="hljs-title">AddQuad</span>(<span class="hljs-params">Vector3 a, Vector3 b, Vector3 c, Vector3 d</span>)</span>
+    {
+        <span class="hljs-built_in">int</span> i = _verts.Count;
+        _verts.AddRange(<span class="hljs-keyword">new</span>[] { a, b, c, d });
+        _uvs.AddRange(<span class="hljs-keyword">new</span>[] { <span class="hljs-keyword">new</span> Vector2(<span class="hljs-number">0</span>, <span class="hljs-number">0</span>), <span class="hljs-keyword">new</span> Vector2(<span class="hljs-number">0</span>, <span class="hljs-number">1</span>), <span class="hljs-keyword">new</span> Vector2(<span class="hljs-number">1</span>, <span class="hljs-number">1</span>), <span class="hljs-keyword">new</span> Vector2(<span class="hljs-number">1</span>, <span class="hljs-number">0</span>) });
+        _tris.AddRange(<span class="hljs-keyword">new</span>[] { i, i + <span class="hljs-number">1</span>, i + <span class="hljs-number">2</span>, i, i + <span class="hljs-number">2</span>, i + <span class="hljs-number">3</span> });
+        <span class="hljs-keyword">return</span> <span class="hljs-keyword">this</span>;
+    }
+
+    <span class="hljs-function"><span class="hljs-keyword">public</span> Mesh <span class="hljs-title">Build</span>()</span>
+    {
+        <span class="hljs-keyword">var</span> m = <span class="hljs-keyword">new</span> Mesh();
+        <span class="hljs-keyword">if</span> (_verts.Count &gt; <span class="hljs-number">65535</span>) m.indexFormat = UnityEngine.Rendering.IndexFormat.UInt32;   <span class="hljs-comment">// mặc định UInt16 giới hạn 65535 đỉnh</span>
+        m.SetVertices(_verts); m.SetTriangles(_tris, <span class="hljs-number">0</span>); m.SetUVs(<span class="hljs-number">0</span>, _uvs);
+        m.RecalculateNormals(); m.RecalculateBounds();
+        <span class="hljs-keyword">return</span> m;
+    }
+}
+<span class="hljs-comment">// Dùng để sinh địa hình voxel, đường đua, tường tự động…</span></code></pre></div>
+<h4 id="vi-du-thuc-te-2-du-lieu-test-de-doc-test-data-builder"><a class="anchor" href="#vi-du-thuc-te-2-du-lieu-test-de-doc-test-data-builder" aria-hidden="true">#</a>Ví dụ thực tế 2: dữ liệu test dễ đọc (Test Data Builder)</h4>
+<div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp">[<span class="hljs-meta">Test</span>]
+<span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">void</span> <span class="hljs-title">Player_WithFireResist_TakesHalfFireDamage</span>()</span>
+{
+    <span class="hljs-keyword">var</span> player = <span class="hljs-keyword">new</span> PlayerBuilder().WithHp(<span class="hljs-number">100</span>).WithResist(Element.Fire, <span class="hljs-number">0.5f</span>).Build();
+    player.TakeDamage(<span class="hljs-number">40</span>, Element.Fire);
+    Assert.AreEqual(<span class="hljs-number">80</span>, player.Hp);
+}</code></pre></div>
+<p>Test chỉ nêu <strong>những gì quan trọng với test đó</strong>. Mọi thứ còn lại dùng giá trị mặc định của builder. Đây là một trong những ứng dụng Builder mình khuyên dùng nhất.</p>
+<h4 id="vi-du-thuc-te-3-behaviour-tree-builder"><a class="anchor" href="#vi-du-thuc-te-3-behaviour-tree-builder" aria-hidden="true">#</a>Ví dụ thực tế 3: Behaviour Tree builder</h4>
+<div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-keyword">var</span> tree = <span class="hljs-keyword">new</span> BTBuilder()
+    .Selector()
+        .Sequence()
+            .Condition(() =&gt; ai.SeesPlayer)
+            .Action(ai.ChasePlayer)
+        .End()
+        .Action(ai.Patrol)
+    .End()
+    .Build();</code></pre></div>
+<p>Builder dùng một <strong>stack</strong> nội bộ để biết đang thêm node vào composite nào (<code>Selector()</code>/<code>Sequence()</code> push, <code>End()</code> pop). Đây là sự kết hợp <strong>Builder + Composite</strong>.</p>
+<hr>
+<h2 id="giai-doan-3-trade-offs"><a class="anchor" href="#giai-doan-3-trade-offs" aria-hidden="true">#</a>Giai đoạn 3 — Trade-offs</h2>
+<h3 id="8-pros-cons"><a class="anchor" href="#8-pros-cons" aria-hidden="true">#</a>8. Pros &amp; Cons</h3>
+<div class="table-wrap"><table><thead><tr><th>✅ Ưu điểm</th><th>❌ Nhược điểm</th></tr></thead><tbody><tr><td><strong>Code tạo object dễ đọc</strong>, tự giải thích</td><td><strong>Thêm class</strong> (builder) và nhiều method, nhiều boilerplate</td></tr><tr><td><strong>Không truyền nhầm tham số</strong> (mỗi bước có tên)</td><td>Phải <strong>giữ builder đồng bộ</strong> với product khi thêm field</td></tr><tr><td><strong>Giá trị mặc định</strong> rõ ràng, chỉ nêu điểm khác biệt</td><td>Lỗi ràng buộc chỉ phát hiện <strong>lúc runtime</strong> (khi <code>Build()</code>), không phải compile time</td></tr><tr><td><strong>Kiểm tra ràng buộc tập trung</strong> trong <code>Build()</code></td><td>Overkill cho object đơn giản (C# đã có named args, object initializer)</td></tr><tr><td>Sản phẩm có thể <strong>bất biến</strong> và luôn hợp lệ</td><td>Fluent API có thể <strong>che giấu thứ tự quan trọng</strong> giữa các bước</td></tr><tr><td>(GoF) <strong>cùng quy trình, nhiều biểu diễn</strong></td><td></td></tr></tbody></table></div>
+<h3 id="9-common-mistakes-loi-thuong-gap"><a class="anchor" href="#9-common-mistakes-loi-thuong-gap" aria-hidden="true">#</a>9. Common Mistakes: lỗi thường gặp</h3>
+<p><strong>❌ 1. Builder cho object 3 tham số.</strong> ✅ Dùng constructor, named arguments hoặc object initializer.</p>
+<p><strong>❌ 2. <code>Build()</code> không kiểm tra gì.</strong> Builder chỉ là &quot;setter đội lốt&quot;, mất một nửa giá trị. ✅ Đặt mọi ràng buộc vào <code>Build()</code>.</p>
+<p><strong>❌ 3. Tái sử dụng builder sau <code>Build()</code> và vô tình chia sẻ state.</strong></p>
+<div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-keyword">var</span> b = <span class="hljs-keyword">new</span> EnemyBuilder().Drops(<span class="hljs-string">&quot;coin&quot;</span>);
+<span class="hljs-keyword">var</span> e1 = b.Build();
+b.Drops(<span class="hljs-string">&quot;gem&quot;</span>);
+<span class="hljs-keyword">var</span> e2 = b.Build();   <span class="hljs-comment">// e1.Loot có bị dính &quot;gem&quot; không?</span></code></pre></div>
+<p>Nếu <code>EnemySpec</code> giữ <strong>tham chiếu</strong> tới <code>List</code> của builder thì e1 bị ảnh hưởng. ✅ <strong>Copy</strong> dữ liệu khi <code>Build()</code> (như <code>loot.ToArray()</code> ở ví dụ). Hoặc quy ước rõ builder chỉ dùng một lần.</p>
+<p><strong>❌ 4. Product vẫn có public setter.</strong> Builder đảm bảo hợp lệ lúc tạo, rồi ai đó <code>spec.Hp = -5</code> sau đó. ✅ Product chỉ có getter (hoặc <code>init</code>-only setter nếu phiên bản C# cho phép).</p>
+<p><strong>❌ 5. Nhầm Builder với Factory.</strong> Gọi <code>EnemyBuilder.Create(type)</code> (một bước, chọn loại) là Factory. Builder là <strong>nhiều bước cấu hình</strong> cho <strong>một</strong> sản phẩm.</p>
+<p><strong>❌ 6. Bỏ qua ScriptableObject.</strong> Viết builder cho dữ liệu mà designer cần chỉnh. ✅ Dữ liệu tĩnh do designer chỉnh dùng SO + Inspector. Builder dành cho cấu hình <strong>lúc runtime bằng code</strong> (sinh thủ tục, test, modding).</p>
+<h3 id="10-design-principles-nguyen-ly-thiet-ke-lien-quan"><a class="anchor" href="#10-design-principles-nguyen-ly-thiet-ke-lien-quan" aria-hidden="true">#</a>10. Design Principles: nguyên lý thiết kế liên quan</h3>
+<div class="table-wrap"><table><thead><tr><th>Nguyên lý</th><th>Builder thể hiện nó thế nào</th></tr></thead><tbody><tr><td><strong>Single Responsibility (S)</strong></td><td>Tách &quot;cách xây&quot; khỏi &quot;sản phẩm là gì&quot;</td></tr><tr><td><strong>Open/Closed (O)</strong></td><td>(GoF) Thêm biểu diễn mới = thêm builder mới, director không đổi</td></tr><tr><td><strong>Make illegal states unrepresentable</strong></td><td>Sản phẩm chỉ tồn tại sau khi đã hợp lệ</td></tr><tr><td><strong>Immutability</strong></td><td>Sản phẩm bất biến, an toàn khi chia sẻ</td></tr><tr><td><strong>Readability / Intention-revealing names</strong></td><td>Mỗi bước có tên nói rõ ý định</td></tr></tbody></table></div>
+<hr>
+<h2 id="giai-doan-4-advanced"><a class="anchor" href="#giai-doan-4-advanced" aria-hidden="true">#</a>Giai đoạn 4 — Advanced</h2>
+<h3 id="11-variations-cac-bien-the"><a class="anchor" href="#11-variations-cac-bien-the" aria-hidden="true">#</a>11. Variations: các biến thể</h3>
+<p><strong>a) Fluent Builder</strong> (Bloch style): như phần A ở mục 5. Phổ biến nhất.</p>
+<p><strong>b) GoF Builder + Director</strong>: như phần B ở mục 5. Dùng khi có nhiều biểu diễn.</p>
+<p><strong>c) Step Builder (type-safe).</strong> Dùng <strong>các interface khác nhau cho từng bước</strong> để compiler <strong>bắt buộc</strong> thứ tự và các bước bắt buộc:</p>
+<div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-keyword">public</span> <span class="hljs-keyword">interface</span> <span class="hljs-title">INeedName</span>   { <span class="hljs-function">INeedHp <span class="hljs-title">Named</span>(<span class="hljs-params"><span class="hljs-built_in">string</span> n</span>)</span>; }
+<span class="hljs-keyword">public</span> <span class="hljs-keyword">interface</span> <span class="hljs-title">INeedHp</span>     { <span class="hljs-function">IOptional <span class="hljs-title">WithHp</span>(<span class="hljs-params"><span class="hljs-built_in">int</span> hp</span>)</span>; }
+<span class="hljs-keyword">public</span> <span class="hljs-keyword">interface</span> <span class="hljs-title">IOptional</span>   { <span class="hljs-function">IOptional <span class="hljs-title">Flying</span>()</span>; <span class="hljs-function">IOptional <span class="hljs-title">Elite</span>()</span>; <span class="hljs-function">EnemySpec <span class="hljs-title">Build</span>()</span>; }
+<span class="hljs-comment">// new EnemyStepBuilder().Named(&quot;Bat&quot;).WithHp(30).Flying().Build();   ← quên Named() thì không compile được</span></code></pre></div>
+<p>Chặt chẽ nhất, nhưng nhiều boilerplate. Dùng cho API công khai hoặc thư viện.</p>
+<p><strong>d) Builder dạng <code>record</code> + <code>with</code> (C# 9+).</strong> Nếu phiên bản C# của Unity hỗ trợ: <code>var elite = baseSpec with { Hp = 200, Rank = Rank.Elite };</code>. Đây là &quot;builder&quot; sao chép và sửa có sẵn trong ngôn ngữ. Lưu ý: Unity 2021.2+ dùng C# 9, nhưng <code>record</code> cần thêm một type <code>IsExternalInit</code> do bạn tự khai báo.</p>
+<p><strong>e) Builder kèm preset (Director nhẹ).</strong> Các static method trả về builder đã cấu hình sẵn (<code>EnemyRecipes.Bat()</code>), rồi client tùy biến tiếp.</p>
+<p><strong>f) Builder không trả về <code>this</code> mà trả về builder mới (immutable builder).</strong> Mỗi bước tạo một builder mới, nên an toàn khi chia nhánh: <code>var baseB = ...; var a = baseB.Flying(); var b = baseB.Elite();</code>.</p>
+<h3 id="12-related-patterns-phan-biet-theo-intent"><a class="anchor" href="#12-related-patterns-phan-biet-theo-intent" aria-hidden="true">#</a>12. Related Patterns: phân biệt theo Intent</h3>
+<h4 id="builder-vs-abstract-factory-factory-method"><a class="anchor" href="#builder-vs-abstract-factory-factory-method" aria-hidden="true">#</a>Builder vs Abstract Factory / Factory Method</h4>
+<div class="table-wrap"><table><thead><tr><th>Tiêu chí</th><th>Builder</th><th>Factory (Method / Abstract)</th></tr></thead><tbody><tr><td><strong>Intent</strong></td><td>Xây <strong>một</strong> object phức tạp <strong>qua nhiều bước</strong></td><td>Quyết định <strong>tạo loại nào</strong>, trong <strong>một bước</strong></td></tr><tr><td><strong>Câu hỏi trả lời</strong></td><td>&quot;Cấu hình <strong>như thế nào</strong>?&quot;</td><td>&quot;Tạo <strong>cái gì</strong>?&quot;</td></tr><tr><td><strong>Trả về sản phẩm</strong></td><td>Ở <strong>cuối</strong> (<code>Build()</code>)</td><td><strong>Ngay</strong></td></tr><tr><td><strong>Client tham gia</strong></td><td>Client gọi từng bước (hoặc director)</td><td>Client chỉ gọi một method</td></tr><tr><td><strong>Ví dụ</strong></td><td><code>new EnemyBuilder().Flying().Elite().Build()</code></td><td><code>factory.CreateEnemy(EnemyType.Bat)</code></td></tr></tbody></table></div>
+<p>Chúng thường <strong>kết hợp</strong>: một factory dùng builder bên trong (<code>EnemyFactory.Create(type)</code> → <code>EnemyRecipes.For(type).Build()</code>).</p>
+<h4 id="builder-vs-template-method"><a class="anchor" href="#builder-vs-template-method" aria-hidden="true">#</a>Builder vs Template Method</h4>
+<p>Director của Builder giống template method (thứ tự bước cố định). Nhưng <strong>Builder dùng composition</strong> (director gọi các method của một builder được truyền vào), còn <strong>Template Method dùng kế thừa</strong> (class con override bước).</p>
+<h4 id="builder-vs-composite"><a class="anchor" href="#builder-vs-composite" aria-hidden="true">#</a>Builder vs Composite</h4>
+<p>Builder thường được dùng để <strong>dựng cây Composite</strong> (Behaviour Tree, UI hierarchy, menu) một cách dễ đọc.</p>
+<h4 id="builder-vs-prototype"><a class="anchor" href="#builder-vs-prototype" aria-hidden="true">#</a>Builder vs Prototype</h4>
+<p><strong>Prototype</strong>: tạo mới bằng cách <strong>clone một mẫu có sẵn</strong> rồi sửa. <strong>Builder</strong>: tạo mới <strong>từ đầu</strong> qua các bước. Khi cần nhiều biến thể <em>gần giống</em> một mẫu, Prototype (hoặc <code>with</code> expression) có thể gọn hơn.</p>
+<h3 id="13-pattern-combination-ket-hop-voi-pattern-khac"><a class="anchor" href="#13-pattern-combination-ket-hop-voi-pattern-khac" aria-hidden="true">#</a>13. Pattern Combination: kết hợp với pattern khác</h3>
+<ul>
+<li><strong>Builder + Composite:</strong> dựng cây (Behaviour Tree, dungeon gồm phòng chứa phòng).</li>
+<li><strong>Builder + Factory:</strong> factory chọn recipe (builder đã cấu hình sẵn) theo loại.</li>
+<li><strong>Builder + Director + Strategy:</strong> director là thuật toán sinh map (BSP, Cellular Automata, Wave Function Collapse), builder là biểu diễn. Hai trục thay đổi độc lập.</li>
+<li><strong>Builder + Decorator:</strong> builder dựng chuỗi decorator (vũ khí + các nâng cấp) từ danh sách đã lưu (bài 09).</li>
+<li><strong>Builder + Prototype:</strong> builder bắt đầu từ một prototype rồi sửa thêm.</li>
+<li><strong>Builder + Singleton/Flyweight:</strong> sản phẩm bất biến từ builder có thể được cache và chia sẻ (flyweight).</li>
+</ul>
+<div class="diagram"><pre class="mermaid" data-src="flowchart LR
+    ALG[&quot;Director: thuật toán sinh map&lt;br/&gt;(BSP / Cellular / WFC)&quot;] --&gt; IB{{IDungeonBuilder}}
+    IB -.-&gt; S[SceneBuilder → GameObjects]
+    IB -.-&gt; M[MinimapBuilder → Texture2D]
+    IB -.-&gt; J[JsonBuilder → save file]
+    IB -.-&gt; G[GizmoBuilder → debug]">flowchart LR
+    ALG[&quot;Director: thuật toán sinh map&lt;br/&gt;(BSP / Cellular / WFC)&quot;] --&gt; IB{{IDungeonBuilder}}
+    IB -.-&gt; S[SceneBuilder → GameObjects]
+    IB -.-&gt; M[MinimapBuilder → Texture2D]
+    IB -.-&gt; J[JsonBuilder → save file]
+    IB -.-&gt; G[GizmoBuilder → debug]</pre></div>
+<hr>
+<h2 id="bai-tap-thuc-hanh"><a class="anchor" href="#bai-tap-thuc-hanh" aria-hidden="true">#</a>Bài tập thực hành</h2>
+<p><strong>Bài 1: tự triển khai.</strong> Viết <code>WeaponBuilder</code> fluent: <code>.Base(WeaponType.Sword)</code>, <code>.WithDamage(int)</code>, <code>.WithRarity(Rarity)</code> (rarity tự động nhân damage và thêm số dòng chỉ số phụ), <code>.AddAffix(Affix)</code>, <code>.Build()</code>. Ràng buộc: tối đa 3 affix với Rare, 5 với Legendary; không có hai affix trùng loại. Không nhìn code mẫu.</p>
+<details>
+<summary>Xem gợi ý</summary>
+
+<ul>
+<li>Kiểm tra ràng buộc affix trong <code>Build()</code>, hay ngay trong <code>AddAffix()</code>? Cách nào cho thông báo lỗi tốt hơn? Nếu <code>WithRarity()</code> được gọi <strong>sau</strong> <code>AddAffix()</code> thì sao?</li>
+<li>Viết thêm <code>WeaponRecipes.StarterSword()</code> làm preset.</li>
+</ul>
+</details>
+
+<p><strong>Bài 2: refactor.</strong> Có <code>new Projectile(prefab, speed, damage, lifetime, gravity, homing, homingStrength, pierce, bounce, explodeOnHit, explodeRadius, trailColor)</code> được gọi ở 25 chỗ. Refactor bằng Builder. Ràng buộc: <code>homingStrength &gt; 0</code> chỉ khi <code>homing</code>; <code>explodeRadius &gt; 0</code> chỉ khi <code>explodeOnHit</code>.</p>
+<details>
+<summary>Xem gợi ý</summary>
+
+<p>Gộp tham số liên quan thành một bước: <code>.Homing(strength)</code> (đặt cả <code>homing = true</code> và <code>strength</code>), <code>.Explodes(radius)</code>. Như vậy trạng thái sai (homing tắt nhưng có strength) <strong>không thể tạo ra</strong>, và <code>Build()</code> không cần kiểm tra điều đó nữa.</p>
+</details>
+
+<p><strong>Bài 3: kiểm tra khả năng mở rộng.</strong> Thêm vào ví dụ dungeon (mục 5B) một <strong>builder thứ ba</strong> xuất ra JSON để lưu và chia sẻ dungeon theo seed. Director có phải sửa không? Thêm bước mới <code>AddTrap(Vector2Int)</code>: bao nhiêu builder phải sửa?</p>
+<p><strong>Bài 4: giải bằng cách khác.</strong> Giải bài 2 bằng <strong>named arguments + optional parameters</strong> của C#. So sánh: đọc dễ hơn hay khó hơn? Ràng buộc kiểm tra ở đâu? Có tạo được object bất biến không?</p>
+<p><strong>Bài 5: tìm trong dự án của bạn.</strong> Tìm constructor hoặc method có từ 6 tham số trở lên, hoặc các đoạn &quot;tạo object rồi set 8 property liên tiếp&quot;. Builder, named arguments, hay ScriptableObject sẽ hợp nhất?</p>
+<hr>
+<h2 id="tom-tat-5-cau-hoi-cot-loi"><a class="anchor" href="#tom-tat-5-cau-hoi-cot-loi" aria-hidden="true">#</a>Tóm tắt: 5 câu hỏi cốt lõi</h2>
+<div class="table-wrap"><table><thead><tr><th>Câu hỏi</th><th>Trả lời</th></tr></thead><tbody><tr><td><strong>Why</strong></td><td>Vì constructor nhiều tham số khó đọc, dễ truyền nhầm, không kiểm tra ràng buộc, và object dựng bằng setter có thể ở trạng thái nửa vời</td></tr><tr><td><strong>What</strong></td><td>Tách việc xây dựng ra một object riêng, gồm các bước có tên, và trả sản phẩm hoàn chỉnh ở <code>Build()</code></td></tr><tr><td><strong>How</strong></td><td>Fluent builder: method trả về <code>this</code>, giá trị mặc định, <code>Build()</code> kiểm tra rồi tạo product bất biến. GoF: director gọi các bước trên <code>IBuilder</code>, mỗi builder tạo một biểu diễn khác nhau</td></tr><tr><td><strong>When</strong></td><td>Nhiều tham số tùy chọn và ràng buộc, nhiều bước, nhiều biểu diễn, cần bất biến, dữ liệu test. <strong>Không</strong> dùng cho object đơn giản hoặc dữ liệu designer chỉnh (dùng SO)</td></tr><tr><td><strong>Trade-off</strong></td><td>Được: dễ đọc, an toàn, hợp lệ, linh hoạt biểu diễn. Mất: boilerplate, phải đồng bộ với product, lỗi phát hiện lúc runtime</td></tr></tbody></table></div>
+</article><nav class="pager"><a class="pager-prev" href="template-method.html"><span class="pager-label">← Bài trước</span><span class="pager-title">Template Method</span></a><a class="pager-next" href="prototype.html"><span class="pager-label">Bài tiếp →</span><span class="pager-title">Prototype</span></a></nav>
+  <footer class="page-foot">Nguồn markdown: <code>content/15-builder.md</code></footer></main>
+  <aside class="toc" aria-label="Mục lục"><div class="toc-title">Trong bài này</div><ul><li class="toc-d2"><a href="#giai-doan-1-why-what">Giai đoạn 1 — Why &amp; What</a></li><li class="toc-d3"><a href="#1-problem-van-de-dat-ra">1. Problem: vấn đề đặt ra</a></li><li class="toc-d3"><a href="#2-solution-intent-y-tuong-giai-quyet">2. Solution &amp; Intent: ý tưởng giải quyết</a></li><li class="toc-d3"><a href="#3-applicability-khi-nao-nen-va-khong-nen-dung">3. Applicability: khi nào nên và không nên dùng</a></li><li class="toc-d2"><a href="#giai-doan-2-how">Giai đoạn 2 — How</a></li><li class="toc-d3"><a href="#4-structure-cau-truc-tong-quat">4. Structure: cấu trúc tổng quát</a></li><li class="toc-d3"><a href="#5-implementation-trien-khai-trong-unity">5. Implementation: triển khai trong Unity</a></li><li class="toc-d3"><a href="#6-refactoring-tu-constructor-khong-lo-sang-builder">6. Refactoring: từ constructor khổng lồ sang Builder</a></li><li class="toc-d3"><a href="#7-examples-vi-du-minh-hoa">7. Examples: ví dụ minh họa</a></li><li class="toc-d2"><a href="#giai-doan-3-trade-offs">Giai đoạn 3 — Trade-offs</a></li><li class="toc-d3"><a href="#8-pros-cons">8. Pros &amp; Cons</a></li><li class="toc-d3"><a href="#9-common-mistakes-loi-thuong-gap">9. Common Mistakes: lỗi thường gặp</a></li><li class="toc-d3"><a href="#10-design-principles-nguyen-ly-thiet-ke-lien-quan">10. Design Principles: nguyên lý thiết kế liên quan</a></li><li class="toc-d2"><a href="#giai-doan-4-advanced">Giai đoạn 4 — Advanced</a></li><li class="toc-d3"><a href="#11-variations-cac-bien-the">11. Variations: các biến thể</a></li><li class="toc-d3"><a href="#12-related-patterns-phan-biet-theo-intent">12. Related Patterns: phân biệt theo Intent</a></li><li class="toc-d3"><a href="#13-pattern-combination-ket-hop-voi-pattern-khac">13. Pattern Combination: kết hợp với pattern khác</a></li><li class="toc-d2"><a href="#bai-tap-thuc-hanh">Bài tập thực hành</a></li><li class="toc-d2"><a href="#tom-tat-5-cau-hoi-cot-loi">Tóm tắt: 5 câu hỏi cốt lõi</a></li></ul></aside>
+</div>
+<div class="scrim" hidden></div>
+<script src="assets/vendor/mermaid.min.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>
