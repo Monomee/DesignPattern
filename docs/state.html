@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>State — Design Patterns cho Unity Dev</title>
+<meta name="description" content="Cho phép object thay đổi hành vi khi trạng thái nội tại thay đổi, như thể nó đổi sang một class khác.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧩</text></svg>">
+<script>try{var t=localStorage.getItem('dp-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.dataset.theme=t;}catch(e){}</script>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body class="has-toc">
+<a class="skip" href="#main">Bỏ qua tới nội dung</a>
+<header class="topbar">
+  <button class="menu-btn" type="button" aria-label="Mở menu" aria-expanded="false">☰</button>
+  <a class="brand" href="index.html"><span class="logo">🧩</span><span>Design Patterns cho Unity Dev</span></a>
+  <div class="search">
+    <input id="search-input" type="search" placeholder="Tìm pattern, khái niệm…  ( / )" autocomplete="off" aria-label="Tìm kiếm">
+    <div id="search-results" class="search-results" hidden></div>
+  </div>
+  <button class="theme-btn" type="button" aria-label="Đổi giao diện sáng/tối">🌓</button>
+</header>
+<div class="layout">
+  <aside class="sidebar"><nav class="sidebar-nav" aria-label="Danh sách bài học"><div class="nav-group"><div class="nav-group-title">Bắt đầu</div><ul><li><a href="index.html" class="">🏠 Trang chủ</a></li><li><a href="cach-hoc.html" class="">📖 Cách học &amp; kiến thức nền</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Chặng 1 — Gameplay hằng ngày</div><ul><li><a href="strategy.html" class=""><span class="num">01</span>Strategy</a></li><li><a href="state.html" class="active"><span class="num">02</span>State</a></li><li><a href="observer.html" class=""><span class="num">03</span>Observer</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Chặng 2 — Xương sống của game</div><ul><li><a href="command.html" class=""><span class="num">04</span>Command</a></li><li><a href="object-pool.html" class=""><span class="num">05</span>Object Pool</a></li><li><a href="singleton.html" class=""><span class="num">06</span>Singleton</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Chặng 3 — Tạo và bọc object</div><ul><li><a href="factory-method.html" class=""><span class="num">07</span>Factory Method</a></li><li><a href="abstract-factory.html" class=""><span class="num">08</span>Abstract Factory</a></li><li><a href="decorator.html" class=""><span class="num">09</span>Decorator</a></li><li><a href="adapter.html" class=""><span class="num">10</span>Adapter</a></li><li><a href="facade.html" class=""><span class="num">11</span>Facade</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Chặng 4 — Tổ chức hệ thống lớn</div><ul><li><a href="mediator.html" class=""><span class="num">12</span>Mediator</a></li><li><a href="composite.html" class=""><span class="num">13</span>Composite</a></li><li><a href="template-method.html" class=""><span class="num">14</span>Template Method</a></li><li><a href="builder.html" class=""><span class="num">15</span>Builder</a></li><li><a href="prototype.html" class=""><span class="num">16</span>Prototype</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Chặng 5 — Bộ GoF còn lại</div><ul><li><a href="proxy.html" class=""><span class="num">17</span>Proxy</a></li><li><a href="bridge.html" class=""><span class="num">18</span>Bridge</a></li><li><a href="flyweight.html" class=""><span class="num">19</span>Flyweight</a></li><li><a href="chain-of-responsibility.html" class=""><span class="num">20</span>Chain of Responsibility</a></li><li><a href="iterator.html" class=""><span class="num">21</span>Iterator</a></li><li><a href="memento.html" class=""><span class="num">22</span>Memento</a></li><li><a href="visitor.html" class=""><span class="num">23</span>Visitor</a></li><li><a href="interpreter.html" class=""><span class="num">24</span>Interpreter</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Tổng hợp</div><ul><li><a href="so-sanh.html" class="">📊 Bảng so sánh tổng hợp</a></li></ul></div></nav></aside>
+  <main id="main" class="content"><article class="prose"><div class="page-meta">
+    <span class="lesson-no">Bài 02 / 24</span>
+    <span class="badge cat-behavioral" title="Behavioral">Hành vi</span>
+    <span class="difficulty" title="Độ khó">●●○○○</span>
+    <span class="freq">Tần suất dùng trong Unity: <b>Rất cao</b></span>
+  </div><h1 id="state-pattern">State Pattern</h1>
+<blockquote><p><strong>Intent:</strong> Cho phép một object <strong>thay đổi hành vi khi trạng thái nội tại của nó thay đổi</strong>. Nhìn từ bên ngoài, object như thể đã đổi sang một class khác.</p>
+</blockquote>
+<div class="key-box">
+
+<p><strong>Một câu để nhớ:</strong> <em>&quot;Mỗi trạng thái là một class. Object ủy thác hành vi cho trạng thái hiện tại, và các trạng thái tự quyết định khi nào chuyển sang trạng thái khác.&quot;</em></p>
+<p><strong>Ẩn dụ đời thường:</strong> Bấm nút nguồn điện thoại. Đang khóa thì nút mở màn hình, đang mở thì nút khóa màn hình, đang tắt thì nút khởi động máy. Cùng một hành động, hành vi phụ thuộc vào <strong>trạng thái hiện tại</strong>.</p>
+</div>
+
+<hr>
+<h2 id="giai-doan-1-why-what"><a class="anchor" href="#giai-doan-1-why-what" aria-hidden="true">#</a>Giai đoạn 1 — Why &amp; What</h2>
+<h3 id="1-problem-van-de-dat-ra"><a class="anchor" href="#1-problem-van-de-dat-ra" aria-hidden="true">#</a>1. Problem: vấn đề đặt ra</h3>
+<p>Viết điều khiển nhân vật cho game platformer. Ban đầu chỉ có đứng và nhảy:</p>
+<div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title">PlayerController</span> : <span class="hljs-title">MonoBehaviour</span>
+{
+    <span class="hljs-keyword">private</span> <span class="hljs-built_in">bool</span> _isGrounded;
+    <span class="hljs-keyword">private</span> Rigidbody2D _rb;
+
+    <span class="hljs-function"><span class="hljs-keyword">void</span> <span class="hljs-title">Update</span>()</span>
+    {
+        <span class="hljs-keyword">if</span> (Input.GetButtonDown(<span class="hljs-string">&quot;Jump&quot;</span>) &amp;&amp; _isGrounded)
+            _rb.velocity = <span class="hljs-keyword">new</span> Vector2(_rb.velocity.x, <span class="hljs-number">10f</span>);
+    }
+}</code></pre></div>
+<p>Rồi yêu cầu tăng dần: <strong>ngồi</strong> (không được nhảy khi đang ngồi), <strong>double jump</strong>, <strong>lướt</strong> (dash, không điều khiển được trong 0.2 giây), <strong>bám tường</strong>, <strong>bị choáng</strong>. Code biến thành:</p>
+<div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title">PlayerController</span> : <span class="hljs-title">MonoBehaviour</span>
+{
+    <span class="hljs-built_in">bool</span> _isGrounded, _isCrouching, _isDashing, _isWallSliding, _isStunned, _hasDoubleJumped;
+    <span class="hljs-built_in">float</span> _dashTimer, _stunTimer;
+
+    <span class="hljs-function"><span class="hljs-keyword">void</span> <span class="hljs-title">Update</span>()</span>
+    {
+        <span class="hljs-keyword">if</span> (_isStunned)
+        {
+            _stunTimer -= Time.deltaTime;
+            <span class="hljs-keyword">if</span> (_stunTimer &lt;= <span class="hljs-number">0</span>) _isStunned = <span class="hljs-literal">false</span>;
+            <span class="hljs-keyword">return</span>;
+        }
+        <span class="hljs-keyword">if</span> (_isDashing)
+        {
+            _dashTimer -= Time.deltaTime;
+            <span class="hljs-keyword">if</span> (_dashTimer &lt;= <span class="hljs-number">0</span>) _isDashing = <span class="hljs-literal">false</span>;
+            <span class="hljs-keyword">return</span>;
+        }
+        <span class="hljs-keyword">if</span> (Input.GetButtonDown(<span class="hljs-string">&quot;Jump&quot;</span>))
+        {
+            <span class="hljs-keyword">if</span> (_isGrounded &amp;&amp; !_isCrouching) { Jump(); _hasDoubleJumped = <span class="hljs-literal">false</span>; }
+            <span class="hljs-keyword">else</span> <span class="hljs-keyword">if</span> (_isWallSliding) { WallJump(); }
+            <span class="hljs-keyword">else</span> <span class="hljs-keyword">if</span> (!_isGrounded &amp;&amp; !_hasDoubleJumped &amp;&amp; !_isCrouching) { Jump(); _hasDoubleJumped = <span class="hljs-literal">true</span>; }
+        }
+        <span class="hljs-keyword">if</span> (Input.GetButtonDown(<span class="hljs-string">&quot;Crouch&quot;</span>) &amp;&amp; _isGrounded &amp;&amp; !_isDashing) _isCrouching = <span class="hljs-literal">true</span>;
+        <span class="hljs-keyword">if</span> (Input.GetButtonUp(<span class="hljs-string">&quot;Crouch&quot;</span>)) _isCrouching = <span class="hljs-literal">false</span>;
+        <span class="hljs-keyword">if</span> (Input.GetButtonDown(<span class="hljs-string">&quot;Dash&quot;</span>) &amp;&amp; !_isCrouching &amp;&amp; !_isWallSliding) { _isDashing = <span class="hljs-literal">true</span>; _dashTimer = <span class="hljs-number">0.2f</span>; }
+        <span class="hljs-comment">// ... và còn tiếp</span>
+    }
+}</code></pre></div>
+<p><strong>Code thông thường gãy ở đâu?</strong></p>
+<div class="table-wrap"><table><thead><tr><th>Vấn đề</th><th>Hậu quả thực tế</th></tr></thead><tbody><tr><td><strong>Tổ hợp bùng nổ của các cờ <code>bool</code></strong></td><td>6 bool tạo ra 2⁶ = 64 tổ hợp, nhưng chỉ khoảng 7 tổ hợp là hợp lệ. Còn lại là &quot;trạng thái không thể có&quot; mà code vẫn cho phép xảy ra: vừa <code>_isDashing</code> vừa <code>_isCrouching</code>?</td></tr><tr><td><strong>Bug vì quên reset cờ</strong></td><td>Bị choáng giữa lúc dash thì <code>_isDashing</code> không bao giờ về <code>false</code>, nhân vật trôi mãi</td></tr><tr><td><strong>Logic của một trạng thái nằm rải rác</strong></td><td>Muốn biết &quot;khi đang Dash thì làm gì&quot; phải đọc toàn bộ <code>Update()</code></td></tr><tr><td><strong>Mỗi tính năng mới đụng vào mọi điều kiện</strong></td><td>Thêm &quot;Bơi&quot; thì phải thêm <code>&amp;&amp; !_isSwimming</code> vào chục chỗ</td></tr><tr><td><strong>Không có chỗ cho Enter/Exit</strong></td><td>Bắt đầu Dash phải bật trail và tắt gravity, kết thúc Dash phải làm ngược lại. Đặt code đó ở đâu?</td></tr></tbody></table></div>
+<div class="callout callout-note"><div class="callout-title">ℹ️ Ghi chú</div><p>Mùi code cần nhận ra: <strong>nhiều cờ <code>bool</code> (hoặc một <code>enum</code> state) được kiểm tra ở đầu hầu hết các method</strong>, và các điều kiện kiểu <code>if (a &amp;&amp; !b &amp;&amp; !c)</code> ngày càng dài.</p>
+</div>
+<h3 id="2-solution-intent-y-tuong-giai-quyet"><a class="anchor" href="#2-solution-intent-y-tuong-giai-quyet" aria-hidden="true">#</a>2. Solution &amp; Intent: ý tưởng giải quyết</h3>
+<ol>
+<li>Liệt kê các <strong>trạng thái loại trừ nhau</strong>: Grounded, Airborne, Crouching, Dashing, WallSliding, Stunned. Tại một thời điểm nhân vật <strong>chỉ ở đúng một</strong> trạng thái.</li>
+<li>Mỗi trạng thái là <strong>một class</strong> có cùng interface: <code>Enter()</code>, <code>Update()</code>, <code>Exit()</code>, cộng với các phản ứng với sự kiện (input, va chạm).</li>
+<li>Context (<code>PlayerController</code>) giữ <strong>một tham chiếu tới trạng thái hiện tại</strong> và ủy thác mọi thứ cho nó.</li>
+<li><strong>Chính trạng thái</strong> quyết định khi nào chuyển: <code>GroundedState</code> thấy nút Jump thì yêu cầu chuyển sang <code>AirborneState</code>.</li>
+</ol>
+<div class="diagram"><pre class="mermaid" data-src="stateDiagram-v2
+    [*] --&gt; Grounded
+    Grounded --&gt; Airborne : Jump / rơi khỏi mép
+    Grounded --&gt; Crouching : giữ Crouch
+    Crouching --&gt; Grounded : thả Crouch
+    Grounded --&gt; Dashing : Dash
+    Airborne --&gt; Dashing : Dash (1 lần/không trung)
+    Dashing --&gt; Airborne : hết 0.2s
+    Airborne --&gt; Grounded : chạm đất
+    Airborne --&gt; WallSliding : chạm tường
+    WallSliding --&gt; Airborne : Wall jump
+    Grounded --&gt; Stunned : bị đánh
+    Airborne --&gt; Stunned : bị đánh
+    Stunned --&gt; Grounded : hết choáng">stateDiagram-v2
+    [*] --&gt; Grounded
+    Grounded --&gt; Airborne : Jump / rơi khỏi mép
+    Grounded --&gt; Crouching : giữ Crouch
+    Crouching --&gt; Grounded : thả Crouch
+    Grounded --&gt; Dashing : Dash
+    Airborne --&gt; Dashing : Dash (1 lần/không trung)
+    Dashing --&gt; Airborne : hết 0.2s
+    Airborne --&gt; Grounded : chạm đất
+    Airborne --&gt; WallSliding : chạm tường
+    WallSliding --&gt; Airborne : Wall jump
+    Grounded --&gt; Stunned : bị đánh
+    Airborne --&gt; Stunned : bị đánh
+    Stunned --&gt; Grounded : hết choáng</pre></div>
+<p><strong>Bản chất:</strong> State biến <strong>&quot;cái <code>if</code> nằm ở đầu mỗi method&quot;</strong> thành <strong>&quot;object nào đang được gọi&quot;</strong>. Trạng thái không còn là dữ liệu để kiểm tra mà trở thành <strong>đa hình</strong>. Sơ đồ trên chính là thiết kế. Code chỉ dịch nó ra.</p>
+<h3 id="3-applicability-khi-nao-nen-va-khong-nen-dung"><a class="anchor" href="#3-applicability-khi-nao-nen-va-khong-nen-dung" aria-hidden="true">#</a>3. Applicability: khi nào nên và không nên dùng</h3>
+<p><strong>✅ Nên dùng khi:</strong></p>
+<ul>
+<li>Object có <strong>hành vi khác hẳn nhau</strong> tùy trạng thái, và <strong>số trạng thái khá nhiều</strong> (≥ 3–4) hoặc đang tăng.</li>
+<li>Code có <strong>nhiều điều kiện theo trạng thái lặp lại</strong> trong nhiều method (<code>Update</code>, <code>OnJump</code>, <code>OnHit</code>…).</li>
+<li>Có <strong>logic vào/ra trạng thái</strong> (bật/tắt hiệu ứng, animation, collider…).</li>
+<li>Bạn <strong>vẽ được sơ đồ chuyển trạng thái</strong> rõ ràng: AI enemy, nhân vật, cửa, luồng game, kết nối mạng (Disconnected → Connecting → Connected).</li>
+</ul>
+<p><strong>❌ Không nên dùng khi:</strong></p>
+<ul>
+<li>Chỉ có <strong>2 trạng thái đơn giản</strong> (bật/tắt, mở/đóng) với vài dòng code. Một <code>bool</code> là đủ.</li>
+<li>Trạng thái <strong>chỉ ảnh hưởng tới dữ liệu</strong>, không ảnh hưởng tới hành vi (VD: <code>isPoisoned</code> chỉ làm trừ máu theo thời gian). Đó là <em>status effect</em>, không phải <em>state machine</em>.</li>
+<li>Các trạng thái <strong>không loại trừ nhau</strong> (vừa chạy vừa bắn vừa bị độc). Lúc đó cần nhiều state machine song song, hoặc cách tiếp cận khác (xem mục 11).</li>
+</ul>
+<div class="callout callout-tip"><div class="callout-title">💡 Mẹo từ senior</div><p><strong>&quot;Chỉ có 2 trạng thái thì có cần State pattern không?&quot;</strong> Không. Cửa chỉ có <code>Open/Closed</code> thì <code>bool isOpen</code> là đủ. Nhưng nếu sau này cửa có <code>Locked</code>, <code>Opening</code> (đang chạy animation, không nhận input), <code>Broken</code>, thì đó là lúc nên chuyển. Một bước trung gian rất tốt là <strong><code>enum</code> + <code>switch</code> gọn gàng</strong> (mục 11a). Nó đủ dùng cho rất nhiều trường hợp trước khi cần class cho từng state.</p>
+</div>
+<hr>
+<h2 id="giai-doan-2-how"><a class="anchor" href="#giai-doan-2-how" aria-hidden="true">#</a>Giai đoạn 2 — How</h2>
+<h3 id="4-structure-cau-truc-tong-quat"><a class="anchor" href="#4-structure-cau-truc-tong-quat" aria-hidden="true">#</a>4. Structure: cấu trúc tổng quát</h3>
+<div class="diagram"><pre class="mermaid" data-src="classDiagram
+    class Context {
+        -IState current
+        +ChangeState(IState next)
+        +Update()
+        +HandleInput(input)
+    }
+    class IState {
+        &lt;&lt;interface&gt;&gt;
+        +Enter()
+        +Tick()
+        +Exit()
+    }
+    class ConcreteStateA {
+        +Enter()
+        +Tick()
+        +Exit()
+    }
+    class ConcreteStateB {
+        +Enter()
+        +Tick()
+        +Exit()
+    }
+    Context o--&gt; IState : current
+    IState &lt;|.. ConcreteStateA
+    IState &lt;|.. ConcreteStateB
+    ConcreteStateA ..&gt; Context : ChangeState(B)
+    ConcreteStateB ..&gt; Context : ChangeState(A)">classDiagram
+    class Context {
+        -IState current
+        +ChangeState(IState next)
+        +Update()
+        +HandleInput(input)
+    }
+    class IState {
+        &lt;&lt;interface&gt;&gt;
+        +Enter()
+        +Tick()
+        +Exit()
+    }
+    class ConcreteStateA {
+        +Enter()
+        +Tick()
+        +Exit()
+    }
+    class ConcreteStateB {
+        +Enter()
+        +Tick()
+        +Exit()
+    }
+    Context o--&gt; IState : current
+    IState &lt;|.. ConcreteStateA
+    IState &lt;|.. ConcreteStateB
+    ConcreteStateA ..&gt; Context : ChangeState(B)
+    ConcreteStateB ..&gt; Context : ChangeState(A)</pre></div>
+<div class="table-wrap"><table><thead><tr><th>Vai trò</th><th>Trách nhiệm</th><th>Trong ví dụ</th></tr></thead><tbody><tr><td><strong>Context</strong></td><td>Giữ state hiện tại, ủy thác hành vi, cung cấp <code>ChangeState()</code></td><td><code>PlayerController</code> / <code>StateMachine</code></td></tr><tr><td><strong>State</strong> (interface)</td><td>Khai báo các hành vi phụ thuộc trạng thái và các hook vòng đời</td><td><code>IState</code> với <code>Enter/Tick/Exit</code></td></tr><tr><td><strong>Concrete State</strong></td><td>Cài đặt hành vi của một trạng thái, <strong>quyết định chuyển sang state khác</strong></td><td><code>GroundedState</code>, <code>DashingState</code>…</td></tr></tbody></table></div>
+<p><strong>Khác biệt then chốt so với Strategy:</strong> mũi tên <code>ConcreteState ..&gt; Context : ChangeState()</code>. <strong>Các state biết về nhau và tự chuyển đổi.</strong></p>
+<h3 id="5-implementation-trien-khai-trong-unity"><a class="anchor" href="#5-implementation-trien-khai-trong-unity" aria-hidden="true">#</a>5. Implementation: triển khai trong Unity</h3>
+<h4 id="phien-ban-chuan-state-machine-dung-lai-duoc-state-la-class-c-thuan"><a class="anchor" href="#phien-ban-chuan-state-machine-dung-lai-duoc-state-la-class-c-thuan" aria-hidden="true">#</a>Phiên bản chuẩn: State machine dùng lại được + state là class C# thuần</h4>
+<div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-comment">// ===== Hạ tầng dùng chung =====</span>
+<span class="hljs-keyword">public</span> <span class="hljs-keyword">interface</span> <span class="hljs-title">IState</span>
+{
+    <span class="hljs-function"><span class="hljs-keyword">void</span> <span class="hljs-title">Enter</span>()</span>;
+    <span class="hljs-function"><span class="hljs-keyword">void</span> <span class="hljs-title">Tick</span>()</span>;          <span class="hljs-comment">// gọi mỗi Update</span>
+    <span class="hljs-function"><span class="hljs-keyword">void</span> <span class="hljs-title">FixedTick</span>()</span>;     <span class="hljs-comment">// gọi mỗi FixedUpdate (physics)</span>
+    <span class="hljs-function"><span class="hljs-keyword">void</span> <span class="hljs-title">Exit</span>()</span>;
+}
+
+<span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title">StateMachine</span>
+{
+    <span class="hljs-keyword">public</span> IState Current { <span class="hljs-keyword">get</span>; <span class="hljs-keyword">private</span> <span class="hljs-keyword">set</span>; }
+    <span class="hljs-keyword">public</span> <span class="hljs-keyword">event</span> System.Action&lt;IState, IState&gt; OnStateChanged;   <span class="hljs-comment">// tiện cho debug/UI/animation</span>
+
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">void</span> <span class="hljs-title">ChangeState</span>(<span class="hljs-params">IState next</span>)</span>
+    {
+        <span class="hljs-keyword">if</span> (next == <span class="hljs-literal">null</span> || next == Current) <span class="hljs-keyword">return</span>;
+        <span class="hljs-keyword">var</span> prev = Current;
+        Current?.Exit();          <span class="hljs-comment">// 1. dọn dẹp state cũ</span>
+        Current = next;
+        Current.Enter();          <span class="hljs-comment">// 2. khởi tạo state mới</span>
+        OnStateChanged?.Invoke(prev, next);
+    }
+
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">void</span> <span class="hljs-title">Tick</span>()</span> =&gt; Current?.Tick();
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">void</span> <span class="hljs-title">FixedTick</span>()</span> =&gt; Current?.FixedTick();
+}</code></pre></div>
+<div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-comment">// ===== Context =====</span>
+<span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title">PlayerController</span> : <span class="hljs-title">MonoBehaviour</span>
+{
+    [<span class="hljs-meta">Header(<span class="hljs-string">&quot;Tuning&quot;</span>)</span>]
+    <span class="hljs-keyword">public</span> <span class="hljs-built_in">float</span> moveSpeed = <span class="hljs-number">7f</span>, jumpForce = <span class="hljs-number">12f</span>, dashSpeed = <span class="hljs-number">20f</span>, dashTime = <span class="hljs-number">0.2f</span>;
+
+    <span class="hljs-keyword">public</span> Rigidbody2D Rb { <span class="hljs-keyword">get</span>; <span class="hljs-keyword">private</span> <span class="hljs-keyword">set</span>; }
+    <span class="hljs-keyword">public</span> Animator Anim { <span class="hljs-keyword">get</span>; <span class="hljs-keyword">private</span> <span class="hljs-keyword">set</span>; }
+    <span class="hljs-keyword">public</span> <span class="hljs-built_in">bool</span> IsGrounded =&gt; Physics2D.Raycast(transform.position, Vector2.down, <span class="hljs-number">1.05f</span>, groundMask);
+    [<span class="hljs-meta">SerializeField</span>] <span class="hljs-keyword">private</span> LayerMask groundMask;
+
+    <span class="hljs-keyword">private</span> StateMachine _fsm;
+    <span class="hljs-comment">// Tạo sẵn các state một lần → tránh GC alloc mỗi lần chuyển</span>
+    <span class="hljs-keyword">public</span> GroundedState Grounded { <span class="hljs-keyword">get</span>; <span class="hljs-keyword">private</span> <span class="hljs-keyword">set</span>; }
+    <span class="hljs-keyword">public</span> AirborneState Airborne { <span class="hljs-keyword">get</span>; <span class="hljs-keyword">private</span> <span class="hljs-keyword">set</span>; }
+    <span class="hljs-keyword">public</span> DashingState  Dashing  { <span class="hljs-keyword">get</span>; <span class="hljs-keyword">private</span> <span class="hljs-keyword">set</span>; }
+
+    <span class="hljs-function"><span class="hljs-keyword">void</span> <span class="hljs-title">Awake</span>()</span>
+    {
+        Rb = GetComponent&lt;Rigidbody2D&gt;();
+        Anim = GetComponent&lt;Animator&gt;();
+        _fsm = <span class="hljs-keyword">new</span> StateMachine();
+        Grounded = <span class="hljs-keyword">new</span> GroundedState(<span class="hljs-keyword">this</span>, _fsm);
+        Airborne = <span class="hljs-keyword">new</span> AirborneState(<span class="hljs-keyword">this</span>, _fsm);
+        Dashing  = <span class="hljs-keyword">new</span> DashingState(<span class="hljs-keyword">this</span>, _fsm);
+        _fsm.OnStateChanged += (<span class="hljs-keyword">from</span>, to) =&gt; Debug.Log(<span class="hljs-string">$&quot;[Player] <span class="hljs-subst">{<span class="hljs-keyword">from</span>?.GetType().Name}</span> → <span class="hljs-subst">{to.GetType().Name}</span>&quot;</span>);
+    }
+
+    <span class="hljs-function"><span class="hljs-keyword">void</span> <span class="hljs-title">Start</span>()</span> =&gt; _fsm.ChangeState(Grounded);
+    <span class="hljs-function"><span class="hljs-keyword">void</span> <span class="hljs-title">Update</span>()</span> =&gt; _fsm.Tick();
+    <span class="hljs-function"><span class="hljs-keyword">void</span> <span class="hljs-title">FixedUpdate</span>()</span> =&gt; _fsm.FixedTick();
+
+    <span class="hljs-keyword">public</span> <span class="hljs-built_in">float</span> InputX =&gt; Input.GetAxisRaw(<span class="hljs-string">&quot;Horizontal&quot;</span>);
+}</code></pre></div>
+<div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-comment">// ===== Base state: chứa tham chiếu chung, method mặc định rỗng =====</span>
+<span class="hljs-keyword">public</span> <span class="hljs-keyword">abstract</span> <span class="hljs-keyword">class</span> <span class="hljs-title">PlayerState</span> : <span class="hljs-title">IState</span>
+{
+    <span class="hljs-keyword">protected</span> <span class="hljs-keyword">readonly</span> PlayerController player;
+    <span class="hljs-keyword">protected</span> <span class="hljs-keyword">readonly</span> StateMachine fsm;
+    <span class="hljs-function"><span class="hljs-keyword">protected</span> <span class="hljs-title">PlayerState</span>(<span class="hljs-params">PlayerController p, StateMachine m</span>)</span> { player = p; fsm = m; }
+
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">virtual</span> <span class="hljs-keyword">void</span> <span class="hljs-title">Enter</span>()</span> { }
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">virtual</span> <span class="hljs-keyword">void</span> <span class="hljs-title">Tick</span>()</span> { }
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">virtual</span> <span class="hljs-keyword">void</span> <span class="hljs-title">FixedTick</span>()</span> { }
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">virtual</span> <span class="hljs-keyword">void</span> <span class="hljs-title">Exit</span>()</span> { }
+}
+
+<span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title">GroundedState</span> : <span class="hljs-title">PlayerState</span>
+{
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-title">GroundedState</span>(<span class="hljs-params">PlayerController p, StateMachine m</span>) : <span class="hljs-title">base</span>(<span class="hljs-params">p, m</span>)</span> { }
+
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">override</span> <span class="hljs-keyword">void</span> <span class="hljs-title">Enter</span>()</span> =&gt; player.Anim.Play(<span class="hljs-string">&quot;Run&quot;</span>);
+
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">override</span> <span class="hljs-keyword">void</span> <span class="hljs-title">Tick</span>()</span>
+    {
+        <span class="hljs-comment">// Mỗi state chỉ lo các chuyển đổi &quot;đi ra&quot; từ chính nó</span>
+        <span class="hljs-keyword">if</span> (Input.GetButtonDown(<span class="hljs-string">&quot;Jump&quot;</span>)) { fsm.ChangeState(player.Airborne); player.Rb.velocity = <span class="hljs-keyword">new</span> Vector2(player.Rb.velocity.x, player.jumpForce); <span class="hljs-keyword">return</span>; }
+        <span class="hljs-keyword">if</span> (Input.GetButtonDown(<span class="hljs-string">&quot;Dash&quot;</span>)) { fsm.ChangeState(player.Dashing); <span class="hljs-keyword">return</span>; }
+        <span class="hljs-keyword">if</span> (!player.IsGrounded) { fsm.ChangeState(player.Airborne); }
+    }
+
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">override</span> <span class="hljs-keyword">void</span> <span class="hljs-title">FixedTick</span>()</span>
+        =&gt; player.Rb.velocity = <span class="hljs-keyword">new</span> Vector2(player.InputX * player.moveSpeed, player.Rb.velocity.y);
+}
+
+<span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title">AirborneState</span> : <span class="hljs-title">PlayerState</span>
+{
+    <span class="hljs-keyword">private</span> <span class="hljs-built_in">bool</span> _canDash;
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-title">AirborneState</span>(<span class="hljs-params">PlayerController p, StateMachine m</span>) : <span class="hljs-title">base</span>(<span class="hljs-params">p, m</span>)</span> { }
+
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">override</span> <span class="hljs-keyword">void</span> <span class="hljs-title">Enter</span>()</span> { player.Anim.Play(<span class="hljs-string">&quot;Jump&quot;</span>); _canDash = <span class="hljs-literal">true</span>; }
+
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">override</span> <span class="hljs-keyword">void</span> <span class="hljs-title">Tick</span>()</span>
+    {
+        <span class="hljs-keyword">if</span> (Input.GetButtonDown(<span class="hljs-string">&quot;Dash&quot;</span>) &amp;&amp; _canDash) { _canDash = <span class="hljs-literal">false</span>; fsm.ChangeState(player.Dashing); <span class="hljs-keyword">return</span>; }
+        <span class="hljs-keyword">if</span> (player.IsGrounded &amp;&amp; player.Rb.velocity.y &lt;= <span class="hljs-number">0f</span>) fsm.ChangeState(player.Grounded);
+    }
+
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">override</span> <span class="hljs-keyword">void</span> <span class="hljs-title">FixedTick</span>()   <span class="hljs-comment">// điều khiển trên không yếu hơn</span></span>
+        =&gt; player.Rb.velocity = <span class="hljs-keyword">new</span> Vector2(player.InputX * player.moveSpeed * <span class="hljs-number">0.8f</span>, player.Rb.velocity.y);
+}
+
+<span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title">DashingState</span> : <span class="hljs-title">PlayerState</span>
+{
+    <span class="hljs-keyword">private</span> <span class="hljs-built_in">float</span> _timer;
+    <span class="hljs-keyword">private</span> <span class="hljs-built_in">float</span> _savedGravity;
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-title">DashingState</span>(<span class="hljs-params">PlayerController p, StateMachine m</span>) : <span class="hljs-title">base</span>(<span class="hljs-params">p, m</span>)</span> { }
+
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">override</span> <span class="hljs-keyword">void</span> <span class="hljs-title">Enter</span>()</span>
+    {
+        _timer = player.dashTime;
+        _savedGravity = player.Rb.gravityScale;
+        player.Rb.gravityScale = <span class="hljs-number">0f</span>;                       <span class="hljs-comment">// Enter: thiết lập</span>
+        <span class="hljs-built_in">float</span> dir = Mathf.Sign(player.transform.localScale.x);
+        player.Rb.velocity = <span class="hljs-keyword">new</span> Vector2(dir * player.dashSpeed, <span class="hljs-number">0f</span>);
+        player.Anim.Play(<span class="hljs-string">&quot;Dash&quot;</span>);
+    }
+
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">override</span> <span class="hljs-keyword">void</span> <span class="hljs-title">Tick</span>()</span>
+    {
+        _timer -= Time.deltaTime;
+        <span class="hljs-keyword">if</span> (_timer &lt;= <span class="hljs-number">0f</span>) fsm.ChangeState(player.IsGrounded ? player.Grounded : player.Airborne);
+    }
+
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">override</span> <span class="hljs-keyword">void</span> <span class="hljs-title">Exit</span>()</span> =&gt; player.Rb.gravityScale = _savedGravity;   <span class="hljs-comment">// Exit: luôn khôi phục</span>
+}</code></pre></div>
+<div class="callout callout-important"><div class="callout-title">📌 Quan trọng</div><p><strong><code>Exit()</code> chính là thứ chữa bug &quot;quên reset cờ&quot;.</strong> Dù Dash kết thúc vì hết giờ hay vì bị choáng giữa chừng, <code>ChangeState</code> luôn gọi <code>Exit()</code>, nên gravity luôn được khôi phục. Với cách dùng cờ <code>bool</code>, bạn phải tự nhớ reset ở <em>mọi</em> nhánh thoát.</p>
+</div>
+<div class="callout callout-note"><div class="callout-title">ℹ️ Ghi chú</div><p><code>Rigidbody2D.velocity</code> được đổi tên thành <code>linearVelocity</code> từ Unity 6. Code dùng tên cũ để chạy được trên 2021/2022 LTS.</p>
+</div>
+<h4 id="vi-du-khac-ai-enemy-voi-state-la-class-can-truyen-du-lieu-giua-state"><a class="anchor" href="#vi-du-khac-ai-enemy-voi-state-la-class-can-truyen-du-lieu-giua-state" aria-hidden="true">#</a>Ví dụ khác: AI Enemy với state là class (cần truyền dữ liệu giữa state)</h4>
+<div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title">ChaseState</span> : <span class="hljs-title">EnemyState</span>
+{
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-title">ChaseState</span>(<span class="hljs-params">EnemyAI ai</span>) : <span class="hljs-title">base</span>(<span class="hljs-params">ai</span>)</span> { }
+
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">override</span> <span class="hljs-keyword">void</span> <span class="hljs-title">Enter</span>()</span> { ai.Agent.isStopped = <span class="hljs-literal">false</span>; ai.Agent.speed = ai.chaseSpeed; }
+
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">override</span> <span class="hljs-keyword">void</span> <span class="hljs-title">Tick</span>()</span>
+    {
+        <span class="hljs-keyword">if</span> (ai.Target == <span class="hljs-literal">null</span>) { ai.Fsm.ChangeState(ai.Patrol); <span class="hljs-keyword">return</span>; }
+
+        <span class="hljs-built_in">float</span> dist = Vector3.Distance(ai.transform.position, ai.Target.position);
+        <span class="hljs-keyword">if</span> (dist &gt; ai.loseSightRange) { ai.Fsm.ChangeState(ai.Patrol); <span class="hljs-keyword">return</span>; }
+        <span class="hljs-keyword">if</span> (dist &lt;= ai.attackRange)   { ai.Fsm.ChangeState(ai.Attack); <span class="hljs-keyword">return</span>; }
+
+        ai.Agent.SetDestination(ai.Target.position);
+    }
+}</code></pre></div>
+<h3 id="6-refactoring-tu-co-bool-sang-state-pattern"><a class="anchor" href="#6-refactoring-tu-co-bool-sang-state-pattern" aria-hidden="true">#</a>6. Refactoring: từ cờ <code>bool</code> sang State pattern</h3>
+<p><strong>Bước 0: liệt kê và vẽ.</strong> Trước khi viết code, vẽ sơ đồ trạng thái lên giấy hoặc bảng trắng (như sơ đồ ở mục 2). Bạn sẽ thấy ngay: 6 cờ bool thực ra chỉ biểu diễn <strong>6 trạng thái loại trừ nhau</strong>. Phần lớn bug cũ nằm ở các tổ hợp &quot;không thể có&quot;.</p>
+<p><strong>Bước 1: thay các cờ bool bằng một <code>enum</code>.</strong> Đây là bước an toàn, chưa cần class:</p>
+<div class="ba">
+<div class="before">
+<div class="ba-title">Before: 6 cờ</div>
+
+<div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-built_in">bool</span> _isGrounded, _isCrouching,
+     _isDashing, _isWallSliding,
+     _isStunned, _hasDoubleJumped;
+<span class="hljs-comment">// 64 tổ hợp, chỉ ~7 hợp lệ</span></code></pre></div>
+</div>
+<div class="after">
+<div class="ba-title">After: 1 enum</div>
+
+<div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-built_in">enum</span> PState { Grounded, Crouching,
+  Airborne, Dashing, WallSliding, Stunned }
+PState _state;
+<span class="hljs-comment">// đúng 6 giá trị, không còn</span>
+<span class="hljs-comment">// tổ hợp &quot;không thể có&quot;</span></code></pre></div>
+</div>
+</div>
+
+<p>Chỉ riêng bước này đã loại bỏ được cả một nhóm bug. Nhiều khi <strong>dừng ở đây với <code>switch</code> là đủ</strong> (xem mục 11a).</p>
+<p><strong>Bước 2: gom logic theo state.</strong> Viết lại <code>Update()</code> thành <code>switch (_state)</code>, mỗi <code>case</code> gọi một method riêng: <code>UpdateGrounded()</code>, <code>UpdateDashing()</code>… Thêm một method <code>ChangeState(PState next)</code> duy nhất để mọi thay đổi trạng thái đi qua đó. Đây là nơi đặt code Enter/Exit.</p>
+<p><strong>Bước 3: nhận ra dấu hiệu cần tách class.</strong> Khi <code>ChangeState</code> bắt đầu có <code>switch (old) { case Dashing: restore gravity; ... }</code> và <code>switch (next) {...}</code>, rồi các method <code>OnHit</code>, <code>OnCollisionEnter</code> cũng có <code>switch (_state)</code>, nghĩa là logic của <em>một</em> state đang bị rải ra 4–5 cái <code>switch</code> khác nhau. Lúc này tách class mới đem lại lợi ích thật sự.</p>
+<p><strong>Bước 4: mỗi <code>case</code> thành một class <code>IState</code>.</strong> Chuyển code của <code>UpdateDashing()</code> vào <code>DashingState.Tick()</code>, phần &quot;bắt đầu dash&quot; vào <code>Enter()</code>, phần &quot;khôi phục&quot; vào <code>Exit()</code>. Các biến chỉ state đó dùng (<code>_dashTimer</code>) chuyển vào class đó luôn.</p>
+<blockquote><p><strong>Vì sao cần interface <code>IState</code>?</strong> Để <code>StateMachine</code> gọi <code>Tick()</code>, <code>Enter()</code>, <code>Exit()</code> trên <em>bất kỳ</em> state nào mà không cần <code>switch</code>. Không có interface thì sẽ quay về <code>switch</code>.</p>
+</blockquote>
+<blockquote><p><strong>Vì sao tách mỗi state ra class riêng?</strong> Vì tất cả những gì liên quan tới &quot;Dash&quot; (dữ liệu, cách cập nhật, cách vào, cách ra, điều kiện thoát) giờ nằm <strong>trong một file</strong>. Muốn sửa Dash thì mở <code>DashingState.cs</code>, không phải đọc 300 dòng <code>Update()</code>.</p>
+</blockquote>
+<p><strong>Bước 5: kiểm tra mở rộng.</strong> Thêm &quot;Bơi&quot;: tạo <code>SwimmingState</code>, thêm một dòng chuyển đổi trong <code>AirborneState</code> và <code>GroundedState</code> (khi chạm nước). <strong>Không phải thêm <code>&amp;&amp; !_isSwimming</code> vào chục chỗ.</strong></p>
+<div class="ba">
+<div class="before">
+<div class="ba-title">❌ Before: thêm trạng thái Bơi</div>
+
+<ul>
+<li>Thêm cờ <code>_isSwimming</code></li>
+<li>Thêm <code>&amp;&amp; !_isSwimming</code> vào mọi điều kiện Jump, Dash, Crouch</li>
+<li>Nhớ reset <code>_isSwimming</code> khi bị choáng, khi chết, khi respawn…</li>
+<li>Logic bơi lẫn vào <code>Update()</code> chung</li>
+</ul>
+</div>
+<div class="after">
+<div class="ba-title">✅ After: thêm trạng thái Bơi</div>
+
+<ul>
+<li>Tạo <code>SwimmingState.cs</code> (Enter: giảm gravity, Exit: khôi phục)</li>
+<li>Thêm chuyển đổi &quot;chạm nước → Swimming&quot; ở state liên quan</li>
+<li>Các state khác không bị ảnh hưởng</li>
+<li>Đọc một file là hiểu toàn bộ hành vi bơi</li>
+</ul>
+</div>
+</div>
+
+<h3 id="7-examples-vi-du-minh-hoa"><a class="anchor" href="#7-examples-vi-du-minh-hoa" aria-hidden="true">#</a>7. Examples: ví dụ minh họa</h3>
+<h4 id="vi-du-co-ban-cua-co-khoa"><a class="anchor" href="#vi-du-co-ban-cua-co-khoa" aria-hidden="true">#</a>Ví dụ cơ bản: cửa có khóa</h4>
+<div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-keyword">public</span> <span class="hljs-keyword">interface</span> <span class="hljs-title">IDoorState</span> { <span class="hljs-function"><span class="hljs-keyword">void</span> <span class="hljs-title">Interact</span>(<span class="hljs-params">Door door, <span class="hljs-built_in">bool</span> hasKey</span>)</span>; }
+
+<span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title">ClosedState</span> : <span class="hljs-title">IDoorState</span>
+{
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">void</span> <span class="hljs-title">Interact</span>(<span class="hljs-params">Door d, <span class="hljs-built_in">bool</span> hasKey</span>)</span> { d.PlayOpenAnim(); d.SetState(Door.Opened); }
+}
+<span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title">OpenedState</span> : <span class="hljs-title">IDoorState</span>
+{
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">void</span> <span class="hljs-title">Interact</span>(<span class="hljs-params">Door d, <span class="hljs-built_in">bool</span> hasKey</span>)</span> { d.PlayCloseAnim(); d.SetState(Door.Closed); }
+}
+<span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title">LockedState</span> : <span class="hljs-title">IDoorState</span>
+{
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">void</span> <span class="hljs-title">Interact</span>(<span class="hljs-params">Door d, <span class="hljs-built_in">bool</span> hasKey</span>)</span>
+    {
+        <span class="hljs-keyword">if</span> (hasKey) { d.PlayUnlockSfx(); d.SetState(Door.Closed); }
+        <span class="hljs-keyword">else</span> d.ShowMessage(<span class="hljs-string">&quot;Cửa bị khóa. Cần chìa khóa.&quot;</span>);
+    }
+}
+
+<span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title">Door</span> : <span class="hljs-title">MonoBehaviour</span>
+{
+    <span class="hljs-comment">// State không có dữ liệu riêng → dùng chung static instance (Flyweight)</span>
+    <span class="hljs-keyword">public</span> <span class="hljs-keyword">static</span> <span class="hljs-keyword">readonly</span> IDoorState Closed = <span class="hljs-keyword">new</span> ClosedState(), Opened = <span class="hljs-keyword">new</span> OpenedState(), Locked = <span class="hljs-keyword">new</span> LockedState();
+    <span class="hljs-keyword">private</span> IDoorState _state = Locked;
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">void</span> <span class="hljs-title">SetState</span>(<span class="hljs-params">IDoorState s</span>)</span> =&gt; _state = s;
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">void</span> <span class="hljs-title">Interact</span>(<span class="hljs-params"><span class="hljs-built_in">bool</span> hasKey</span>)</span> =&gt; _state.Interact(<span class="hljs-keyword">this</span>, hasKey);   <span class="hljs-comment">// không có if-else nào ở đây</span>
+    <span class="hljs-comment">// PlayOpenAnim, PlayCloseAnim, ... bỏ qua</span>
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">void</span> <span class="hljs-title">PlayOpenAnim</span>()</span> { } <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">void</span> <span class="hljs-title">PlayCloseAnim</span>()</span> { } <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">void</span> <span class="hljs-title">PlayUnlockSfx</span>()</span> { } <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">void</span> <span class="hljs-title">ShowMessage</span>(<span class="hljs-params"><span class="hljs-built_in">string</span> m</span>)</span> =&gt; Debug.Log(m);
+}</code></pre></div>
+<h4 id="vi-du-thuc-te-1-luong-game-game-flow"><a class="anchor" href="#vi-du-thuc-te-1-luong-game-game-flow" aria-hidden="true">#</a>Ví dụ thực tế 1: luồng game (Game Flow)</h4>
+<div class="diagram"><pre class="mermaid" data-src="stateDiagram-v2
+    [*] --&gt; Boot
+    Boot --&gt; MainMenu : load xong
+    MainMenu --&gt; Loading : bấm Play
+    Loading --&gt; Playing : scene sẵn sàng
+    Playing --&gt; Paused : ESC
+    Paused --&gt; Playing : ESC
+    Playing --&gt; GameOver : hết mạng
+    GameOver --&gt; Loading : Retry
+    GameOver --&gt; MainMenu : Quit">stateDiagram-v2
+    [*] --&gt; Boot
+    Boot --&gt; MainMenu : load xong
+    MainMenu --&gt; Loading : bấm Play
+    Loading --&gt; Playing : scene sẵn sàng
+    Playing --&gt; Paused : ESC
+    Paused --&gt; Playing : ESC
+    Playing --&gt; GameOver : hết mạng
+    GameOver --&gt; Loading : Retry
+    GameOver --&gt; MainMenu : Quit</pre></div>
+<p>Mỗi state Enter/Exit sẽ bật/tắt UI tương ứng, đặt <code>Time.timeScale</code>, mở/đóng input map. Ví dụ <code>PausedState.Enter()</code> đặt <code>Time.timeScale = 0</code> và hiện menu pause, còn <code>Exit()</code> khôi phục lại. Thay vì một <code>GameManager</code> có <code>if (isPaused &amp;&amp; !isGameOver &amp;&amp; !isLoading)</code> khắp nơi.</p>
+<h4 id="vi-du-thuc-te-2-animator-cua-unity-cung-la-mot-state-machine"><a class="anchor" href="#vi-du-thuc-te-2-animator-cua-unity-cung-la-mot-state-machine" aria-hidden="true">#</a>Ví dụ thực tế 2: Animator của Unity cũng là một State machine</h4>
+<p>Animator Controller là một FSM dạng visual: mỗi node là một state, các mũi tên là transition kèm điều kiện. <code>StateMachineBehaviour</code> cho bạn các hook <code>OnStateEnter</code>, <code>OnStateUpdate</code>, <code>OnStateExit</code>, tương ứng đúng <code>Enter/Tick/Exit</code> của pattern.</p>
+<div class="callout callout-warning"><div class="callout-title">⚠️ Cẩn thận</div><p>Nhiều team dùng Animator làm <strong>gameplay state machine</strong> (logic AI trong <code>StateMachineBehaviour</code>). Cách này chạy được với game nhỏ, nhưng sẽ gặp vấn đề: logic gameplay bị trói vào animation (transition có blend time, có thể bị bỏ qua khi trùng frame), khó test, khó debug, và một <code>StateMachineBehaviour</code> asset có thể dùng chung giữa nhiều instance. Kinh nghiệm của mình: <strong>để Animator lo hình ảnh, để FSM bằng code lo logic</strong>, và FSM code ra lệnh cho Animator.</p>
+</div>
+<hr>
+<h2 id="giai-doan-3-trade-offs"><a class="anchor" href="#giai-doan-3-trade-offs" aria-hidden="true">#</a>Giai đoạn 3 — Trade-offs</h2>
+<h3 id="8-pros-cons"><a class="anchor" href="#8-pros-cons" aria-hidden="true">#</a>8. Pros &amp; Cons</h3>
+<div class="table-wrap"><table><thead><tr><th>✅ Ưu điểm</th><th>❌ Nhược điểm</th></tr></thead><tbody><tr><td><strong>Loại bỏ các tổ hợp trạng thái không hợp lệ:</strong> chỉ có một state tại một thời điểm</td><td><strong>Nhiều class:</strong> 8 state = 8 file + hạ tầng</td></tr><tr><td><strong>Logic của mỗi state nằm một chỗ</strong> (SRP), dễ đọc và dễ sửa</td><td><strong>Các chuyển đổi bị phân tán:</strong> muốn xem toàn bộ sơ đồ phải mở từng state (cách khắc phục: mục 11c)</td></tr><tr><td><strong>Enter/Exit rõ ràng</strong>, không còn bug quên reset</td><td>State <strong>cần truy cập dữ liệu của context</strong>, dễ bị &quot;lộ hết&quot; thuộc tính ra public</td></tr><tr><td><strong>Thêm state mới ít đụng code cũ</strong> (Open/Closed, ở mức tương đối)</td><td><strong>Các state phụ thuộc lẫn nhau</strong> (biết nhau để chuyển), nên không hoàn toàn độc lập như Strategy</td></tr><tr><td>Dễ debug: log/hiển thị state hiện tại là biết ngay nhân vật đang làm gì</td><td><strong>Overkill</strong> cho 2–3 trạng thái đơn giản</td></tr></tbody></table></div>
+<h3 id="9-common-mistakes-loi-thuong-gap"><a class="anchor" href="#9-common-mistakes-loi-thuong-gap" aria-hidden="true">#</a>9. Common Mistakes: lỗi thường gặp</h3>
+<p><strong>❌ 1. Tạo state mới bằng <code>new</code> mỗi lần chuyển</strong></p>
+<div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp">fsm.ChangeState(<span class="hljs-keyword">new</span> ChaseState(<span class="hljs-keyword">this</span>));   <span class="hljs-comment">// ❌ mỗi lần chuyển là một lần GC alloc</span></code></pre></div>
+<p>Với AI chuyển state liên tục trên 100 enemy, GC sẽ gây giật. ✅ Tạo sẵn các state trong <code>Awake</code> và dùng lại (như ví dụ ở mục 5). Ngoại lệ: state cần dữ liệu khởi tạo khác nhau mỗi lần, khi đó chấp nhận <code>new</code> hoặc thêm method <code>Setup(...)</code>.</p>
+<p><strong>❌ 2. Đổi state ngay giữa lúc đang <code>Tick()</code> rồi chạy tiếp code phía dưới</strong></p>
+<div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">override</span> <span class="hljs-keyword">void</span> <span class="hljs-title">Tick</span>()</span>
+{
+    <span class="hljs-keyword">if</span> (dist &lt; attackRange) fsm.ChangeState(ai.Attack);   <span class="hljs-comment">// Exit() của state này đã chạy...</span>
+    ai.Agent.SetDestination(target.position);              <span class="hljs-comment">// ❌ ...nhưng dòng này vẫn chạy!</span>
+}</code></pre></div>
+<p>✅ Luôn <code>return</code> ngay sau <code>ChangeState</code>, hoặc thiết kế FSM theo kiểu <em>&quot;yêu cầu chuyển&quot;</em>: lưu <code>pendingState</code>, rồi chuyển ở cuối frame.</p>
+<p><strong>❌ 3. Logic chuyển đổi nằm hết trong context</strong></p>
+<p>Context có <code>switch (currentState) { case Idle: if (...) ChangeState(...) }</code>. Bạn đã tách hành vi ra class, nhưng <em>quyết định chuyển</em> vẫn là một <code>switch</code> khổng lồ. Đây không hẳn là sai (xem mục 11c), nhưng hãy chọn một trong hai cách một cách có chủ đích, đừng trộn lẫn.</p>
+<p><strong>❌ 4. Dùng State cho những thứ không loại trừ nhau</strong></p>
+<p>Tạo <code>RunningAndShootingState</code>, <code>RunningAndPoisonedState</code>, <code>IdleAndShootingState</code>… là bùng nổ tổ hợp, chỉ chuyển từ bool sang class. ✅ Tách thành <strong>nhiều FSM song song</strong> (một cho di chuyển, một cho vũ khí), còn status effect (độc, cháy) dùng list effect riêng.</p>
+<p><strong>❌ 5. State giữ tham chiếu tới thứ đã bị Destroy</strong></p>
+<p><code>ChaseState</code> giữ <code>Target</code>, target bị <code>Destroy</code>, và <code>Tick()</code> ném <code>MissingReferenceException</code>. ✅ Kiểm tra <code>if (target == null)</code> (với <code>UnityEngine.Object</code>, toán tử <code>==</code> đã được Unity override để nhận biết object đã bị destroy. Đừng dùng <code>?.</code> hay <code>is null</code> với chúng) và chuyển về state an toàn.</p>
+<p><strong>❌ 6. Quên rằng <code>Enter()</code> của state mới có thể lại gọi <code>ChangeState</code></strong></p>
+<p><code>Enter()</code> của A chuyển sang B, <code>Enter()</code> của B lại chuyển về A, tạo vòng lặp vô hạn hoặc stack overflow. ✅ Tránh chuyển state trong <code>Enter()</code>. Nếu buộc phải làm, thêm cơ chế &quot;pending&quot;.</p>
+<h3 id="10-design-principles-nguyen-ly-thiet-ke-lien-quan"><a class="anchor" href="#10-design-principles-nguyen-ly-thiet-ke-lien-quan" aria-hidden="true">#</a>10. Design Principles: nguyên lý thiết kế liên quan</h3>
+<div class="table-wrap"><table><thead><tr><th>Nguyên lý</th><th>State thể hiện nó thế nào</th></tr></thead><tbody><tr><td><strong>Single Responsibility (S)</strong></td><td>Mỗi class lo hành vi của đúng một trạng thái</td></tr><tr><td><strong>Open/Closed (O)</strong></td><td>Thêm state mới mà ít khi phải sửa state cũ (chỉ thêm transition ở vài chỗ)</td></tr><tr><td><strong>Polymorphism thay cho điều kiện</strong> (<em>Replace Conditional with Polymorphism</em>, một kỹ thuật refactoring của Martin Fowler)</td><td><code>if (state == X)</code> được thay bằng lời gọi đa hình <code>current.Tick()</code></td></tr><tr><td><strong>Encapsulate what varies</strong></td><td>Hành vi thay đổi theo trạng thái được đóng gói vào state</td></tr><tr><td><strong>Make illegal states unrepresentable</strong></td><td>Một tham chiếu <code>current</code> thay cho 6 cờ: không thể &quot;vừa dash vừa ngồi&quot;</td></tr></tbody></table></div>
+<hr>
+<h2 id="giai-doan-4-advanced"><a class="anchor" href="#giai-doan-4-advanced" aria-hidden="true">#</a>Giai đoạn 4 — Advanced</h2>
+<h3 id="11-variations-cac-bien-the"><a class="anchor" href="#11-variations-cac-bien-the" aria-hidden="true">#</a>11. Variations: các biến thể</h3>
+<p><strong>a) Enum + switch (FSM &quot;nhẹ&quot;).</strong> Với 3–5 state, ít logic mỗi state, đây thường là <strong>lựa chọn tốt nhất</strong>: dễ đọc, nhìn một chỗ là thấy hết.</p>
+<div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-built_in">enum</span> EnemyState { Idle, Chase, Attack }
+EnemyState _state;
+
+<span class="hljs-function"><span class="hljs-keyword">void</span> <span class="hljs-title">Update</span>()</span>
+{
+    <span class="hljs-keyword">switch</span> (_state)
+    {
+        <span class="hljs-keyword">case</span> EnemyState.Idle:   <span class="hljs-keyword">if</span> (SeePlayer()) ChangeState(EnemyState.Chase); <span class="hljs-keyword">break</span>;
+        <span class="hljs-keyword">case</span> EnemyState.Chase:  agent.SetDestination(player.position);
+                                <span class="hljs-keyword">if</span> (InRange()) ChangeState(EnemyState.Attack); <span class="hljs-keyword">break</span>;
+        <span class="hljs-keyword">case</span> EnemyState.Attack: <span class="hljs-comment">/* ... */</span> <span class="hljs-keyword">break</span>;
+    }
+}
+<span class="hljs-function"><span class="hljs-keyword">void</span> <span class="hljs-title">ChangeState</span>(<span class="hljs-params">EnemyState s</span>)</span> { OnExit(_state); _state = s; OnEnter(s); }</code></pre></div>
+<p><strong>b) Hierarchical State Machine (HFSM).</strong> State có state con. <code>Grounded</code> là state cha chứa <code>Idle</code>, <code>Run</code>, <code>Crouch</code>. Logic chung của Grounded (nhảy được, rơi khỏi mép thì chuyển sang Airborne) viết <strong>một lần ở state cha</strong> thay vì lặp lại trong 3 state con. Đây là bước tiến hóa tự nhiên khi FSM phẳng có quá nhiều transition lặp lại.</p>
+<p><strong>c) Transition table (chuyển đổi tập trung).</strong> Thay vì state tự gọi <code>ChangeState</code>, khai báo các transition ở một chỗ:</p>
+<div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp">fsm.AddTransition(idle,  chase,  () =&gt; ai.SeesPlayer);
+fsm.AddTransition(chase, attack, () =&gt; ai.InAttackRange);
+fsm.AddTransition(chase, idle,   () =&gt; !ai.SeesPlayer);
+fsm.AddAnyTransition(dead,       () =&gt; ai.Hp &lt;= <span class="hljs-number">0</span>);     <span class="hljs-comment">// từ bất kỳ state nào</span></code></pre></div>
+<p>State chỉ lo hành vi, còn sơ đồ chuyển đổi đọc được ngay trong một file. Các state cũng <strong>không cần biết nhau</strong>, nên dễ tái sử dụng hơn. Đây là kiểu mình hay dùng cho AI.</p>
+<p><strong>d) Pushdown Automaton (stack of states).</strong> Thay vì <em>thay</em> state, ta <em>push</em> state mới lên stack và <em>pop</em> để quay về state trước. Rất hợp với: menu lồng nhau (Pause → Settings → Audio → Back → Back), hoặc enemy bị choáng xong thì quay lại <em>đúng</em> việc đang làm.</p>
+<p><strong>e) State là ScriptableObject / MonoBehaviour.</strong> State là <code>MonoBehaviour</code> (bật/tắt component) thì dễ thấy trong Inspector, nhưng nặng hơn và dễ rối thứ tự <code>OnEnable</code>. State là SO thì designer kéo thả được, nhưng nhớ lưu ý <strong>SO dùng chung</strong>: state không được giữ dữ liệu riêng từng instance.</p>
+<p><strong>f) Concurrent state machines.</strong> Nhiều FSM chạy song song cho các trục độc lập: <code>LocomotionFSM</code> (Ground/Air/Swim) và <code>CombatFSM</code> (Unarmed/Aiming/Reloading).</p>
+<p><strong>g) Behaviour Tree / GOAP / Utility AI.</strong> Khi AI có quá nhiều state và transition (khoảng trên 15 state), FSM bắt đầu thành &quot;mì spaghetti&quot;. Đây là lúc cân nhắc Behaviour Tree (Unity Behavior package, NodeCanvas, Behavior Designer), Utility AI, hoặc GOAP. Chúng không phải GoF pattern, nhưng là hướng đi tiếp theo trong game AI.</p>
+<h3 id="12-related-patterns-phan-biet-theo-intent"><a class="anchor" href="#12-related-patterns-phan-biet-theo-intent" aria-hidden="true">#</a>12. Related Patterns: phân biệt theo Intent</h3>
+<h4 id="state-vs-strategy-so-sanh-chi-tiet"><a class="anchor" href="#state-vs-strategy-so-sanh-chi-tiet" aria-hidden="true">#</a>State vs Strategy (so sánh chi tiết)</h4>
+<div class="table-wrap"><table><thead><tr><th>Tiêu chí</th><th>State</th><th>Strategy</th></tr></thead><tbody><tr><td><strong>Intent</strong></td><td>Hành vi thay đổi <strong>theo trạng thái nội tại</strong></td><td>Chọn <strong>thuật toán</strong> để làm một việc</td></tr><tr><td><strong>Ai quyết định đổi</strong></td><td>Bản thân các state / context (<strong>tự động</strong>, theo luật)</td><td>Client bên ngoài (<strong>chủ động</strong> cấu hình)</td></tr><tr><td><strong>Các implementation biết nhau?</strong></td><td>Có (để chuyển đổi), hoặc thông qua bảng transition</td><td>Không, hoàn toàn độc lập</td></tr><tr><td><strong>Vòng đời</strong></td><td>Có Enter/Exit, chuyển đổi liên tục</td><td>Thường gán một lần, ít đổi</td></tr><tr><td><strong>Interface thường có</strong></td><td>Nhiều method (mỗi sự kiện một method)</td><td>Thường 1–2 method</td></tr><tr><td><strong>Câu hỏi</strong></td><td>&quot;Nó <strong>đang là gì</strong>?&quot;</td><td>&quot;Nó làm việc này <strong>bằng cách nào</strong>?&quot;</td></tr></tbody></table></div>
+<p>Ví dụ phân biệt trong cùng một Enemy: <strong>State</strong> là <code>Patrol → Chase → Attack</code>. Trong <code>AttackState</code>, cách tấn công là <strong>Strategy</strong> (Melee/Ranged). Hai pattern cùng tồn tại và bổ sung cho nhau.</p>
+<h4 id="state-vs-command"><a class="anchor" href="#state-vs-command" aria-hidden="true">#</a>State vs Command</h4>
+<p>Command đóng gói <strong>một hành động</strong> (nhảy, bắn) thành object. State đóng gói <strong>một chế độ hành xử</strong> kéo dài theo thời gian. Kết hợp: State quyết định command nào <strong>hợp lệ</strong> (đang Stunned thì bỏ qua <code>JumpCommand</code>).</p>
+<h4 id="state-vs-memento"><a class="anchor" href="#state-vs-memento" aria-hidden="true">#</a>State vs Memento</h4>
+<p>Memento <strong>chụp lại</strong> dữ liệu trạng thái để khôi phục (save/undo). State pattern <strong>thay đổi hành vi</strong> theo trạng thái. Chữ &quot;state&quot; giống nhau nhưng mục đích hoàn toàn khác.</p>
+<h4 id="state-vs-observer"><a class="anchor" href="#state-vs-observer" aria-hidden="true">#</a>State vs Observer</h4>
+<p>FSM thường <strong>phát sự kiện</strong> <code>OnStateChanged</code> (Observer) để UI, âm thanh, animation phản ứng, thay vì để state gọi trực tiếp vào UI.</p>
+<h3 id="13-pattern-combination-ket-hop-voi-pattern-khac"><a class="anchor" href="#13-pattern-combination-ket-hop-voi-pattern-khac" aria-hidden="true">#</a>13. Pattern Combination: kết hợp với pattern khác</h3>
+<ul>
+<li><strong>State + Strategy:</strong> State quyết định <em>khi nào</em>, Strategy quyết định <em>làm thế nào</em>.</li>
+<li><strong>State + Flyweight:</strong> state không có dữ liệu riêng (như <code>Door.Closed</code>) dùng chung một instance static cho mọi cửa.</li>
+<li><strong>State + Observer:</strong> <code>StateMachine.OnStateChanged</code> cho UI, analytics, animation.</li>
+<li><strong>State + Command:</strong> input được chuyển thành command, state hiện tại quyết định thực thi hay bỏ qua command đó.</li>
+<li><strong>State + Singleton/Service:</strong> <code>GameFlowStateMachine</code> toàn cục quản lý luồng game (cẩn thận với Singleton, xem bài 06).</li>
+<li><strong>State + Memento:</strong> lưu state hiện tại cùng dữ liệu của nó để save game hoặc replay.</li>
+</ul>
+<div class="diagram"><pre class="mermaid" data-src="flowchart LR
+    IN[Input] --&gt;|tạo| CMD[JumpCommand]
+    CMD --&gt; FSM{{Current State}}
+    FSM --&gt;|Grounded: thực thi| J[Jump]
+    FSM --&gt;|Stunned: bỏ qua| X[ ]
+    FSM -- OnStateChanged --&gt; OBS[UI / Animator / SFX]">flowchart LR
+    IN[Input] --&gt;|tạo| CMD[JumpCommand]
+    CMD --&gt; FSM{{Current State}}
+    FSM --&gt;|Grounded: thực thi| J[Jump]
+    FSM --&gt;|Stunned: bỏ qua| X[ ]
+    FSM -- OnStateChanged --&gt; OBS[UI / Animator / SFX]</pre></div>
+<hr>
+<h2 id="bai-tap-thuc-hanh"><a class="anchor" href="#bai-tap-thuc-hanh" aria-hidden="true">#</a>Bài tập thực hành</h2>
+<p><strong>Bài 1: tự triển khai.</strong> Làm AI cho một con &quot;Slime&quot; với 4 state: <code>Idle</code> (đứng 2 giây) → <code>Wander</code> (đi ngẫu nhiên 3 giây) → lặp lại; nếu thấy player trong 5m thì <code>Chase</code>; tới gần 1m thì <code>Attack</code> (nhảy vào người, cooldown 1 giây). Không nhìn code mẫu.</p>
+<details>
+<summary>Xem gợi ý</summary>
+
+<ul>
+<li>Viết <code>StateMachine</code> dùng chung trước, rồi <code>SlimeAI</code> (context) giữ các state tạo sẵn.</li>
+<li>Timer (2 giây, 3 giây) là biến <em>của state</em>, reset trong <code>Enter()</code>.</li>
+<li>Thử viết cả 2 cách: (1) state tự gọi <code>ChangeState</code>, (2) transition table ở mục 11c. Cách nào dễ đọc sơ đồ hơn?</li>
+</ul>
+</details>
+
+<p><strong>Bài 2: refactor.</strong> Refactor đoạn code sau bằng State pattern (hoặc bằng enum + switch nếu bạn thấy đủ, và giải thích vì sao):</p>
+<div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title">Turret</span> : <span class="hljs-title">MonoBehaviour</span>
+{
+    <span class="hljs-built_in">bool</span> isActive, isOverheated, isReloading;
+    <span class="hljs-built_in">float</span> heat, reloadTimer;
+    <span class="hljs-function"><span class="hljs-keyword">void</span> <span class="hljs-title">Update</span>()</span>
+    {
+        <span class="hljs-keyword">if</span> (!isActive) <span class="hljs-keyword">return</span>;
+        <span class="hljs-keyword">if</span> (isOverheated) { heat -= Time.deltaTime * <span class="hljs-number">20</span>; <span class="hljs-keyword">if</span> (heat &lt;= <span class="hljs-number">0</span>) isOverheated = <span class="hljs-literal">false</span>; <span class="hljs-keyword">return</span>; }
+        <span class="hljs-keyword">if</span> (isReloading) { reloadTimer -= Time.deltaTime; <span class="hljs-keyword">if</span> (reloadTimer &lt;= <span class="hljs-number">0</span>) isReloading = <span class="hljs-literal">false</span>; <span class="hljs-keyword">return</span>; }
+        <span class="hljs-keyword">if</span> (HasTarget()) { Fire(); heat += <span class="hljs-number">10</span>; <span class="hljs-keyword">if</span> (heat &gt;= <span class="hljs-number">100</span>) isOverheated = <span class="hljs-literal">true</span>; <span class="hljs-keyword">if</span> (Ammo == <span class="hljs-number">0</span>) { isReloading = <span class="hljs-literal">true</span>; reloadTimer = <span class="hljs-number">2</span>; } }
+    }
+}</code></pre></div>
+<details>
+<summary>Xem gợi ý</summary>
+
+<p>State: <code>Inactive</code>, <code>Idle</code> (không có target), <code>Firing</code>, <code>Overheated</code>, <code>Reloading</code>. Câu hỏi: nếu đang Reloading mà quá nhiệt thì sao? Code gốc có xử lý trường hợp này không? Vẽ sơ đồ trước sẽ giúp bạn phát hiện các &quot;lỗ hổng&quot; như vậy.</p>
+</details>
+
+<p><strong>Bài 3: kiểm tra khả năng mở rộng.</strong> Thêm vào Slime ở bài 1 state <code>Stunned</code> (bị đánh thì choáng 1 giây, có thể xảy ra <strong>từ bất kỳ state nào</strong>), và sau khi hết choáng thì <strong>quay lại state trước đó</strong>. Bạn sẽ cần thay đổi gì? Gợi ý: &quot;any transition&quot; và pushdown automaton (mục 11c, 11d).</p>
+<p><strong>Bài 4: giải bằng pattern khác.</strong> Làm Slime bằng <strong>Animator Controller + <code>StateMachineBehaviour</code></strong>. So sánh với bản code: debug dễ hơn hay khó hơn? Có chuyện gì xảy ra nếu 2 transition thỏa mãn cùng frame? Muốn unit test thì thế nào?</p>
+<p><strong>Bài 5: tìm trong dự án của bạn.</strong> Tìm các class có từ 3 cờ <code>bool</code> trạng thái trở lên (<code>isX</code>, <code>canY</code>, <code>hasZ</code>). Thử vẽ sơ đồ trạng thái cho chúng. Bao nhiêu tổ hợp cờ là &quot;không thể có&quot; nhưng code vẫn cho phép?</p>
+<hr>
+<h2 id="tom-tat-5-cau-hoi-cot-loi"><a class="anchor" href="#tom-tat-5-cau-hoi-cot-loi" aria-hidden="true">#</a>Tóm tắt: 5 câu hỏi cốt lõi</h2>
+<div class="table-wrap"><table><thead><tr><th>Câu hỏi</th><th>Trả lời</th></tr></thead><tbody><tr><td><strong>Why</strong></td><td>Vì các cờ <code>bool</code> và điều kiện theo trạng thái rải khắp nơi tạo ra tổ hợp không hợp lệ, bug quên reset, và logic phân tán</td></tr><tr><td><strong>What</strong></td><td>Mỗi trạng thái là một object. Context ủy thác hành vi cho state hiện tại, và state tự quyết định chuyển đổi</td></tr><tr><td><strong>How</strong></td><td>Interface <code>IState</code> (Enter/Tick/Exit) + <code>StateMachine.ChangeState()</code> gọi Exit của state cũ rồi Enter của state mới</td></tr><tr><td><strong>When</strong></td><td>Hành vi khác nhau rõ rệt theo ≥ 3–4 trạng thái loại trừ nhau, có logic vào/ra. <strong>Không</strong> dùng cho 2 trạng thái đơn giản hoặc các trạng thái không loại trừ nhau</td></tr><tr><td><strong>Trade-off</strong></td><td>Được: không còn trạng thái không hợp lệ, logic gọn theo state, Enter/Exit an toàn. Mất: nhiều class, transition phân tán, state phụ thuộc nhau và phụ thuộc context</td></tr></tbody></table></div>
+</article><nav class="pager"><a class="pager-prev" href="strategy.html"><span class="pager-label">← Bài trước</span><span class="pager-title">Strategy</span></a><a class="pager-next" href="observer.html"><span class="pager-label">Bài tiếp →</span><span class="pager-title">Observer</span></a></nav>
+  <footer class="page-foot">Nguồn markdown: <code>content/02-state.md</code></footer></main>
+  <aside class="toc" aria-label="Mục lục"><div class="toc-title">Trong bài này</div><ul><li class="toc-d2"><a href="#giai-doan-1-why-what">Giai đoạn 1 — Why &amp; What</a></li><li class="toc-d3"><a href="#1-problem-van-de-dat-ra">1. Problem: vấn đề đặt ra</a></li><li class="toc-d3"><a href="#2-solution-intent-y-tuong-giai-quyet">2. Solution &amp; Intent: ý tưởng giải quyết</a></li><li class="toc-d3"><a href="#3-applicability-khi-nao-nen-va-khong-nen-dung">3. Applicability: khi nào nên và không nên dùng</a></li><li class="toc-d2"><a href="#giai-doan-2-how">Giai đoạn 2 — How</a></li><li class="toc-d3"><a href="#4-structure-cau-truc-tong-quat">4. Structure: cấu trúc tổng quát</a></li><li class="toc-d3"><a href="#5-implementation-trien-khai-trong-unity">5. Implementation: triển khai trong Unity</a></li><li class="toc-d3"><a href="#6-refactoring-tu-co-bool-sang-state-pattern">6. Refactoring: từ cờ bool sang State pattern</a></li><li class="toc-d3"><a href="#7-examples-vi-du-minh-hoa">7. Examples: ví dụ minh họa</a></li><li class="toc-d2"><a href="#giai-doan-3-trade-offs">Giai đoạn 3 — Trade-offs</a></li><li class="toc-d3"><a href="#8-pros-cons">8. Pros &amp; Cons</a></li><li class="toc-d3"><a href="#9-common-mistakes-loi-thuong-gap">9. Common Mistakes: lỗi thường gặp</a></li><li class="toc-d3"><a href="#10-design-principles-nguyen-ly-thiet-ke-lien-quan">10. Design Principles: nguyên lý thiết kế liên quan</a></li><li class="toc-d2"><a href="#giai-doan-4-advanced">Giai đoạn 4 — Advanced</a></li><li class="toc-d3"><a href="#11-variations-cac-bien-the">11. Variations: các biến thể</a></li><li class="toc-d3"><a href="#12-related-patterns-phan-biet-theo-intent">12. Related Patterns: phân biệt theo Intent</a></li><li class="toc-d3"><a href="#13-pattern-combination-ket-hop-voi-pattern-khac">13. Pattern Combination: kết hợp với pattern khác</a></li><li class="toc-d2"><a href="#bai-tap-thuc-hanh">Bài tập thực hành</a></li><li class="toc-d2"><a href="#tom-tat-5-cau-hoi-cot-loi">Tóm tắt: 5 câu hỏi cốt lõi</a></li></ul></aside>
+</div>
+<div class="scrim" hidden></div>
+<script src="assets/vendor/mermaid.min.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

@@ -21,11 +21,11 @@
   <button class="theme-btn" type="button" aria-label="Đổi giao diện sáng/tối">🌓</button>
 </header>
 <div class="layout">
-  <aside class="sidebar"><nav class="sidebar-nav" aria-label="Danh sách bài học"><div class="nav-group"><div class="nav-group-title">Bắt đầu</div><ul><li><a href="index.html" class="active">🏠 Trang chủ</a></li><li><a href="cach-hoc.html" class="">📖 Cách học &amp; kiến thức nền</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Chặng 1 — Gameplay hằng ngày</div><ul><li><a href="strategy.html" class=""><span class="num">01</span>Strategy</a></li></ul></div></nav></aside>
+  <aside class="sidebar"><nav class="sidebar-nav" aria-label="Danh sách bài học"><div class="nav-group"><div class="nav-group-title">Bắt đầu</div><ul><li><a href="index.html" class="active">🏠 Trang chủ</a></li><li><a href="cach-hoc.html" class="">📖 Cách học &amp; kiến thức nền</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Chặng 1 — Gameplay hằng ngày</div><ul><li><a href="strategy.html" class=""><span class="num">01</span>Strategy</a></li><li><a href="state.html" class=""><span class="num">02</span>State</a></li><li><a href="observer.html" class=""><span class="num">03</span>Observer</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Chặng 2 — Xương sống của game</div><ul><li><a href="command.html" class=""><span class="num">04</span>Command</a></li><li><a href="object-pool.html" class=""><span class="num">05</span>Object Pool</a></li><li><a href="singleton.html" class=""><span class="num">06</span>Singleton</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Chặng 3 — Tạo và bọc object</div><ul><li><a href="factory-method.html" class=""><span class="num">07</span>Factory Method</a></li><li><a href="abstract-factory.html" class=""><span class="num">08</span>Abstract Factory</a></li><li><a href="decorator.html" class=""><span class="num">09</span>Decorator</a></li><li><a href="adapter.html" class=""><span class="num">10</span>Adapter</a></li><li><a href="facade.html" class=""><span class="num">11</span>Facade</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Chặng 4 — Tổ chức hệ thống lớn</div><ul><li><a href="mediator.html" class=""><span class="num">12</span>Mediator</a></li><li><a href="composite.html" class=""><span class="num">13</span>Composite</a></li><li><a href="template-method.html" class=""><span class="num">14</span>Template Method</a></li><li><a href="builder.html" class=""><span class="num">15</span>Builder</a></li><li><a href="prototype.html" class=""><span class="num">16</span>Prototype</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Chặng 5 — Bộ GoF còn lại</div><ul><li><a href="proxy.html" class=""><span class="num">17</span>Proxy</a></li><li><a href="bridge.html" class=""><span class="num">18</span>Bridge</a></li><li><a href="flyweight.html" class=""><span class="num">19</span>Flyweight</a></li><li><a href="chain-of-responsibility.html" class=""><span class="num">20</span>Chain of Responsibility</a></li><li><a href="iterator.html" class=""><span class="num">21</span>Iterator</a></li><li><a href="memento.html" class=""><span class="num">22</span>Memento</a></li><li><a href="visitor.html" class=""><span class="num">23</span>Visitor</a></li><li><a href="interpreter.html" class=""><span class="num">24</span>Interpreter</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Tổng hợp</div><ul><li><a href="so-sanh.html" class="">📊 Bảng so sánh tổng hợp</a></li></ul></div></nav></aside>
   <main id="main" class="content"><section class="hero">
     <div class="hero-kicker">Từ senior Unity dev cho intern</div>
     <h1>Học Design Pattern bằng <span class="hl">Before &amp; After</span></h1>
-    <p class="hero-sub">1 pattern, mỗi bài đi qua đủ 4 giai đoạn: hiểu <b>vì sao</b> pattern tồn tại, <b>triển khai</b> trong Unity bằng C#, <b>đánh giá đánh đổi</b>, rồi <b>mở rộng</b> và so sánh với các pattern dễ nhầm.</p>
+    <p class="hero-sub">24 pattern, mỗi bài đi qua đủ 4 giai đoạn: hiểu <b>vì sao</b> pattern tồn tại, <b>triển khai</b> trong Unity bằng C#, <b>đánh giá đánh đổi</b>, rồi <b>mở rộng</b> và so sánh với các pattern dễ nhầm.</p>
     <div class="hero-cta">
       <a class="btn primary" href="cach-hoc.html">Đọc cách học trước →</a>
       <a class="btn" href="strategy.html">Vào thẳng bài 01: Strategy</a>
@@ -46,6 +46,121 @@
         <div class="card-title">Strategy</div>
         <div class="card-intent">Đóng gói từng thuật toán vào class riêng để có thể hoán đổi chúng lúc chạy mà không sửa code nơi dùng.</div>
         <div class="card-unity">🎮 Kiểu tấn công của Enemy, AI targeting, công thức tính damage</div>
+      </a><a class="card" href="state.html">
+        <div class="card-top"><span class="num">02</span><span class="badge cat-behavioral" title="Behavioral">Hành vi</span></div>
+        <div class="card-title">State</div>
+        <div class="card-intent">Cho phép object thay đổi hành vi khi trạng thái nội tại thay đổi, như thể nó đổi sang một class khác.</div>
+        <div class="card-unity">🎮 AI Enemy (Idle/Patrol/Chase/Attack), Player controller, luồng game (Menu/Playing/Paused)</div>
+      </a><a class="card" href="observer.html">
+        <div class="card-top"><span class="num">03</span><span class="badge cat-behavioral" title="Behavioral">Hành vi</span></div>
+        <div class="card-title">Observer</div>
+        <div class="card-intent">Định nghĩa quan hệ một-nhiều: khi một object thay đổi, mọi object phụ thuộc được thông báo tự động.</div>
+        <div class="card-unity">🎮 C# event, UnityEvent, HP bar, achievement, analytics, âm thanh khi nhặt đồ</div>
+      </a></div></section><section class="stage"><h2 id="chang-2-xuong-song-cua-game"><span class="stage-no">Chặng 2</span> Xương sống của game</h2><p class="stage-note">Input và undo, hiệu năng, và &quot;manager toàn cục&quot;. Ba thứ gần như game nào cũng có.</p><div class="cards"><a class="card" href="command.html">
+        <div class="card-top"><span class="num">04</span><span class="badge cat-behavioral" title="Behavioral">Hành vi</span></div>
+        <div class="card-title">Command</div>
+        <div class="card-intent">Biến một yêu cầu thành object để có thể truyền đi, xếp hàng, ghi lại, hoàn tác (undo) và làm lại (redo).</div>
+        <div class="card-unity">🎮 Rebind phím, Undo trong level editor/puzzle, replay, AI dùng chung lệnh với player, turn-based</div>
+      </a><a class="card" href="object-pool.html">
+        <div class="card-top"><span class="num">05</span><span class="badge cat-game" title="Game Programming">Game</span></div>
+        <div class="card-title">Object Pool</div>
+        <div class="card-intent">Tái sử dụng một tập object đã tạo sẵn thay vì liên tục tạo mới và hủy, để tránh giật do GC và chi phí Instantiate.</div>
+        <div class="card-unity">🎮 Đạn, hiệu ứng nổ, số damage bay lên, enemy trong wave, item rơi, ô list UI</div>
+      </a><a class="card" href="singleton.html">
+        <div class="card-top"><span class="num">06</span><span class="badge cat-creational" title="Creational">Khởi tạo</span></div>
+        <div class="card-title">Singleton</div>
+        <div class="card-intent">Đảm bảo một class chỉ có đúng một instance và cung cấp một điểm truy cập toàn cục tới nó.</div>
+        <div class="card-unity">🎮 AudioManager, GameManager, SaveSystem. Cùng các lựa chọn thay thế: Service Locator, DI, ScriptableObject</div>
+      </a></div></section><section class="stage"><h2 id="chang-3-tao-va-boc-object"><span class="stage-no">Chặng 3</span> Tạo và bọc object</h2><p class="stage-note">Tạo enemy/item không phụ thuộc class cụ thể, bọc thêm hành vi, bọc SDK bên thứ ba, và đơn giản hóa hệ thống con.</p><div class="cards"><a class="card" href="factory-method.html">
+        <div class="card-top"><span class="num">07</span><span class="badge cat-creational" title="Creational">Khởi tạo</span></div>
+        <div class="card-title">Factory Method</div>
+        <div class="card-intent">Định nghĩa một method để tạo object, nhưng để class con quyết định tạo class cụ thể nào.</div>
+        <div class="card-unity">🎮 Spawner tạo enemy theo loại, tạo projectile theo vũ khí, tạo UI popup, đọc config → object</div>
+      </a><a class="card" href="abstract-factory.html">
+        <div class="card-top"><span class="num">08</span><span class="badge cat-creational" title="Creational">Khởi tạo</span></div>
+        <div class="card-title">Abstract Factory</div>
+        <div class="card-intent">Cung cấp interface để tạo các họ object liên quan nhau mà không cần chỉ rõ class cụ thể, đảm bảo chúng luôn đi đúng bộ.</div>
+        <div class="card-unity">🎮 Theme/biome (enemy + chướng ngại + tile cùng phong cách), dịch vụ theo nền tảng (Steam/Mobile/Console)</div>
+      </a><a class="card" href="decorator.html">
+        <div class="card-top"><span class="num">09</span><span class="badge cat-structural" title="Structural">Cấu trúc</span></div>
+        <div class="card-title">Decorator</div>
+        <div class="card-intent">Gắn thêm hành vi cho object một cách động bằng cách bọc nó trong các lớp vỏ có cùng interface.</div>
+        <div class="card-unity">🎮 Nâng cấp vũ khí kiểu roguelite, buff/debuff chồng nhau, pipeline tính damage, bọc service thêm log/cache</div>
+      </a><a class="card" href="adapter.html">
+        <div class="card-top"><span class="num">10</span><span class="badge cat-structural" title="Structural">Cấu trúc</span></div>
+        <div class="card-title">Adapter</div>
+        <div class="card-intent">Chuyển interface của một class thành interface mà client mong đợi, để các class không tương thích làm việc được với nhau.</div>
+        <div class="card-unity">🎮 Bọc SDK quảng cáo, analytics, IAP; hỗ trợ cả Input cũ và Input System; dùng thư viện bên thứ ba</div>
+      </a><a class="card" href="facade.html">
+        <div class="card-top"><span class="num">11</span><span class="badge cat-structural" title="Structural">Cấu trúc</span></div>
+        <div class="card-title">Facade</div>
+        <div class="card-intent">Cung cấp một interface đơn giản cho một hệ thống con phức tạp gồm nhiều class.</div>
+        <div class="card-unity">🎮 AudioManager che AudioSource pool + Mixer + Snapshot; SaveSystem che serialize + mã hóa + file + cloud</div>
+      </a></div></section><section class="stage"><h2 id="chang-4-to-chuc-he-thong-lon"><span class="stage-no">Chặng 4</span> Tổ chức hệ thống lớn</h2><p class="stage-note">Khi project lớn lên: UI phức tạp, cây cấu trúc lồng nhau, pipeline khởi tạo, và việc nhân bản object.</p><div class="cards"><a class="card" href="mediator.html">
+        <div class="card-top"><span class="num">12</span><span class="badge cat-behavioral" title="Behavioral">Hành vi</span></div>
+        <div class="card-title">Mediator</div>
+        <div class="card-intent">Gom các tương tác phức tạp giữa nhiều object về một object điều phối, để các object không tham chiếu trực tiếp tới nhau.</div>
+        <div class="card-unity">🎮 Màn hình UI có nhiều widget phụ thuộc nhau, phòng chờ multiplayer, điều phối hệ thống combat/turn</div>
+      </a><a class="card" href="composite.html">
+        <div class="card-top"><span class="num">13</span><span class="badge cat-structural" title="Structural">Cấu trúc</span></div>
+        <div class="card-title">Composite</div>
+        <div class="card-intent">Tổ chức object thành cấu trúc cây và cho phép client đối xử với object đơn lẻ và nhóm object theo cùng một cách.</div>
+        <div class="card-unity">🎮 Túi đồ lồng túi, nhóm unit RTS, hiệu ứng kỹ năng ghép, Behaviour Tree, chính Transform hierarchy</div>
+      </a><a class="card" href="template-method.html">
+        <div class="card-top"><span class="num">14</span><span class="badge cat-behavioral" title="Behavioral">Hành vi</span></div>
+        <div class="card-title">Template Method</div>
+        <div class="card-intent">Định nghĩa bộ khung của một thuật toán trong class cha, để class con định nghĩa lại một số bước mà không đổi cấu trúc tổng thể.</div>
+        <div class="card-unity">🎮 Quy trình cast kỹ năng (kiểm tra → gồng → thực thi → hồi chiêu), khung mini-game, pipeline load level</div>
+      </a><a class="card" href="builder.html">
+        <div class="card-top"><span class="num">15</span><span class="badge cat-creational" title="Creational">Khởi tạo</span></div>
+        <div class="card-title">Builder</div>
+        <div class="card-intent">Tách việc xây dựng một object phức tạp ra khỏi biểu diễn của nó, để cùng một quy trình xây có thể tạo ra các biểu diễn khác nhau.</div>
+        <div class="card-unity">🎮 Dựng enemy/vũ khí nhiều tùy chọn, sinh dungeon theo bước, dựng Mesh, Behaviour Tree, dữ liệu test</div>
+      </a><a class="card" href="prototype.html">
+        <div class="card-top"><span class="num">16</span><span class="badge cat-creational" title="Creational">Khởi tạo</span></div>
+        <div class="card-title">Prototype</div>
+        <div class="card-intent">Tạo object mới bằng cách sao chép (clone) một object mẫu có sẵn, thay vì khởi tạo từ đầu.</div>
+        <div class="card-unity">🎮 Instantiate(prefab), prefab variant, clone ScriptableObject lúc runtime, nhân bản enemy đã cấu hình, copy-paste trong level editor</div>
+      </a></div></section><section class="stage"><h2 id="chang-5-bo-gof-con-lai"><span class="stage-no">Chặng 5</span> Bộ GoF còn lại</h2><p class="stage-note">Ít gặp hơn hoặc hơi chuyên biệt, nhưng gặp đúng bài toán thì rất đáng giá. Phần lớn bạn đã dùng gián tiếp qua Unity và .NET.</p><div class="cards"><a class="card" href="proxy.html">
+        <div class="card-top"><span class="num">17</span><span class="badge cat-structural" title="Structural">Cấu trúc</span></div>
+        <div class="card-title">Proxy</div>
+        <div class="card-intent">Cung cấp một vật thay thế (placeholder) cho object khác để kiểm soát việc truy cập tới nó.</div>
+        <div class="card-unity">🎮 Lazy load asset bằng Addressables, cache kết quả gọi server, kiểm tra quyền, giới hạn tần suất gọi API</div>
+      </a><a class="card" href="bridge.html">
+        <div class="card-top"><span class="num">18</span><span class="badge cat-structural" title="Structural">Cấu trúc</span></div>
+        <div class="card-title">Bridge</div>
+        <div class="card-intent">Tách một khái niệm lớn thành hai hệ phân cấp độc lập (abstraction và implementation) để mỗi bên phát triển riêng.</div>
+        <div class="card-unity">🎮 Vũ khí × hiệu ứng bắn, UI × nền tảng input, điều khiển nhân vật × nguồn input (người/AI/replay)</div>
+      </a><a class="card" href="flyweight.html">
+        <div class="card-top"><span class="num">19</span><span class="badge cat-structural" title="Structural">Cấu trúc</span></div>
+        <div class="card-title">Flyweight</div>
+        <div class="card-intent">Chia sẻ phần trạng thái chung giữa rất nhiều object để tiết kiệm bộ nhớ.</div>
+        <div class="card-unity">🎮 ScriptableObject làm dữ liệu dùng chung, sharedMaterial/sharedMesh, GPU instancing, tile map, đạn và hạt</div>
+      </a><a class="card" href="chain-of-responsibility.html">
+        <div class="card-top"><span class="num">20</span><span class="badge cat-behavioral" title="Behavioral">Hành vi</span></div>
+        <div class="card-title">Chain of Responsibility</div>
+        <div class="card-intent">Chuyển yêu cầu dọc theo một chuỗi handler; mỗi handler quyết định xử lý hay chuyển tiếp.</div>
+        <div class="card-unity">🎮 Pipeline tính sát thương, xử lý input theo lớp UI, kiểm tra điều kiện mua hàng, hệ thống buff/giáp chặn sát thương</div>
+      </a><a class="card" href="iterator.html">
+        <div class="card-top"><span class="num">21</span><span class="badge cat-behavioral" title="Behavioral">Hành vi</span></div>
+        <div class="card-title">Iterator</div>
+        <div class="card-intent">Duyệt qua các phần tử của một tập hợp mà không lộ cấu trúc bên trong của nó.</div>
+        <div class="card-unity">🎮 foreach, IEnumerable/yield return, Coroutine (IEnumerator), duyệt grid, quadtree, inventory</div>
+      </a><a class="card" href="memento.html">
+        <div class="card-top"><span class="num">22</span><span class="badge cat-behavioral" title="Behavioral">Hành vi</span></div>
+        <div class="card-title">Memento</div>
+        <div class="card-intent">Chụp lại trạng thái nội bộ của object để khôi phục sau này, mà không phá vỡ tính đóng gói.</div>
+        <div class="card-unity">🎮 Save/Load, checkpoint, undo trong level editor, tua thời gian (rewind), replay, rollback netcode</div>
+      </a><a class="card" href="visitor.html">
+        <div class="card-top"><span class="num">23</span><span class="badge cat-behavioral" title="Behavioral">Hành vi</span></div>
+        <div class="card-title">Visitor</div>
+        <div class="card-intent">Tách thao tác ra khỏi cấu trúc object, để thêm thao tác mới mà không sửa các class phần tử.</div>
+        <div class="card-unity">🎮 Xuất dữ liệu level, validate scene, tính chỉ số trên cây trang bị, xử lý AST của ngôn ngữ script hoặc hội thoại</div>
+      </a><a class="card" href="interpreter.html">
+        <div class="card-top"><span class="num">24</span><span class="badge cat-behavioral" title="Behavioral">Hành vi</span></div>
+        <div class="card-title">Interpreter</div>
+        <div class="card-intent">Biểu diễn ngữ pháp của một ngôn ngữ nhỏ bằng cây class, mỗi class biết tự diễn giải chính nó.</div>
+        <div class="card-unity">🎮 Điều kiện quest/hội thoại do designer viết, công thức chỉ số, lệnh console debug, mô tả kỹ năng, luật AI dạng dữ liệu</div>
       </a></div></section></main>
   
 </div>

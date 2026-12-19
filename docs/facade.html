@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Facade — Design Patterns cho Unity Dev</title>
+<meta name="description" content="Cung cấp một interface đơn giản cho một hệ thống con phức tạp gồm nhiều class.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧩</text></svg>">
+<script>try{var t=localStorage.getItem('dp-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.dataset.theme=t;}catch(e){}</script>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body class="has-toc">
+<a class="skip" href="#main">Bỏ qua tới nội dung</a>
+<header class="topbar">
+  <button class="menu-btn" type="button" aria-label="Mở menu" aria-expanded="false">☰</button>
+  <a class="brand" href="index.html"><span class="logo">🧩</span><span>Design Patterns cho Unity Dev</span></a>
+  <div class="search">
+    <input id="search-input" type="search" placeholder="Tìm pattern, khái niệm…  ( / )" autocomplete="off" aria-label="Tìm kiếm">
+    <div id="search-results" class="search-results" hidden></div>
+  </div>
+  <button class="theme-btn" type="button" aria-label="Đổi giao diện sáng/tối">🌓</button>
+</header>
+<div class="layout">
+  <aside class="sidebar"><nav class="sidebar-nav" aria-label="Danh sách bài học"><div class="nav-group"><div class="nav-group-title">Bắt đầu</div><ul><li><a href="index.html" class="">🏠 Trang chủ</a></li><li><a href="cach-hoc.html" class="">📖 Cách học &amp; kiến thức nền</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Chặng 1 — Gameplay hằng ngày</div><ul><li><a href="strategy.html" class=""><span class="num">01</span>Strategy</a></li><li><a href="state.html" class=""><span class="num">02</span>State</a></li><li><a href="observer.html" class=""><span class="num">03</span>Observer</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Chặng 2 — Xương sống của game</div><ul><li><a href="command.html" class=""><span class="num">04</span>Command</a></li><li><a href="object-pool.html" class=""><span class="num">05</span>Object Pool</a></li><li><a href="singleton.html" class=""><span class="num">06</span>Singleton</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Chặng 3 — Tạo và bọc object</div><ul><li><a href="factory-method.html" class=""><span class="num">07</span>Factory Method</a></li><li><a href="abstract-factory.html" class=""><span class="num">08</span>Abstract Factory</a></li><li><a href="decorator.html" class=""><span class="num">09</span>Decorator</a></li><li><a href="adapter.html" class=""><span class="num">10</span>Adapter</a></li><li><a href="facade.html" class="active"><span class="num">11</span>Facade</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Chặng 4 — Tổ chức hệ thống lớn</div><ul><li><a href="mediator.html" class=""><span class="num">12</span>Mediator</a></li><li><a href="composite.html" class=""><span class="num">13</span>Composite</a></li><li><a href="template-method.html" class=""><span class="num">14</span>Template Method</a></li><li><a href="builder.html" class=""><span class="num">15</span>Builder</a></li><li><a href="prototype.html" class=""><span class="num">16</span>Prototype</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Chặng 5 — Bộ GoF còn lại</div><ul><li><a href="proxy.html" class=""><span class="num">17</span>Proxy</a></li><li><a href="bridge.html" class=""><span class="num">18</span>Bridge</a></li><li><a href="flyweight.html" class=""><span class="num">19</span>Flyweight</a></li><li><a href="chain-of-responsibility.html" class=""><span class="num">20</span>Chain of Responsibility</a></li><li><a href="iterator.html" class=""><span class="num">21</span>Iterator</a></li><li><a href="memento.html" class=""><span class="num">22</span>Memento</a></li><li><a href="visitor.html" class=""><span class="num">23</span>Visitor</a></li><li><a href="interpreter.html" class=""><span class="num">24</span>Interpreter</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Tổng hợp</div><ul><li><a href="so-sanh.html" class="">📊 Bảng so sánh tổng hợp</a></li></ul></div></nav></aside>
+  <main id="main" class="content"><article class="prose"><div class="page-meta">
+    <span class="lesson-no">Bài 11 / 24</span>
+    <span class="badge cat-structural" title="Structural">Cấu trúc</span>
+    <span class="difficulty" title="Độ khó">●○○○○</span>
+    <span class="freq">Tần suất dùng trong Unity: <b>Cao</b></span>
+  </div><h1 id="facade-pattern">Facade Pattern</h1>
+<blockquote><p><strong>Intent:</strong> Cung cấp <strong>một interface thống nhất, đơn giản</strong> cho <strong>một tập các interface</strong> trong một hệ thống con. Facade định nghĩa một interface <strong>cấp cao hơn</strong> giúp hệ thống con <strong>dễ sử dụng</strong> hơn.</p>
+</blockquote>
+<div class="key-box">
+
+<p><strong>Một câu để nhớ:</strong> <em>&quot;Một nút bấm thay cho mười bước.&quot; Client nói &quot;lưu game&quot;, facade lo chuyện serialize, nén, mã hóa, ghi file tạm, đổi tên, đồng bộ cloud.</em></p>
+<p><strong>Ẩn dụ đời thường:</strong> Gọi lễ tân khách sạn: &quot;Tôi muốn đặt bàn ăn tối, gọi taxi lúc 7 giờ, và giặt áo.&quot; Bạn không cần tự gọi nhà hàng, hãng taxi, phòng giặt. Lễ tân là facade, còn các bộ phận phía sau vẫn tồn tại và vẫn làm việc của họ.</p>
+</div>
+
+<hr>
+<h2 id="giai-doan-1-why-what"><a class="anchor" href="#giai-doan-1-why-what" aria-hidden="true">#</a>Giai đoạn 1 — Why &amp; What</h2>
+<h3 id="1-problem-van-de-dat-ra"><a class="anchor" href="#1-problem-van-de-dat-ra" aria-hidden="true">#</a>1. Problem: vấn đề đặt ra</h3>
+<p>Muốn phát một âm thanh &quot;đúng chuẩn&quot; trong game, một lập trình viên gameplay phải:</p>
+<div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title">Explosion</span> : <span class="hljs-title">MonoBehaviour</span>
+{
+    [<span class="hljs-meta">SerializeField</span>] <span class="hljs-keyword">private</span> AudioClip[] clips;
+    [<span class="hljs-meta">SerializeField</span>] <span class="hljs-keyword">private</span> AudioMixerGroup sfxGroup;
+
+    <span class="hljs-function"><span class="hljs-keyword">void</span> <span class="hljs-title">Start</span>()</span>
+    {
+        <span class="hljs-comment">// 1. Lấy một AudioSource rảnh từ pool (nếu không thì Instantiate)</span>
+        <span class="hljs-keyword">var</span> src = AudioSourcePool.Instance.Get();
+        <span class="hljs-comment">// 2. Cấu hình 3D</span>
+        src.transform.position = transform.position;
+        src.spatialBlend = <span class="hljs-number">1f</span>; src.rolloffMode = AudioRolloffMode.Linear; src.maxDistance = <span class="hljs-number">40f</span>;
+        <span class="hljs-comment">// 3. Chọn clip ngẫu nhiên, đổi pitch để không nghe lặp</span>
+        src.clip = clips[Random.Range(<span class="hljs-number">0</span>, clips.Length)];
+        src.pitch = Random.Range(<span class="hljs-number">0.9f</span>, <span class="hljs-number">1.1f</span>);
+        <span class="hljs-comment">// 4. Đúng mixer group để thanh âm lượng SFX có tác dụng</span>
+        src.outputAudioMixerGroup = sfxGroup;
+        <span class="hljs-comment">// 5. Giới hạn: không quá 4 tiếng nổ cùng lúc</span>
+        <span class="hljs-keyword">if</span> (AudioVoiceLimiter.Instance.Count(<span class="hljs-string">&quot;explosion&quot;</span>) &gt;= <span class="hljs-number">4</span>) { AudioSourcePool.Instance.Release(src); <span class="hljs-keyword">return</span>; }
+        AudioVoiceLimiter.Instance.Register(<span class="hljs-string">&quot;explosion&quot;</span>, src);
+        <span class="hljs-comment">// 6. Ducking: hạ nhạc nền một chút khi có tiếng nổ lớn</span>
+        MusicDucker.Instance.Duck(<span class="hljs-number">0.3f</span>, <span class="hljs-number">0.5f</span>);
+        <span class="hljs-comment">// 7. Phát, và nhớ trả về pool khi xong</span>
+        src.Play();
+        AudioSourcePool.Instance.ReleaseAfter(src, src.clip.length / src.pitch);
+    }
+}</code></pre></div>
+<p><strong>Code thông thường gãy ở đâu?</strong></p>
+<div class="table-wrap"><table><thead><tr><th>Vấn đề</th><th>Hậu quả thực tế</th></tr></thead><tbody><tr><td><strong>Client phải biết 5–6 class của hệ thống audio</strong></td><td>Mọi script gameplay đều phụ thuộc pool, limiter, ducker, mixer…</td></tr><tr><td><strong>Quy trình 7 bước bị copy ở hàng trăm chỗ</strong></td><td>Mỗi chỗ copy thiếu một bước: chỗ quên mixer group (thanh âm lượng không có tác dụng), chỗ quên trả về pool (rò AudioSource)</td></tr><tr><td><strong>Đổi cách làm audio là sửa hàng trăm file</strong></td><td>Chuyển sang FMOD hoặc Wwise thì sao?</td></tr><tr><td><strong>Junior khó dùng đúng</strong></td><td>&quot;Phát một âm thanh&quot; mà phải đọc tài liệu 3 trang</td></tr></tbody></table></div>
+<div class="callout callout-note"><div class="callout-title">ℹ️ Ghi chú</div><p>Mùi code cần nhận ra: <strong>nhiều nơi lặp lại cùng một chuỗi lời gọi tới nhiều class của một hệ thống con</strong>, và người viết gameplay phải hiểu chi tiết nội bộ của hệ thống đó chỉ để làm một việc đơn giản.</p>
+</div>
+<h3 id="2-solution-intent-y-tuong-giai-quyet"><a class="anchor" href="#2-solution-intent-y-tuong-giai-quyet" aria-hidden="true">#</a>2. Solution &amp; Intent: ý tưởng giải quyết</h3>
+<p>Tạo <strong>một class đứng trước</strong> hệ thống con, có các method <strong>theo ngôn ngữ của người dùng</strong>: <code>PlaySfx(id, position)</code>, <code>PlayMusic(id)</code>, <code>SetVolume(channel, value)</code>. Facade <strong>biết</strong> cách phối hợp pool, limiter, ducker, mixer. Client <strong>chỉ biết</strong> facade.</p>
+<div class="diagram"><pre class="mermaid" data-src="flowchart LR
+    C1[Explosion] --&gt; F
+    C2[Coin] --&gt; F
+    C3[UIButton] --&gt; F
+    F[&quot;🎛️ AudioService (Facade)&lt;br/&gt;PlaySfx · PlayMusic · SetVolume&quot;]
+    subgraph SUB[&quot;Hệ thống con audio (vẫn tồn tại, vẫn dùng trực tiếp được)&quot;]
+        P[AudioSourcePool]
+        L[VoiceLimiter]
+        D[MusicDucker]
+        M[AudioMixer + Groups]
+        DB[(SoundBank: id → clips, settings)]
+    end
+    F --&gt; P &amp; L &amp; D &amp; M &amp; DB">flowchart LR
+    C1[Explosion] --&gt; F
+    C2[Coin] --&gt; F
+    C3[UIButton] --&gt; F
+    F[&quot;🎛️ AudioService (Facade)&lt;br/&gt;PlaySfx · PlayMusic · SetVolume&quot;]
+    subgraph SUB[&quot;Hệ thống con audio (vẫn tồn tại, vẫn dùng trực tiếp được)&quot;]
+        P[AudioSourcePool]
+        L[VoiceLimiter]
+        D[MusicDucker]
+        M[AudioMixer + Groups]
+        DB[(SoundBank: id → clips, settings)]
+    end
+    F --&gt; P &amp; L &amp; D &amp; M &amp; DB</pre></div>
+<p><strong>Bản chất:</strong> Facade <strong>không thêm tính năng mới</strong> và <strong>không giấu hẳn</strong> hệ thống con. Nó tạo một <strong>lối đi tắt</strong> cho 90% trường hợp sử dụng phổ biến. 10% trường hợp đặc biệt vẫn có thể dùng trực tiếp hệ thống con.</p>
+<h3 id="3-applicability-khi-nao-nen-va-khong-nen-dung"><a class="anchor" href="#3-applicability-khi-nao-nen-va-khong-nen-dung" aria-hidden="true">#</a>3. Applicability: khi nào nên và không nên dùng</h3>
+<p><strong>✅ Nên dùng khi:</strong></p>
+<ul>
+<li>Một hệ thống con <strong>phức tạp</strong> (nhiều class, nhiều bước, nhiều quy tắc) nhưng phần lớn người dùng chỉ cần <strong>vài thao tác phổ biến</strong>.</li>
+<li>Muốn <strong>giảm coupling</strong> giữa code gameplay và chi tiết nội bộ của một hệ thống (audio, save, network, ads, scene loading).</li>
+<li>Muốn <strong>phân tầng</strong> kiến trúc: mỗi tầng chỉ nói chuyện với tầng dưới qua một &quot;cửa&quot; rõ ràng.</li>
+<li>Bọc <strong>API bên thứ ba phức tạp</strong> (FMOD, Photon, Firebase) để team chỉ dùng vài method đã được thống nhất.</li>
+</ul>
+<p><strong>❌ Không nên dùng khi:</strong></p>
+<ul>
+<li>Hệ thống con <strong>đã đơn giản</strong>. Facade chỉ là một lớp chuyển tiếp vô nghĩa.</li>
+<li>Facade bắt đầu <strong>nhận thêm logic nghiệp vụ</strong> không thuộc về hệ thống con (AudioManager tự quyết định &quot;khi player chết thì phát nhạc buồn&quot;). Lúc đó nó đang thành <strong>God Object</strong>.</li>
+<li>Client thực sự cần <strong>toàn quyền kiểm soát</strong> chi tiết. Facade không thể (và không nên) bọc mọi tùy chọn.</li>
+</ul>
+<div class="callout callout-tip"><div class="callout-title">💡 Mẹo từ senior</div><p><strong>&quot;Hệ thống chỉ có 2 class thì có cần Facade không?&quot;</strong> Thường là không. Facade có giá trị khi <strong>số bước và số class client phải biết</strong> lớn hơn khoảng 3, và <strong>quy trình bị lặp lại</strong> ở nhiều nơi. Dấu hiệu rõ nhất là khi bạn thấy mình phải viết tài liệu &quot;cách phát âm thanh đúng&quot; cho team.</p>
+</div>
+<hr>
+<h2 id="giai-doan-2-how"><a class="anchor" href="#giai-doan-2-how" aria-hidden="true">#</a>Giai đoạn 2 — How</h2>
+<h3 id="4-structure-cau-truc-tong-quat"><a class="anchor" href="#4-structure-cau-truc-tong-quat" aria-hidden="true">#</a>4. Structure: cấu trúc tổng quát</h3>
+<div class="diagram"><pre class="mermaid" data-src="classDiagram
+    class Client
+    class Facade {
+        -SubsystemA a
+        -SubsystemB b
+        -SubsystemC c
+        +SimpleOperation()
+    }
+    class SubsystemA { +OperationA1() +OperationA2() }
+    class SubsystemB { +OperationB1() }
+    class SubsystemC { +OperationC1() }
+    class AdditionalFacade { +OtherOperation() }
+    Client --&gt; Facade
+    Facade --&gt; SubsystemA
+    Facade --&gt; SubsystemB
+    Facade --&gt; SubsystemC
+    Facade --&gt; AdditionalFacade
+    Client ..&gt; SubsystemC : vẫn dùng trực tiếp được khi cần">classDiagram
+    class Client
+    class Facade {
+        -SubsystemA a
+        -SubsystemB b
+        -SubsystemC c
+        +SimpleOperation()
+    }
+    class SubsystemA { +OperationA1() +OperationA2() }
+    class SubsystemB { +OperationB1() }
+    class SubsystemC { +OperationC1() }
+    class AdditionalFacade { +OtherOperation() }
+    Client --&gt; Facade
+    Facade --&gt; SubsystemA
+    Facade --&gt; SubsystemB
+    Facade --&gt; SubsystemC
+    Facade --&gt; AdditionalFacade
+    Client ..&gt; SubsystemC : vẫn dùng trực tiếp được khi cần</pre></div>
+<div class="table-wrap"><table><thead><tr><th>Vai trò</th><th>Trách nhiệm</th><th>Trong ví dụ</th></tr></thead><tbody><tr><td><strong>Facade</strong></td><td>Biết class nào của hệ thống con chịu trách nhiệm cho việc gì, và phối hợp chúng</td><td><code>AudioService</code></td></tr><tr><td><strong>Subsystem classes</strong></td><td>Làm việc thật. <strong>Không biết facade tồn tại</strong></td><td><code>AudioSourcePool</code>, <code>VoiceLimiter</code>, <code>MusicDucker</code>, <code>AudioMixer</code></td></tr><tr><td><strong>Additional Facade</strong></td><td>Tách facade khi nó quá to (VD: <code>MusicFacade</code> riêng)</td><td></td></tr><tr><td><strong>Client</strong></td><td>Dùng facade cho việc phổ biến, vẫn có thể dùng hệ thống con trực tiếp cho việc đặc biệt</td><td>Gameplay scripts</td></tr></tbody></table></div>
+<div class="callout callout-important"><div class="callout-title">📌 Quan trọng</div><p><strong>Hệ thống con không biết facade.</strong> Mũi tên chỉ đi từ facade vào trong. Nếu <code>AudioSourcePool</code> gọi ngược <code>AudioService.Instance</code>, bạn đã tạo phụ thuộc vòng.</p>
+</div>
+<h3 id="5-implementation-trien-khai-trong-unity"><a class="anchor" href="#5-implementation-trien-khai-trong-unity" aria-hidden="true">#</a>5. Implementation: triển khai trong Unity</h3>
+<div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-comment">// ===== Dữ liệu: &quot;sound bank&quot; do sound designer cấu hình =====</span>
+[<span class="hljs-meta">CreateAssetMenu(menuName = <span class="hljs-string">&quot;Audio/Sound Definition&quot;</span>)</span>]
+<span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title">SoundDef</span> : <span class="hljs-title">ScriptableObject</span>
+{
+    <span class="hljs-keyword">public</span> AudioClip[] clips;
+    <span class="hljs-keyword">public</span> AudioMixerGroup <span class="hljs-keyword">group</span>;
+    [<span class="hljs-meta">Range(0, 1)</span>] <span class="hljs-keyword">public</span> <span class="hljs-built_in">float</span> volume = <span class="hljs-number">1f</span>;
+    <span class="hljs-keyword">public</span> Vector2 pitchRange = <span class="hljs-keyword">new</span>(<span class="hljs-number">0.95f</span>, <span class="hljs-number">1.05f</span>);
+    <span class="hljs-keyword">public</span> <span class="hljs-built_in">bool</span> spatial = <span class="hljs-literal">true</span>;
+    <span class="hljs-keyword">public</span> <span class="hljs-built_in">float</span> maxDistance = <span class="hljs-number">30f</span>;
+    <span class="hljs-keyword">public</span> <span class="hljs-built_in">int</span> maxVoices = <span class="hljs-number">4</span>;            <span class="hljs-comment">// tối đa bao nhiêu bản phát cùng lúc</span>
+    <span class="hljs-keyword">public</span> <span class="hljs-built_in">bool</span> duckMusic;
+}</code></pre></div>
+<div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-comment">// ===== Facade =====</span>
+<span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title">AudioService</span> : <span class="hljs-title">MonoBehaviour</span>
+{
+    [<span class="hljs-meta">SerializeField</span>] <span class="hljs-keyword">private</span> AudioMixer mixer;
+    [<span class="hljs-meta">SerializeField</span>] <span class="hljs-keyword">private</span> AudioSource musicA, musicB;      <span class="hljs-comment">// 2 nguồn để crossfade</span>
+    [<span class="hljs-meta">SerializeField</span>] <span class="hljs-keyword">private</span> AudioSource sourcePrefab;
+
+    <span class="hljs-comment">// Các thành phần của hệ thống con (có thể là class riêng, ở đây viết gọn)</span>
+    <span class="hljs-keyword">private</span> UnityEngine.Pool.ObjectPool&lt;AudioSource&gt; _pool;
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">readonly</span> Dictionary&lt;SoundDef, <span class="hljs-built_in">int</span>&gt; _activeVoices = <span class="hljs-keyword">new</span>();
+    <span class="hljs-keyword">private</span> MusicDucker _ducker;
+
+    <span class="hljs-function"><span class="hljs-keyword">void</span> <span class="hljs-title">Awake</span>()</span>
+    {
+        _pool = <span class="hljs-keyword">new</span> UnityEngine.Pool.ObjectPool&lt;AudioSource&gt;(
+            () =&gt; Instantiate(sourcePrefab, transform),
+            s =&gt; s.gameObject.SetActive(<span class="hljs-literal">true</span>),
+            s =&gt; s.gameObject.SetActive(<span class="hljs-literal">false</span>),
+            s =&gt; Destroy(s.gameObject), maxSize: <span class="hljs-number">64</span>);
+        _ducker = <span class="hljs-keyword">new</span> MusicDucker(mixer, <span class="hljs-string">&quot;MusicVolume&quot;</span>);
+    }
+
+    <span class="hljs-comment">// ===== API đơn giản cho 90% trường hợp =====</span>
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">void</span> <span class="hljs-title">PlaySfx</span>(<span class="hljs-params">SoundDef def, Vector3? position = <span class="hljs-literal">null</span></span>)</span>
+    {
+        <span class="hljs-keyword">if</span> (def == <span class="hljs-literal">null</span> || def.clips.Length == <span class="hljs-number">0</span>) <span class="hljs-keyword">return</span>;
+        _activeVoices.TryGetValue(def, <span class="hljs-keyword">out</span> <span class="hljs-built_in">int</span> count);
+        <span class="hljs-keyword">if</span> (count &gt;= def.maxVoices) <span class="hljs-keyword">return</span>;                              <span class="hljs-comment">// voice limiting</span>
+
+        <span class="hljs-keyword">var</span> src = _pool.Get();
+        src.transform.position = position ?? Vector3.zero;
+        src.clip = def.clips[Random.Range(<span class="hljs-number">0</span>, def.clips.Length)];
+        src.outputAudioMixerGroup = def.<span class="hljs-keyword">group</span>;
+        src.volume = def.volume;
+        src.pitch = Random.Range(def.pitchRange.x, def.pitchRange.y);
+        src.spatialBlend = def.spatial &amp;&amp; position.HasValue ? <span class="hljs-number">1f</span> : <span class="hljs-number">0f</span>;
+        src.maxDistance = def.maxDistance;
+        src.Play();
+
+        _activeVoices[def] = count + <span class="hljs-number">1</span>;
+        <span class="hljs-keyword">if</span> (def.duckMusic) _ducker.Duck(<span class="hljs-keyword">this</span>, <span class="hljs-number">0.3f</span>, <span class="hljs-number">0.5f</span>);
+        StartCoroutine(ReleaseWhenDone(src, def));
+    }
+
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">void</span> <span class="hljs-title">PlayMusic</span>(<span class="hljs-params">AudioClip clip, <span class="hljs-built_in">float</span> fade = <span class="hljs-number">1f</span></span>)</span> =&gt; StartCoroutine(Crossfade(clip, fade));
+
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">void</span> <span class="hljs-title">SetVolume</span>(<span class="hljs-params"><span class="hljs-built_in">string</span> exposedParam, <span class="hljs-built_in">float</span> linear01</span>)</span>
+        =&gt; mixer.SetFloat(exposedParam, Mathf.Log10(Mathf.Max(linear01, <span class="hljs-number">0.0001f</span>)) * <span class="hljs-number">20f</span>);   <span class="hljs-comment">// linear → dB</span>
+
+    <span class="hljs-comment">// ===== Chi tiết nội bộ: client không cần biết =====</span>
+    <span class="hljs-function"><span class="hljs-keyword">private</span> IEnumerator <span class="hljs-title">ReleaseWhenDone</span>(<span class="hljs-params">AudioSource src, SoundDef def</span>)</span>
+    {
+        <span class="hljs-function"><span class="hljs-keyword">yield</span> <span class="hljs-keyword">return</span> <span class="hljs-keyword">new</span> <span class="hljs-title">WaitForSeconds</span>(<span class="hljs-params">src.clip.length / Mathf.Abs(src.pitch</span>))</span>;
+        _activeVoices[def]--;
+        _pool.Release(src);
+    }
+
+    <span class="hljs-function"><span class="hljs-keyword">private</span> IEnumerator <span class="hljs-title">Crossfade</span>(<span class="hljs-params">AudioClip next, <span class="hljs-built_in">float</span> duration</span>)</span>
+    {
+        <span class="hljs-keyword">var</span> <span class="hljs-keyword">from</span> = musicA.isPlaying ? musicA : musicB;
+        <span class="hljs-keyword">var</span> to = <span class="hljs-keyword">from</span> == musicA ? musicB : musicA;
+        to.clip = next; to.volume = <span class="hljs-number">0f</span>; to.Play();
+        <span class="hljs-keyword">for</span> (<span class="hljs-built_in">float</span> t = <span class="hljs-number">0</span>; t &lt; duration; t += Time.unscaledDeltaTime)
+        {
+            <span class="hljs-built_in">float</span> k = t / duration;
+            <span class="hljs-keyword">from</span>.volume = <span class="hljs-number">1f</span> - k; to.volume = k;
+            <span class="hljs-keyword">yield</span> <span class="hljs-keyword">return</span> <span class="hljs-literal">null</span>;
+        }
+        <span class="hljs-keyword">from</span>.Stop(); to.volume = <span class="hljs-number">1f</span>;
+    }
+}</code></pre></div>
+<div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-comment">// ===== Client: cực kỳ đơn giản =====</span>
+<span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title">Explosion</span> : <span class="hljs-title">MonoBehaviour</span>
+{
+    [<span class="hljs-meta">SerializeField</span>] <span class="hljs-keyword">private</span> SoundDef explosionSound;
+    [<span class="hljs-meta">SerializeField</span>] <span class="hljs-keyword">private</span> AudioService audio;   <span class="hljs-comment">// hoặc lấy qua Service Locator / DI / Singleton</span>
+
+    <span class="hljs-function"><span class="hljs-keyword">void</span> <span class="hljs-title">Start</span>()</span> =&gt; audio.PlaySfx(explosionSound, transform.position);
+}</code></pre></div>
+<div class="callout callout-note"><div class="callout-title">ℹ️ Ghi chú</div><p><strong>Chuyển âm lượng tuyến tính sang decibel:</strong> AudioMixer dùng dB (−80 tới 0 dB). Thanh trượt 0–1 cần chuyển bằng <code>20 * log10(x)</code>. Đây là loại kiến thức &quot;nội bộ&quot; mà facade giấu giúp người dùng: không ai trong team gameplay phải nhớ công thức này.</p>
+</div>
+<h3 id="6-refactoring-tu-chuoi-loi-goi-lap-lai-sang-facade"><a class="anchor" href="#6-refactoring-tu-chuoi-loi-goi-lap-lai-sang-facade" aria-hidden="true">#</a>6. Refactoring: từ chuỗi lời gọi lặp lại sang Facade</h3>
+<p><strong>Bước 0: tìm các chuỗi lặp lại.</strong> Tìm <code>AudioSourcePool.Instance.Get()</code>. Có 120 chỗ, phần lớn đều theo cùng 6–7 bước, một số chỗ thiếu bước (bug).</p>
+<p><strong>Bước 1: xác định các &quot;use case&quot; phổ biến.</strong> Đọc lướt 120 chỗ: 90% là &quot;phát SFX tại vị trí&quot;, 8% là &quot;đổi nhạc nền&quot;, 2% là trường hợp đặc biệt (âm thanh loop theo xe, giọng nói có subtitle). Facade sẽ phục vụ 98% đầu.</p>
+<p><strong>Bước 2: tạo facade với đúng các method đó</strong>, bên trong là chuỗi lời gọi chuẩn (đã sửa đủ các bước).</p>
+<blockquote><p><strong>Facade có cần interface không?</strong> Không bắt buộc. Intent của Facade là <strong>đơn giản hóa</strong>, không phải đa hình. Nhưng nếu bạn muốn <strong>thay được</strong> (test, hoặc chuyển từ Unity Audio sang FMOD), hãy thêm <code>IAudioService</code>. Lúc đó facade còn làm thêm vai trò ranh giới thay thế được.</p>
+</blockquote>
+<p><strong>Bước 3: thay từng chỗ gọi.</strong></p>
+<div class="ba">
+<div class="before">
+<div class="ba-title">Before: client biết 5 class, 7 bước</div>
+
+<div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-keyword">var</span> src = AudioSourcePool.Instance.Get();
+src.transform.position = transform.position;
+src.spatialBlend = <span class="hljs-number">1f</span>; src.maxDistance = <span class="hljs-number">40f</span>;
+src.clip = clips[Random.Range(<span class="hljs-number">0</span>, clips.Length)];
+src.pitch = Random.Range(<span class="hljs-number">0.9f</span>, <span class="hljs-number">1.1f</span>);
+src.outputAudioMixerGroup = sfxGroup;
+<span class="hljs-keyword">if</span> (AudioVoiceLimiter.Instance.Count(<span class="hljs-string">&quot;explosion&quot;</span>) &gt;= <span class="hljs-number">4</span>) ...
+MusicDucker.Instance.Duck(<span class="hljs-number">0.3f</span>, <span class="hljs-number">0.5f</span>);
+src.Play();
+AudioSourcePool.Instance.ReleaseAfter(src, ...);</code></pre></div>
+</div>
+<div class="after">
+<div class="ba-title">After: client biết 1 class, 1 bước</div>
+
+<div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp">audio.PlaySfx(explosionSound, transform.position);
+<span class="hljs-comment">// Mọi cấu hình nằm trong asset SoundDef,</span>
+<span class="hljs-comment">// do sound designer chỉnh.</span></code></pre></div>
+</div>
+</div>
+
+<blockquote><p><strong>Vì sao tách quy trình vào facade?</strong> Vì &quot;cách phát một âm thanh đúng chuẩn&quot; là <strong>một tri thức</strong>, và tri thức đó nên nằm <strong>ở một chỗ</strong>. Khi audio lead muốn thêm bước &quot;tắt tiếng khi game bị pause&quot;, họ chỉ sửa facade, không phải 120 file.</p>
+</blockquote>
+<p><strong>Bước 4: giữ lối đi cho trường hợp đặc biệt.</strong> Âm thanh động cơ xe (loop, đổi pitch theo tốc độ) vẫn dùng <code>AudioSource</code> trực tiếp, hoặc facade có thêm method <code>AcquireLoop(def)</code> trả về một handle. <strong>Đừng cố bọc mọi thứ.</strong></p>
+<p><strong>Bước 5: kiểm tra.</strong> Chuyển hệ thống audio sang FMOD: viết lại phần trong <code>AudioService</code> (hoặc tạo <code>FmodAudioService : IAudioService</code>). 120 file gameplay không đổi.</p>
+<h3 id="7-examples-vi-du-minh-hoa"><a class="anchor" href="#7-examples-vi-du-minh-hoa" aria-hidden="true">#</a>7. Examples: ví dụ minh họa</h3>
+<h4 id="vi-du-co-ban-save-system-facade"><a class="anchor" href="#vi-du-co-ban-save-system-facade" aria-hidden="true">#</a>Ví dụ cơ bản: Save System facade</h4>
+<div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title">SaveService</span>
+{
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">readonly</span> ISerializer _serializer;   <span class="hljs-comment">// JsonUtility / Newtonsoft / MessagePack</span>
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">readonly</span> ICompressor _compressor;
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">readonly</span> IEncryptor _encryptor;
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">readonly</span> ISaveStorage _storage;     <span class="hljs-comment">// file / PlayerPrefs / cloud (adapter, bài 10)</span>
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">readonly</span> SaveMigrator _migrator;    <span class="hljs-comment">// nâng cấp save từ phiên bản cũ</span>
+
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-title">SaveService</span>(<span class="hljs-params">ISerializer s, ICompressor c, IEncryptor e, ISaveStorage st, SaveMigrator m</span>)</span>
+    { _serializer = s; _compressor = c; _encryptor = e; _storage = st; _migrator = m; }
+
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">void</span> <span class="hljs-title">Save</span>(<span class="hljs-params"><span class="hljs-built_in">string</span> slot, GameData data</span>)</span>
+    {
+        data.version = GameData.CurrentVersion;
+        <span class="hljs-keyword">var</span> bytes = _encryptor.Encrypt(_compressor.Compress(_serializer.Serialize(data)));
+        _storage.WriteAtomic(slot, bytes);
+    }
+
+    <span class="hljs-function"><span class="hljs-keyword">public</span> GameData <span class="hljs-title">Load</span>(<span class="hljs-params"><span class="hljs-built_in">string</span> slot</span>)</span>
+    {
+        <span class="hljs-keyword">var</span> bytes = _storage.Read(slot);
+        <span class="hljs-keyword">if</span> (bytes == <span class="hljs-literal">null</span>) <span class="hljs-keyword">return</span> GameData.NewGame();
+        <span class="hljs-keyword">var</span> data = _serializer.Deserialize&lt;GameData&gt;(_compressor.Decompress(_encryptor.Decrypt(bytes)));
+        <span class="hljs-keyword">return</span> _migrator.Upgrade(data);
+    }
+}
+<span class="hljs-comment">// Client: saveService.Save(&quot;slot1&quot;, data);   Không ai cần biết có mã hóa, nén hay migration.</span></code></pre></div>
+<h4 id="vi-du-thuc-te-1-scene-loading-facade"><a class="anchor" href="#vi-du-thuc-te-1-scene-loading-facade" aria-hidden="true">#</a>Ví dụ thực tế 1: Scene loading facade</h4>
+<div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title">SceneFlow</span> : <span class="hljs-title">MonoBehaviour</span>
+{
+    [<span class="hljs-meta">SerializeField</span>] <span class="hljs-keyword">private</span> LoadingScreen loadingScreen;
+    [<span class="hljs-meta">SerializeField</span>] <span class="hljs-keyword">private</span> AudioService audio;
+    [<span class="hljs-meta">SerializeField</span>] <span class="hljs-keyword">private</span> AudioClip loadingMusic;
+
+    <span class="hljs-function"><span class="hljs-keyword">public</span> IEnumerator <span class="hljs-title">GoTo</span>(<span class="hljs-params"><span class="hljs-built_in">string</span> sceneName</span>)</span>
+    {
+        <span class="hljs-keyword">yield</span> <span class="hljs-keyword">return</span> loadingScreen.FadeIn();
+        audio.PlayMusic(loadingMusic, <span class="hljs-number">0.5f</span>);
+        Time.timeScale = <span class="hljs-number">1f</span>;
+        <span class="hljs-keyword">var</span> op = UnityEngine.SceneManagement.SceneManager.LoadSceneAsync(sceneName);
+        <span class="hljs-keyword">while</span> (!op.isDone) { loadingScreen.SetProgress(op.progress / <span class="hljs-number">0.9f</span>); <span class="hljs-keyword">yield</span> <span class="hljs-keyword">return</span> <span class="hljs-literal">null</span>; }
+        <span class="hljs-keyword">yield</span> <span class="hljs-keyword">return</span> Resources.UnloadUnusedAssets();
+        System.GC.Collect();
+        <span class="hljs-keyword">yield</span> <span class="hljs-keyword">return</span> loadingScreen.FadeOut();
+    }
+}
+<span class="hljs-comment">// Client: StartCoroutine(sceneFlow.GoTo(&quot;Level02&quot;));</span></code></pre></div>
+<h4 id="vi-du-thuc-te-2-facade-che-network-sdk"><a class="anchor" href="#vi-du-thuc-te-2-facade-che-network-sdk" aria-hidden="true">#</a>Ví dụ thực tế 2: Facade che network SDK</h4>
+<p>Một game multiplayer có thể dùng Netcode for GameObjects, Photon hay Mirror. Một <code>MatchService</code> với <code>CreateRoom()</code>, <code>JoinRandom()</code>, <code>Leave()</code>, <code>OnPlayerJoined</code> sẽ che hàng chục class của SDK. Team gameplay chỉ học <code>MatchService</code>.</p>
+<h4 id="facade-co-san-trong-unity"><a class="anchor" href="#facade-co-san-trong-unity" aria-hidden="true">#</a>Facade có sẵn trong Unity</h4>
+<ul>
+<li><code>SceneManager.LoadScene</code> che cả quá trình load, unload và kích hoạt scene.</li>
+<li><code>Physics.Raycast</code> là một API gọn gàng phía trên cả engine vật lý PhysX.</li>
+<li><code>JsonUtility.ToJson</code> che bộ serializer của Unity.</li>
+</ul>
+<hr>
+<h2 id="giai-doan-3-trade-offs"><a class="anchor" href="#giai-doan-3-trade-offs" aria-hidden="true">#</a>Giai đoạn 3 — Trade-offs</h2>
+<h3 id="8-pros-cons"><a class="anchor" href="#8-pros-cons" aria-hidden="true">#</a>8. Pros &amp; Cons</h3>
+<div class="table-wrap"><table><thead><tr><th>✅ Ưu điểm</th><th>❌ Nhược điểm</th></tr></thead><tbody><tr><td><strong>Dễ dùng</strong>: một method thay cho một chuỗi bước</td><td>Có nguy cơ thành <strong>God Object</strong> nếu nhồi mọi thứ vào</td></tr><tr><td><strong>Giảm coupling</strong>: client không phụ thuộc chi tiết nội bộ</td><td><strong>Ẩn bớt khả năng</strong>: trường hợp đặc biệt phải &quot;đi cửa sau&quot;</td></tr><tr><td><strong>Một nơi duy nhất</strong> chứa &quot;cách làm đúng&quot; → ít bug do copy thiếu bước</td><td>Thêm một tầng: debug phải đi qua facade</td></tr><tr><td><strong>Dễ thay hệ thống con</strong> (Unity Audio → FMOD)</td><td>Nếu bị dùng như Singleton toàn cục → mang theo mọi nhược điểm của Singleton</td></tr><tr><td>Phân tầng kiến trúc rõ ràng</td><td></td></tr></tbody></table></div>
+<h3 id="9-common-mistakes-loi-thuong-gap"><a class="anchor" href="#9-common-mistakes-loi-thuong-gap" aria-hidden="true">#</a>9. Common Mistakes: lỗi thường gặp</h3>
+<p><strong>❌ 1. Facade thành God Object.</strong> <code>AudioManager</code> dần có <code>OnPlayerDied()</code>, <code>OnLevelComplete()</code>, <code>UpdateUI()</code>, <code>SaveSettings()</code>… ✅ Facade chỉ lo <strong>hệ thống con của nó</strong>. Logic &quot;khi nào phát gì&quot; thuộc về gameplay (hoặc observer).</p>
+<p><strong>❌ 2. Facade chuyển tiếp 1:1 mọi method của hệ thống con.</strong> <code>AudioFacade.SetPitch()</code>, <code>SetSpatialBlend()</code>, <code>SetRolloff()</code>… chỉ là lớp vỏ mỏng, không đơn giản hóa gì. ✅ Facade gom <strong>nhiều bước</strong> thành <strong>một thao tác có ý nghĩa</strong>.</p>
+<p><strong>❌ 3. Cấm tuyệt đối việc dùng hệ thống con trực tiếp.</strong> Lúc đó facade phải bọc mọi tùy chọn, ngày càng phình to. ✅ Facade là <strong>lối tắt</strong>, không phải <strong>tường rào</strong>. Trường hợp đặc biệt được phép đi thẳng.</p>
+<p><strong>❌ 4. Hệ thống con gọi ngược lên facade.</strong> <code>AudioSourcePool</code> gọi <code>AudioService.Instance.OnSourceReleased()</code> gây phụ thuộc vòng. ✅ Dùng callback hoặc event từ hệ thống con lên.</p>
+<p><strong>❌ 5. Một facade cho cả game.</strong> <code>GameFacade</code> bọc audio, save, network, UI… ✅ Mỗi hệ thống con một facade. Nhiều facade có thể dùng lẫn nhau.</p>
+<h3 id="10-design-principles-nguyen-ly-thiet-ke-lien-quan"><a class="anchor" href="#10-design-principles-nguyen-ly-thiet-ke-lien-quan" aria-hidden="true">#</a>10. Design Principles: nguyên lý thiết kế liên quan</h3>
+<div class="table-wrap"><table><thead><tr><th>Nguyên lý</th><th>Facade thể hiện nó thế nào</th></tr></thead><tbody><tr><td><strong>Principle of Least Knowledge / Law of Demeter</strong></td><td>Client chỉ nói chuyện với &quot;bạn thân&quot; (facade), không đi sâu vào <code>pool.Get().transform.position…</code></td></tr><tr><td><strong>Loose coupling</strong></td><td>Client không phụ thuộc vào các class nội bộ</td></tr><tr><td><strong>Single Responsibility (S)</strong></td><td>Facade chịu trách nhiệm phối hợp. Mỗi class con làm một việc</td></tr><tr><td><strong>Layering</strong></td><td>Facade là &quot;cửa ngõ&quot; giữa các tầng kiến trúc</td></tr><tr><td><strong>Encapsulation</strong></td><td>Giấu quy trình phức tạp sau một thao tác đơn giản</td></tr></tbody></table></div>
+<hr>
+<h2 id="giai-doan-4-advanced"><a class="anchor" href="#giai-doan-4-advanced" aria-hidden="true">#</a>Giai đoạn 4 — Advanced</h2>
+<h3 id="11-variations-cac-bien-the"><a class="anchor" href="#11-variations-cac-bien-the" aria-hidden="true">#</a>11. Variations: các biến thể</h3>
+<p><strong>a) Facade có interface</strong> (<code>IAudioService</code>). Thay được để test và đổi backend (Unity Audio / FMOD / Wwise).</p>
+<p><strong>b) Nhiều facade cho các nhóm người dùng.</strong> <code>AudioService</code> (cho gameplay), <code>AudioDebugFacade</code> (cho tool QA: liệt kê voice đang phát, mute theo group).</p>
+<p><strong>c) Facade phân tầng.</strong> <code>GameServices</code> (facade cấp cao) → <code>AudioService</code>, <code>SaveService</code>, <code>NetworkService</code> (facade cấp thấp hơn) → các class chi tiết.</p>
+<p><strong>d) Static facade.</strong> <code>Audio.Play(sound)</code>: method static chuyển tiếp tới một instance được đăng ký lúc khởi động. Tiện như Singleton nhưng tách được implementation.</p>
+<p><strong>e) Facade + ScriptableObject API.</strong> <code>SoundDef.Play(position)</code> là một method trên chính asset, gọi vào service. Designer gắn vào <code>UnityEvent</code> được luôn.</p>
+<h3 id="12-related-patterns-phan-biet-theo-intent"><a class="anchor" href="#12-related-patterns-phan-biet-theo-intent" aria-hidden="true">#</a>12. Related Patterns: phân biệt theo Intent</h3>
+<h4 id="facade-vs-adapter"><a class="anchor" href="#facade-vs-adapter" aria-hidden="true">#</a>Facade vs Adapter</h4>
+<p>(Xem chi tiết ở bài 10.) <strong>Facade tạo interface mới, đơn giản hơn, cho cả một hệ thống con.</strong> <strong>Adapter làm cho một object khớp với interface đã có sẵn.</strong> Facade trả lời câu &quot;<strong>quá phức tạp</strong>&quot;, Adapter trả lời câu &quot;<strong>không khớp</strong>&quot;.</p>
+<h4 id="facade-vs-mediator-cap-hay-bi-nham"><a class="anchor" href="#facade-vs-mediator-cap-hay-bi-nham" aria-hidden="true">#</a>Facade vs Mediator: cặp hay bị nhầm</h4>
+<div class="table-wrap"><table><thead><tr><th>Tiêu chí</th><th>Facade</th><th>Mediator</th></tr></thead><tbody><tr><td><strong>Intent</strong></td><td><strong>Đơn giản hóa</strong> việc <strong>dùng</strong> một hệ thống con từ bên ngoài</td><td><strong>Điều phối</strong> việc các component <strong>nói chuyện với nhau</strong></td></tr><tr><td><strong>Hướng giao tiếp</strong></td><td><strong>Một chiều</strong>: client → facade → hệ thống con. Hệ thống con không biết facade</td><td><strong>Hai chiều</strong>: component ↔ mediator. Component <strong>biết</strong> mediator và báo cho nó</td></tr><tr><td><strong>Các thành phần có biết nhau không?</strong></td><td>Có thể biết nhau, facade không thay đổi điều đó</td><td><strong>Không</strong>: mediator thay thế mọi liên kết trực tiếp giữa chúng</td></tr><tr><td><strong>Ví dụ</strong></td><td><code>AudioService.PlaySfx()</code></td><td><code>CharacterCreationScreen</code> điều phối dropdown class, preview, nút Confirm</td></tr></tbody></table></div>
+<h4 id="facade-vs-singleton"><a class="anchor" href="#facade-vs-singleton" aria-hidden="true">#</a>Facade vs Singleton</h4>
+<p>Facade thường được truy cập qua Singleton (<code>AudioManager.Instance</code>), nhưng đó là <strong>hai quyết định độc lập</strong>. Bạn hoàn toàn có thể có facade <strong>không</strong> phải singleton (truyền qua DI hoặc Inspector), và nên làm vậy nếu có thể.</p>
+<h4 id="facade-vs-abstract-factory"><a class="anchor" href="#facade-vs-abstract-factory" aria-hidden="true">#</a>Facade vs Abstract Factory</h4>
+<p>Abstract Factory có thể được dùng <strong>bên trong</strong> facade để tạo các thành phần hệ thống con theo nền tảng, trong khi facade che giấu việc đó khỏi client.</p>
+<h3 id="13-pattern-combination-ket-hop-voi-pattern-khac"><a class="anchor" href="#13-pattern-combination-ket-hop-voi-pattern-khac" aria-hidden="true">#</a>13. Pattern Combination: kết hợp với pattern khác</h3>
+<ul>
+<li><strong>Facade + Singleton / Service Locator:</strong> cách truy cập facade phổ biến nhất trong Unity.</li>
+<li><strong>Facade + Adapter:</strong> facade gọi các adapter bọc SDK bên thứ ba (<code>SaveService</code> → <code>ISaveStorage</code> adapter).</li>
+<li><strong>Facade + Object Pool:</strong> <code>AudioService</code> dùng pool AudioSource bên trong.</li>
+<li><strong>Facade + Abstract Factory:</strong> facade dùng factory để tạo bộ thành phần theo nền tảng.</li>
+<li><strong>Facade + Observer:</strong> facade phát event cấp cao (<code>MatchService.PlayerJoined</code>) thay vì để client nghe hàng chục callback của SDK.</li>
+<li><strong>Facade + Strategy:</strong> facade chọn strategy nén/mã hóa theo cấu hình.</li>
+</ul>
+<div class="diagram"><pre class="mermaid" data-src="flowchart TB
+    G[Gameplay] --&gt; SV[SaveService - Facade]
+    SV --&gt; SER[ISerializer - Strategy]
+    SV --&gt; ENC[IEncryptor - Strategy]
+    SV --&gt; ST{{ISaveStorage}}
+    ST -.-&gt; A1[FileStorage - Adapter]
+    ST -.-&gt; A2[SteamCloudStorage - Adapter]">flowchart TB
+    G[Gameplay] --&gt; SV[SaveService - Facade]
+    SV --&gt; SER[ISerializer - Strategy]
+    SV --&gt; ENC[IEncryptor - Strategy]
+    SV --&gt; ST{{ISaveStorage}}
+    ST -.-&gt; A1[FileStorage - Adapter]
+    ST -.-&gt; A2[SteamCloudStorage - Adapter]</pre></div>
+<hr>
+<h2 id="bai-tap-thuc-hanh"><a class="anchor" href="#bai-tap-thuc-hanh" aria-hidden="true">#</a>Bài tập thực hành</h2>
+<p><strong>Bài 1: tự triển khai.</strong> Viết <code>VfxService</code> (facade) với <code>Play(VfxDef def, Vector3 pos, Quaternion rot)</code> và <code>PlayAttached(VfxDef def, Transform parent)</code>. Bên trong: pool theo prefab, giới hạn số instance mỗi loại, tự trả về khi <code>ParticleSystem</code> dừng, và tự tắt bớt hiệu ứng khi FPS thấp. Không nhìn code mẫu.</p>
+<details>
+<summary>Xem gợi ý</summary>
+
+<ul>
+<li>Dùng lại kiến thức bài 05 (pool, <code>ParticleSystemStopAction.Callback</code>).</li>
+<li>&quot;Tự tắt bớt khi FPS thấp&quot; là một quy tắc nội bộ mà client không cần biết. Đó chính là giá trị của facade.</li>
+</ul>
+</details>
+
+<p><strong>Bài 2: refactor.</strong> Dự án có 40 chỗ gọi <code>PlayerPrefs.SetInt(...)</code>, <code>PlayerPrefs.SetString(...)</code>, <code>PlayerPrefs.Save()</code> với key là string viết tay (đã có 3 chỗ gõ sai key). Thiết kế một <code>SettingsService</code> facade. Thêm hỗ trợ &quot;khôi phục mặc định&quot; và event <code>Changed</code>.</p>
+<details>
+<summary>Xem gợi ý</summary>
+
+<p>Property có kiểu rõ ràng: <code>float MusicVolume { get; set; }</code>, setter ghi vào storage và phát event. Key là hằng số private bên trong facade nên không ai gõ sai được nữa. Storage nên là <code>ISaveStorage</code> (adapter) để test.</p>
+</details>
+
+<p><strong>Bài 3: kiểm tra khả năng mở rộng.</strong> Thêm vào <code>AudioService</code> khả năng &quot;pause toàn bộ SFX khi mở menu Pause, nhưng nhạc nền và âm thanh UI vẫn chạy&quot;. Bạn sửa bao nhiêu file? Nếu không có facade thì sao?</p>
+<p><strong>Bài 4: giải bằng cách khác.</strong> Thay vì facade, viết một <strong>static utility</strong> <code>AudioUtil.Play(clip, pos, group, ...)</code> có 10 tham số. So sánh với facade dùng <code>SoundDef</code>: ai được quyền chỉnh âm thanh? Sound designer có tự làm được không?</p>
+<p><strong>Bài 5: tìm trong dự án của bạn.</strong> Tìm một hệ thống mà junior trong team hay dùng sai (quên bước, sai thứ tự). Đó là ứng viên tốt cho facade.</p>
+<hr>
+<h2 id="tom-tat-5-cau-hoi-cot-loi"><a class="anchor" href="#tom-tat-5-cau-hoi-cot-loi" aria-hidden="true">#</a>Tóm tắt: 5 câu hỏi cốt lõi</h2>
+<div class="table-wrap"><table><thead><tr><th>Câu hỏi</th><th>Trả lời</th></tr></thead><tbody><tr><td><strong>Why</strong></td><td>Vì client phải biết nhiều class và lặp lại chuỗi bước phức tạp để dùng một hệ thống con, dễ sai và coupling cao</td></tr><tr><td><strong>What</strong></td><td>Một interface đơn giản, cấp cao, đứng trước một hệ thống con phức tạp</td></tr><tr><td><strong>How</strong></td><td>Facade giữ tham chiếu tới các class con và phối hợp chúng trong vài method có ý nghĩa. Hệ thống con không biết facade</td></tr><tr><td><strong>When</strong></td><td>Hệ thống con phức tạp, dùng ở nhiều nơi, phần lớn chỉ cần vài thao tác phổ biến. <strong>Không</strong> dùng khi hệ thống đã đơn giản hoặc khi facade bắt đầu nhận logic nghiệp vụ</td></tr><tr><td><strong>Trade-off</strong></td><td>Được: dễ dùng, ít coupling, một nơi chứa &quot;cách làm đúng&quot;. Mất: nguy cơ God Object, ẩn bớt khả năng, thêm một tầng</td></tr></tbody></table></div>
+</article><nav class="pager"><a class="pager-prev" href="adapter.html"><span class="pager-label">← Bài trước</span><span class="pager-title">Adapter</span></a><a class="pager-next" href="mediator.html"><span class="pager-label">Bài tiếp →</span><span class="pager-title">Mediator</span></a></nav>
+  <footer class="page-foot">Nguồn markdown: <code>content/11-facade.md</code></footer></main>
+  <aside class="toc" aria-label="Mục lục"><div class="toc-title">Trong bài này</div><ul><li class="toc-d2"><a href="#giai-doan-1-why-what">Giai đoạn 1 — Why &amp; What</a></li><li class="toc-d3"><a href="#1-problem-van-de-dat-ra">1. Problem: vấn đề đặt ra</a></li><li class="toc-d3"><a href="#2-solution-intent-y-tuong-giai-quyet">2. Solution &amp; Intent: ý tưởng giải quyết</a></li><li class="toc-d3"><a href="#3-applicability-khi-nao-nen-va-khong-nen-dung">3. Applicability: khi nào nên và không nên dùng</a></li><li class="toc-d2"><a href="#giai-doan-2-how">Giai đoạn 2 — How</a></li><li class="toc-d3"><a href="#4-structure-cau-truc-tong-quat">4. Structure: cấu trúc tổng quát</a></li><li class="toc-d3"><a href="#5-implementation-trien-khai-trong-unity">5. Implementation: triển khai trong Unity</a></li><li class="toc-d3"><a href="#6-refactoring-tu-chuoi-loi-goi-lap-lai-sang-facade">6. Refactoring: từ chuỗi lời gọi lặp lại sang Facade</a></li><li class="toc-d3"><a href="#7-examples-vi-du-minh-hoa">7. Examples: ví dụ minh họa</a></li><li class="toc-d2"><a href="#giai-doan-3-trade-offs">Giai đoạn 3 — Trade-offs</a></li><li class="toc-d3"><a href="#8-pros-cons">8. Pros &amp; Cons</a></li><li class="toc-d3"><a href="#9-common-mistakes-loi-thuong-gap">9. Common Mistakes: lỗi thường gặp</a></li><li class="toc-d3"><a href="#10-design-principles-nguyen-ly-thiet-ke-lien-quan">10. Design Principles: nguyên lý thiết kế liên quan</a></li><li class="toc-d2"><a href="#giai-doan-4-advanced">Giai đoạn 4 — Advanced</a></li><li class="toc-d3"><a href="#11-variations-cac-bien-the">11. Variations: các biến thể</a></li><li class="toc-d3"><a href="#12-related-patterns-phan-biet-theo-intent">12. Related Patterns: phân biệt theo Intent</a></li><li class="toc-d3"><a href="#13-pattern-combination-ket-hop-voi-pattern-khac">13. Pattern Combination: kết hợp với pattern khác</a></li><li class="toc-d2"><a href="#bai-tap-thuc-hanh">Bài tập thực hành</a></li><li class="toc-d2"><a href="#tom-tat-5-cau-hoi-cot-loi">Tóm tắt: 5 câu hỏi cốt lõi</a></li></ul></aside>
+</div>
+<div class="scrim" hidden></div>
+<script src="assets/vendor/mermaid.min.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

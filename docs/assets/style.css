@@ -279,3 +279,6 @@ a:hover { text-decoration: underline; }
   .topbar, .sidebar, .toc, .pager { display: none !important; }
   .layout { display: block; }
 }
+
+/* Tắt ligature trong code: ">=" phải hiện đúng là ">=" chứ không thành "≥" */
+code, pre, kbd, samp, .code-block pre { font-variant-ligatures: none; font-feature-settings: "liga" 0, "calt" 0; }

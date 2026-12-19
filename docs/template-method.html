@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Template Method — Design Patterns cho Unity Dev</title>
+<meta name="description" content="Định nghĩa bộ khung của một thuật toán trong class cha, để class con định nghĩa lại một số bước mà không đổi cấu trúc tổng thể.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧩</text></svg>">
+<script>try{var t=localStorage.getItem('dp-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.dataset.theme=t;}catch(e){}</script>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body class="has-toc">
+<a class="skip" href="#main">Bỏ qua tới nội dung</a>
+<header class="topbar">
+  <button class="menu-btn" type="button" aria-label="Mở menu" aria-expanded="false">☰</button>
+  <a class="brand" href="index.html"><span class="logo">🧩</span><span>Design Patterns cho Unity Dev</span></a>
+  <div class="search">
+    <input id="search-input" type="search" placeholder="Tìm pattern, khái niệm…  ( / )" autocomplete="off" aria-label="Tìm kiếm">
+    <div id="search-results" class="search-results" hidden></div>
+  </div>
+  <button class="theme-btn" type="button" aria-label="Đổi giao diện sáng/tối">🌓</button>
+</header>
+<div class="layout">
+  <aside class="sidebar"><nav class="sidebar-nav" aria-label="Danh sách bài học"><div class="nav-group"><div class="nav-group-title">Bắt đầu</div><ul><li><a href="index.html" class="">🏠 Trang chủ</a></li><li><a href="cach-hoc.html" class="">📖 Cách học &amp; kiến thức nền</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Chặng 1 — Gameplay hằng ngày</div><ul><li><a href="strategy.html" class=""><span class="num">01</span>Strategy</a></li><li><a href="state.html" class=""><span class="num">02</span>State</a></li><li><a href="observer.html" class=""><span class="num">03</span>Observer</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Chặng 2 — Xương sống của game</div><ul><li><a href="command.html" class=""><span class="num">04</span>Command</a></li><li><a href="object-pool.html" class=""><span class="num">05</span>Object Pool</a></li><li><a href="singleton.html" class=""><span class="num">06</span>Singleton</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Chặng 3 — Tạo và bọc object</div><ul><li><a href="factory-method.html" class=""><span class="num">07</span>Factory Method</a></li><li><a href="abstract-factory.html" class=""><span class="num">08</span>Abstract Factory</a></li><li><a href="decorator.html" class=""><span class="num">09</span>Decorator</a></li><li><a href="adapter.html" class=""><span class="num">10</span>Adapter</a></li><li><a href="facade.html" class=""><span class="num">11</span>Facade</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Chặng 4 — Tổ chức hệ thống lớn</div><ul><li><a href="mediator.html" class=""><span class="num">12</span>Mediator</a></li><li><a href="composite.html" class=""><span class="num">13</span>Composite</a></li><li><a href="template-method.html" class="active"><span class="num">14</span>Template Method</a></li><li><a href="builder.html" class=""><span class="num">15</span>Builder</a></li><li><a href="prototype.html" class=""><span class="num">16</span>Prototype</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Chặng 5 — Bộ GoF còn lại</div><ul><li><a href="proxy.html" class=""><span class="num">17</span>Proxy</a></li><li><a href="bridge.html" class=""><span class="num">18</span>Bridge</a></li><li><a href="flyweight.html" class=""><span class="num">19</span>Flyweight</a></li><li><a href="chain-of-responsibility.html" class=""><span class="num">20</span>Chain of Responsibility</a></li><li><a href="iterator.html" class=""><span class="num">21</span>Iterator</a></li><li><a href="memento.html" class=""><span class="num">22</span>Memento</a></li><li><a href="visitor.html" class=""><span class="num">23</span>Visitor</a></li><li><a href="interpreter.html" class=""><span class="num">24</span>Interpreter</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Tổng hợp</div><ul><li><a href="so-sanh.html" class="">📊 Bảng so sánh tổng hợp</a></li></ul></div></nav></aside>
+  <main id="main" class="content"><article class="prose"><div class="page-meta">
+    <span class="lesson-no">Bài 14 / 24</span>
+    <span class="badge cat-behavioral" title="Behavioral">Hành vi</span>
+    <span class="difficulty" title="Độ khó">●●○○○</span>
+    <span class="freq">Tần suất dùng trong Unity: <b>Cao</b></span>
+  </div><h1 id="template-method-pattern">Template Method Pattern</h1>
+<blockquote><p><strong>Intent:</strong> Định nghĩa <strong>bộ khung (skeleton) của một thuật toán</strong> trong một method, và <strong>hoãn một số bước sang class con</strong>. Template Method cho phép class con <strong>định nghĩa lại một số bước</strong> mà <strong>không thay đổi cấu trúc</strong> của thuật toán.</p>
+</blockquote>
+<div class="key-box">
+
+<p><strong>Một câu để nhớ:</strong> <em>&quot;Quy trình cố định, chi tiết tùy biến.&quot; Class cha nắm <strong>thứ tự</strong> các bước và không cho ai đổi. Class con chỉ được <strong>điền vào chỗ trống</strong>.</em></p>
+<p><strong>Ẩn dụ đời thường:</strong> Công thức nấu phở: <em>ninh nước dùng → trụng bánh → xếp thịt → chan nước → thêm rau</em>. Phở bò và phở gà theo <strong>cùng quy trình</strong>, chỉ khác bước &quot;ninh nước dùng&quot; và &quot;xếp thịt&quot;. Không ai chan nước trước khi trụng bánh.</p>
+</div>
+
+<hr>
+<h2 id="giai-doan-1-why-what"><a class="anchor" href="#giai-doan-1-why-what" aria-hidden="true">#</a>Giai đoạn 1 — Why &amp; What</h2>
+<h3 id="1-problem-van-de-dat-ra"><a class="anchor" href="#1-problem-van-de-dat-ra" aria-hidden="true">#</a>1. Problem: vấn đề đặt ra</h3>
+<p>Game RPG có nhiều kỹ năng: <em>Fireball</em>, <em>Heal</em>, <em>Dash Strike</em>. Mỗi kỹ năng có code riêng:</p>
+<div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title">Fireball</span> : <span class="hljs-title">MonoBehaviour</span>
+{
+    <span class="hljs-function"><span class="hljs-keyword">public</span> IEnumerator <span class="hljs-title">Cast</span>(<span class="hljs-params">Unit caster, Unit target</span>)</span>
+    {
+        <span class="hljs-keyword">if</span> (caster.Mana &lt; <span class="hljs-number">30</span>) { UI.ShowMessage(<span class="hljs-string">&quot;Không đủ mana&quot;</span>); <span class="hljs-keyword">yield</span> <span class="hljs-keyword">break</span>; }
+        <span class="hljs-keyword">if</span> (Time.time &lt; _readyAt) { UI.ShowMessage(<span class="hljs-string">&quot;Đang hồi chiêu&quot;</span>); <span class="hljs-keyword">yield</span> <span class="hljs-keyword">break</span>; }
+        <span class="hljs-keyword">if</span> (caster.IsStunned) <span class="hljs-keyword">yield</span> <span class="hljs-keyword">break</span>;
+        caster.Mana -= <span class="hljs-number">30</span>;
+        caster.Anim.SetTrigger(<span class="hljs-string">&quot;Cast&quot;</span>);
+        <span class="hljs-function"><span class="hljs-keyword">yield</span> <span class="hljs-keyword">return</span> <span class="hljs-keyword">new</span> <span class="hljs-title">WaitForSeconds</span>(<span class="hljs-params"><span class="hljs-number">0.5f</span></span>)</span>;               <span class="hljs-comment">// gồng</span>
+        SpawnFireball(caster, target);                       <span class="hljs-comment">// ← phần thật sự khác biệt</span>
+        _readyAt = Time.time + <span class="hljs-number">4f</span>;
+        Analytics.Log(<span class="hljs-string">&quot;skill_used&quot;</span>, <span class="hljs-string">&quot;fireball&quot;</span>);
+    }
+}
+
+<span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title">Heal</span> : <span class="hljs-title">MonoBehaviour</span>
+{
+    <span class="hljs-function"><span class="hljs-keyword">public</span> IEnumerator <span class="hljs-title">Cast</span>(<span class="hljs-params">Unit caster, Unit target</span>)</span>
+    {
+        <span class="hljs-keyword">if</span> (caster.Mana &lt; <span class="hljs-number">20</span>) { UI.ShowMessage(<span class="hljs-string">&quot;Không đủ mana&quot;</span>); <span class="hljs-keyword">yield</span> <span class="hljs-keyword">break</span>; }
+        <span class="hljs-keyword">if</span> (Time.time &lt; _readyAt) { UI.ShowMessage(<span class="hljs-string">&quot;Đang hồi chiêu&quot;</span>); <span class="hljs-keyword">yield</span> <span class="hljs-keyword">break</span>; }
+        <span class="hljs-comment">// ❌ quên kiểm tra IsStunned → bị choáng vẫn heal được</span>
+        caster.Mana -= <span class="hljs-number">20</span>;
+        caster.Anim.SetTrigger(<span class="hljs-string">&quot;Cast&quot;</span>);
+        <span class="hljs-function"><span class="hljs-keyword">yield</span> <span class="hljs-keyword">return</span> <span class="hljs-keyword">new</span> <span class="hljs-title">WaitForSeconds</span>(<span class="hljs-params"><span class="hljs-number">0.3f</span></span>)</span>;
+        target.Heal(<span class="hljs-number">50</span>);                                     <span class="hljs-comment">// ← phần khác biệt</span>
+        _readyAt = Time.time + <span class="hljs-number">6f</span>;
+        <span class="hljs-comment">// ❌ quên analytics</span>
+    }
+}
+<span class="hljs-comment">// DashStrike: lại copy, lần này trừ mana TRƯỚC khi kiểm tra cooldown → mất mana mà không ra chiêu</span></code></pre></div>
+<p><strong>Code thông thường gãy ở đâu?</strong></p>
+<div class="table-wrap"><table><thead><tr><th>Vấn đề</th><th>Hậu quả thực tế</th></tr></thead><tbody><tr><td><strong>Quy trình bị copy ở mọi kỹ năng</strong></td><td>30 kỹ năng = 30 bản copy của &quot;kiểm tra mana → cooldown → choáng → trừ mana → gồng → thực thi → set cooldown → log&quot;</td></tr><tr><td><strong>Bản copy lệch nhau</strong></td><td>Heal quên kiểm tra choáng. DashStrike trừ mana sai thứ tự. Đây là các bug khó phát hiện</td></tr><tr><td><strong>Thay đổi quy trình phải sửa 30 file</strong></td><td>Game design thêm bước &quot;bị câm (silence) thì không cast được&quot; → sửa 30 chỗ, chắc chắn sót</td></tr><tr><td><strong>Phần khác biệt bị chìm</strong> trong phần lặp lại</td><td>Đọc <code>Fireball</code> mất 20 dòng mới thấy 1 dòng &quot;khác biệt&quot;</td></tr></tbody></table></div>
+<div class="callout callout-note"><div class="callout-title">ℹ️ Ghi chú</div><p>Mùi code cần nhận ra: <strong>nhiều class có method gần giống nhau</strong>, cùng một <strong>chuỗi bước theo thứ tự</strong>, chỉ khác nhau ở <strong>một vài bước</strong>. Copy-paste giữa các class đó là chuyện thường ngày.</p>
+</div>
+<h3 id="2-solution-intent-y-tuong-giai-quyet"><a class="anchor" href="#2-solution-intent-y-tuong-giai-quyet" aria-hidden="true">#</a>2. Solution &amp; Intent: ý tưởng giải quyết</h3>
+<ol>
+<li>Tạo <strong>class cha <code>Ability</code></strong> với method <code>Cast()</code> chứa <strong>toàn bộ quy trình</strong>. Đây là <strong>template method</strong>, không cho class con override.</li>
+<li>Các bước <strong>giống nhau</strong> được viết <strong>một lần</strong> trong class cha.</li>
+<li>Các bước <strong>khác nhau</strong> là method <strong><code>abstract</code></strong> (bắt buộc override) hoặc <strong><code>virtual</code></strong> có mặc định (<em>hook</em>, tùy chọn override).</li>
+<li>Mỗi kỹ năng là <strong>class con</strong> chỉ override <strong>phần khác biệt</strong>.</li>
+</ol>
+<div class="diagram"><pre class="mermaid" data-src="flowchart TB
+    subgraph T[&quot;Ability.Cast() — template method (cố định, không override được)&quot;]
+        direction TB
+        S1[&quot;1. CanCast?  (mana, cooldown, choáng, câm)&quot;] --&gt; S2[&quot;2. Trừ tài nguyên&quot;]
+        S2 --&gt; S3[&quot;3. 🔧 OnWindup()  — hook&quot;]
+        S3 --&gt; S4[&quot;4. 🔶 Execute()  — abstract&quot;]
+        S4 --&gt; S5[&quot;5. Đặt cooldown&quot;]
+        S5 --&gt; S6[&quot;6. 🔧 OnFinished() — hook&quot;]
+        S6 --&gt; S7[&quot;7. Analytics&quot;]
+    end
+    F[Fireball] -. override .-&gt; S4
+    H[Heal] -. override .-&gt; S4
+    D[DashStrike] -. override .-&gt; S3 &amp; S4">flowchart TB
+    subgraph T[&quot;Ability.Cast() — template method (cố định, không override được)&quot;]
+        direction TB
+        S1[&quot;1. CanCast?  (mana, cooldown, choáng, câm)&quot;] --&gt; S2[&quot;2. Trừ tài nguyên&quot;]
+        S2 --&gt; S3[&quot;3. 🔧 OnWindup()  — hook&quot;]
+        S3 --&gt; S4[&quot;4. 🔶 Execute()  — abstract&quot;]
+        S4 --&gt; S5[&quot;5. Đặt cooldown&quot;]
+        S5 --&gt; S6[&quot;6. 🔧 OnFinished() — hook&quot;]
+        S6 --&gt; S7[&quot;7. Analytics&quot;]
+    end
+    F[Fireball] -. override .-&gt; S4
+    H[Heal] -. override .-&gt; S4
+    D[DashStrike] -. override .-&gt; S3 &amp; S4</pre></div>
+<p><strong>Bản chất:</strong> Template Method <strong>đảo ngược quyền điều khiển</strong>: class cha gọi class con, không phải ngược lại (<em>Hollywood Principle: &quot;Don&#39;t call us, we&#39;ll call you&quot;</em>). Class cha <strong>sở hữu thuật toán</strong>, class con chỉ <strong>cung cấp mảnh ghép</strong>.</p>
+<h3 id="3-applicability-khi-nao-nen-va-khong-nen-dung"><a class="anchor" href="#3-applicability-khi-nao-nen-va-khong-nen-dung" aria-hidden="true">#</a>3. Applicability: khi nào nên và không nên dùng</h3>
+<p><strong>✅ Nên dùng khi:</strong></p>
+<ul>
+<li>Nhiều class có <strong>cùng một quy trình</strong> với <strong>thứ tự cố định</strong>, chỉ khác <strong>vài bước</strong>.</li>
+<li>Muốn <strong>đảm bảo</strong> quy trình luôn được tuân theo (kiểm tra, log, dọn dẹp) và <strong>không ai vô tình bỏ sót</strong> bước.</li>
+<li>Muốn cho phép mở rộng <strong>ở những điểm được kiểm soát</strong> (hook), chứ không cho đổi tùy tiện.</li>
+<li>Viết <strong>framework</strong> hoặc base class cho team (base <code>Ability</code>, base <code>MiniGame</code>, base <code>Screen</code>).</li>
+</ul>
+<p><strong>❌ Không nên dùng khi:</strong></p>
+<ul>
+<li>Các biến thể khác nhau ở <strong>toàn bộ</strong> thuật toán chứ không phải vài bước. Đó là <strong>Strategy</strong>.</li>
+<li>Cần <strong>đổi hành vi lúc runtime</strong> hoặc <strong>kết hợp tự do</strong> nhiều biến thể. Kế thừa cố định lúc compile, nên Strategy hoặc Decorator hợp hơn.</li>
+<li>Cây kế thừa <strong>đã sâu</strong>. Thêm Template Method dễ tạo ra class &quot;ông–cha–con–cháu&quot; khó hiểu.</li>
+<li>Chỉ có <strong>một</strong> class. Không có gì để chia sẻ.</li>
+</ul>
+<div class="callout callout-tip"><div class="callout-title">💡 Mẹo từ senior</div><p><strong>&quot;Chỉ có 2 kỹ năng thì có cần Template Method không?&quot;</strong> Nếu 2 kỹ năng chia sẻ một quy trình có <strong>quy tắc quan trọng</strong> (kiểm tra, trừ tài nguyên, cooldown), <strong>mình vẫn làm</strong>, vì lợi ích chính là <strong>đảm bảo tính đúng đắn</strong> chứ không phải giảm số dòng. Còn nếu &quot;quy trình&quot; chỉ là 2 dòng, viết thẳng là đủ.</p>
+</div>
+<hr>
+<h2 id="giai-doan-2-how"><a class="anchor" href="#giai-doan-2-how" aria-hidden="true">#</a>Giai đoạn 2 — How</h2>
+<h3 id="4-structure-cau-truc-tong-quat"><a class="anchor" href="#4-structure-cau-truc-tong-quat" aria-hidden="true">#</a>4. Structure: cấu trúc tổng quát</h3>
+<div class="diagram"><pre class="mermaid" data-src="classDiagram
+    class AbstractClass {
+        &lt;&lt;abstract&gt;&gt;
+        +TemplateMethod()
+        #Step1()
+        #Step2()*
+        #Step3()*
+        #Hook()
+    }
+    class ConcreteClassA {
+        #Step2()
+        #Step3()
+    }
+    class ConcreteClassB {
+        #Step2()
+        #Step3()
+        #Hook()
+    }
+    AbstractClass &lt;|-- ConcreteClassA
+    AbstractClass &lt;|-- ConcreteClassB
+    note for AbstractClass &quot;TemplateMethod() {\n  Step1();\n  Step2();\n  if (Hook()) Step3();\n}&quot;">classDiagram
+    class AbstractClass {
+        &lt;&lt;abstract&gt;&gt;
+        +TemplateMethod()
+        #Step1()
+        #Step2()*
+        #Step3()*
+        #Hook()
+    }
+    class ConcreteClassA {
+        #Step2()
+        #Step3()
+    }
+    class ConcreteClassB {
+        #Step2()
+        #Step3()
+        #Hook()
+    }
+    AbstractClass &lt;|-- ConcreteClassA
+    AbstractClass &lt;|-- ConcreteClassB
+    note for AbstractClass &quot;TemplateMethod() {\n  Step1();\n  Step2();\n  if (Hook()) Step3();\n}&quot;</pre></div>
+<div class="table-wrap"><table><thead><tr><th>Thành phần</th><th>Mô tả</th><th>Từ khóa C#</th></tr></thead><tbody><tr><td><strong>Template method</strong></td><td>Chứa khung thuật toán. <strong>Không cho override</strong></td><td>method thường (không <code>virtual</code>)</td></tr><tr><td><strong>Bước cố định</strong></td><td>Logic chung, class con không đổi</td><td><code>private</code> hoặc <code>protected</code> (không virtual)</td></tr><tr><td><strong>Bước trừu tượng</strong></td><td><strong>Bắt buộc</strong> class con cài đặt</td><td><code>protected abstract</code></td></tr><tr><td><strong>Hook</strong></td><td>Có mặc định (thường là rỗng), class con <strong>có thể</strong> override</td><td><code>protected virtual</code></td></tr></tbody></table></div>
+<div class="callout callout-important"><div class="callout-title">📌 Quan trọng</div><p><strong>Trong C#, method mặc định không phải virtual</strong>, nên class con không thể override template method trừ khi bạn khai báo <code>virtual</code>. Nếu template method được kế thừa từ một method virtual ở tầng trên, dùng <code>sealed override</code> để khóa nó lại. Một cái bẫy hay gặp: class con dùng <code>new</code> để <strong>che</strong> (hide) template method. Lời gọi qua tham chiếu kiểu cha vẫn chạy bản của cha, nhưng lời gọi qua kiểu con lại chạy bản của con, gây hành vi không nhất quán.</p>
+</div>
+<h3 id="5-implementation-trien-khai-trong-unity"><a class="anchor" href="#5-implementation-trien-khai-trong-unity" aria-hidden="true">#</a>5. Implementation: triển khai trong Unity</h3>
+<div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-comment">// ===== Abstract class: sở hữu quy trình =====</span>
+<span class="hljs-keyword">public</span> <span class="hljs-keyword">abstract</span> <span class="hljs-keyword">class</span> <span class="hljs-title">Ability</span> : <span class="hljs-title">ScriptableObject</span>
+{
+    [<span class="hljs-meta">SerializeField</span>] <span class="hljs-keyword">private</span> <span class="hljs-built_in">string</span> displayName;
+    [<span class="hljs-meta">SerializeField</span>] <span class="hljs-keyword">private</span> <span class="hljs-built_in">int</span> manaCost = <span class="hljs-number">10</span>;
+    [<span class="hljs-meta">SerializeField</span>] <span class="hljs-keyword">private</span> <span class="hljs-built_in">float</span> cooldown = <span class="hljs-number">3f</span>;
+    [<span class="hljs-meta">SerializeField</span>] <span class="hljs-keyword">private</span> <span class="hljs-built_in">float</span> windupTime = <span class="hljs-number">0.3f</span>;
+    [<span class="hljs-meta">SerializeField</span>] <span class="hljs-keyword">private</span> <span class="hljs-built_in">string</span> animTrigger = <span class="hljs-string">&quot;Cast&quot;</span>;
+
+    <span class="hljs-comment">// ⭐ TEMPLATE METHOD: không virtual → class con không đổi được thứ tự</span>
+    <span class="hljs-function"><span class="hljs-keyword">public</span> IEnumerator <span class="hljs-title">Cast</span>(<span class="hljs-params">AbilityUser user, Unit target</span>)</span>
+    {
+        <span class="hljs-comment">// 1. Kiểm tra (bước cố định + hook mở rộng)</span>
+        <span class="hljs-keyword">if</span> (!PassesCommonChecks(user, <span class="hljs-keyword">out</span> <span class="hljs-built_in">string</span> reason) || !CanCast(user, target, <span class="hljs-keyword">out</span> reason))
+        {
+            user.ShowFeedback(reason);
+            <span class="hljs-keyword">yield</span> <span class="hljs-keyword">break</span>;
+        }
+
+        <span class="hljs-comment">// 2. Trừ tài nguyên + đặt cooldown NGAY (để không cast chồng)</span>
+        user.Mana -= manaCost;
+        user.SetCooldown(<span class="hljs-keyword">this</span>, cooldown);
+
+        <span class="hljs-comment">// 3. Gồng</span>
+        user.Anim.SetTrigger(animTrigger);
+        OnWindupStart(user, target);                       <span class="hljs-comment">// hook</span>
+        <span class="hljs-function"><span class="hljs-keyword">yield</span> <span class="hljs-keyword">return</span> <span class="hljs-keyword">new</span> <span class="hljs-title">WaitForSeconds</span>(<span class="hljs-params">windupTime</span>)</span>;
+
+        <span class="hljs-comment">// 4. Bị ngắt trong lúc gồng?</span>
+        <span class="hljs-keyword">if</span> (user.IsStunned) { OnInterrupted(user); <span class="hljs-keyword">yield</span> <span class="hljs-keyword">break</span>; }   <span class="hljs-comment">// hook</span>
+
+        <span class="hljs-comment">// 5. Thực thi: PHẦN DUY NHẤT BẮT BUỘC KHÁC NHAU</span>
+        <span class="hljs-function"><span class="hljs-keyword">yield</span> <span class="hljs-keyword">return</span> <span class="hljs-title">Execute</span>(<span class="hljs-params">user, target</span>)</span>;
+
+        <span class="hljs-comment">// 6. Kết thúc</span>
+        OnFinished(user, target);                          <span class="hljs-comment">// hook</span>
+        Analytics.Log(<span class="hljs-string">&quot;ability_used&quot;</span>, name);
+    }
+
+    <span class="hljs-comment">// ----- Bước cố định -----</span>
+    <span class="hljs-function"><span class="hljs-keyword">private</span> <span class="hljs-built_in">bool</span> <span class="hljs-title">PassesCommonChecks</span>(<span class="hljs-params">AbilityUser u, <span class="hljs-keyword">out</span> <span class="hljs-built_in">string</span> reason</span>)</span>
+    {
+        <span class="hljs-keyword">if</span> (u.IsStunned)                  { reason = <span class="hljs-string">&quot;Đang bị choáng&quot;</span>;   <span class="hljs-keyword">return</span> <span class="hljs-literal">false</span>; }
+        <span class="hljs-keyword">if</span> (u.IsSilenced)                 { reason = <span class="hljs-string">&quot;Đang bị câm&quot;</span>;      <span class="hljs-keyword">return</span> <span class="hljs-literal">false</span>; }
+        <span class="hljs-keyword">if</span> (u.IsOnCooldown(<span class="hljs-keyword">this</span>))         { reason = <span class="hljs-string">&quot;Đang hồi chiêu&quot;</span>;   <span class="hljs-keyword">return</span> <span class="hljs-literal">false</span>; }
+        <span class="hljs-keyword">if</span> (u.Mana &lt; manaCost)            { reason = <span class="hljs-string">&quot;Không đủ mana&quot;</span>;    <span class="hljs-keyword">return</span> <span class="hljs-literal">false</span>; }
+        reason = <span class="hljs-literal">null</span>; <span class="hljs-keyword">return</span> <span class="hljs-literal">true</span>;
+    }
+
+    <span class="hljs-comment">// ----- Bước bắt buộc -----</span>
+    <span class="hljs-function"><span class="hljs-keyword">protected</span> <span class="hljs-keyword">abstract</span> IEnumerator <span class="hljs-title">Execute</span>(<span class="hljs-params">AbilityUser user, Unit target</span>)</span>;
+
+    <span class="hljs-comment">// ----- Hooks: mặc định không làm gì / luôn cho phép -----</span>
+    <span class="hljs-function"><span class="hljs-keyword">protected</span> <span class="hljs-keyword">virtual</span> <span class="hljs-built_in">bool</span> <span class="hljs-title">CanCast</span>(<span class="hljs-params">AbilityUser user, Unit target, <span class="hljs-keyword">out</span> <span class="hljs-built_in">string</span> reason</span>)</span> { reason = <span class="hljs-literal">null</span>; <span class="hljs-keyword">return</span> <span class="hljs-literal">true</span>; }
+    <span class="hljs-function"><span class="hljs-keyword">protected</span> <span class="hljs-keyword">virtual</span> <span class="hljs-keyword">void</span> <span class="hljs-title">OnWindupStart</span>(<span class="hljs-params">AbilityUser user, Unit target</span>)</span> { }
+    <span class="hljs-function"><span class="hljs-keyword">protected</span> <span class="hljs-keyword">virtual</span> <span class="hljs-keyword">void</span> <span class="hljs-title">OnInterrupted</span>(<span class="hljs-params">AbilityUser user</span>)</span> { }
+    <span class="hljs-function"><span class="hljs-keyword">protected</span> <span class="hljs-keyword">virtual</span> <span class="hljs-keyword">void</span> <span class="hljs-title">OnFinished</span>(<span class="hljs-params">AbilityUser user, Unit target</span>)</span> { }
+}</code></pre></div>
+<div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-comment">// ===== Concrete classes: chỉ viết phần khác biệt =====</span>
+[<span class="hljs-meta">CreateAssetMenu(menuName = <span class="hljs-string">&quot;Abilities/Fireball&quot;</span>)</span>]
+<span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title">FireballAbility</span> : <span class="hljs-title">Ability</span>
+{
+    [<span class="hljs-meta">SerializeField</span>] <span class="hljs-keyword">private</span> Projectile fireballPrefab;
+    [<span class="hljs-meta">SerializeField</span>] <span class="hljs-keyword">private</span> <span class="hljs-built_in">float</span> range = <span class="hljs-number">15f</span>;
+
+    <span class="hljs-function"><span class="hljs-keyword">protected</span> <span class="hljs-keyword">override</span> <span class="hljs-built_in">bool</span> <span class="hljs-title">CanCast</span>(<span class="hljs-params">AbilityUser u, Unit t, <span class="hljs-keyword">out</span> <span class="hljs-built_in">string</span> reason</span>)   <span class="hljs-comment">// hook: thêm điều kiện riêng</span></span>
+    {
+        <span class="hljs-built_in">bool</span> ok = t != <span class="hljs-literal">null</span> &amp;&amp; Vector3.Distance(u.transform.position, t.transform.position) &lt;= range;
+        reason = ok ? <span class="hljs-literal">null</span> : <span class="hljs-string">&quot;Mục tiêu quá xa&quot;</span>;
+        <span class="hljs-keyword">return</span> ok;
+    }
+
+    <span class="hljs-function"><span class="hljs-keyword">protected</span> <span class="hljs-keyword">override</span> IEnumerator <span class="hljs-title">Execute</span>(<span class="hljs-params">AbilityUser u, Unit t</span>)</span>
+    {
+        <span class="hljs-keyword">var</span> p = Instantiate(fireballPrefab, u.CastPoint.position, Quaternion.identity);
+        p.Launch(t.transform);
+        <span class="hljs-keyword">yield</span> <span class="hljs-keyword">break</span>;
+    }
+}
+
+[<span class="hljs-meta">CreateAssetMenu(menuName = <span class="hljs-string">&quot;Abilities/Heal&quot;</span>)</span>]
+<span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title">HealAbility</span> : <span class="hljs-title">Ability</span>
+{
+    [<span class="hljs-meta">SerializeField</span>] <span class="hljs-keyword">private</span> <span class="hljs-built_in">int</span> amount = <span class="hljs-number">50</span>;
+    [<span class="hljs-meta">SerializeField</span>] <span class="hljs-keyword">private</span> ParticleSystem healVfx;
+
+    <span class="hljs-function"><span class="hljs-keyword">protected</span> <span class="hljs-keyword">override</span> IEnumerator <span class="hljs-title">Execute</span>(<span class="hljs-params">AbilityUser u, Unit t</span>)</span>
+    {
+        <span class="hljs-keyword">var</span> target = t != <span class="hljs-literal">null</span> ? t : u.Unit;
+        target.Heal(amount);
+        <span class="hljs-keyword">if</span> (healVfx) Instantiate(healVfx, target.transform.position, Quaternion.identity);
+        <span class="hljs-keyword">yield</span> <span class="hljs-keyword">break</span>;
+    }
+}
+
+[<span class="hljs-meta">CreateAssetMenu(menuName = <span class="hljs-string">&quot;Abilities/Dash Strike&quot;</span>)</span>]
+<span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title">DashStrikeAbility</span> : <span class="hljs-title">Ability</span>
+{
+    [<span class="hljs-meta">SerializeField</span>] <span class="hljs-keyword">private</span> <span class="hljs-built_in">float</span> dashTime = <span class="hljs-number">0.2f</span>;
+    [<span class="hljs-meta">SerializeField</span>] <span class="hljs-keyword">private</span> <span class="hljs-built_in">int</span> damage = <span class="hljs-number">40</span>;
+
+    <span class="hljs-function"><span class="hljs-keyword">protected</span> <span class="hljs-keyword">override</span> <span class="hljs-keyword">void</span> <span class="hljs-title">OnWindupStart</span>(<span class="hljs-params">AbilityUser u, Unit t</span>)</span> =&gt; u.SetInvulnerable(<span class="hljs-literal">true</span>);   <span class="hljs-comment">// hook</span>
+    <span class="hljs-function"><span class="hljs-keyword">protected</span> <span class="hljs-keyword">override</span> <span class="hljs-keyword">void</span> <span class="hljs-title">OnInterrupted</span>(<span class="hljs-params">AbilityUser u</span>)</span> =&gt; u.SetInvulnerable(<span class="hljs-literal">false</span>);          <span class="hljs-comment">// hook: dọn dẹp khi bị ngắt</span>
+    <span class="hljs-function"><span class="hljs-keyword">protected</span> <span class="hljs-keyword">override</span> <span class="hljs-keyword">void</span> <span class="hljs-title">OnFinished</span>(<span class="hljs-params">AbilityUser u, Unit t</span>)</span> =&gt; u.SetInvulnerable(<span class="hljs-literal">false</span>);     <span class="hljs-comment">// hook</span>
+
+    <span class="hljs-function"><span class="hljs-keyword">protected</span> <span class="hljs-keyword">override</span> IEnumerator <span class="hljs-title">Execute</span>(<span class="hljs-params">AbilityUser u, Unit t</span>)</span>
+    {
+        Vector3 start = u.transform.position, end = t.transform.position;
+        <span class="hljs-keyword">for</span> (<span class="hljs-built_in">float</span> k = <span class="hljs-number">0</span>; k &lt; <span class="hljs-number">1f</span>; k += Time.deltaTime / dashTime)
+        {
+            u.transform.position = Vector3.Lerp(start, end, k);
+            <span class="hljs-keyword">yield</span> <span class="hljs-keyword">return</span> <span class="hljs-literal">null</span>;
+        }
+        t.TakeDamage(damage);
+    }
+}</code></pre></div>
+<p>Bây giờ thêm quy tắc &quot;bị câm thì không cast được&quot; chỉ cần <strong>một dòng</strong> trong <code>PassesCommonChecks</code>, và <strong>mọi</strong> kỹ năng (kể cả 30 kỹ năng sau này) đều tuân theo.</p>
+<div class="callout callout-note"><div class="callout-title">ℹ️ Ghi chú</div><p><code>Ability</code> ở đây là <code>ScriptableObject</code>, nên designer tạo asset và chỉnh mana, cooldown trong Inspector. Lưu ý giống bài Strategy: <strong>trạng thái cooldown theo từng nhân vật không được lưu trong SO</strong>. Ví dụ dùng <code>user.SetCooldown(this, ...)</code> để lưu ở phía <code>AbilityUser</code>.</p>
+</div>
+<h3 id="6-refactoring-tu-copy-paste-sang-template-method"><a class="anchor" href="#6-refactoring-tu-copy-paste-sang-template-method" aria-hidden="true">#</a>6. Refactoring: từ copy-paste sang Template Method</h3>
+<p><strong>Bước 0: đặt các bản copy cạnh nhau</strong> (Fireball, Heal, DashStrike) và <strong>tô màu</strong>: phần nào giống hệt, phần nào khác. Bạn sẽ thấy 80% giống nhau, và vài chỗ &quot;giống nhưng lệch&quot; (bug).</p>
+<p><strong>Bước 1: thống nhất thứ tự đúng.</strong> Thảo luận với game designer: kiểm tra choáng có trước kiểm tra mana không? Trừ mana lúc bắt đầu gồng hay sau khi thực thi? Bị ngắt có hoàn mana không? <strong>Quyết định một lần</strong>, cho mọi kỹ năng.</p>
+<p><strong>Bước 2: tạo class cha <code>Ability</code></strong> với template method <code>Cast()</code> chứa quy trình đã thống nhất. Phần khác biệt thành <code>abstract Execute()</code>.</p>
+<blockquote><p><strong>Vì sao dùng class cha (abstract class) chứ không dùng interface?</strong> Vì Template Method cần <strong>chứa code dùng chung</strong> (quy trình), mà interface không làm được việc này (trừ default interface method, nhưng Unity hỗ trợ và tooling cho tính năng đó còn hạn chế). Pattern này dựa trên <strong>kế thừa</strong> một cách có chủ đích.</p>
+</blockquote>
+<p><strong>Bước 3: chuyển từng kỹ năng thành class con</strong>, xóa phần trùng lặp, chỉ giữ phần khác biệt:</p>
+<div class="ba">
+<div class="before">
+<div class="ba-title">Before: 25 dòng, 1 dòng là của riêng Heal</div>
+
+<div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-function"><span class="hljs-keyword">public</span> IEnumerator <span class="hljs-title">Cast</span>(<span class="hljs-params">Unit c, Unit t</span>)</span> {
+  <span class="hljs-keyword">if</span> (c.Mana &lt; <span class="hljs-number">20</span>) { ...; <span class="hljs-keyword">yield</span> <span class="hljs-keyword">break</span>; }
+  <span class="hljs-keyword">if</span> (Time.time &lt; _readyAt) { ...; <span class="hljs-keyword">yield</span> <span class="hljs-keyword">break</span>; }
+  <span class="hljs-comment">// quên kiểm tra choáng</span>
+  c.Mana -= <span class="hljs-number">20</span>;
+  c.Anim.SetTrigger(<span class="hljs-string">&quot;Cast&quot;</span>);
+  <span class="hljs-function"><span class="hljs-keyword">yield</span> <span class="hljs-keyword">return</span> <span class="hljs-keyword">new</span> <span class="hljs-title">WaitForSeconds</span>(<span class="hljs-params"><span class="hljs-number">0.3f</span></span>)</span>;
+  t.Heal(<span class="hljs-number">50</span>);
+  _readyAt = Time.time + <span class="hljs-number">6f</span>;
+  <span class="hljs-comment">// quên analytics</span>
+}</code></pre></div>
+</div>
+<div class="after">
+<div class="ba-title">After: chỉ phần khác biệt</div>
+
+<div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title">HealAbility</span> : <span class="hljs-title">Ability</span>
+{
+  [<span class="hljs-meta">SerializeField</span>] <span class="hljs-built_in">int</span> amount = <span class="hljs-number">50</span>;
+  <span class="hljs-function"><span class="hljs-keyword">protected</span> <span class="hljs-keyword">override</span> IEnumerator <span class="hljs-title">Execute</span>(<span class="hljs-params">
+      AbilityUser u, Unit t</span>)</span>
+  {
+    t.Heal(amount);
+    <span class="hljs-keyword">yield</span> <span class="hljs-keyword">break</span>;
+  }
+}
+<span class="hljs-comment">// mana, cooldown, choáng, câm, analytics:</span>
+<span class="hljs-comment">// class cha lo, không thể quên.</span></code></pre></div>
+</div>
+</div>
+
+<blockquote><p><strong>Vì sao tách bước khác biệt sang class con?</strong> Vì đó là <strong>phần duy nhất thay đổi</strong> giữa các kỹ năng. Mọi thứ còn lại là <strong>luật của game</strong>, phải giống nhau và nằm một chỗ.</p>
+</blockquote>
+<p><strong>Bước 4: thêm hook khi phát hiện nhu cầu thật.</strong> DashStrike cần bất tử khi gồng thì thêm <code>OnWindupStart</code>. <strong>Đừng tạo 10 hook &quot;phòng khi cần&quot;.</strong></p>
+<p><strong>Bước 5: kiểm tra.</strong> Thêm quy tắc &quot;Silence&quot;. Một dòng. Thêm kỹ năng thứ 31. Một class nhỏ chỉ có <code>Execute</code>.</p>
+<h3 id="7-examples-vi-du-minh-hoa"><a class="anchor" href="#7-examples-vi-du-minh-hoa" aria-hidden="true">#</a>7. Examples: ví dụ minh họa</h3>
+<h4 id="vi-du-co-ban-khung-mini-game"><a class="anchor" href="#vi-du-co-ban-khung-mini-game" aria-hidden="true">#</a>Ví dụ cơ bản: khung mini-game</h4>
+<div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-keyword">public</span> <span class="hljs-keyword">abstract</span> <span class="hljs-keyword">class</span> <span class="hljs-title">MiniGame</span> : <span class="hljs-title">MonoBehaviour</span>
+{
+    <span class="hljs-function"><span class="hljs-keyword">public</span> IEnumerator <span class="hljs-title">Run</span>()                     <span class="hljs-comment">// template</span></span>
+    {
+        Setup();
+        <span class="hljs-function"><span class="hljs-keyword">yield</span> <span class="hljs-keyword">return</span> <span class="hljs-title">ShowInstructions</span>()</span>;
+        <span class="hljs-function"><span class="hljs-keyword">yield</span> <span class="hljs-keyword">return</span> <span class="hljs-title">Countdown</span>(<span class="hljs-params"><span class="hljs-number">3</span></span>)</span>;
+        <span class="hljs-built_in">float</span> start = Time.time;
+        <span class="hljs-function"><span class="hljs-keyword">yield</span> <span class="hljs-keyword">return</span> <span class="hljs-title">Play</span>()</span>;                     <span class="hljs-comment">// abstract</span>
+        <span class="hljs-built_in">int</span> score = CalculateScore(Time.time - start);
+        <span class="hljs-function"><span class="hljs-keyword">yield</span> <span class="hljs-keyword">return</span> <span class="hljs-title">ShowResult</span>(<span class="hljs-params">score</span>)</span>;
+        Cleanup();
+    }
+    <span class="hljs-function"><span class="hljs-keyword">protected</span> <span class="hljs-keyword">abstract</span> <span class="hljs-keyword">void</span> <span class="hljs-title">Setup</span>()</span>;
+    <span class="hljs-function"><span class="hljs-keyword">protected</span> <span class="hljs-keyword">abstract</span> IEnumerator <span class="hljs-title">Play</span>()</span>;
+    <span class="hljs-function"><span class="hljs-keyword">protected</span> <span class="hljs-keyword">abstract</span> <span class="hljs-built_in">int</span> <span class="hljs-title">CalculateScore</span>(<span class="hljs-params"><span class="hljs-built_in">float</span> elapsed</span>)</span>;
+    <span class="hljs-function"><span class="hljs-keyword">protected</span> <span class="hljs-keyword">virtual</span> IEnumerator <span class="hljs-title">ShowInstructions</span>()</span> { <span class="hljs-function"><span class="hljs-keyword">yield</span> <span class="hljs-keyword">return</span> <span class="hljs-keyword">new</span> <span class="hljs-title">WaitForSeconds</span>(<span class="hljs-params"><span class="hljs-number">2f</span></span>)</span>; }
+    <span class="hljs-function"><span class="hljs-keyword">protected</span> <span class="hljs-keyword">virtual</span> <span class="hljs-keyword">void</span> <span class="hljs-title">Cleanup</span>()</span> { }
+    <span class="hljs-function"><span class="hljs-keyword">private</span> IEnumerator <span class="hljs-title">Countdown</span>(<span class="hljs-params"><span class="hljs-built_in">int</span> n</span>)</span> { <span class="hljs-keyword">for</span> (<span class="hljs-built_in">int</span> i = n; i &gt; <span class="hljs-number">0</span>; i--) { <span class="hljs-comment">/* UI */</span> <span class="hljs-function"><span class="hljs-keyword">yield</span> <span class="hljs-keyword">return</span> <span class="hljs-keyword">new</span> <span class="hljs-title">WaitForSeconds</span>(<span class="hljs-params"><span class="hljs-number">1f</span></span>)</span>; } }
+    <span class="hljs-function"><span class="hljs-keyword">private</span> IEnumerator <span class="hljs-title">ShowResult</span>(<span class="hljs-params"><span class="hljs-built_in">int</span> score</span>)</span> { <span class="hljs-comment">/* UI */</span> <span class="hljs-function"><span class="hljs-keyword">yield</span> <span class="hljs-keyword">return</span> <span class="hljs-keyword">new</span> <span class="hljs-title">WaitForSeconds</span>(<span class="hljs-params"><span class="hljs-number">2f</span></span>)</span>; }
+}
+<span class="hljs-comment">// FishingMiniGame, LockpickMiniGame, RhythmMiniGame: chỉ override Setup, Play, CalculateScore.</span></code></pre></div>
+<h4 id="vi-du-thuc-te-1-man-hinh-ui-co-hieu-ung-mo-dong-chuan"><a class="anchor" href="#vi-du-thuc-te-1-man-hinh-ui-co-hieu-ung-mo-dong-chuan" aria-hidden="true">#</a>Ví dụ thực tế 1: màn hình UI có hiệu ứng mở/đóng chuẩn</h4>
+<div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-keyword">public</span> <span class="hljs-keyword">abstract</span> <span class="hljs-keyword">class</span> <span class="hljs-title">UIScreen</span> : <span class="hljs-title">MonoBehaviour</span>
+{
+    [<span class="hljs-meta">SerializeField</span>] <span class="hljs-keyword">private</span> CanvasGroup <span class="hljs-keyword">group</span>;
+    <span class="hljs-function"><span class="hljs-keyword">public</span> IEnumerator <span class="hljs-title">Open</span>()</span>
+    {
+        gameObject.SetActive(<span class="hljs-literal">true</span>);
+        <span class="hljs-keyword">group</span>.interactable = <span class="hljs-literal">false</span>;
+        OnBeforeOpen();                          <span class="hljs-comment">// hook: nạp dữ liệu</span>
+        <span class="hljs-function"><span class="hljs-keyword">yield</span> <span class="hljs-keyword">return</span> <span class="hljs-title">Fade</span>(<span class="hljs-params"><span class="hljs-number">0</span>, <span class="hljs-number">1</span>, <span class="hljs-number">0.2f</span></span>)</span>;
+        <span class="hljs-keyword">group</span>.interactable = <span class="hljs-literal">true</span>;
+        OnOpened();                              <span class="hljs-comment">// hook: focus nút đầu tiên</span>
+    }
+    <span class="hljs-function"><span class="hljs-keyword">public</span> IEnumerator <span class="hljs-title">Close</span>()</span>
+    {
+        <span class="hljs-keyword">group</span>.interactable = <span class="hljs-literal">false</span>;
+        OnBeforeClose();                         <span class="hljs-comment">// hook</span>
+        <span class="hljs-function"><span class="hljs-keyword">yield</span> <span class="hljs-keyword">return</span> <span class="hljs-title">Fade</span>(<span class="hljs-params"><span class="hljs-number">1</span>, <span class="hljs-number">0</span>, <span class="hljs-number">0.15f</span></span>)</span>;
+        gameObject.SetActive(<span class="hljs-literal">false</span>);
+    }
+    <span class="hljs-function"><span class="hljs-keyword">protected</span> <span class="hljs-keyword">virtual</span> <span class="hljs-keyword">void</span> <span class="hljs-title">OnBeforeOpen</span>()</span> { }
+    <span class="hljs-function"><span class="hljs-keyword">protected</span> <span class="hljs-keyword">virtual</span> <span class="hljs-keyword">void</span> <span class="hljs-title">OnOpened</span>()</span> { }
+    <span class="hljs-function"><span class="hljs-keyword">protected</span> <span class="hljs-keyword">virtual</span> <span class="hljs-keyword">void</span> <span class="hljs-title">OnBeforeClose</span>()</span> { }
+    <span class="hljs-function"><span class="hljs-keyword">private</span> IEnumerator <span class="hljs-title">Fade</span>(<span class="hljs-params"><span class="hljs-built_in">float</span> a, <span class="hljs-built_in">float</span> b, <span class="hljs-built_in">float</span> t</span>)</span> { <span class="hljs-keyword">for</span> (<span class="hljs-built_in">float</span> k = <span class="hljs-number">0</span>; k &lt; <span class="hljs-number">1</span>; k += Time.unscaledDeltaTime / t) { <span class="hljs-keyword">group</span>.alpha = Mathf.Lerp(a, b, k); <span class="hljs-keyword">yield</span> <span class="hljs-keyword">return</span> <span class="hljs-literal">null</span>; } <span class="hljs-keyword">group</span>.alpha = b; }
+}</code></pre></div>
+<h4 id="vi-du-thuc-te-2-vong-doi-monobehaviour-mot-template-method-o-muc-engine"><a class="anchor" href="#vi-du-thuc-te-2-vong-doi-monobehaviour-mot-template-method-o-muc-engine" aria-hidden="true">#</a>Ví dụ thực tế 2: vòng đời MonoBehaviour, một &quot;Template Method&quot; ở mức engine</h4>
+<p>Unity gọi <code>Awake → OnEnable → Start → (FixedUpdate → Update → LateUpdate)* → OnDisable → OnDestroy</code> theo một <strong>khung cố định</strong>. Bạn chỉ &quot;điền vào&quot; các method muốn dùng. Đây là cùng tinh thần <strong>Hollywood Principle</strong> (engine gọi bạn).</p>
+<div class="callout callout-note"><div class="callout-title">ℹ️ Ghi chú</div><p>Về kỹ thuật, Unity <strong>không</strong> dùng <code>virtual</code> cho các message này. Engine tìm method theo tên (bằng reflection, cache lại lúc load) và chỉ gọi nếu bạn có định nghĩa. Vì vậy nó không phải Template Method theo đúng nghĩa GoF (không có kế thừa và override), nhưng là ví dụ dễ thấy nhất về <strong>inversion of control</strong> mà pattern này dựa vào.</p>
+</div>
+<hr>
+<h2 id="giai-doan-3-trade-offs"><a class="anchor" href="#giai-doan-3-trade-offs" aria-hidden="true">#</a>Giai đoạn 3 — Trade-offs</h2>
+<h3 id="8-pros-cons"><a class="anchor" href="#8-pros-cons" aria-hidden="true">#</a>8. Pros &amp; Cons</h3>
+<div class="table-wrap"><table><thead><tr><th>✅ Ưu điểm</th><th>❌ Nhược điểm</th></tr></thead><tbody><tr><td><strong>Loại bỏ trùng lặp</strong> quy trình</td><td><strong>Dựa vào kế thừa</strong>: cố định lúc compile, không đổi runtime, không kết hợp tự do</td></tr><tr><td><strong>Đảm bảo quy trình đúng</strong> cho mọi class con (không quên bước)</td><td><strong>Class con bị ràng buộc</strong> bởi khung. Cần đổi thứ tự thì phải sửa class cha (ảnh hưởng tất cả)</td></tr><tr><td><strong>Điểm mở rộng có kiểm soát</strong> (hook)</td><td><strong>Nhiều hook</strong> → khó hiểu luồng (&quot;hook nào chạy khi nào?&quot;)</td></tr><tr><td>Phần khác biệt của mỗi class <strong>nổi bật, ngắn gọn</strong></td><td><strong>Fragile base class</strong>: sửa class cha có thể làm hỏng class con một cách bất ngờ</td></tr><tr><td>Một chỗ để thêm quy tắc mới cho tất cả</td><td>Vi phạm Liskov nếu class con override hook theo cách phá vỡ giả định của cha</td></tr></tbody></table></div>
+<h3 id="9-common-mistakes-loi-thuong-gap"><a class="anchor" href="#9-common-mistakes-loi-thuong-gap" aria-hidden="true">#</a>9. Common Mistakes: lỗi thường gặp</h3>
+<p><strong>❌ 1. Để template method là <code>virtual</code>.</strong> Class con override luôn cả <code>Cast()</code> và bỏ qua kiểm tra mana. ✅ Template method <strong>không virtual</strong> (hoặc <code>sealed override</code>).</p>
+<p><strong>❌ 2. Quá nhiều hook &quot;phòng khi cần&quot;.</strong> <code>OnBeforeCheck</code>, <code>OnAfterCheck</code>, <code>OnBeforeConsume</code>, <code>OnAfterConsume</code>… 15 hook, không ai biết dùng cái nào. ✅ Chỉ thêm hook khi có <strong>nhu cầu thật</strong>.</p>
+<p><strong>❌ 3. Class con override hook nhưng quên gọi <code>base</code>.</strong> Với hook có logic mặc định quan trọng (không rỗng), class con override mà không <code>base.OnFinished()</code> sẽ mất logic. ✅ Giữ hook <strong>rỗng</strong> theo mặc định, và đặt logic bắt buộc trong template method chứ không trong hook.</p>
+<p><strong>❌ 4. Cây kế thừa nhiều tầng.</strong> <code>Ability → ProjectileAbility → FireProjectileAbility → BigFireball</code>, mỗi tầng override một chút. Đọc <code>BigFireball</code> phải mở 4 file. ✅ Giữ tối đa 2 tầng. Phần thay đổi phức tạp hơn thì dùng composition (Strategy).</p>
+<p><strong>❌ 5. Dùng Template Method khi các biến thể khác nhau toàn bộ.</strong> Class con override <code>Execute()</code> và mọi hook, gần như không dùng gì từ class cha. ✅ Đó là Strategy.</p>
+<p><strong>❌ 6. Gọi method virtual trong constructor</strong> (C# thuần). Class con chưa khởi tạo field, gây bug khó hiểu. ✅ Gọi template method sau khi object đã được khởi tạo xong.</p>
+<h3 id="10-design-principles-nguyen-ly-thiet-ke-lien-quan"><a class="anchor" href="#10-design-principles-nguyen-ly-thiet-ke-lien-quan" aria-hidden="true">#</a>10. Design Principles: nguyên lý thiết kế liên quan</h3>
+<div class="table-wrap"><table><thead><tr><th>Nguyên lý</th><th>Template Method thể hiện nó thế nào</th></tr></thead><tbody><tr><td><strong>DRY (Don&#39;t Repeat Yourself)</strong></td><td>Quy trình viết một lần</td></tr><tr><td><strong>Hollywood Principle / Inversion of Control</strong></td><td>Class cha gọi class con, không phải ngược lại</td></tr><tr><td><strong>Open/Closed (O)</strong></td><td>Thêm kỹ năng mới không sửa class cha. Hook là điểm mở rộng có kiểm soát</td></tr><tr><td><strong>Liskov Substitution (L)</strong></td><td>Class con phải tôn trọng hợp đồng của các bước nó override</td></tr><tr><td><strong>Encapsulate what varies</strong></td><td>Bước thay đổi (<code>Execute</code>) tách khỏi bước ổn định (kiểm tra, trừ tài nguyên)</td></tr></tbody></table></div>
+<hr>
+<h2 id="giai-doan-4-advanced"><a class="anchor" href="#giai-doan-4-advanced" aria-hidden="true">#</a>Giai đoạn 4 — Advanced</h2>
+<h3 id="11-variations-cac-bien-the"><a class="anchor" href="#11-variations-cac-bien-the" aria-hidden="true">#</a>11. Variations: các biến thể</h3>
+<p><strong>a) Template Method với delegate (composition thay cho kế thừa).</strong></p>
+<div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title">AbilityRunner</span>
+{
+    <span class="hljs-function"><span class="hljs-keyword">public</span> IEnumerator <span class="hljs-title">Cast</span>(<span class="hljs-params">AbilityUser u, Unit t, AbilityConfig cfg, System.Func&lt;AbilityUser, Unit, IEnumerator&gt; execute</span>)</span>
+    {
+        <span class="hljs-comment">/* kiểm tra, trừ mana, gồng… */</span>
+        <span class="hljs-function"><span class="hljs-keyword">yield</span> <span class="hljs-keyword">return</span> <span class="hljs-title">execute</span>(<span class="hljs-params">u, t</span>)</span>;
+        <span class="hljs-comment">/* cooldown, log… */</span>
+    }
+}</code></pre></div>
+<p>Khung giữ nguyên, bước khác biệt được <strong>truyền vào</strong>. Đây là &quot;Template Method + Strategy&quot; và linh hoạt hơn (đổi được lúc runtime).</p>
+<p><strong>b) Hook dạng điều kiện.</strong> <code>protected virtual bool ShouldPlayAnimation =&gt; true;</code> để class con bật/tắt một bước của khung.</p>
+<p><strong>c) Template Method + Coroutine/async.</strong> Như các ví dụ trên, <code>IEnumerator</code> hoặc <code>async Task</code> cho các bước có thời gian. Rất tự nhiên trong game.</p>
+<p><strong>d) Non-Virtual Interface (NVI) idiom.</strong> Public method không virtual gọi các <code>protected virtual</code> method. Đây chính là cách viết Template Method chuẩn trong C# và C++.</p>
+<p><strong>e) Pipeline có thể cấu hình.</strong> Thay vì các bước cố định trong code, khung là một <code>List&lt;IStep&gt;</code> được dựng từ dữ liệu. Lúc này nó gần với <strong>Chain of Responsibility / pipeline</strong>, hết là Template Method.</p>
+<h3 id="12-related-patterns-phan-biet-theo-intent"><a class="anchor" href="#12-related-patterns-phan-biet-theo-intent" aria-hidden="true">#</a>12. Related Patterns: phân biệt theo Intent</h3>
+<h4 id="template-method-vs-strategy"><a class="anchor" href="#template-method-vs-strategy" aria-hidden="true">#</a>Template Method vs Strategy</h4>
+<div class="table-wrap"><table><thead><tr><th>Tiêu chí</th><th>Template Method</th><th>Strategy</th></tr></thead><tbody><tr><td><strong>Intent</strong></td><td>Cố định <strong>khung</strong>, cho đổi <strong>vài bước</strong></td><td>Cho đổi <strong>toàn bộ</strong> thuật toán</td></tr><tr><td><strong>Cơ chế</strong></td><td><strong>Kế thừa</strong> (class con override)</td><td><strong>Composition</strong> (context có một strategy)</td></tr><tr><td><strong>Thời điểm chọn</strong></td><td><strong>Compile time</strong> (chọn class con)</td><td><strong>Runtime</strong> (gán strategy)</td></tr><tr><td><strong>Mức độ</strong></td><td>Class</td><td>Object</td></tr><tr><td><strong>Ai giữ quyền điều khiển</strong></td><td>Class cha (gọi xuống class con)</td><td>Context (gọi sang strategy)</td></tr><tr><td><strong>Ví dụ</strong></td><td>Mọi kỹ năng cùng quy trình, khác <code>Execute</code></td><td>Đổi cả cách AI chọn mục tiêu</td></tr></tbody></table></div>
+<p>Mẹo: <strong>&quot;Bước nào khác nhau?&quot;</strong> Nếu chỉ vài bước trong một quy trình chung thì dùng Template Method. Nếu toàn bộ thì dùng Strategy. Hai pattern có thể <strong>kết hợp</strong>: Template Method cho khung, Strategy cho một bước (biến thể 11a).</p>
+<h4 id="template-method-vs-factory-method"><a class="anchor" href="#template-method-vs-factory-method" aria-hidden="true">#</a>Template Method vs Factory Method</h4>
+<p><strong>Factory Method là trường hợp đặc biệt</strong> của Template Method: bước được class con override là <strong>bước tạo object</strong> (xem bài 07).</p>
+<h4 id="template-method-vs-builder"><a class="anchor" href="#template-method-vs-builder" aria-hidden="true">#</a>Template Method vs Builder</h4>
+<p>Builder có một <strong>Director</strong> điều khiển thứ tự các bước, tương tự template method. Khác biệt: Builder dùng <strong>composition</strong> (director gọi các method của builder), còn Template Method dùng <strong>kế thừa</strong>.</p>
+<h4 id="template-method-vs-state"><a class="anchor" href="#template-method-vs-state" aria-hidden="true">#</a>Template Method vs State</h4>
+<p>State đổi hành vi <strong>toàn bộ object</strong> theo trạng thái. Template Method cố định <strong>một quy trình</strong>. Một state có thể dùng template method cho logic Enter/Exit chung (<code>PlayerState</code> base với các hook).</p>
+<h3 id="13-pattern-combination-ket-hop-voi-pattern-khac"><a class="anchor" href="#13-pattern-combination-ket-hop-voi-pattern-khac" aria-hidden="true">#</a>13. Pattern Combination: kết hợp với pattern khác</h3>
+<ul>
+<li><strong>Template Method + Factory Method:</strong> một bước trong khung là tạo object.</li>
+<li><strong>Template Method + Strategy:</strong> khung cố định, một bước là strategy cắm được (biến thể 11a).</li>
+<li><strong>Template Method + Hook + Observer:</strong> hook phát event (<code>OnFinished</code> → <code>AbilityUsed</code> event) cho UI và analytics.</li>
+<li><strong>Template Method + State:</strong> base state cung cấp khung Enter/Exit (bật/tắt animation chung) với hook cho state con.</li>
+<li><strong>Template Method + Command:</strong> base command có template <code>Execute()</code> = kiểm tra → <code>DoExecute()</code> → ghi lịch sử.</li>
+</ul>
+<div class="diagram"><pre class="mermaid" data-src="flowchart LR
+    A[&quot;Ability.Cast (Template)&quot;] --&gt; E[&quot;Execute() — class con&quot;]
+    A --&gt; T[&quot;ITargeting (Strategy) cho bước chọn mục tiêu&quot;]
+    A -- &quot;OnFinished → event&quot; --&gt; O[UI / Analytics / Achievement]">flowchart LR
+    A[&quot;Ability.Cast (Template)&quot;] --&gt; E[&quot;Execute() — class con&quot;]
+    A --&gt; T[&quot;ITargeting (Strategy) cho bước chọn mục tiêu&quot;]
+    A -- &quot;OnFinished → event&quot; --&gt; O[UI / Analytics / Achievement]</pre></div>
+<hr>
+<h2 id="bai-tap-thuc-hanh"><a class="anchor" href="#bai-tap-thuc-hanh" aria-hidden="true">#</a>Bài tập thực hành</h2>
+<p><strong>Bài 1: tự triển khai.</strong> Viết <code>abstract class Interactable : MonoBehaviour</code> với template <code>Interact(Player p)</code>: kiểm tra khoảng cách → kiểm tra điều kiện riêng (hook) → chạy animation tay → <code>DoInteract()</code> (abstract) → phát âm thanh → đánh dấu đã dùng (nếu <code>IsOneShot</code>). Class con: <code>Door</code>, <code>Chest</code>, <code>Lever</code>, <code>NPC</code>. Không nhìn code mẫu.</p>
+<details>
+<summary>Xem gợi ý</summary>
+
+<ul>
+<li><code>Door</code> cần chìa khóa thì override hook <code>CanInteract(p, out reason)</code>.</li>
+<li><code>NPC</code> không phải one-shot. <code>Chest</code> là one-shot. Dùng property <code>protected virtual bool IsOneShot =&gt; false;</code>.</li>
+</ul>
+</details>
+
+<p><strong>Bài 2: refactor.</strong> Ba class <code>SaveToFile</code>, <code>SaveToCloud</code>, <code>SaveToPlayerPrefs</code> mỗi class đều: serialize → nén → mã hóa → <strong>ghi</strong> → log → phát event <code>Saved</code>. Chỉ có bước &quot;ghi&quot; khác nhau. Refactor bằng Template Method, rồi thảo luận: Template Method hay Strategy (<code>ISaveStorage</code>) hợp hơn ở đây? Vì sao?</p>
+<details>
+<summary>Xem gợi ý</summary>
+
+<p>Cả hai đều được. <strong>Strategy</strong> (inject <code>ISaveStorage</code> vào một <code>SaveService</code>) thường tốt hơn vì: đổi được lúc runtime (offline → online), test dễ, kết hợp được (ghi file <strong>và</strong> cloud). Template Method hợp khi các biến thể còn khác nhau ở <strong>vài bước nữa</strong> (cloud cần thêm bước xác thực, xử lý xung đột).</p>
+</details>
+
+<p><strong>Bài 3: kiểm tra khả năng mở rộng.</strong> Thêm vào hệ thống kỹ năng ở mục 5: (a) kỹ năng <strong>kênh</strong> (channel) giữ nút để duy trì, tốn mana mỗi giây, bị ngắt nếu di chuyển; (b) quy tắc mới cho mọi kỹ năng: &quot;đang cưỡi ngựa thì không cast&quot;. (b) dễ hay khó? (a) có vừa với khung hiện tại không, hay cần một nhánh khung khác (<code>ChannelAbility : Ability</code>)?</p>
+<p><strong>Bài 4: giải bằng pattern khác.</strong> Làm lại hệ thống kỹ năng bằng <strong>composition</strong>: <code>Ability</code> là một class duy nhất chứa <code>List&lt;IAbilityStep&gt;</code> (CheckMana, Consume, Windup, ExecuteEffect, Cooldown). So sánh với Template Method: thêm kỹ năng có quy trình <em>khác thường</em> (không gồng, gồng 2 lần) thì cách nào dễ hơn?</p>
+<p><strong>Bài 5: tìm trong dự án của bạn.</strong> Tìm các class &quot;anh em&quot; (cùng base hoặc cùng vai trò) có method trùng lặp tới 70–80%. Đặt chúng cạnh nhau và tô màu phần khác biệt.</p>
+<hr>
+<h2 id="tom-tat-5-cau-hoi-cot-loi"><a class="anchor" href="#tom-tat-5-cau-hoi-cot-loi" aria-hidden="true">#</a>Tóm tắt: 5 câu hỏi cốt lõi</h2>
+<div class="table-wrap"><table><thead><tr><th>Câu hỏi</th><th>Trả lời</th></tr></thead><tbody><tr><td><strong>Why</strong></td><td>Vì nhiều class copy cùng một quy trình, bản copy lệch nhau gây bug, và đổi quy trình phải sửa mọi nơi</td></tr><tr><td><strong>What</strong></td><td>Class cha định nghĩa khung thuật toán. Class con override vài bước (abstract) hoặc hook (virtual)</td></tr><tr><td><strong>How</strong></td><td>Template method không virtual gọi các bước theo thứ tự cố định: bước chung viết sẵn, bước riêng <code>abstract</code>, điểm mở rộng <code>virtual</code> rỗng</td></tr><tr><td><strong>When</strong></td><td>Nhiều biến thể cùng quy trình, chỉ khác vài bước, cần đảm bảo quy trình luôn đúng. <strong>Không</strong> dùng khi khác toàn bộ thuật toán hoặc cần đổi lúc runtime</td></tr><tr><td><strong>Trade-off</strong></td><td>Được: không trùng lặp, quy trình đúng, điểm mở rộng rõ. Mất: kế thừa cứng nhắc, fragile base class, nhiều hook gây rối</td></tr></tbody></table></div>
+</article><nav class="pager"><a class="pager-prev" href="composite.html"><span class="pager-label">← Bài trước</span><span class="pager-title">Composite</span></a><a class="pager-next" href="builder.html"><span class="pager-label">Bài tiếp →</span><span class="pager-title">Builder</span></a></nav>
+  <footer class="page-foot">Nguồn markdown: <code>content/14-template-method.md</code></footer></main>
+  <aside class="toc" aria-label="Mục lục"><div class="toc-title">Trong bài này</div><ul><li class="toc-d2"><a href="#giai-doan-1-why-what">Giai đoạn 1 — Why &amp; What</a></li><li class="toc-d3"><a href="#1-problem-van-de-dat-ra">1. Problem: vấn đề đặt ra</a></li><li class="toc-d3"><a href="#2-solution-intent-y-tuong-giai-quyet">2. Solution &amp; Intent: ý tưởng giải quyết</a></li><li class="toc-d3"><a href="#3-applicability-khi-nao-nen-va-khong-nen-dung">3. Applicability: khi nào nên và không nên dùng</a></li><li class="toc-d2"><a href="#giai-doan-2-how">Giai đoạn 2 — How</a></li><li class="toc-d3"><a href="#4-structure-cau-truc-tong-quat">4. Structure: cấu trúc tổng quát</a></li><li class="toc-d3"><a href="#5-implementation-trien-khai-trong-unity">5. Implementation: triển khai trong Unity</a></li><li class="toc-d3"><a href="#6-refactoring-tu-copy-paste-sang-template-method">6. Refactoring: từ copy-paste sang Template Method</a></li><li class="toc-d3"><a href="#7-examples-vi-du-minh-hoa">7. Examples: ví dụ minh họa</a></li><li class="toc-d2"><a href="#giai-doan-3-trade-offs">Giai đoạn 3 — Trade-offs</a></li><li class="toc-d3"><a href="#8-pros-cons">8. Pros &amp; Cons</a></li><li class="toc-d3"><a href="#9-common-mistakes-loi-thuong-gap">9. Common Mistakes: lỗi thường gặp</a></li><li class="toc-d3"><a href="#10-design-principles-nguyen-ly-thiet-ke-lien-quan">10. Design Principles: nguyên lý thiết kế liên quan</a></li><li class="toc-d2"><a href="#giai-doan-4-advanced">Giai đoạn 4 — Advanced</a></li><li class="toc-d3"><a href="#11-variations-cac-bien-the">11. Variations: các biến thể</a></li><li class="toc-d3"><a href="#12-related-patterns-phan-biet-theo-intent">12. Related Patterns: phân biệt theo Intent</a></li><li class="toc-d3"><a href="#13-pattern-combination-ket-hop-voi-pattern-khac">13. Pattern Combination: kết hợp với pattern khác</a></li><li class="toc-d2"><a href="#bai-tap-thuc-hanh">Bài tập thực hành</a></li><li class="toc-d2"><a href="#tom-tat-5-cau-hoi-cot-loi">Tóm tắt: 5 câu hỏi cốt lõi</a></li></ul></aside>
+</div>
+<div class="scrim" hidden></div>
+<script src="assets/vendor/mermaid.min.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

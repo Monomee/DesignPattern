@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Visitor — Design Patterns cho Unity Dev</title>
+<meta name="description" content="Tách thao tác ra khỏi cấu trúc object, để thêm thao tác mới mà không sửa các class phần tử.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧩</text></svg>">
+<script>try{var t=localStorage.getItem('dp-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.dataset.theme=t;}catch(e){}</script>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body class="has-toc">
+<a class="skip" href="#main">Bỏ qua tới nội dung</a>
+<header class="topbar">
+  <button class="menu-btn" type="button" aria-label="Mở menu" aria-expanded="false">☰</button>
+  <a class="brand" href="index.html"><span class="logo">🧩</span><span>Design Patterns cho Unity Dev</span></a>
+  <div class="search">
+    <input id="search-input" type="search" placeholder="Tìm pattern, khái niệm…  ( / )" autocomplete="off" aria-label="Tìm kiếm">
+    <div id="search-results" class="search-results" hidden></div>
+  </div>
+  <button class="theme-btn" type="button" aria-label="Đổi giao diện sáng/tối">🌓</button>
+</header>
+<div class="layout">
+  <aside class="sidebar"><nav class="sidebar-nav" aria-label="Danh sách bài học"><div class="nav-group"><div class="nav-group-title">Bắt đầu</div><ul><li><a href="index.html" class="">🏠 Trang chủ</a></li><li><a href="cach-hoc.html" class="">📖 Cách học &amp; kiến thức nền</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Chặng 1 — Gameplay hằng ngày</div><ul><li><a href="strategy.html" class=""><span class="num">01</span>Strategy</a></li><li><a href="state.html" class=""><span class="num">02</span>State</a></li><li><a href="observer.html" class=""><span class="num">03</span>Observer</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Chặng 2 — Xương sống của game</div><ul><li><a href="command.html" class=""><span class="num">04</span>Command</a></li><li><a href="object-pool.html" class=""><span class="num">05</span>Object Pool</a></li><li><a href="singleton.html" class=""><span class="num">06</span>Singleton</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Chặng 3 — Tạo và bọc object</div><ul><li><a href="factory-method.html" class=""><span class="num">07</span>Factory Method</a></li><li><a href="abstract-factory.html" class=""><span class="num">08</span>Abstract Factory</a></li><li><a href="decorator.html" class=""><span class="num">09</span>Decorator</a></li><li><a href="adapter.html" class=""><span class="num">10</span>Adapter</a></li><li><a href="facade.html" class=""><span class="num">11</span>Facade</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Chặng 4 — Tổ chức hệ thống lớn</div><ul><li><a href="mediator.html" class=""><span class="num">12</span>Mediator</a></li><li><a href="composite.html" class=""><span class="num">13</span>Composite</a></li><li><a href="template-method.html" class=""><span class="num">14</span>Template Method</a></li><li><a href="builder.html" class=""><span class="num">15</span>Builder</a></li><li><a href="prototype.html" class=""><span class="num">16</span>Prototype</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Chặng 5 — Bộ GoF còn lại</div><ul><li><a href="proxy.html" class=""><span class="num">17</span>Proxy</a></li><li><a href="bridge.html" class=""><span class="num">18</span>Bridge</a></li><li><a href="flyweight.html" class=""><span class="num">19</span>Flyweight</a></li><li><a href="chain-of-responsibility.html" class=""><span class="num">20</span>Chain of Responsibility</a></li><li><a href="iterator.html" class=""><span class="num">21</span>Iterator</a></li><li><a href="memento.html" class=""><span class="num">22</span>Memento</a></li><li><a href="visitor.html" class="active"><span class="num">23</span>Visitor</a></li><li><a href="interpreter.html" class=""><span class="num">24</span>Interpreter</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Tổng hợp</div><ul><li><a href="so-sanh.html" class="">📊 Bảng so sánh tổng hợp</a></li></ul></div></nav></aside>
+  <main id="main" class="content"><article class="prose"><div class="page-meta">
+    <span class="lesson-no">Bài 23 / 24</span>
+    <span class="badge cat-behavioral" title="Behavioral">Hành vi</span>
+    <span class="difficulty" title="Độ khó">●●●●●</span>
+    <span class="freq">Tần suất dùng trong Unity: <b>Thấp</b></span>
+  </div><h1 id="visitor-pattern">Visitor Pattern</h1>
+<blockquote><p><strong>Intent:</strong> Biểu diễn một <strong>thao tác</strong> cần thực hiện trên các phần tử của một cấu trúc object. Visitor cho phép <strong>định nghĩa thao tác mới mà không thay đổi class của các phần tử</strong> mà nó thao tác.</p>
+</blockquote>
+<div class="key-box">
+
+<p><strong>Một câu để nhớ:</strong> <em>&quot;Các loại phần tử thì ít khi thay đổi, còn các việc cần làm với chúng thì cứ tăng mãi. Hãy gom mỗi việc vào một class (visitor), thay vì nhét thêm một method vào mọi loại phần tử.&quot;</em></p>
+<p><strong>Ẩn dụ đời thường:</strong> Nhân viên thu thuế đi qua từng hộ trong khu phố: nhà ở, cửa hàng, nhà máy. Với mỗi loại, cách tính thuế khác nhau. Năm sau có thêm <strong>thanh tra phòng cháy</strong> đi qua đúng những hộ đó với quy tắc riêng. Các hộ <strong>không phải thay đổi</strong> gì; họ chỉ &quot;mở cửa đón khách&quot; (<code>Accept</code>).</p>
+</div>
+
+<div class="callout callout-warning"><div class="callout-title">⚠️ Cẩn thận</div><p>Visitor là một trong những pattern <strong>khó nhất</strong> và <strong>dễ lạm dụng nhất</strong>. Nó có giá trị trong những tình huống rất cụ thể (cây cú pháp, cấu trúc dữ liệu ổn định với nhiều thao tác). Với C# hiện đại, <strong>pattern matching (<code>switch</code> theo kiểu)</strong> thường là lựa chọn đơn giản hơn. Bài này dạy cả hai và chỉ rõ khi nào chọn cái nào.</p>
+</div>
+<hr>
+<h2 id="giai-doan-1-why-what"><a class="anchor" href="#giai-doan-1-why-what" aria-hidden="true">#</a>Giai đoạn 1 — Why &amp; What</h2>
+<h3 id="1-problem-van-de-dat-ra"><a class="anchor" href="#1-problem-van-de-dat-ra" aria-hidden="true">#</a>1. Problem: vấn đề đặt ra</h3>
+<p>Level của bạn gồm các loại object: <code>SpawnPoint</code>, <code>Trigger</code>, <code>Door</code>, <code>Pickup</code>, <code>Npc</code>. Mỗi loại là một class. Dần dần, các yêu cầu thao tác trên <strong>toàn bộ level</strong> xuất hiện:</p>
+<ol>
+<li><strong>Xuất level ra JSON</strong> để gửi lên server.</li>
+<li><strong>Validate</strong> trước khi build: cửa phải có chìa khóa tồn tại, trigger phải có target, NPC phải có hội thoại.</li>
+<li><strong>Thống kê</strong> cho designer: bao nhiêu vàng có thể nhặt, bao nhiêu kẻ địch.</li>
+<li><strong>Vẽ minimap</strong>: mỗi loại một icon.</li>
+<li><strong>Tính độ khó</strong> của level.</li>
+</ol>
+<p>Cách tự nhiên là thêm method vào mọi class:</p>
+<div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-keyword">public</span> <span class="hljs-keyword">abstract</span> <span class="hljs-keyword">class</span> <span class="hljs-title">LevelObject</span> : <span class="hljs-title">MonoBehaviour</span>
+{
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">abstract</span> <span class="hljs-built_in">string</span> <span class="hljs-title">ToJson</span>()</span>;
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">abstract</span> <span class="hljs-keyword">void</span> <span class="hljs-title">Validate</span>(<span class="hljs-params">List&lt;<span class="hljs-built_in">string</span>&gt; errors</span>)</span>;
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">abstract</span> <span class="hljs-keyword">void</span> <span class="hljs-title">CollectStats</span>(<span class="hljs-params">LevelStats stats</span>)</span>;
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">abstract</span> <span class="hljs-keyword">void</span> <span class="hljs-title">DrawOnMinimap</span>(<span class="hljs-params">MinimapCanvas canvas</span>)</span>;
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">abstract</span> <span class="hljs-built_in">float</span> <span class="hljs-title">DifficultyContribution</span>()</span>;
+    <span class="hljs-comment">// ... mỗi tính năng mới lại thêm một abstract method</span>
+}
+
+<span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title">Door</span> : <span class="hljs-title">LevelObject</span>
+{
+    <span class="hljs-keyword">public</span> <span class="hljs-built_in">string</span> requiredKeyId;
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">override</span> <span class="hljs-built_in">string</span> <span class="hljs-title">ToJson</span>()</span> { <span class="hljs-comment">/* ... */</span> <span class="hljs-keyword">return</span> <span class="hljs-string">&quot;&quot;</span>; }
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">override</span> <span class="hljs-keyword">void</span> <span class="hljs-title">Validate</span>(<span class="hljs-params">List&lt;<span class="hljs-built_in">string</span>&gt; e</span>)</span> { <span class="hljs-comment">/* ... */</span> }
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">override</span> <span class="hljs-keyword">void</span> <span class="hljs-title">CollectStats</span>(<span class="hljs-params">LevelStats s</span>)</span> { }
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">override</span> <span class="hljs-keyword">void</span> <span class="hljs-title">DrawOnMinimap</span>(<span class="hljs-params">MinimapCanvas c</span>)</span> { <span class="hljs-comment">/* ... */</span> }
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">override</span> <span class="hljs-built_in">float</span> <span class="hljs-title">DifficultyContribution</span>()</span> =&gt; <span class="hljs-number">0</span>;
+}
+<span class="hljs-comment">// × 5 class</span></code></pre></div>
+<p><strong>Code thông thường gãy ở đâu?</strong></p>
+<div class="table-wrap"><table><thead><tr><th>Vấn đề</th><th>Hậu quả thực tế</th></tr></thead><tbody><tr><td><strong>Mỗi thao tác mới sửa mọi class</strong></td><td>Thêm &quot;xuất ra định dạng mod&quot; phải mở 5 file, thêm method vào cả 5</td></tr><tr><td><strong>Class phần tử phình to, lẫn lộn trách nhiệm</strong></td><td><code>Door</code> chứa code JSON, code minimap, code validate, code thống kê. Đó là gameplay lẫn tooling lẫn UI</td></tr><tr><td><strong>Phụ thuộc sai chiều</strong></td><td>Class runtime <code>Door</code> phụ thuộc <code>MinimapCanvas</code>, thư viện JSON, code chỉ dành cho Editor (<code>#if UNITY_EDITOR</code> khắp nơi)</td></tr><tr><td><strong>Logic một thao tác bị rải rác</strong></td><td>Muốn đọc toàn bộ &quot;luật validate&quot; phải mở 5 file</td></tr></tbody></table></div>
+<p>Cách thứ hai, dùng <code>if/is</code> ở một chỗ:</p>
+<div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-keyword">foreach</span> (<span class="hljs-keyword">var</span> o <span class="hljs-keyword">in</span> level.Objects)
+{
+    <span class="hljs-keyword">if</span> (o <span class="hljs-keyword">is</span> Door d) { ... }
+    <span class="hljs-keyword">else</span> <span class="hljs-keyword">if</span> (o <span class="hljs-keyword">is</span> Trigger t) { ... }
+    <span class="hljs-keyword">else</span> <span class="hljs-keyword">if</span> (o <span class="hljs-keyword">is</span> Pickup p) { ... }
+    <span class="hljs-comment">// thêm loại mới (Teleporter) → compiler KHÔNG nhắc bạn sửa chỗ này, và 4 chỗ tương tự khác</span>
+}</code></pre></div>
+<h3 id="2-solution-intent-y-tuong-giai-quyet"><a class="anchor" href="#2-solution-intent-y-tuong-giai-quyet" aria-hidden="true">#</a>2. Solution &amp; Intent: ý tưởng giải quyết</h3>
+<ol>
+<li>Mỗi <strong>thao tác</strong> thành một class <strong>Visitor</strong>, có <strong>một method cho mỗi loại phần tử</strong>: <code>VisitDoor(Door)</code>, <code>VisitTrigger(Trigger)</code>…</li>
+<li>Mỗi <strong>phần tử</strong> có đúng <strong>một</strong> method <code>Accept(visitor)</code>, trong đó gọi lại <strong>đúng method</strong> của visitor dành cho kiểu của mình: <code>visitor.VisitDoor(this)</code>.</li>
+<li>Muốn thêm thao tác mới thì viết visitor mới. <strong>Không sửa class phần tử nào.</strong></li>
+</ol>
+<div class="diagram"><pre class="mermaid" data-src="sequenceDiagram
+    participant C as Client
+    participant D as Door (element)
+    participant V as ValidateVisitor
+    C-&gt;&gt;D: Accept(validator)
+    Note over D: Door biết mình là Door
+    D-&gt;&gt;V: VisitDoor(this)
+    Note over V: Visitor biết thao tác &quot;validate&quot;
+    V-&gt;&gt;V: kiểm tra requiredKeyId...">sequenceDiagram
+    participant C as Client
+    participant D as Door (element)
+    participant V as ValidateVisitor
+    C-&gt;&gt;D: Accept(validator)
+    Note over D: Door biết mình là Door
+    D-&gt;&gt;V: VisitDoor(this)
+    Note over V: Visitor biết thao tác &quot;validate&quot;
+    V-&gt;&gt;V: kiểm tra requiredKeyId...</pre></div>
+<h4 id="double-dispatch-trai-tim-cua-visitor"><a class="anchor" href="#double-dispatch-trai-tim-cua-visitor" aria-hidden="true">#</a>Double dispatch: trái tim của Visitor</h4>
+<p>Method nào được gọi phụ thuộc vào <strong>hai</strong> kiểu cùng lúc: <strong>kiểu của phần tử</strong> (Door hay Trigger) và <strong>kiểu của visitor</strong> (Validate hay Export). C# (như phần lớn ngôn ngữ OOP) chỉ có <strong>single dispatch</strong>: method ảo được chọn theo kiểu runtime của <strong>một</strong> object (<code>this</code>). Visitor tạo ra double dispatch bằng <strong>hai lần gọi ảo</strong>:</p>
+<ol>
+<li><code>element.Accept(visitor)</code> chọn theo kiểu thật của <strong>element</strong>, nên vào <code>Door.Accept</code>.</li>
+<li>Bên trong, <code>visitor.VisitDoor(this)</code> chọn theo kiểu thật của <strong>visitor</strong>, nên vào <code>ValidateVisitor.VisitDoor</code>.</li>
+</ol>
+<h4 id="su-danh-doi-cot-loi-expression-problem"><a class="anchor" href="#su-danh-doi-cot-loi-expression-problem" aria-hidden="true">#</a>Sự đánh đổi cốt lõi (Expression Problem)</h4>
+<div class="table-wrap"><table><thead><tr><th></th><th>Thêm <strong>thao tác</strong> mới</th><th>Thêm <strong>loại phần tử</strong> mới</th></tr></thead><tbody><tr><td><strong>OOP thông thường</strong> (method trong mỗi class)</td><td>Khó: sửa mọi class</td><td>Dễ: thêm một class</td></tr><tr><td><strong>Visitor</strong></td><td><strong>Dễ</strong>: thêm một visitor</td><td><strong>Khó</strong>: thêm method vào <strong>mọi</strong> visitor</td></tr></tbody></table></div>
+<p>Visitor <strong>đảo ngược</strong> đánh đổi. Chỉ dùng khi tập <strong>loại phần tử ổn định</strong> còn tập <strong>thao tác thay đổi nhiều</strong>.</p>
+<h3 id="3-applicability-khi-nao-nen-va-khong-nen-dung"><a class="anchor" href="#3-applicability-khi-nao-nen-va-khong-nen-dung" aria-hidden="true">#</a>3. Applicability: khi nào nên và không nên dùng</h3>
+<p><strong>✅ Nên dùng khi:</strong></p>
+<ul>
+<li>Cấu trúc object có <strong>nhiều loại phần tử khác nhau</strong> và tập loại này <strong>ổn định</strong> (ít khi thêm loại mới).</li>
+<li>Có <strong>nhiều thao tác không liên quan</strong> cần làm trên cấu trúc đó, và thao tác <strong>tăng dần</strong>.</li>
+<li>Muốn giữ class phần tử <strong>sạch</strong>, không bị lẫn code tooling, xuất dữ liệu, UI.</li>
+<li>Thao tác cần <strong>tích lũy trạng thái</strong> khi duyệt (tổng, danh sách lỗi, string builder).</li>
+<li>Kinh điển: <strong>cây cú pháp (AST)</strong> của ngôn ngữ, gồm trình biên dịch, interpreter, formatter, linter.</li>
+</ul>
+<p><strong>❌ Không nên dùng khi:</strong></p>
+<ul>
+<li>Loại phần tử <strong>thường xuyên thay đổi</strong>. Mỗi lần thêm phải sửa mọi visitor.</li>
+<li>Chỉ có <strong>1–2 thao tác</strong>: để method trong class là đủ.</li>
+<li>Có thể dùng <strong>pattern matching <code>switch</code></strong> với số loại nhỏ, đặc biệt khi hệ phân cấp là <code>sealed</code> hoặc nằm gọn trong một module.</li>
+</ul>
+<div class="callout callout-tip"><div class="callout-title">💡 Mẹo từ senior</div><p><strong>&quot;Chỉ có 2 thao tác (export và validate) thì có cần Visitor không?&quot;</strong> Thường là <strong>không</strong>. Một <code>switch (obj) { case Door d: ...; case Trigger t: ...; }</code> trong <code>LevelExporter</code> và <code>LevelValidator</code> rõ ràng hơn nhiều. Visitor có lợi thế khi bạn có <strong>nhiều thao tác</strong> và muốn <strong>compiler ép</strong> mọi thao tác xử lý đủ mọi loại phần tử (quên <code>VisitTeleporter</code> thì lỗi compile).</p>
+</div>
+<hr>
+<h2 id="giai-doan-2-how"><a class="anchor" href="#giai-doan-2-how" aria-hidden="true">#</a>Giai đoạn 2 — How</h2>
+<h3 id="4-structure-cau-truc-tong-quat"><a class="anchor" href="#4-structure-cau-truc-tong-quat" aria-hidden="true">#</a>4. Structure: cấu trúc tổng quát</h3>
+<div class="diagram"><pre class="mermaid" data-src="classDiagram
+    class IVisitor {
+        &lt;&lt;interface&gt;&gt;
+        +VisitDoor(Door)
+        +VisitTrigger(Trigger)
+        +VisitPickup(Pickup)
+    }
+    class ValidateVisitor {
+        +List~string~ Errors
+        +VisitDoor(Door)
+        +VisitTrigger(Trigger)
+        +VisitPickup(Pickup)
+    }
+    class StatsVisitor {
+        +int Gold
+        +VisitDoor(Door)
+        +VisitTrigger(Trigger)
+        +VisitPickup(Pickup)
+    }
+    class IElement {
+        &lt;&lt;interface&gt;&gt;
+        +Accept(IVisitor)
+    }
+    class Door {
+        +Accept(IVisitor v)
+    }
+    class Trigger {
+        +Accept(IVisitor v)
+    }
+    class Pickup {
+        +Accept(IVisitor v)
+    }
+    class ObjectStructure {
+        +List~IElement~ elements
+        +Accept(IVisitor)
+    }
+    IVisitor &lt;|.. ValidateVisitor
+    IVisitor &lt;|.. StatsVisitor
+    IElement &lt;|.. Door
+    IElement &lt;|.. Trigger
+    IElement &lt;|.. Pickup
+    ObjectStructure o--&gt; IElement
+    note for Door &quot;Accept(v) { v.VisitDoor(this); }&quot;">classDiagram
+    class IVisitor {
+        &lt;&lt;interface&gt;&gt;
+        +VisitDoor(Door)
+        +VisitTrigger(Trigger)
+        +VisitPickup(Pickup)
+    }
+    class ValidateVisitor {
+        +List~string~ Errors
+        +VisitDoor(Door)
+        +VisitTrigger(Trigger)
+        +VisitPickup(Pickup)
+    }
+    class StatsVisitor {
+        +int Gold
+        +VisitDoor(Door)
+        +VisitTrigger(Trigger)
+        +VisitPickup(Pickup)
+    }
+    class IElement {
+        &lt;&lt;interface&gt;&gt;
+        +Accept(IVisitor)
+    }
+    class Door {
+        +Accept(IVisitor v)
+    }
+    class Trigger {
+        +Accept(IVisitor v)
+    }
+    class Pickup {
+        +Accept(IVisitor v)
+    }
+    class ObjectStructure {
+        +List~IElement~ elements
+        +Accept(IVisitor)
+    }
+    IVisitor &lt;|.. ValidateVisitor
+    IVisitor &lt;|.. StatsVisitor
+    IElement &lt;|.. Door
+    IElement &lt;|.. Trigger
+    IElement &lt;|.. Pickup
+    ObjectStructure o--&gt; IElement
+    note for Door &quot;Accept(v) { v.VisitDoor(this); }&quot;</pre></div>
+<div class="table-wrap"><table><thead><tr><th>Vai trò</th><th>Trách nhiệm</th><th>Trong ví dụ</th></tr></thead><tbody><tr><td><strong>Visitor</strong> (interface)</td><td>Một method <code>Visit</code> cho <strong>mỗi</strong> loại phần tử cụ thể</td><td><code>ILevelVisitor</code></td></tr><tr><td><strong>Concrete Visitor</strong></td><td>Một thao tác; có thể giữ trạng thái tích lũy</td><td><code>ValidateVisitor</code>, <code>StatsVisitor</code>, <code>JsonExportVisitor</code></td></tr><tr><td><strong>Element</strong> (interface)</td><td><code>Accept(visitor)</code></td><td><code>ILevelElement</code></td></tr><tr><td><strong>Concrete Element</strong></td><td>Cài <code>Accept</code> bằng cách gọi đúng <code>Visit</code> của mình</td><td><code>Door</code>, <code>Trigger</code>, <code>Pickup</code></td></tr><tr><td><strong>Object Structure</strong></td><td>Tập hợp hoặc cây phần tử, cho phép duyệt</td><td><code>LevelData</code></td></tr></tbody></table></div>
+<h3 id="5-implementation-trien-khai-trong-unity"><a class="anchor" href="#5-implementation-trien-khai-trong-unity" aria-hidden="true">#</a>5. Implementation: triển khai trong Unity</h3>
+<h4 id="a-visitor-kinh-dien"><a class="anchor" href="#a-visitor-kinh-dien" aria-hidden="true">#</a>A. Visitor kinh điển</h4>
+<div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-keyword">public</span> <span class="hljs-keyword">interface</span> <span class="hljs-title">ILevelVisitor</span>
+{
+    <span class="hljs-function"><span class="hljs-keyword">void</span> <span class="hljs-title">Visit</span>(<span class="hljs-params">SpawnPoint s</span>)</span>;
+    <span class="hljs-function"><span class="hljs-keyword">void</span> <span class="hljs-title">Visit</span>(<span class="hljs-params">Door d</span>)</span>;
+    <span class="hljs-function"><span class="hljs-keyword">void</span> <span class="hljs-title">Visit</span>(<span class="hljs-params">Trigger t</span>)</span>;
+    <span class="hljs-function"><span class="hljs-keyword">void</span> <span class="hljs-title">Visit</span>(<span class="hljs-params">Pickup p</span>)</span>;
+}
+<span class="hljs-comment">// Dùng overload cùng tên Visit: compiler chọn overload theo KIỂU TĨNH của `this` trong Accept,</span>
+<span class="hljs-comment">// và trong Door.Accept thì `this` có kiểu tĩnh là Door.</span>
+
+<span class="hljs-keyword">public</span> <span class="hljs-keyword">interface</span> <span class="hljs-title">ILevelElement</span> { <span class="hljs-function"><span class="hljs-keyword">void</span> <span class="hljs-title">Accept</span>(<span class="hljs-params">ILevelVisitor v</span>)</span>; }
+
+<span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title">SpawnPoint</span> : <span class="hljs-title">MonoBehaviour</span>, <span class="hljs-title">ILevelElement</span>
+{
+    <span class="hljs-keyword">public</span> <span class="hljs-built_in">int</span> enemyCount; <span class="hljs-keyword">public</span> <span class="hljs-built_in">float</span> enemyPower = <span class="hljs-number">1</span>;
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">void</span> <span class="hljs-title">Accept</span>(<span class="hljs-params">ILevelVisitor v</span>)</span> =&gt; v.Visit(<span class="hljs-keyword">this</span>);
+}
+<span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title">Door</span> : <span class="hljs-title">MonoBehaviour</span>, <span class="hljs-title">ILevelElement</span>
+{
+    <span class="hljs-keyword">public</span> <span class="hljs-built_in">string</span> requiredKeyId;
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">void</span> <span class="hljs-title">Accept</span>(<span class="hljs-params">ILevelVisitor v</span>)</span> =&gt; v.Visit(<span class="hljs-keyword">this</span>);
+}
+<span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title">Trigger</span> : <span class="hljs-title">MonoBehaviour</span>, <span class="hljs-title">ILevelElement</span>
+{
+    <span class="hljs-keyword">public</span> GameObject target;
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">void</span> <span class="hljs-title">Accept</span>(<span class="hljs-params">ILevelVisitor v</span>)</span> =&gt; v.Visit(<span class="hljs-keyword">this</span>);
+}
+<span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title">Pickup</span> : <span class="hljs-title">MonoBehaviour</span>, <span class="hljs-title">ILevelElement</span>
+{
+    <span class="hljs-keyword">public</span> <span class="hljs-built_in">string</span> itemId; <span class="hljs-keyword">public</span> <span class="hljs-built_in">int</span> gold;
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">void</span> <span class="hljs-title">Accept</span>(<span class="hljs-params">ILevelVisitor v</span>)</span> =&gt; v.Visit(<span class="hljs-keyword">this</span>);
+}</code></pre></div>
+<p>Class phần tử giờ <strong>không biết gì</strong> về validate, export, thống kê. Mỗi class chỉ có đúng <strong>một dòng</strong> <code>Accept</code>.</p>
+<h4 id="b-cac-visitor-moi-thao-tac-gom-vao-mot-cho"><a class="anchor" href="#b-cac-visitor-moi-thao-tac-gom-vao-mot-cho" aria-hidden="true">#</a>B. Các visitor: mỗi thao tác gom vào một chỗ</h4>
+<div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title">ValidateVisitor</span> : <span class="hljs-title">ILevelVisitor</span>
+{
+    <span class="hljs-keyword">public</span> <span class="hljs-keyword">readonly</span> List&lt;<span class="hljs-built_in">string</span>&gt; Errors = <span class="hljs-keyword">new</span>();
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">readonly</span> HashSet&lt;<span class="hljs-built_in">string</span>&gt; _keysInLevel;
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-title">ValidateVisitor</span>(<span class="hljs-params">HashSet&lt;<span class="hljs-built_in">string</span>&gt; keysInLevel</span>)</span> =&gt; _keysInLevel = keysInLevel;
+
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">void</span> <span class="hljs-title">Visit</span>(<span class="hljs-params">SpawnPoint s</span>)</span> { <span class="hljs-keyword">if</span> (s.enemyCount &lt;= <span class="hljs-number">0</span>) Errors.Add(<span class="hljs-string">$&quot;<span class="hljs-subst">{s.name}</span>: spawn không có quái&quot;</span>); }
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">void</span> <span class="hljs-title">Visit</span>(<span class="hljs-params">Door d</span>)</span>
+    {
+        <span class="hljs-keyword">if</span> (!<span class="hljs-built_in">string</span>.IsNullOrEmpty(d.requiredKeyId) &amp;&amp; !_keysInLevel.Contains(d.requiredKeyId))
+            Errors.Add(<span class="hljs-string">$&quot;<span class="hljs-subst">{d.name}</span>: cần chìa &#x27;<span class="hljs-subst">{d.requiredKeyId}</span>&#x27; nhưng level không có&quot;</span>);
+    }
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">void</span> <span class="hljs-title">Visit</span>(<span class="hljs-params">Trigger t</span>)</span> { <span class="hljs-keyword">if</span> (t.target == <span class="hljs-literal">null</span>) Errors.Add(<span class="hljs-string">$&quot;<span class="hljs-subst">{t.name}</span>: trigger không có target&quot;</span>); }
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">void</span> <span class="hljs-title">Visit</span>(<span class="hljs-params">Pickup p</span>)</span> { <span class="hljs-keyword">if</span> (<span class="hljs-built_in">string</span>.IsNullOrEmpty(p.itemId) &amp;&amp; p.gold &lt;= <span class="hljs-number">0</span>) Errors.Add(<span class="hljs-string">$&quot;<span class="hljs-subst">{p.name}</span>: pickup rỗng&quot;</span>); }
+}
+
+<span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title">StatsVisitor</span> : <span class="hljs-title">ILevelVisitor</span>
+{
+    <span class="hljs-keyword">public</span> <span class="hljs-built_in">int</span> Enemies, Gold, Doors;
+    <span class="hljs-keyword">public</span> <span class="hljs-built_in">float</span> Difficulty;
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">void</span> <span class="hljs-title">Visit</span>(<span class="hljs-params">SpawnPoint s</span>)</span> { Enemies += s.enemyCount; Difficulty += s.enemyCount * s.enemyPower; }
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">void</span> <span class="hljs-title">Visit</span>(<span class="hljs-params">Door d</span>)</span> =&gt; Doors++;
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">void</span> <span class="hljs-title">Visit</span>(<span class="hljs-params">Trigger t</span>)</span> { }
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">void</span> <span class="hljs-title">Visit</span>(<span class="hljs-params">Pickup p</span>)</span> =&gt; Gold += p.gold;
+}</code></pre></div>
+<h4 id="c-object-structure-client"><a class="anchor" href="#c-object-structure-client" aria-hidden="true">#</a>C. Object structure + client</h4>
+<div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title">LevelData</span> : <span class="hljs-title">MonoBehaviour</span>
+{
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">void</span> <span class="hljs-title">Accept</span>(<span class="hljs-params">ILevelVisitor v</span>)</span>
+    {
+        <span class="hljs-keyword">foreach</span> (<span class="hljs-function"><span class="hljs-keyword">var</span> e <span class="hljs-keyword">in</span> <span class="hljs-title">GetComponentsInChildren</span>&lt;<span class="hljs-title">ILevelElement</span>&gt;(<span class="hljs-params">includeInactive: <span class="hljs-literal">true</span></span>))
+            e.<span class="hljs-title">Accept</span>(<span class="hljs-params">v</span>)</span>;
+    }
+}
+
+<span class="hljs-meta">#<span class="hljs-keyword">if</span> UNITY_EDITOR</span>
+<span class="hljs-keyword">public</span> <span class="hljs-keyword">static</span> <span class="hljs-keyword">class</span> <span class="hljs-title">LevelTools</span>
+{
+    [<span class="hljs-meta">UnityEditor.MenuItem(<span class="hljs-string">&quot;Tools/Level/Validate&quot;</span>)</span>]
+    <span class="hljs-function"><span class="hljs-keyword">static</span> <span class="hljs-keyword">void</span> <span class="hljs-title">Validate</span>()</span>
+    {
+        <span class="hljs-keyword">var</span> level = Object.FindFirstObjectByType&lt;LevelData&gt;();
+        <span class="hljs-keyword">var</span> keys = <span class="hljs-keyword">new</span> HashSet&lt;<span class="hljs-built_in">string</span>&gt;(level.GetComponentsInChildren&lt;Pickup&gt;(<span class="hljs-literal">true</span>).Select(p =&gt; p.itemId));
+        <span class="hljs-keyword">var</span> v = <span class="hljs-keyword">new</span> ValidateVisitor(keys);
+        level.Accept(v);
+        <span class="hljs-keyword">if</span> (v.Errors.Count == <span class="hljs-number">0</span>) Debug.Log(<span class="hljs-string">&quot;✅ Level hợp lệ&quot;</span>);
+        <span class="hljs-keyword">else</span> <span class="hljs-keyword">foreach</span> (<span class="hljs-keyword">var</span> e <span class="hljs-keyword">in</span> v.Errors) Debug.LogError(e);
+    }
+
+    [<span class="hljs-meta">UnityEditor.MenuItem(<span class="hljs-string">&quot;Tools/Level/Stats&quot;</span>)</span>]
+    <span class="hljs-function"><span class="hljs-keyword">static</span> <span class="hljs-keyword">void</span> <span class="hljs-title">Stats</span>()</span>
+    {
+        <span class="hljs-keyword">var</span> s = <span class="hljs-keyword">new</span> StatsVisitor();
+        Object.FindFirstObjectByType&lt;LevelData&gt;().Accept(s);
+        Debug.Log(<span class="hljs-string">$&quot;Quái: <span class="hljs-subst">{s.Enemies}</span>, Vàng: <span class="hljs-subst">{s.Gold}</span>, Cửa: <span class="hljs-subst">{s.Doors}</span>, Độ khó: <span class="hljs-subst">{s.Difficulty:<span class="hljs-number">0.0</span>}</span>&quot;</span>);
+    }
+}
+<span class="hljs-meta">#<span class="hljs-keyword">endif</span></span></code></pre></div>
+<div class="callout callout-note"><div class="callout-title">ℹ️ Ghi chú</div><p>Lưu ý tách code Editor: <code>LevelTools</code> nằm trong <code>#if UNITY_EDITOR</code> (hoặc thư mục <code>Editor/</code>). Các class phần tử runtime <strong>không chứa</strong> code tooling nào. Đây là một lợi ích lớn của Visitor trong Unity.</p>
+</div>
+<h4 id="d-cach-hien-dai-pattern-matching-switch-theo-kieu"><a class="anchor" href="#d-cach-hien-dai-pattern-matching-switch-theo-kieu" aria-hidden="true">#</a>D. Cách hiện đại: pattern matching (<code>switch</code> theo kiểu)</h4>
+<div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-keyword">public</span> <span class="hljs-keyword">static</span> <span class="hljs-keyword">class</span> <span class="hljs-title">LevelStatsCalculator</span>
+{
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">static</span> (<span class="hljs-params"><span class="hljs-built_in">int</span> enemies, <span class="hljs-built_in">int</span> gold</span>) <span class="hljs-title">Compute</span>(<span class="hljs-params">IEnumerable&lt;ILevelElement&gt; elements</span>)</span>
+    {
+        <span class="hljs-built_in">int</span> enemies = <span class="hljs-number">0</span>, gold = <span class="hljs-number">0</span>;
+        <span class="hljs-keyword">foreach</span> (<span class="hljs-keyword">var</span> e <span class="hljs-keyword">in</span> elements)
+        {
+            <span class="hljs-keyword">switch</span> (e)
+            {
+                <span class="hljs-keyword">case</span> SpawnPoint s: enemies += s.enemyCount; <span class="hljs-keyword">break</span>;
+                <span class="hljs-keyword">case</span> Pickup p:     gold += p.gold; <span class="hljs-keyword">break</span>;
+                <span class="hljs-keyword">case</span> Door <span class="hljs-keyword">or</span> Trigger: <span class="hljs-keyword">break</span>;
+                <span class="hljs-literal">default</span>: <span class="hljs-keyword">throw</span> <span class="hljs-keyword">new</span> System.NotSupportedException(e.GetType().Name);   <span class="hljs-comment">// phát hiện loại mới lúc chạy</span>
+            }
+        }
+        <span class="hljs-keyword">return</span> (enemies, gold);
+    }
+}</code></pre></div>
+<p>Không cần <code>Accept</code>, không cần interface visitor. <strong>Nhược điểm:</strong> thêm loại <code>Teleporter</code> thì compiler <strong>không</strong> báo lỗi ở các <code>switch</code> (chỉ có <code>default</code> ném exception lúc chạy). C# có cảnh báo exhaustiveness cho <strong>switch expression</strong>, nhưng với hệ phân cấp class mở thì compiler không biết hết các lớp con.</p>
+<div class="table-wrap"><table><thead><tr><th></th><th>Visitor kinh điển</th><th>Pattern matching</th></tr></thead><tbody><tr><td><strong>Thêm loại phần tử</strong></td><td>Compiler <strong>bắt lỗi</strong> ở mọi visitor</td><td>Chỉ phát hiện lúc chạy (<code>default</code>)</td></tr><tr><td><strong>Lượng code nghi thức</strong></td><td>Nhiều (<code>Accept</code> mỗi class, interface)</td><td>Ít</td></tr><tr><td><strong>Phần tử phải &quot;hợp tác&quot;</strong></td><td>Có (phải có <code>Accept</code>)</td><td>Không, dùng được với class bạn không sở hữu</td></tr><tr><td><strong>Khi nào chọn</strong></td><td>Nhiều thao tác, cần an toàn compile-time, AST</td><td>Ít thao tác, ít loại, code nội bộ</td></tr></tbody></table></div>
+<h3 id="6-refactoring-tu-method-rai-rac-sang-visitor"><a class="anchor" href="#6-refactoring-tu-method-rai-rac-sang-visitor" aria-hidden="true">#</a>6. Refactoring: từ method rải rác sang Visitor</h3>
+<p><strong>Bước 1: xác nhận điều kiện.</strong> Tập loại phần tử có ổn định không? Có ≥ 3 thao tác không liên quan đến nghiệp vụ chính không? Nếu không thì dừng lại, dùng pattern matching.</p>
+<p><strong>Bước 2: tạo interface Visitor</strong> với một <code>Visit</code> cho mỗi loại phần tử.</p>
+<p><strong>Bước 3: thêm <code>Accept</code></strong> vào mỗi phần tử (một dòng).</p>
+<p><strong>Bước 4: chuyển từng thao tác</strong> (<code>Validate</code>, <code>CollectStats</code>…) từ các class phần tử <strong>vào một visitor</strong>: gom code của <code>Door.Validate</code>, <code>Trigger.Validate</code>… vào <code>ValidateVisitor</code>.</p>
+<p><strong>Bước 5: xóa method cũ</strong> khỏi các phần tử. Dọn <code>#if UNITY_EDITOR</code> và using thừa.</p>
+<div class="ba">
+<div class="before">
+<div class="ba-title">Before: mỗi class mang theo mọi thao tác</div>
+
+<div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-keyword">class</span> <span class="hljs-title">Door</span> : <span class="hljs-title">LevelObject</span> {
+  <span class="hljs-built_in">string</span> requiredKeyId;
+  <span class="hljs-function"><span class="hljs-keyword">override</span> <span class="hljs-built_in">string</span> <span class="hljs-title">ToJson</span>()</span> {...}
+  <span class="hljs-function"><span class="hljs-keyword">override</span> <span class="hljs-keyword">void</span> <span class="hljs-title">Validate</span>(<span class="hljs-params">List&lt;<span class="hljs-built_in">string</span>&gt; e</span>)</span> {...}
+  <span class="hljs-function"><span class="hljs-keyword">override</span> <span class="hljs-keyword">void</span> <span class="hljs-title">CollectStats</span>(<span class="hljs-params">LevelStats s</span>)</span> {...}
+  <span class="hljs-function"><span class="hljs-keyword">override</span> <span class="hljs-keyword">void</span> <span class="hljs-title">DrawOnMinimap</span>(<span class="hljs-params">Canvas c</span>)</span> {...}
+}
+<span class="hljs-comment">// × 5 class. Thêm &quot;ExportForMod&quot;:</span>
+<span class="hljs-comment">// sửa 5 file + base class</span></code></pre></div>
+</div>
+<div class="after">
+<div class="ba-title">After: phần tử gọn, thao tác gom theo visitor</div>
+
+<div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-keyword">class</span> <span class="hljs-title">Door</span> : <span class="hljs-title">MonoBehaviour</span>, <span class="hljs-title">ILevelElement</span> {
+  <span class="hljs-built_in">string</span> requiredKeyId;
+  <span class="hljs-function"><span class="hljs-keyword">void</span> <span class="hljs-title">Accept</span>(<span class="hljs-params">ILevelVisitor v</span>)</span> =&gt; v.Visit(<span class="hljs-keyword">this</span>);
+}
+<span class="hljs-keyword">class</span> <span class="hljs-title">ValidateVisitor</span> : <span class="hljs-title">ILevelVisitor</span> {...}
+<span class="hljs-keyword">class</span> <span class="hljs-title">StatsVisitor</span> : <span class="hljs-title">ILevelVisitor</span> {...}
+<span class="hljs-keyword">class</span> <span class="hljs-title">JsonExportVisitor</span> : <span class="hljs-title">ILevelVisitor</span> {...}
+<span class="hljs-comment">// Thêm &quot;ExportForMod&quot;: 1 class mới</span></code></pre></div>
+</div>
+</div>
+
+<blockquote><p><strong>Vì sao cần interface <code>ILevelVisitor</code> và <code>Accept</code>?</strong> Để có <strong>double dispatch</strong>: chọn đúng code theo <em>cả</em> loại phần tử <em>lẫn</em> loại thao tác, mà không cần <code>if/is</code>. Và để compiler <strong>ép</strong> mọi visitor xử lý đủ mọi loại phần tử.</p>
+</blockquote>
+<blockquote><p><strong>Vì sao tách thao tác ra khỏi phần tử?</strong> (1) Toàn bộ &quot;luật validate&quot; nằm ở <strong>một file</strong>. (2) Class runtime không phụ thuộc code Editor hay thư viện JSON. (3) Thêm thao tác không đụng vào class đã ổn định và đã test.</p>
+</blockquote>
+<h3 id="7-examples-vi-du-minh-hoa"><a class="anchor" href="#7-examples-vi-du-minh-hoa" aria-hidden="true">#</a>7. Examples: ví dụ minh họa</h3>
+<h4 id="vi-du-co-ban-tinh-tong-chi-so-tren-cay-trang-bi-composite-visitor"><a class="anchor" href="#vi-du-co-ban-tinh-tong-chi-so-tren-cay-trang-bi-composite-visitor" aria-hidden="true">#</a>Ví dụ cơ bản: tính tổng chỉ số trên cây trang bị (Composite + Visitor)</h4>
+<div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-keyword">public</span> <span class="hljs-keyword">interface</span> <span class="hljs-title">IGearVisitor</span> { <span class="hljs-function"><span class="hljs-keyword">void</span> <span class="hljs-title">Visit</span>(<span class="hljs-params">Weapon w</span>)</span>; <span class="hljs-function"><span class="hljs-keyword">void</span> <span class="hljs-title">Visit</span>(<span class="hljs-params">Armor a</span>)</span>; <span class="hljs-function"><span class="hljs-keyword">void</span> <span class="hljs-title">Visit</span>(<span class="hljs-params">Gem g</span>)</span>; <span class="hljs-function"><span class="hljs-keyword">void</span> <span class="hljs-title">Visit</span>(<span class="hljs-params">GearSet s</span>)</span>; }
+<span class="hljs-keyword">public</span> <span class="hljs-keyword">abstract</span> <span class="hljs-keyword">class</span> <span class="hljs-title">Gear</span> { <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">abstract</span> <span class="hljs-keyword">void</span> <span class="hljs-title">Accept</span>(<span class="hljs-params">IGearVisitor v</span>)</span>; }
+<span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title">Weapon</span> : <span class="hljs-title">Gear</span> { <span class="hljs-keyword">public</span> <span class="hljs-built_in">float</span> atk; <span class="hljs-keyword">public</span> List&lt;Gem&gt; sockets = <span class="hljs-keyword">new</span>(); <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">override</span> <span class="hljs-keyword">void</span> <span class="hljs-title">Accept</span>(<span class="hljs-params">IGearVisitor v</span>)</span> { v.Visit(<span class="hljs-keyword">this</span>); <span class="hljs-keyword">foreach</span> (<span class="hljs-keyword">var</span> g <span class="hljs-keyword">in</span> sockets) g.Accept(v); } }
+<span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title">Armor</span>  : <span class="hljs-title">Gear</span> { <span class="hljs-keyword">public</span> <span class="hljs-built_in">float</span> def; <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">override</span> <span class="hljs-keyword">void</span> <span class="hljs-title">Accept</span>(<span class="hljs-params">IGearVisitor v</span>)</span> =&gt; v.Visit(<span class="hljs-keyword">this</span>); }
+<span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title">Gem</span>    : <span class="hljs-title">Gear</span> { <span class="hljs-keyword">public</span> StatType stat; <span class="hljs-keyword">public</span> <span class="hljs-built_in">float</span> <span class="hljs-keyword">value</span>; <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">override</span> <span class="hljs-keyword">void</span> <span class="hljs-title">Accept</span>(<span class="hljs-params">IGearVisitor v</span>)</span> =&gt; v.Visit(<span class="hljs-keyword">this</span>); }
+<span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title">GearSet</span> : <span class="hljs-title">Gear</span> { <span class="hljs-keyword">public</span> List&lt;Gear&gt; parts = <span class="hljs-keyword">new</span>(); <span class="hljs-keyword">public</span> <span class="hljs-built_in">float</span> setBonus; <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">override</span> <span class="hljs-keyword">void</span> <span class="hljs-title">Accept</span>(<span class="hljs-params">IGearVisitor v</span>)</span> { v.Visit(<span class="hljs-keyword">this</span>); <span class="hljs-keyword">foreach</span> (<span class="hljs-keyword">var</span> p <span class="hljs-keyword">in</span> parts) p.Accept(v); } }
+
+<span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title">TotalStatsVisitor</span> : <span class="hljs-title">IGearVisitor</span>
+{
+    <span class="hljs-keyword">public</span> <span class="hljs-built_in">float</span> Atk, Def, Bonus;
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">void</span> <span class="hljs-title">Visit</span>(<span class="hljs-params">Weapon w</span>)</span> =&gt; Atk += w.atk;
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">void</span> <span class="hljs-title">Visit</span>(<span class="hljs-params">Armor a</span>)</span>  =&gt; Def += a.def;
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">void</span> <span class="hljs-title">Visit</span>(<span class="hljs-params">Gem g</span>)</span>    { <span class="hljs-keyword">if</span> (g.stat == StatType.Atk) Atk += g.<span class="hljs-keyword">value</span>; <span class="hljs-keyword">else</span> Def += g.<span class="hljs-keyword">value</span>; }
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">void</span> <span class="hljs-title">Visit</span>(<span class="hljs-params">GearSet s</span>)</span> =&gt; Bonus += s.setBonus;
+}
+<span class="hljs-comment">// Thêm TooltipVisitor, SellPriceVisitor, DurabilityVisitor mà không đổi class Gear nào</span></code></pre></div>
+<h4 id="vi-du-thuc-te-1-cay-cu-phap-cua-he-thong-hoi-thoai"><a class="anchor" href="#vi-du-thuc-te-1-cay-cu-phap-cua-he-thong-hoi-thoai" aria-hidden="true">#</a>Ví dụ thực tế 1: cây cú pháp của hệ thống hội thoại</h4>
+<p>Ngôn ngữ hội thoại (Yarn, Ink hoặc ngôn ngữ tự làm) được phân tích thành AST: <code>LineNode</code>, <code>ChoiceNode</code>, <code>IfNode</code>, <code>SetVarNode</code>, <code>JumpNode</code>. Các thao tác: <strong>chạy</strong> (interpreter), <strong>kiểm tra</strong> (biến chưa khai báo, node không tới được), <strong>xuất file dịch</strong> (lấy mọi câu thoại cho bản địa hóa), <strong>đếm số chữ</strong> để ước tính chi phí lồng tiếng. Loại node <strong>ổn định</strong>, thao tác <strong>tăng mãi</strong>. Đây là tình huống lý tưởng cho Visitor. Xem bài <a href="interpreter.html">Interpreter</a>.</p>
+<h4 id="vi-du-thuc-te-2-scenevalidator-cho-ci"><a class="anchor" href="#vi-du-thuc-te-2-scenevalidator-cho-ci" aria-hidden="true">#</a>Ví dụ thực tế 2: SceneValidator cho CI</h4>
+<p>Visitor duyệt mọi component &quot;quan trọng&quot; trong mọi scene để kiểm tra: collider thiếu layer, AudioSource không có mixer, Light baked mà object không static. Chạy trong pipeline build, fail build nếu có lỗi.</p>
+<h4 id="visitor-co-san-trong-net"><a class="anchor" href="#visitor-co-san-trong-net" aria-hidden="true">#</a>Visitor có sẵn trong .NET</h4>
+<ul>
+<li><strong>Roslyn</strong> (<code>CSharpSyntaxVisitor</code>, <code>CSharpSyntaxWalker</code>): công cụ phân tích code C# được xây dựng quanh Visitor.</li>
+<li><strong><code>System.Linq.Expressions.ExpressionVisitor</code></strong>: duyệt và biến đổi cây biểu thức (LINQ to SQL).</li>
+</ul>
+<hr>
+<h2 id="giai-doan-3-trade-offs"><a class="anchor" href="#giai-doan-3-trade-offs" aria-hidden="true">#</a>Giai đoạn 3 — Trade-offs</h2>
+<h3 id="8-pros-cons"><a class="anchor" href="#8-pros-cons" aria-hidden="true">#</a>8. Pros &amp; Cons</h3>
+<div class="table-wrap"><table><thead><tr><th>✅ Ưu điểm</th><th>❌ Nhược điểm</th></tr></thead><tbody><tr><td><strong>Thêm thao tác mới dễ</strong> (Open/Closed cho thao tác)</td><td><strong>Thêm loại phần tử khó</strong>: phải sửa mọi visitor</td></tr><tr><td>Mỗi thao tác <strong>gom vào một chỗ</strong> (Single Responsibility)</td><td><strong>Khó hiểu</strong> với người mới (double dispatch)</td></tr><tr><td>Class phần tử <strong>sạch</strong>, không lẫn tooling/UI</td><td>Visitor thường cần <strong>truy cập dữ liệu nội bộ</strong> của phần tử, nên phần tử phải public nhiều hơn (phá đóng gói)</td></tr><tr><td>Visitor <strong>tích lũy trạng thái</strong> khi duyệt rất tự nhiên</td><td>Nhiều code nghi thức (<code>Accept</code>, interface)</td></tr><tr><td>Compiler đảm bảo mọi thao tác xử lý <strong>đủ mọi loại</strong></td><td>Không hợp với hệ phân cấp <strong>mở</strong> (plugin, mod thêm loại mới)</td></tr></tbody></table></div>
+<h3 id="9-common-mistakes-loi-thuong-gap"><a class="anchor" href="#9-common-mistakes-loi-thuong-gap" aria-hidden="true">#</a>9. Common Mistakes: lỗi thường gặp</h3>
+<p><strong>❌ 1. Dùng Visitor cho hệ phân cấp hay thay đổi.</strong> Mỗi sprint thêm một loại kẻ địch, mỗi lần sửa 8 visitor. ✅ Visitor chỉ cho tập loại <strong>ổn định</strong>. Nếu không, để method ảo trong class hoặc dùng component.</p>
+<p><strong>❌ 2. Dùng Visitor khi chỉ có 1–2 thao tác.</strong> ✅ Pattern matching hoặc method trong class.</p>
+<p><strong>❌ 3. Quên duyệt con trong cấu trúc cây.</strong> <code>GearSet.Accept</code> chỉ gọi <code>v.Visit(this)</code> mà quên duyệt <code>parts</code>. ✅ Quy ước rõ <strong>ai chịu trách nhiệm duyệt</strong>: element (trong <code>Accept</code>), visitor (trong <code>Visit</code>), hay object structure.</p>
+<p><strong>❌ 4. Visitor sửa cấu trúc khi đang duyệt.</strong> Xóa phần tử trong <code>Visit</code> gây lỗi iterator. ✅ Gom thay đổi lại, áp dụng sau khi duyệt.</p>
+<p><strong>❌ 5. Nhầm overload và double dispatch.</strong> Viết <code>visitor.Visit(element)</code> với <code>element</code> có kiểu tĩnh <code>ILevelElement</code> sẽ không compile (không có overload <code>Visit(ILevelElement)</code>), hoặc nếu có overload chung thì luôn vào overload chung. ✅ Luôn gọi qua <code>element.Accept(visitor)</code> để kiểu tĩnh của <code>this</code> chọn đúng overload.</p>
+<h3 id="10-design-principles-nguyen-ly-thiet-ke-lien-quan"><a class="anchor" href="#10-design-principles-nguyen-ly-thiet-ke-lien-quan" aria-hidden="true">#</a>10. Design Principles: nguyên lý thiết kế liên quan</h3>
+<div class="table-wrap"><table><thead><tr><th>Nguyên lý</th><th>Visitor thể hiện nó thế nào</th></tr></thead><tbody><tr><td><strong>Open/Closed (O)</strong></td><td>Mở cho thao tác mới, đóng với class phần tử (nhưng ngược lại với loại phần tử mới)</td></tr><tr><td><strong>Single Responsibility (S)</strong></td><td>Mỗi visitor một thao tác; phần tử chỉ lo dữ liệu và hành vi cốt lõi</td></tr><tr><td><strong>Separation of Concerns</strong></td><td>Tooling, export, UI tách khỏi gameplay</td></tr><tr><td><strong>Expression Problem</strong></td><td>Visitor là một lời giải chọn phía &quot;thao tác dễ mở rộng&quot;</td></tr></tbody></table></div>
+<hr>
+<h2 id="giai-doan-4-advanced"><a class="anchor" href="#giai-doan-4-advanced" aria-hidden="true">#</a>Giai đoạn 4 — Advanced</h2>
+<h3 id="11-variations-cac-bien-the"><a class="anchor" href="#11-variations-cac-bien-the" aria-hidden="true">#</a>11. Variations: các biến thể</h3>
+<p><strong>a) Visitor trả giá trị:</strong> <code>interface IVisitor&lt;TResult&gt; { TResult Visit(Door d); ... }</code> và <code>TResult Accept&lt;TResult&gt;(IVisitor&lt;TResult&gt; v)</code>. Rất tiện cho interpreter (<code>Evaluate</code> trả về giá trị) hoặc export (trả về <code>JObject</code>).</p>
+<p><strong>b) Hierarchical/Walker visitor:</strong> base visitor cài sẵn việc <strong>duyệt con</strong>. Lớp con chỉ override những <code>Visit</code> nó quan tâm (như <code>CSharpSyntaxWalker</code>).</p>
+<p><strong>c) Acyclic visitor:</strong> mỗi loại phần tử có interface visitor riêng (<code>IDoorVisitor</code>), phần tử kiểm tra <code>if (v is IDoorVisitor dv) dv.Visit(this)</code>. Thêm loại mới không ép mọi visitor sửa, đổi lại mất kiểm tra compile-time.</p>
+<p><strong>d) Pattern matching thay Visitor:</strong> xem mục 5D. Với C# 9+ và <code>record</code>, hệ phân cấp nhỏ thường dùng <code>switch</code> expression.</p>
+<p><strong>e) Dictionary dispatch:</strong> <code>Dictionary&lt;Type, Action&lt;object&gt;&gt;</code> đăng ký handler theo kiểu. Linh hoạt (plugin thêm được) nhưng mất an toàn kiểu.</p>
+<h3 id="12-related-patterns-phan-biet-theo-intent"><a class="anchor" href="#12-related-patterns-phan-biet-theo-intent" aria-hidden="true">#</a>12. Related Patterns: phân biệt theo Intent</h3>
+<h4 id="visitor-vs-strategy-so-sanh-chi-tiet"><a class="anchor" href="#visitor-vs-strategy-so-sanh-chi-tiet" aria-hidden="true">#</a>Visitor vs Strategy (so sánh chi tiết)</h4>
+<div class="table-wrap"><table><thead><tr><th>Tiêu chí</th><th>Visitor</th><th>Strategy</th></tr></thead><tbody><tr><td><strong>Intent</strong></td><td>Thêm <strong>thao tác</strong> trên <strong>nhiều loại phần tử</strong> khác nhau</td><td>Hoán đổi <strong>thuật toán</strong> cho <strong>một</strong> context</td></tr><tr><td><strong>Số kiểu nhận vào</strong></td><td>Nhiều (<code>Visit(Door)</code>, <code>Visit(Trigger)</code>)</td><td>Một (context hoặc dữ liệu đầu vào)</td></tr><tr><td><strong>Dispatch</strong></td><td>Double dispatch</td><td>Single dispatch</td></tr><tr><td><strong>Ví dụ</strong></td><td><code>ValidateVisitor</code> trên mọi loại object level</td><td><code>IDamageFormula</code> trong <code>Weapon</code></td></tr></tbody></table></div>
+<h4 id="visitor-vs-iterator"><a class="anchor" href="#visitor-vs-iterator" aria-hidden="true">#</a>Visitor vs Iterator</h4>
+<p>Iterator <strong>đi qua</strong> cấu trúc; Visitor <strong>làm việc</strong> tại mỗi phần tử. Hay dùng chung: object structure dùng iterator để gọi <code>Accept</code> lên từng phần tử.</p>
+<h4 id="visitor-vs-composite"><a class="anchor" href="#visitor-vs-composite" aria-hidden="true">#</a>Visitor vs Composite</h4>
+<p>Composite tạo <strong>cây</strong>; Visitor là cách thêm thao tác trên cây đó mà không làm phình các node. Đây là cặp đôi kinh điển.</p>
+<h4 id="visitor-vs-command"><a class="anchor" href="#visitor-vs-command" aria-hidden="true">#</a>Visitor vs Command</h4>
+<p>Visitor có thể xem như một &quot;command&quot; được áp lên nhiều loại phần tử, với code riêng cho từng loại.</p>
+<h4 id="visitor-vs-interpreter"><a class="anchor" href="#visitor-vs-interpreter" aria-hidden="true">#</a>Visitor vs Interpreter</h4>
+<p>Interpreter định nghĩa <strong>ngữ pháp</strong> thành cây class; thao tác &quot;chạy&quot; có thể đặt trong node (<code>Interpret()</code>) hoặc tách ra thành Visitor (<code>EvaluateVisitor</code>). Khi có nhiều thao tác trên AST (chạy, in đẹp, kiểm tra kiểu), Visitor thắng.</p>
+<h3 id="13-pattern-combination-ket-hop-voi-pattern-khac"><a class="anchor" href="#13-pattern-combination-ket-hop-voi-pattern-khac" aria-hidden="true">#</a>13. Pattern Combination: kết hợp với pattern khác</h3>
+<ul>
+<li><strong>Visitor + Composite:</strong> thao tác trên cây (trang bị, scene, AST).</li>
+<li><strong>Visitor + Interpreter:</strong> visitor đánh giá, kiểm tra, in AST.</li>
+<li><strong>Visitor + Iterator:</strong> duyệt cấu trúc phức tạp và gọi <code>Accept</code>.</li>
+<li><strong>Visitor + Builder:</strong> <code>JsonExportVisitor</code> dùng builder để dựng output.</li>
+<li><strong>Visitor + Memento:</strong> visitor gom trạng thái của mọi phần tử thành snapshot level.</li>
+</ul>
+<div class="diagram"><pre class="mermaid" data-src="flowchart LR
+    SRC[&quot;Script hội thoại&lt;br/&gt;(text)&quot;] --&gt; P[Parser] --&gt; AST[(&quot;AST&lt;br/&gt;(Composite + Interpreter)&quot;)]
+    AST -- Accept --&gt; V1[EvaluateVisitor&lt;br/&gt;chạy hội thoại]
+    AST -- Accept --&gt; V2[ValidateVisitor&lt;br/&gt;biến chưa khai báo]
+    AST -- Accept --&gt; V3[LocalizationVisitor&lt;br/&gt;xuất câu thoại]
+    AST -- Accept --&gt; V4[WordCountVisitor&lt;br/&gt;ước tính lồng tiếng]">flowchart LR
+    SRC[&quot;Script hội thoại&lt;br/&gt;(text)&quot;] --&gt; P[Parser] --&gt; AST[(&quot;AST&lt;br/&gt;(Composite + Interpreter)&quot;)]
+    AST -- Accept --&gt; V1[EvaluateVisitor&lt;br/&gt;chạy hội thoại]
+    AST -- Accept --&gt; V2[ValidateVisitor&lt;br/&gt;biến chưa khai báo]
+    AST -- Accept --&gt; V3[LocalizationVisitor&lt;br/&gt;xuất câu thoại]
+    AST -- Accept --&gt; V4[WordCountVisitor&lt;br/&gt;ước tính lồng tiếng]</pre></div>
+<hr>
+<h2 id="bai-tap-thuc-hanh"><a class="anchor" href="#bai-tap-thuc-hanh" aria-hidden="true">#</a>Bài tập thực hành</h2>
+<p><strong>Bài 1: tự triển khai.</strong> Với cây trang bị ở mục 7, viết thêm <code>SellPriceVisitor</code> (giá bán = tổng giá thành phần × 0.6, set bonus +20%) và <code>TooltipVisitor</code> (dựng chuỗi mô tả có thụt lề theo độ sâu). Không nhìn code mẫu.</p>
+<details>
+<summary>Xem gợi ý</summary>
+
+<p>Thụt lề theo độ sâu cần visitor biết <strong>đang ở cấp nào</strong>. Hoặc để visitor tự duyệt con (không để <code>Accept</code> duyệt) để tăng/giảm <code>_depth</code> quanh vòng lặp. Đây là lúc quyết định &quot;ai duyệt&quot; quan trọng.</p>
+</details>
+
+<p><strong>Bài 2: refactor.</strong> Cho 4 class <code>Quest</code>, <code>Achievement</code>, <code>DailyTask</code>, <code>Event</code> mỗi class có <code>ToSaveJson()</code>, <code>ToAnalytics()</code>, <code>ToUIModel()</code>, <code>Validate()</code>. Refactor sang Visitor. Sau đó cân nhắc lại: pattern matching có đủ không?</p>
+<p><strong>Bài 3: kiểm tra khả năng mở rộng.</strong> (a) Thêm thao tác <code>MinimapIconVisitor</code>: bao nhiêu file thay đổi? (b) Thêm loại phần tử <code>Teleporter</code>: bao nhiêu file thay đổi? Ghi lại con số và giải thích bằng Expression Problem.</p>
+<p><strong>Bài 4: giải bằng cách khác.</strong> Giải bài validate level bằng (1) method ảo <code>Validate()</code> trong mỗi class, (2) <code>switch</code> theo kiểu, (3) Visitor. Lập bảng so sánh: số file sửa khi thêm thao tác, khi thêm loại, an toàn compile-time, độ dễ đọc.</p>
+<p><strong>Bài 5: tìm trong dự án của bạn.</strong> Tìm chuỗi <code>if (x is A) ... else if (x is B) ...</code> lặp lại ở nhiều nơi trên cùng một hệ phân cấp. Tìm class gameplay chứa code <code>#if UNITY_EDITOR</code> chỉ để phục vụ tool. Đó là ứng viên cho Visitor (hoặc pattern matching tập trung).</p>
+<hr>
+<h2 id="tom-tat-5-cau-hoi-cot-loi"><a class="anchor" href="#tom-tat-5-cau-hoi-cot-loi" aria-hidden="true">#</a>Tóm tắt: 5 câu hỏi cốt lõi</h2>
+<div class="table-wrap"><table><thead><tr><th>Câu hỏi</th><th>Trả lời</th></tr></thead><tbody><tr><td><strong>Why</strong></td><td>Vì thêm thao tác mới trên nhiều loại phần tử buộc sửa mọi class, làm class phình to và lẫn trách nhiệm</td></tr><tr><td><strong>What</strong></td><td>Gom mỗi thao tác vào một class visitor có method cho từng loại phần tử; phần tử chỉ có <code>Accept</code></td></tr><tr><td><strong>How</strong></td><td>Double dispatch: <code>element.Accept(v)</code> → <code>v.Visit(this)</code>; overload theo kiểu tĩnh của <code>this</code> chọn đúng method</td></tr><tr><td><strong>When</strong></td><td>Tập loại phần tử ổn định, nhiều thao tác tăng dần (AST, tooling, export). <strong>Không</strong> dùng khi loại thay đổi thường xuyên hoặc ít thao tác</td></tr><tr><td><strong>Trade-off</strong></td><td>Được: thêm thao tác dễ, code gom theo thao tác, compiler kiểm tra đủ loại. Mất: thêm loại khó, phức tạp, phần tử phải lộ dữ liệu</td></tr></tbody></table></div>
+</article><nav class="pager"><a class="pager-prev" href="memento.html"><span class="pager-label">← Bài trước</span><span class="pager-title">Memento</span></a><a class="pager-next" href="interpreter.html"><span class="pager-label">Bài tiếp →</span><span class="pager-title">Interpreter</span></a></nav>
+  <footer class="page-foot">Nguồn markdown: <code>content/23-visitor.md</code></footer></main>
+  <aside class="toc" aria-label="Mục lục"><div class="toc-title">Trong bài này</div><ul><li class="toc-d2"><a href="#giai-doan-1-why-what">Giai đoạn 1 — Why &amp; What</a></li><li class="toc-d3"><a href="#1-problem-van-de-dat-ra">1. Problem: vấn đề đặt ra</a></li><li class="toc-d3"><a href="#2-solution-intent-y-tuong-giai-quyet">2. Solution &amp; Intent: ý tưởng giải quyết</a></li><li class="toc-d3"><a href="#3-applicability-khi-nao-nen-va-khong-nen-dung">3. Applicability: khi nào nên và không nên dùng</a></li><li class="toc-d2"><a href="#giai-doan-2-how">Giai đoạn 2 — How</a></li><li class="toc-d3"><a href="#4-structure-cau-truc-tong-quat">4. Structure: cấu trúc tổng quát</a></li><li class="toc-d3"><a href="#5-implementation-trien-khai-trong-unity">5. Implementation: triển khai trong Unity</a></li><li class="toc-d3"><a href="#6-refactoring-tu-method-rai-rac-sang-visitor">6. Refactoring: từ method rải rác sang Visitor</a></li><li class="toc-d3"><a href="#7-examples-vi-du-minh-hoa">7. Examples: ví dụ minh họa</a></li><li class="toc-d2"><a href="#giai-doan-3-trade-offs">Giai đoạn 3 — Trade-offs</a></li><li class="toc-d3"><a href="#8-pros-cons">8. Pros &amp; Cons</a></li><li class="toc-d3"><a href="#9-common-mistakes-loi-thuong-gap">9. Common Mistakes: lỗi thường gặp</a></li><li class="toc-d3"><a href="#10-design-principles-nguyen-ly-thiet-ke-lien-quan">10. Design Principles: nguyên lý thiết kế liên quan</a></li><li class="toc-d2"><a href="#giai-doan-4-advanced">Giai đoạn 4 — Advanced</a></li><li class="toc-d3"><a href="#11-variations-cac-bien-the">11. Variations: các biến thể</a></li><li class="toc-d3"><a href="#12-related-patterns-phan-biet-theo-intent">12. Related Patterns: phân biệt theo Intent</a></li><li class="toc-d3"><a href="#13-pattern-combination-ket-hop-voi-pattern-khac">13. Pattern Combination: kết hợp với pattern khác</a></li><li class="toc-d2"><a href="#bai-tap-thuc-hanh">Bài tập thực hành</a></li><li class="toc-d2"><a href="#tom-tat-5-cau-hoi-cot-loi">Tóm tắt: 5 câu hỏi cốt lõi</a></li></ul></aside>
+</div>
+<div class="scrim" hidden></div>
+<script src="assets/vendor/mermaid.min.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

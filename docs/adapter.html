@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Adapter — Design Patterns cho Unity Dev</title>
+<meta name="description" content="Chuyển interface của một class thành interface mà client mong đợi, để các class không tương thích làm việc được với nhau.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧩</text></svg>">
+<script>try{var t=localStorage.getItem('dp-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.dataset.theme=t;}catch(e){}</script>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body class="has-toc">
+<a class="skip" href="#main">Bỏ qua tới nội dung</a>
+<header class="topbar">
+  <button class="menu-btn" type="button" aria-label="Mở menu" aria-expanded="false">☰</button>
+  <a class="brand" href="index.html"><span class="logo">🧩</span><span>Design Patterns cho Unity Dev</span></a>
+  <div class="search">
+    <input id="search-input" type="search" placeholder="Tìm pattern, khái niệm…  ( / )" autocomplete="off" aria-label="Tìm kiếm">
+    <div id="search-results" class="search-results" hidden></div>
+  </div>
+  <button class="theme-btn" type="button" aria-label="Đổi giao diện sáng/tối">🌓</button>
+</header>
+<div class="layout">
+  <aside class="sidebar"><nav class="sidebar-nav" aria-label="Danh sách bài học"><div class="nav-group"><div class="nav-group-title">Bắt đầu</div><ul><li><a href="index.html" class="">🏠 Trang chủ</a></li><li><a href="cach-hoc.html" class="">📖 Cách học &amp; kiến thức nền</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Chặng 1 — Gameplay hằng ngày</div><ul><li><a href="strategy.html" class=""><span class="num">01</span>Strategy</a></li><li><a href="state.html" class=""><span class="num">02</span>State</a></li><li><a href="observer.html" class=""><span class="num">03</span>Observer</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Chặng 2 — Xương sống của game</div><ul><li><a href="command.html" class=""><span class="num">04</span>Command</a></li><li><a href="object-pool.html" class=""><span class="num">05</span>Object Pool</a></li><li><a href="singleton.html" class=""><span class="num">06</span>Singleton</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Chặng 3 — Tạo và bọc object</div><ul><li><a href="factory-method.html" class=""><span class="num">07</span>Factory Method</a></li><li><a href="abstract-factory.html" class=""><span class="num">08</span>Abstract Factory</a></li><li><a href="decorator.html" class=""><span class="num">09</span>Decorator</a></li><li><a href="adapter.html" class="active"><span class="num">10</span>Adapter</a></li><li><a href="facade.html" class=""><span class="num">11</span>Facade</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Chặng 4 — Tổ chức hệ thống lớn</div><ul><li><a href="mediator.html" class=""><span class="num">12</span>Mediator</a></li><li><a href="composite.html" class=""><span class="num">13</span>Composite</a></li><li><a href="template-method.html" class=""><span class="num">14</span>Template Method</a></li><li><a href="builder.html" class=""><span class="num">15</span>Builder</a></li><li><a href="prototype.html" class=""><span class="num">16</span>Prototype</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Chặng 5 — Bộ GoF còn lại</div><ul><li><a href="proxy.html" class=""><span class="num">17</span>Proxy</a></li><li><a href="bridge.html" class=""><span class="num">18</span>Bridge</a></li><li><a href="flyweight.html" class=""><span class="num">19</span>Flyweight</a></li><li><a href="chain-of-responsibility.html" class=""><span class="num">20</span>Chain of Responsibility</a></li><li><a href="iterator.html" class=""><span class="num">21</span>Iterator</a></li><li><a href="memento.html" class=""><span class="num">22</span>Memento</a></li><li><a href="visitor.html" class=""><span class="num">23</span>Visitor</a></li><li><a href="interpreter.html" class=""><span class="num">24</span>Interpreter</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Tổng hợp</div><ul><li><a href="so-sanh.html" class="">📊 Bảng so sánh tổng hợp</a></li></ul></div></nav></aside>
+  <main id="main" class="content"><article class="prose"><div class="page-meta">
+    <span class="lesson-no">Bài 10 / 24</span>
+    <span class="badge cat-structural" title="Structural">Cấu trúc</span>
+    <span class="difficulty" title="Độ khó">●●○○○</span>
+    <span class="freq">Tần suất dùng trong Unity: <b>Cao</b></span>
+  </div><h1 id="adapter-pattern">Adapter Pattern</h1>
+<blockquote><p><strong>Intent:</strong> <strong>Chuyển đổi interface</strong> của một class thành một interface khác mà client mong đợi. Adapter giúp các class <strong>làm việc được với nhau</strong> dù interface của chúng <strong>không tương thích</strong>.</p>
+</blockquote>
+<div class="key-box">
+
+<p><strong>Một câu để nhớ:</strong> <em>&quot;Cục chuyển đổi đầu cắm.&quot; Laptop Mỹ cắm vào ổ điện châu Âu: không ai sửa laptop hay sửa ổ điện, người ta dùng một <strong>adapter</strong> ở giữa.</em></p>
+<p><strong>Trong game:</strong> code của bạn nói &quot;tiếng <code>IAdsService</code>&quot;, còn SDK quảng cáo nói &quot;tiếng <code>AdMob</code>&quot; hoặc &quot;tiếng <code>IronSource</code>&quot;. Adapter là người phiên dịch.</p>
+</div>
+
+<hr>
+<h2 id="giai-doan-1-why-what"><a class="anchor" href="#giai-doan-1-why-what" aria-hidden="true">#</a>Giai đoạn 1 — Why &amp; What</h2>
+<h3 id="1-problem-van-de-dat-ra"><a class="anchor" href="#1-problem-van-de-dat-ra" aria-hidden="true">#</a>1. Problem: vấn đề đặt ra</h3>
+<p>Game mobile của bạn dùng SDK quảng cáo <strong>Vendor A</strong>. Gọi SDK trực tiếp ở mọi nơi:</p>
+<div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-comment">// RewardButton.cs</span>
+<span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">void</span> <span class="hljs-title">OnClick</span>()</span>
+{
+    <span class="hljs-keyword">if</span> (VendorA.Rewarded.IsReady(<span class="hljs-string">&quot;main_reward&quot;</span>))
+        VendorA.Rewarded.Show(<span class="hljs-string">&quot;main_reward&quot;</span>, (VendorA.RewardResult r) =&gt;
+        {
+            <span class="hljs-keyword">if</span> (r.status == VendorA.Status.Completed) GiveCoins(<span class="hljs-number">100</span>);
+        });
+}
+
+<span class="hljs-comment">// ContinueAfterDeath.cs, DoubleLoot.cs, SpinWheel.cs… : copy y hệt, rải ở 15 chỗ</span></code></pre></div>
+<p>Sáu tháng sau: team BD ký hợp đồng chuyển sang <strong>Vendor B</strong> vì eCPM cao hơn. API của B khác hoàn toàn:</p>
+<div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp">VendorB.Ads.LoadRewardedAd(adUnitId);
+VendorB.Ads.OnRewardedAdCompleted += (<span class="hljs-built_in">string</span> unitId, <span class="hljs-built_in">float</span> amount) =&gt; { ... };
+VendorB.Ads.ShowRewardedAd(adUnitId);</code></pre></div>
+<p><strong>Code thông thường gãy ở đâu?</strong></p>
+<div class="table-wrap"><table><thead><tr><th>Vấn đề</th><th>Hậu quả thực tế</th></tr></thead><tbody><tr><td><strong>Code game phụ thuộc trực tiếp vào API của bên thứ ba</strong></td><td>Đổi vendor = sửa 15 file gameplay/UI. Mỗi file là một nguy cơ bug</td></tr><tr><td><strong>Interface hai bên không khớp</strong></td><td>A dùng callback truyền vào <code>Show</code>, B dùng event toàn cục. A có <code>IsReady</code>, B phải tự theo dõi trạng thái load</td></tr><tr><td><strong>Không test được trong Editor</strong></td><td>SDK chỉ chạy trên thiết bị thật. Bấm nút trong Editor thì crash hoặc không làm gì</td></tr><tr><td><strong>Không A/B test được</strong></td><td>Muốn 50% người chơi dùng A, 50% dùng B thì phải có <code>if (vendor == A)</code> khắp nơi</td></tr><tr><td><strong>Nâng cấp SDK</strong></td><td>Vendor đổi API ở phiên bản mới (chuyện xảy ra rất thường xuyên) → lại sửa 15 file</td></tr></tbody></table></div>
+<div class="callout callout-note"><div class="callout-title">ℹ️ Ghi chú</div><p>Mùi code cần nhận ra: <strong>code của bạn gọi thẳng vào API của bên thứ ba (hoặc code legacy) ở nhiều nơi</strong>, trong khi bạn <strong>không kiểm soát</strong> API đó và nó có thể thay đổi.</p>
+</div>
+<h3 id="2-solution-intent-y-tuong-giai-quyet"><a class="anchor" href="#2-solution-intent-y-tuong-giai-quyet" aria-hidden="true">#</a>2. Solution &amp; Intent: ý tưởng giải quyết</h3>
+<ol>
+<li><strong>Định nghĩa interface theo ngôn ngữ của game</strong> (<em>Target</em>): game cần gì thì interface có cái đó, đơn giản và ổn định.<div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-keyword">public</span> <span class="hljs-keyword">interface</span> <span class="hljs-title">IRewardedAds</span> { <span class="hljs-built_in">bool</span> IsReady { <span class="hljs-keyword">get</span>; } <span class="hljs-function"><span class="hljs-keyword">void</span> <span class="hljs-title">Show</span>(<span class="hljs-params">Action&lt;<span class="hljs-built_in">bool</span>&gt; onFinished</span>)</span>; }</code></pre></div>
+</li>
+<li>Viết <strong>Adapter</strong> cho từng vendor: implement <code>IRewardedAds</code>, bên trong <strong>dịch</strong> sang lời gọi SDK (<em>Adaptee</em>).</li>
+<li>Code game <strong>chỉ biết <code>IRewardedAds</code></strong>. Đổi vendor = đổi adapter <strong>ở một chỗ</strong>.</li>
+</ol>
+<div class="diagram"><pre class="mermaid" data-src="flowchart LR
+    G1[RewardButton] --&gt; T{{IRewardedAds&lt;br/&gt;Target}}
+    G2[ContinueAfterDeath] --&gt; T
+    G3[SpinWheel] --&gt; T
+    T -.-&gt; AA[VendorAAdapter] --&gt; SA[(Vendor A SDK&lt;br/&gt;Adaptee)]
+    T -.-&gt; AB[VendorBAdapter] --&gt; SB[(Vendor B SDK&lt;br/&gt;Adaptee)]
+    T -.-&gt; AE[EditorFakeAdapter] --&gt; F[(Giả lập trong Editor)]">flowchart LR
+    G1[RewardButton] --&gt; T{{IRewardedAds&lt;br/&gt;Target}}
+    G2[ContinueAfterDeath] --&gt; T
+    G3[SpinWheel] --&gt; T
+    T -.-&gt; AA[VendorAAdapter] --&gt; SA[(Vendor A SDK&lt;br/&gt;Adaptee)]
+    T -.-&gt; AB[VendorBAdapter] --&gt; SB[(Vendor B SDK&lt;br/&gt;Adaptee)]
+    T -.-&gt; AE[EditorFakeAdapter] --&gt; F[(Giả lập trong Editor)]</pre></div>
+<p><strong>Bản chất:</strong> Adapter <strong>không thêm tính năng</strong>. Nó chỉ <strong>dịch</strong> từ một interface sang một interface khác. Nhờ vậy hai bên (code game và SDK) <strong>không cần biết nhau</strong> và <strong>không cần sửa</strong>.</p>
+<h3 id="3-applicability-khi-nao-nen-va-khong-nen-dung"><a class="anchor" href="#3-applicability-khi-nao-nen-va-khong-nen-dung" aria-hidden="true">#</a>3. Applicability: khi nào nên và không nên dùng</h3>
+<p><strong>✅ Nên dùng khi:</strong></p>
+<ul>
+<li>Muốn dùng một class có sẵn (<strong>SDK, thư viện, code legacy, asset từ Asset Store</strong>) nhưng interface của nó <strong>không khớp</strong> với thứ code của bạn cần.</li>
+<li>Muốn <strong>cô lập</strong> code game khỏi bên thứ ba <strong>có thể thay đổi</strong> (ads, analytics, IAP, backend, nền tảng).</li>
+<li>Muốn <strong>nhiều implementation có interface khác nhau</strong> cùng được dùng qua <strong>một interface chung</strong> (nhiều vendor, nhiều nền tảng).</li>
+<li>Cần <strong>implementation giả</strong> (fake/mock) để test trong Editor.</li>
+</ul>
+<p><strong>❌ Không nên dùng khi:</strong></p>
+<ul>
+<li>Bạn <strong>sở hữu</strong> cả hai bên và có thể <strong>sửa trực tiếp</strong> cho khớp. Sửa luôn là đơn giản nhất.</li>
+<li>API bên thứ ba <strong>đã đơn giản, ổn định</strong> và chỉ dùng ở <strong>một chỗ</strong>. Một adapter cho một lời gọi duy nhất có thể là thừa.</li>
+<li>Interface hai bên <strong>khác nhau quá xa về ngữ nghĩa</strong> (không chỉ khác tên hàm mà khác cả mô hình hoạt động). Adapter sẽ phải chứa rất nhiều logic. Lúc đó bạn đang viết một hệ thống con mới, có thể là một <strong>Facade</strong>.</li>
+</ul>
+<div class="callout callout-tip"><div class="callout-title">💡 Mẹo từ senior</div><p><strong>&quot;Game chỉ dùng một ads SDK, gọi ở 2 chỗ, thì có cần Adapter không?&quot;</strong> Kinh nghiệm thực tế của mình: <strong>với SDK bên thứ ba như ads, analytics, IAP, thì hầu như luôn đáng làm</strong>, kể cả khi chỉ có một vendor. Lý do không phải số chỗ gọi mà là: (1) vendor <em>sẽ</em> thay đổi, (2) <strong>bạn cần chạy được trong Editor</strong> mà không có SDK, (3) interface của bạn đơn giản hơn nhiều so với SDK. Còn với thư viện nội bộ ổn định thì không cần.</p>
+</div>
+<hr>
+<h2 id="giai-doan-2-how"><a class="anchor" href="#giai-doan-2-how" aria-hidden="true">#</a>Giai đoạn 2 — How</h2>
+<h3 id="4-structure-cau-truc-tong-quat"><a class="anchor" href="#4-structure-cau-truc-tong-quat" aria-hidden="true">#</a>4. Structure: cấu trúc tổng quát</h3>
+<p>Có hai dạng: <strong>Object Adapter</strong> (dùng composition, phổ biến) và <strong>Class Adapter</strong> (dùng kế thừa).</p>
+<div class="diagram"><pre class="mermaid" data-src="classDiagram
+    class Client
+    class ITarget {
+        &lt;&lt;interface&gt;&gt;
+        +Request()
+    }
+    class Adapter {
+        -Adaptee adaptee
+        +Request()
+    }
+    class Adaptee {
+        +SpecificRequest()
+    }
+    Client --&gt; ITarget
+    ITarget &lt;|.. Adapter
+    Adapter o--&gt; Adaptee : wraps
+    note for Adapter &quot;Request() {\n  // dịch tham số\n  adaptee.SpecificRequest()\n  // dịch kết quả\n}&quot;">classDiagram
+    class Client
+    class ITarget {
+        &lt;&lt;interface&gt;&gt;
+        +Request()
+    }
+    class Adapter {
+        -Adaptee adaptee
+        +Request()
+    }
+    class Adaptee {
+        +SpecificRequest()
+    }
+    Client --&gt; ITarget
+    ITarget &lt;|.. Adapter
+    Adapter o--&gt; Adaptee : wraps
+    note for Adapter &quot;Request() {\n  // dịch tham số\n  adaptee.SpecificRequest()\n  // dịch kết quả\n}&quot;</pre></div>
+<div class="table-wrap"><table><thead><tr><th>Vai trò</th><th>Trách nhiệm</th><th>Trong ví dụ</th></tr></thead><tbody><tr><td><strong>Target</strong></td><td>Interface mà client mong đợi (ngôn ngữ của game)</td><td><code>IRewardedAds</code></td></tr><tr><td><strong>Client</strong></td><td>Code chỉ làm việc với Target</td><td><code>RewardButton</code></td></tr><tr><td><strong>Adaptee</strong></td><td>Class có sẵn với interface không khớp (thường không sửa được)</td><td>SDK <code>VendorA.Rewarded</code></td></tr><tr><td><strong>Adapter</strong></td><td>Implement Target, giữ Adaptee, <strong>dịch</strong> lời gọi qua lại</td><td><code>VendorAAdsAdapter</code></td></tr></tbody></table></div>
+<p><strong>Class Adapter</strong> (kế thừa Adaptee và implement Target) ít dùng trong C#: C# không đa kế thừa class, và adaptee thường là static hoặc sealed. Mình tập trung vào <strong>Object Adapter</strong>.</p>
+<h3 id="5-implementation-trien-khai-trong-unity"><a class="anchor" href="#5-implementation-trien-khai-trong-unity" aria-hidden="true">#</a>5. Implementation: triển khai trong Unity</h3>
+<div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-comment">// ===== Target: interface theo ngôn ngữ của game, nhỏ và ổn định =====</span>
+<span class="hljs-keyword">public</span> <span class="hljs-keyword">interface</span> <span class="hljs-title">IRewardedAds</span>
+{
+    <span class="hljs-built_in">bool</span> IsReady { <span class="hljs-keyword">get</span>; }
+    <span class="hljs-function"><span class="hljs-keyword">void</span> <span class="hljs-title">Load</span>()</span>;
+    <span class="hljs-function"><span class="hljs-keyword">void</span> <span class="hljs-title">Show</span>(<span class="hljs-params"><span class="hljs-built_in">string</span> placement, System.Action&lt;<span class="hljs-built_in">bool</span>&gt; onFinished</span>)</span>;   <span class="hljs-comment">// true = xem hết, được thưởng</span>
+}</code></pre></div>
+<div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-comment">// ===== Adapter cho Vendor A (callback truyền vào Show) =====</span>
+<span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title">VendorAAdsAdapter</span> : <span class="hljs-title">IRewardedAds</span>
+{
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">const</span> <span class="hljs-built_in">string</span> UnitId = <span class="hljs-string">&quot;main_reward&quot;</span>;
+
+    <span class="hljs-keyword">public</span> <span class="hljs-built_in">bool</span> IsReady =&gt; VendorA.Rewarded.IsReady(UnitId);
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">void</span> <span class="hljs-title">Load</span>()</span> =&gt; VendorA.Rewarded.Load(UnitId);
+
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">void</span> <span class="hljs-title">Show</span>(<span class="hljs-params"><span class="hljs-built_in">string</span> placement, System.Action&lt;<span class="hljs-built_in">bool</span>&gt; onFinished</span>)</span>
+    {
+        <span class="hljs-keyword">if</span> (!IsReady) { onFinished?.Invoke(<span class="hljs-literal">false</span>); <span class="hljs-keyword">return</span>; }
+        VendorA.Rewarded.Show(UnitId, result =&gt;
+        {
+            <span class="hljs-built_in">bool</span> rewarded = result.status == VendorA.Status.Completed;   <span class="hljs-comment">// dịch kết quả</span>
+            onFinished?.Invoke(rewarded);
+            Load();                                                       <span class="hljs-comment">// nạp sẵn quảng cáo tiếp theo</span>
+        });
+    }
+}</code></pre></div>
+<div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-comment">// ===== Adapter cho Vendor B (event toàn cục, không có IsReady) =====</span>
+<span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title">VendorBAdsAdapter</span> : <span class="hljs-title">IRewardedAds</span>, <span class="hljs-title">System.IDisposable</span>
+{
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">const</span> <span class="hljs-built_in">string</span> UnitId = <span class="hljs-string">&quot;rw_android_01&quot;</span>;
+    <span class="hljs-keyword">private</span> <span class="hljs-built_in">bool</span> _loaded;
+    <span class="hljs-keyword">private</span> System.Action&lt;<span class="hljs-built_in">bool</span>&gt; _pending;   <span class="hljs-comment">// callback đang chờ (vì B dùng event chung)</span>
+
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-title">VendorBAdsAdapter</span>()</span>
+    {
+        VendorB.Ads.OnRewardedAdLoaded    += OnLoaded;
+        VendorB.Ads.OnRewardedAdCompleted += OnCompleted;
+        VendorB.Ads.OnRewardedAdClosed    += OnClosed;
+    }
+
+    <span class="hljs-keyword">public</span> <span class="hljs-built_in">bool</span> IsReady =&gt; _loaded;          <span class="hljs-comment">// B không có IsReady → adapter tự theo dõi trạng thái</span>
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">void</span> <span class="hljs-title">Load</span>()</span> =&gt; VendorB.Ads.LoadRewardedAd(UnitId);
+
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">void</span> <span class="hljs-title">Show</span>(<span class="hljs-params"><span class="hljs-built_in">string</span> placement, System.Action&lt;<span class="hljs-built_in">bool</span>&gt; onFinished</span>)</span>
+    {
+        <span class="hljs-keyword">if</span> (!_loaded) { onFinished?.Invoke(<span class="hljs-literal">false</span>); <span class="hljs-keyword">return</span>; }
+        _pending = onFinished;
+        _loaded = <span class="hljs-literal">false</span>;
+        VendorB.Ads.ShowRewardedAd(UnitId);
+    }
+
+    <span class="hljs-function"><span class="hljs-keyword">private</span> <span class="hljs-keyword">void</span> <span class="hljs-title">OnLoaded</span>(<span class="hljs-params"><span class="hljs-built_in">string</span> unit</span>)</span> { <span class="hljs-keyword">if</span> (unit == UnitId) _loaded = <span class="hljs-literal">true</span>; }
+    <span class="hljs-function"><span class="hljs-keyword">private</span> <span class="hljs-keyword">void</span> <span class="hljs-title">OnCompleted</span>(<span class="hljs-params"><span class="hljs-built_in">string</span> unit, <span class="hljs-built_in">float</span> amount</span>)</span> { <span class="hljs-keyword">if</span> (unit == UnitId) Finish(<span class="hljs-literal">true</span>); }
+    <span class="hljs-function"><span class="hljs-keyword">private</span> <span class="hljs-keyword">void</span> <span class="hljs-title">OnClosed</span>(<span class="hljs-params"><span class="hljs-built_in">string</span> unit</span>)</span> { <span class="hljs-keyword">if</span> (unit == UnitId) Finish(<span class="hljs-literal">false</span>); }   <span class="hljs-comment">// đóng sớm → không thưởng</span>
+
+    <span class="hljs-function"><span class="hljs-keyword">private</span> <span class="hljs-keyword">void</span> <span class="hljs-title">Finish</span>(<span class="hljs-params"><span class="hljs-built_in">bool</span> rewarded</span>)</span>
+    {
+        <span class="hljs-keyword">var</span> cb = _pending; _pending = <span class="hljs-literal">null</span>;    <span class="hljs-comment">// chỉ gọi một lần</span>
+        cb?.Invoke(rewarded);
+        Load();
+    }
+
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">void</span> <span class="hljs-title">Dispose</span>()</span>
+    {
+        VendorB.Ads.OnRewardedAdLoaded    -= OnLoaded;
+        VendorB.Ads.OnRewardedAdCompleted -= OnCompleted;
+        VendorB.Ads.OnRewardedAdClosed    -= OnClosed;
+    }
+}</code></pre></div>
+<div class="callout callout-note"><div class="callout-title">ℹ️ Ghi chú</div><p><code>OnCompleted</code> và <code>OnClosed</code> của nhiều SDK đều được gọi (completed trước, closed sau). Biến <code>_pending</code> được set về <code>null</code> ngay khi gọi lần đầu, nên callback của game <strong>chỉ chạy đúng một lần</strong>. Đây là loại chi tiết mà adapter phải &quot;hấp thụ&quot; để code game khỏi phải lo.</p>
+</div>
+<div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-comment">// ===== Adapter giả cho Editor =====</span>
+<span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title">EditorFakeAds</span> : <span class="hljs-title">IRewardedAds</span>
+{
+    <span class="hljs-keyword">public</span> <span class="hljs-built_in">bool</span> IsReady =&gt; <span class="hljs-literal">true</span>;
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">void</span> <span class="hljs-title">Load</span>()</span> { }
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">void</span> <span class="hljs-title">Show</span>(<span class="hljs-params"><span class="hljs-built_in">string</span> placement, System.Action&lt;<span class="hljs-built_in">bool</span>&gt; onFinished</span>)</span>
+    {
+        UnityEngine.Debug.Log(<span class="hljs-string">$&quot;[FakeAds] Show &#x27;<span class="hljs-subst">{placement}</span>&#x27; → giả vờ xem xong&quot;</span>);
+        onFinished?.Invoke(<span class="hljs-literal">true</span>);
+    }
+}
+
+<span class="hljs-comment">// ===== Chọn adapter ở MỘT chỗ =====</span>
+<span class="hljs-keyword">public</span> <span class="hljs-keyword">static</span> <span class="hljs-keyword">class</span> <span class="hljs-title">AdsBootstrap</span>
+{
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">static</span> IRewardedAds <span class="hljs-title">Create</span>()</span>
+    {
+<span class="hljs-meta">#<span class="hljs-keyword">if</span> UNITY_EDITOR</span>
+        <span class="hljs-keyword">return</span> <span class="hljs-keyword">new</span> EditorFakeAds();
+<span class="hljs-meta">#<span class="hljs-keyword">elif</span> USE_VENDOR_B</span>
+        <span class="hljs-keyword">return</span> <span class="hljs-keyword">new</span> VendorBAdsAdapter();
+<span class="hljs-meta">#<span class="hljs-keyword">else</span></span>
+        <span class="hljs-keyword">return</span> <span class="hljs-keyword">new</span> VendorAAdsAdapter();
+<span class="hljs-meta">#<span class="hljs-keyword">endif</span></span>
+    }
+}</code></pre></div>
+<div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-comment">// ===== Client: không còn biết vendor nào tồn tại =====</span>
+<span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title">RewardButton</span> : <span class="hljs-title">MonoBehaviour</span>
+{
+    <span class="hljs-keyword">private</span> IRewardedAds _ads;
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">void</span> <span class="hljs-title">Construct</span>(<span class="hljs-params">IRewardedAds ads</span>)</span> =&gt; _ads = ads;   <span class="hljs-comment">// được truyền vào (DI / bootstrap)</span>
+
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">void</span> <span class="hljs-title">OnClick</span>()</span>
+    {
+        _ads.Show(<span class="hljs-string">&quot;double_coins&quot;</span>, rewarded =&gt;
+        {
+            <span class="hljs-keyword">if</span> (rewarded) Wallet.Add(<span class="hljs-number">100</span>);
+        });
+    }
+}</code></pre></div>
+<div class="callout callout-important"><div class="callout-title">📌 Quan trọng</div><p><strong>Thiết kế Target theo nhu cầu của game, không theo SDK.</strong> Lỗi phổ biến là copy y nguyên API của vendor đầu tiên làm interface, kiểu <code>IRewardedAds.Show(string unitId, Action&lt;VendorA.RewardResult&gt; cb)</code>. Khi đó interface vẫn &quot;dính&quot; Vendor A, và adapter cho B sẽ rất khổ. Target nên <strong>nhỏ, đơn giản, dùng kiểu dữ liệu của bạn</strong> (<code>bool</code>, <code>enum</code> của bạn).</p>
+</div>
+<h3 id="6-refactoring-tu-goi-sdk-truc-tiep-sang-adapter"><a class="anchor" href="#6-refactoring-tu-goi-sdk-truc-tiep-sang-adapter" aria-hidden="true">#</a>6. Refactoring: từ gọi SDK trực tiếp sang Adapter</h3>
+<p><strong>Bước 0: liệt kê mọi chỗ gọi SDK.</strong> Tìm <code>VendorA.</code>. Có 15 file. Ghi lại: game <strong>thực sự cần</strong> những gì từ SDK? (Biết đã sẵn sàng chưa, hiện quảng cáo, biết có được thưởng hay không. Chỉ vậy.)</p>
+<p><strong>Bước 1: thiết kế Target từ danh sách nhu cầu đó</strong> (không phải từ API của SDK).</p>
+<blockquote><p><strong>Vì sao cần interface (Target)?</strong> Để code game phụ thuộc vào <strong>thứ bạn kiểm soát</strong> (interface của bạn) thay vì <strong>thứ bạn không kiểm soát</strong> (SDK). Đây là Dependency Inversion đúng nghĩa: chi tiết (SDK) phụ thuộc vào abstraction (Target), qua adapter.</p>
+</blockquote>
+<p><strong>Bước 2: viết adapter đầu tiên</strong> bọc SDK hiện tại. Toàn bộ &quot;tiếng VendorA&quot; nằm trong file này.</p>
+<p><strong>Bước 3: thay từng chỗ gọi trực tiếp</strong> bằng <code>IRewardedAds</code>. Mỗi lần thay một file, chạy thử, commit.</p>
+<div class="ba">
+<div class="before">
+<div class="ba-title">Before: game nói "tiếng VendorA"</div>
+
+<div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-keyword">if</span> (VendorA.Rewarded.IsReady(<span class="hljs-string">&quot;main_reward&quot;</span>))
+  VendorA.Rewarded.Show(<span class="hljs-string">&quot;main_reward&quot;</span>, r =&gt; {
+    <span class="hljs-keyword">if</span> (r.status == VendorA.Status.Completed)
+      GiveCoins(<span class="hljs-number">100</span>);
+  });</code></pre></div>
+</div>
+<div class="after">
+<div class="ba-title">After: game nói "tiếng của game"</div>
+
+<div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp">_ads.Show(<span class="hljs-string">&quot;double_coins&quot;</span>, rewarded =&gt; {
+    <span class="hljs-keyword">if</span> (rewarded) GiveCoins(<span class="hljs-number">100</span>);
+});</code></pre></div>
+</div>
+</div>
+
+<blockquote><p><strong>Vì sao tách logic dịch sang class riêng?</strong> Vì &quot;cách nói chuyện với Vendor A&quot; là <strong>một trách nhiệm</strong>, và nó thay đổi khi vendor cập nhật SDK. Gom vào một file thì khi SDK đổi, bạn chỉ sửa một file. Code gameplay không bao giờ phải biết.</p>
+</blockquote>
+<p><strong>Bước 4: thêm <code>EditorFakeAds</code>.</strong> Từ giờ designer bấm nút &quot;x2 coin&quot; trong Editor là chạy được.</p>
+<p><strong>Bước 5: kiểm tra.</strong> Chuyển sang Vendor B: viết <code>VendorBAdsAdapter</code>, đổi một dòng trong <code>AdsBootstrap</code>. <strong>15 file gameplay không đổi.</strong></p>
+<h3 id="7-examples-vi-du-minh-hoa"><a class="anchor" href="#7-examples-vi-du-minh-hoa" aria-hidden="true">#</a>7. Examples: ví dụ minh họa</h3>
+<h4 id="vi-du-co-ban-ho-tro-ca-input-manager-cu-va-input-system-moi"><a class="anchor" href="#vi-du-co-ban-ho-tro-ca-input-manager-cu-va-input-system-moi" aria-hidden="true">#</a>Ví dụ cơ bản: hỗ trợ cả Input Manager cũ và Input System mới</h4>
+<div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-keyword">public</span> <span class="hljs-keyword">interface</span> <span class="hljs-title">IPlayerInput</span> { Vector2 Move { <span class="hljs-keyword">get</span>; } <span class="hljs-built_in">bool</span> JumpPressed { <span class="hljs-keyword">get</span>; } }
+
+<span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title">LegacyInputAdapter</span> : <span class="hljs-title">IPlayerInput</span>
+{
+    <span class="hljs-keyword">public</span> Vector2 Move =&gt; <span class="hljs-keyword">new</span>(Input.GetAxisRaw(<span class="hljs-string">&quot;Horizontal&quot;</span>), Input.GetAxisRaw(<span class="hljs-string">&quot;Vertical&quot;</span>));
+    <span class="hljs-keyword">public</span> <span class="hljs-built_in">bool</span> JumpPressed =&gt; Input.GetButtonDown(<span class="hljs-string">&quot;Jump&quot;</span>);
+}
+
+<span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title">InputSystemAdapter</span> : <span class="hljs-title">IPlayerInput</span>
+{
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">readonly</span> UnityEngine.InputSystem.InputAction _move, _jump;
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-title">InputSystemAdapter</span>(<span class="hljs-params">UnityEngine.InputSystem.InputActionAsset asset</span>)</span>
+    {
+        _move = asset.FindAction(<span class="hljs-string">&quot;Move&quot;</span>, throwIfNotFound: <span class="hljs-literal">true</span>);
+        _jump = asset.FindAction(<span class="hljs-string">&quot;Jump&quot;</span>, throwIfNotFound: <span class="hljs-literal">true</span>);
+        _move.Enable(); _jump.Enable();
+    }
+    <span class="hljs-keyword">public</span> Vector2 Move =&gt; _move.ReadValue&lt;Vector2&gt;();
+    <span class="hljs-keyword">public</span> <span class="hljs-built_in">bool</span> JumpPressed =&gt; _jump.WasPressedThisFrame();
+}
+
+<span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title">AIInputAdapter</span> : <span class="hljs-title">IPlayerInput</span>   <span class="hljs-comment">// bonus: AI cũng &quot;giả làm&quot; người chơi</span>
+{
+    <span class="hljs-keyword">public</span> Vector2 Move { <span class="hljs-keyword">get</span>; <span class="hljs-keyword">set</span>; }
+    <span class="hljs-keyword">public</span> <span class="hljs-built_in">bool</span> JumpPressed { <span class="hljs-keyword">get</span>; <span class="hljs-keyword">set</span>; }
+}</code></pre></div>
+<p><code>PlayerController</code> chỉ đọc <code>IPlayerInput</code>, nên có thể migrate dần từ Input cũ sang mới, cho AI điều khiển, hoặc phát lại replay.</p>
+<h4 id="vi-du-thuc-te-1-analytics-nhieu-vendor-cung-luc"><a class="anchor" href="#vi-du-thuc-te-1-analytics-nhieu-vendor-cung-luc" aria-hidden="true">#</a>Ví dụ thực tế 1: analytics nhiều vendor cùng lúc</h4>
+<div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-keyword">public</span> <span class="hljs-keyword">interface</span> <span class="hljs-title">IAnalytics</span> { <span class="hljs-function"><span class="hljs-keyword">void</span> <span class="hljs-title">Track</span>(<span class="hljs-params"><span class="hljs-built_in">string</span> evt, IReadOnlyDictionary&lt;<span class="hljs-built_in">string</span>, <span class="hljs-built_in">object</span>&gt; props = <span class="hljs-literal">null</span></span>)</span>; }
+<span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title">FirebaseAnalyticsAdapter</span> : <span class="hljs-title">IAnalytics</span> { <span class="hljs-comment">/* dịch sang Parameter[] của Firebase */</span> <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">void</span> <span class="hljs-title">Track</span>(<span class="hljs-params"><span class="hljs-built_in">string</span> e, IReadOnlyDictionary&lt;<span class="hljs-built_in">string</span>, <span class="hljs-built_in">object</span>&gt; p = <span class="hljs-literal">null</span></span>)</span> { } }
+<span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title">GameAnalyticsAdapter</span>     : <span class="hljs-title">IAnalytics</span> { <span class="hljs-comment">/* dịch sang design event &quot;a:b:c&quot; */</span>      <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">void</span> <span class="hljs-title">Track</span>(<span class="hljs-params"><span class="hljs-built_in">string</span> e, IReadOnlyDictionary&lt;<span class="hljs-built_in">string</span>, <span class="hljs-built_in">object</span>&gt; p = <span class="hljs-literal">null</span></span>)</span> { } }
+
+<span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title">CompositeAnalytics</span> : <span class="hljs-title">IAnalytics</span>                     <span class="hljs-comment">// gửi tới tất cả (Composite)</span>
+{
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">readonly</span> IAnalytics[] _all;
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-title">CompositeAnalytics</span>(<span class="hljs-params"><span class="hljs-keyword">params</span> IAnalytics[] all</span>)</span> =&gt; _all = all;
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">void</span> <span class="hljs-title">Track</span>(<span class="hljs-params"><span class="hljs-built_in">string</span> e, IReadOnlyDictionary&lt;<span class="hljs-built_in">string</span>, <span class="hljs-built_in">object</span>&gt; p = <span class="hljs-literal">null</span></span>)</span> { <span class="hljs-keyword">foreach</span> (<span class="hljs-keyword">var</span> a <span class="hljs-keyword">in</span> _all) a.Track(e, p); }
+}</code></pre></div>
+<h4 id="vi-du-thuc-te-2-dung-thu-vien-pathfinding-ben-thu-ba"><a class="anchor" href="#vi-du-thuc-te-2-dung-thu-vien-pathfinding-ben-thu-ba" aria-hidden="true">#</a>Ví dụ thực tế 2: dùng thư viện pathfinding bên thứ ba</h4>
+<p>Thư viện A* trên Asset Store trả về <code>List&lt;Node&gt;</code> và dùng hệ tọa độ grid <code>Int2</code>. Game của bạn cần <code>IPathfinder.FindPath(Vector3 from, Vector3 to) → Vector3[]</code>. Một <code>AStarLibraryAdapter</code> lo việc chuyển <code>Vector3 ↔ Int2</code> và <code>Node → Vector3</code>. Sau này đổi sang <code>NavMesh</code> thì viết <code>NavMeshPathfinderAdapter</code> (dùng <code>NavMesh.CalculatePath</code>).</p>
+<h4 id="adapter-co-san-trong-net-unity"><a class="anchor" href="#adapter-co-san-trong-net-unity" aria-hidden="true">#</a>Adapter có sẵn trong .NET / Unity</h4>
+<ul>
+<li><code>StreamReader</code> bọc <code>Stream</code> (byte) thành interface đọc text.</li>
+<li><code>Enumerable.AsEnumerable()</code>, <code>ReadOnlyCollection&lt;T&gt;</code> bọc <code>IList&lt;T&gt;</code> thành interface chỉ đọc.</li>
+<li><code>Texture2D.GetPixels</code> → mảng <code>Color[]</code>: không hẳn là Adapter, nhưng cùng tinh thần chuyển đổi dạng dữ liệu.</li>
+</ul>
+<hr>
+<h2 id="giai-doan-3-trade-offs"><a class="anchor" href="#giai-doan-3-trade-offs" aria-hidden="true">#</a>Giai đoạn 3 — Trade-offs</h2>
+<h3 id="8-pros-cons"><a class="anchor" href="#8-pros-cons" aria-hidden="true">#</a>8. Pros &amp; Cons</h3>
+<div class="table-wrap"><table><thead><tr><th>✅ Ưu điểm</th><th>❌ Nhược điểm</th></tr></thead><tbody><tr><td><strong>Cô lập code game khỏi bên thứ ba</strong>: đổi vendor chỉ đổi một chỗ</td><td><strong>Thêm một tầng gián tiếp</strong> và một số class</td></tr><tr><td><strong>Single Responsibility</strong>: logic &quot;dịch&quot; tách khỏi logic nghiệp vụ</td><td>Interface Target có thể trở thành <strong>mẫu số chung nhỏ nhất</strong>: mất các tính năng đặc biệt của một vendor</td></tr><tr><td><strong>Open/Closed</strong>: thêm vendor mới bằng adapter mới</td><td>Nếu ngữ nghĩa hai bên khác quá xa, adapter <strong>chứa nhiều logic phức tạp</strong> (như đồng bộ trạng thái ở Vendor B)</td></tr><tr><td><strong>Test được</strong> bằng fake adapter, chạy được trong Editor</td><td>Có thể bị <strong>lạm dụng</strong> cho code nội bộ đáng lẽ nên sửa trực tiếp</td></tr><tr><td>Cho phép <strong>migrate dần</strong> (Input cũ → mới)</td><td></td></tr></tbody></table></div>
+<h3 id="9-common-mistakes-loi-thuong-gap"><a class="anchor" href="#9-common-mistakes-loi-thuong-gap" aria-hidden="true">#</a>9. Common Mistakes: lỗi thường gặp</h3>
+<p><strong>❌ 1. Target copy y nguyên API của vendor đầu tiên.</strong> Interface lộ kiểu dữ liệu của SDK (<code>VendorA.RewardResult</code>). ✅ Target dùng kiểu của game. Thiết kế từ nhu cầu, không từ SDK.</p>
+<p><strong>❌ 2. &quot;Leaky adapter&quot;: vẫn phải biết vendor khi dùng.</strong></p>
+<div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp">_ads.Show(<span class="hljs-string">&quot;double_coins&quot;</span>, r =&gt; { ... });
+<span class="hljs-keyword">if</span> (_ads <span class="hljs-keyword">is</span> VendorAAdsAdapter a) a.SetUserConsent(...);   <span class="hljs-comment">// ❌</span></code></pre></div>
+<p>✅ Nếu game cần consent thì thêm vào Target (<code>SetConsent(bool)</code>), mọi adapter phải implement.</p>
+<p><strong>❌ 3. Adapter chứa logic nghiệp vụ.</strong> Adapter tự cộng coin khi xem quảng cáo xong. ✅ Adapter chỉ <strong>dịch</strong>. &quot;Thưởng gì&quot; là việc của game.</p>
+<p><strong>❌ 4. Adapter không xử lý khác biệt về threading và callback.</strong> Nhiều SDK gọi callback trên <strong>thread khác</strong> (không phải main thread). Gọi Unity API trong đó sẽ crash hoặc lỗi ngẫu nhiên. ✅ Adapter có trách nhiệm <strong>đưa callback về main thread</strong> (dispatcher / <code>SynchronizationContext</code> / queue xử lý trong <code>Update</code>).</p>
+<p><strong>❌ 5. Quên hủy đăng ký event của SDK.</strong> Như <code>VendorBAdsAdapter</code> đăng ký event toàn cục. ✅ <code>IDisposable</code> và gọi <code>Dispose</code> khi đổi adapter.</p>
+<p><strong>❌ 6. Adapter cho code mình sở hữu.</strong> Viết adapter để nối hai module nội bộ có tên hàm khác nhau. ✅ Sửa một trong hai cho khớp. Adapter dành cho thứ bạn <strong>không thể hoặc không nên</strong> sửa.</p>
+<h3 id="10-design-principles-nguyen-ly-thiet-ke-lien-quan"><a class="anchor" href="#10-design-principles-nguyen-ly-thiet-ke-lien-quan" aria-hidden="true">#</a>10. Design Principles: nguyên lý thiết kế liên quan</h3>
+<div class="table-wrap"><table><thead><tr><th>Nguyên lý</th><th>Adapter thể hiện nó thế nào</th></tr></thead><tbody><tr><td><strong>Dependency Inversion (D)</strong></td><td>Game phụ thuộc Target (abstraction của game). SDK được &quot;cắm&quot; vào qua adapter</td></tr><tr><td><strong>Single Responsibility (S)</strong></td><td>Việc dịch giữa hai interface là một trách nhiệm riêng</td></tr><tr><td><strong>Open/Closed (O)</strong></td><td>Thêm vendor mới = thêm adapter mới</td></tr><tr><td><strong>Interface Segregation (I)</strong></td><td>Target chỉ chứa thứ game cần, nhỏ hơn rất nhiều so với SDK</td></tr><tr><td><strong>Anti-Corruption Layer</strong> (DDD)</td><td>Adapter là lớp chống &quot;nhiễm bẩn&quot;: mô hình của bên ngoài không tràn vào code của bạn</td></tr></tbody></table></div>
+<hr>
+<h2 id="giai-doan-4-advanced"><a class="anchor" href="#giai-doan-4-advanced" aria-hidden="true">#</a>Giai đoạn 4 — Advanced</h2>
+<h3 id="11-variations-cac-bien-the"><a class="anchor" href="#11-variations-cac-bien-the" aria-hidden="true">#</a>11. Variations: các biến thể</h3>
+<p><strong>a) Object Adapter vs Class Adapter.</strong> Object adapter (composition) linh hoạt hơn, bọc được cả class sealed và static API. Class adapter (kế thừa adaptee + implement target) override được hành vi của adaptee, nhưng ít dùng trong C#.</p>
+<p><strong>b) Two-way adapter.</strong> Implement <strong>cả hai</strong> interface để hai hệ thống dùng chung một object. Hiếm, nhưng hữu ích khi migrate.</p>
+<p><strong>c) Pluggable adapter / adapter bằng delegate.</strong> Thay vì class, truyền các hàm dịch vào:</p>
+<div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title">FuncInput</span> : <span class="hljs-title">IPlayerInput</span>
+{
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">readonly</span> System.Func&lt;Vector2&gt; _move; <span class="hljs-keyword">private</span> <span class="hljs-keyword">readonly</span> System.Func&lt;<span class="hljs-built_in">bool</span>&gt; _jump;
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-title">FuncInput</span>(<span class="hljs-params">System.Func&lt;Vector2&gt; move, System.Func&lt;<span class="hljs-built_in">bool</span>&gt; jump</span>)</span> { _move = move; _jump = jump; }
+    <span class="hljs-keyword">public</span> Vector2 Move =&gt; _move(); <span class="hljs-keyword">public</span> <span class="hljs-built_in">bool</span> JumpPressed =&gt; _jump();
+}</code></pre></div>
+<p><strong>d) Adapter + bộ chuyển dữ liệu (DTO mapping).</strong> Chuyển JSON từ server (<code>PlayerDto</code>) sang model game (<code>PlayerProfile</code>). Đây là adapter ở tầng dữ liệu, rất phổ biến khi làm việc với backend.</p>
+<p><strong>e) Extension methods như một adapter nhẹ.</strong> <code>public static Vector2 ToVector2(this Int2 p)</code>. Không đổi interface của object, nhưng giúp chuyển đổi kiểu thuận tiện.</p>
+<h3 id="12-related-patterns-phan-biet-theo-intent"><a class="anchor" href="#12-related-patterns-phan-biet-theo-intent" aria-hidden="true">#</a>12. Related Patterns: phân biệt theo Intent</h3>
+<h4 id="adapter-vs-facade-cap-de-nham-nhat"><a class="anchor" href="#adapter-vs-facade-cap-de-nham-nhat" aria-hidden="true">#</a>Adapter vs Facade: cặp dễ nhầm nhất</h4>
+<div class="table-wrap"><table><thead><tr><th>Tiêu chí</th><th>Adapter</th><th>Facade</th></tr></thead><tbody><tr><td><strong>Intent</strong></td><td><strong>Chuyển đổi</strong> interface có sẵn sang interface <strong>mà client đã định nghĩa</strong></td><td><strong>Đơn giản hóa</strong> một hệ thống con phức tạp bằng một interface <strong>mới, gọn hơn</strong></td></tr><tr><td><strong>Bọc bao nhiêu thứ?</strong></td><td>Thường <strong>một</strong> object/class</td><td>Thường <strong>nhiều</strong> class của một hệ thống con</td></tr><tr><td><strong>Interface kết quả</strong></td><td>Đã có sẵn (Target do client đặt ra), adapter <strong>phải khớp</strong> với nó</td><td>Facade <strong>tự định nghĩa</strong> interface mới</td></tr><tr><td><strong>Động cơ</strong></td><td>&quot;Hai thứ <strong>không khớp nhau</strong>&quot;</td><td>&quot;Hệ thống này <strong>quá phức tạp</strong> để dùng trực tiếp&quot;</td></tr><tr><td><strong>Có nhiều implementation hoán đổi?</strong></td><td>Thường có (nhiều vendor cùng Target)</td><td>Thường chỉ một</td></tr><tr><td><strong>Ví dụ</strong></td><td><code>VendorBAdsAdapter : IRewardedAds</code></td><td><code>AudioManager.PlaySfx(&quot;hit&quot;)</code> che AudioSource pool + Mixer + Snapshot + 3D settings</td></tr></tbody></table></div>
+<p>Thực tế, ranh giới đôi khi mờ: một adapter bọc cả một SDK lớn <strong>cũng</strong> làm nhiệm vụ đơn giản hóa. Câu hỏi để phân biệt: <strong>interface đích có trước (do client cần) hay được tạo ra để cho gọn?</strong></p>
+<h4 id="adapter-vs-decorator"><a class="anchor" href="#adapter-vs-decorator" aria-hidden="true">#</a>Adapter vs Decorator</h4>
+<p><strong>Adapter đổi interface, không thêm hành vi.</strong> <strong>Decorator giữ nguyên interface, thêm hành vi.</strong> Adapter giống <em>phiên dịch viên</em>, Decorator giống <em>người hỗ trợ thêm việc</em>.</p>
+<h4 id="adapter-vs-proxy"><a class="anchor" href="#adapter-vs-proxy" aria-hidden="true">#</a>Adapter vs Proxy</h4>
+<p><strong>Proxy giữ nguyên interface</strong> và kiểm soát truy cập. <strong>Adapter đổi interface.</strong> Nếu wrapper có <strong>cùng interface</strong> với object bên trong thì không phải Adapter.</p>
+<h4 id="adapter-vs-bridge"><a class="anchor" href="#adapter-vs-bridge" aria-hidden="true">#</a>Adapter vs Bridge</h4>
+<p>Cấu trúc tương tự (abstraction giữ tham chiếu tới implementation qua interface). Khác ở <strong>thời điểm và động cơ</strong>: <strong>Adapter</strong> được áp dụng <strong>sau</strong>, để nối những thứ đã có sẵn không khớp nhau. <strong>Bridge</strong> được thiết kế <strong>từ đầu</strong>, để hai chiều phát triển độc lập.</p>
+<h3 id="13-pattern-combination-ket-hop-voi-pattern-khac"><a class="anchor" href="#13-pattern-combination-ket-hop-voi-pattern-khac" aria-hidden="true">#</a>13. Pattern Combination: kết hợp với pattern khác</h3>
+<ul>
+<li><strong>Adapter + Abstract Factory:</strong> factory theo nền tảng tạo bộ adapter đúng nền tảng (<code>SteamServices</code> tạo <code>SteamAchievementsAdapter</code>…).</li>
+<li><strong>Adapter + Facade:</strong> facade <code>MonetizationService</code> bên trong dùng <code>IRewardedAds</code>, <code>IInterstitialAds</code>, <code>IIAP</code> (các adapter).</li>
+<li><strong>Adapter + Composite:</strong> gửi analytics tới nhiều vendor qua một <code>CompositeAnalytics</code>.</li>
+<li><strong>Adapter + Decorator:</strong> bọc adapter bằng decorator để thêm log, retry, rate-limit.</li>
+<li><strong>Adapter + Null Object:</strong> <code>NoAds</code> adapter cho người chơi đã mua gói &quot;Remove Ads&quot;.</li>
+<li><strong>Adapter + Strategy:</strong> chọn adapter lúc runtime (A/B test vendor) giống như chọn strategy.</li>
+</ul>
+<div class="diagram"><pre class="mermaid" data-src="flowchart LR
+    GAME[Gameplay / UI] --&gt; FAC[MonetizationFacade]
+    FAC --&gt; RA{{IRewardedAds}}
+    RA -.-&gt; DEC[LoggingDecorator] -.-&gt; AD[VendorBAdsAdapter] --&gt; SDK[(Vendor B SDK)]
+    RA -.-&gt; NULL[NoAds - đã mua Remove Ads]">flowchart LR
+    GAME[Gameplay / UI] --&gt; FAC[MonetizationFacade]
+    FAC --&gt; RA{{IRewardedAds}}
+    RA -.-&gt; DEC[LoggingDecorator] -.-&gt; AD[VendorBAdsAdapter] --&gt; SDK[(Vendor B SDK)]
+    RA -.-&gt; NULL[NoAds - đã mua Remove Ads]</pre></div>
+<hr>
+<h2 id="bai-tap-thuc-hanh"><a class="anchor" href="#bai-tap-thuc-hanh" aria-hidden="true">#</a>Bài tập thực hành</h2>
+<p><strong>Bài 1: tự triển khai.</strong> Định nghĩa <code>ISaveStorage { void Write(string key, string json); string Read(string key); }</code>. Viết 3 adapter: <code>PlayerPrefsStorage</code>, <code>FileStorage</code> (<code>Application.persistentDataPath</code>), và <code>InMemoryStorage</code> (cho test). Không nhìn code mẫu.</p>
+<details>
+<summary>Xem gợi ý</summary>
+
+<ul>
+<li><code>PlayerPrefs</code> có giới hạn kích thước và không phù hợp với dữ liệu lớn. Adapter có nên cảnh báo không, hay đó là trách nhiệm của tầng trên?</li>
+<li><code>FileStorage</code> nên ghi ra file tạm rồi đổi tên (atomic write) để không hỏng save nếu crash giữa chừng.</li>
+</ul>
+</details>
+
+<p><strong>Bài 2: refactor.</strong> Dự án đang gọi trực tiếp <code>Steamworks.SteamUserStats.SetAchievement(&quot;ACH_WIN&quot;)</code> và <code>SteamUserStats.StoreStats()</code> ở 8 chỗ. Product muốn ra bản mobile. Refactor bằng Adapter (có cả adapter Editor in log).</p>
+<details>
+<summary>Xem gợi ý</summary>
+
+<p><code>IAchievementService { void Unlock(AchievementId id); }</code>, dùng <code>enum</code> của game thay vì string của Steam. Adapter Steam map <code>AchievementId.Win → &quot;ACH_WIN&quot;</code>. Mobile map sang id của Google Play hoặc Game Center. Gom việc map vào một bảng, có thể là ScriptableObject.</p>
+</details>
+
+<p><strong>Bài 3: kiểm tra khả năng mở rộng.</strong> Thêm vào ví dụ ads ở mục 5 một vendor thứ 3 có API dạng <code>async Task&lt;AdResult&gt; ShowAsync()</code>. Adapter cần chuyển <code>Task</code> sang callback thế nào? Callback có về main thread không?</p>
+<p><strong>Bài 4: giải bằng cách khác.</strong> Thay vì adapter, giải bài ads bằng <code>#if VENDOR_A ... #else ... #endif</code> ngay trong <code>RewardButton</code>. So sánh khi có 15 nút và cần A/B test vendor lúc runtime.</p>
+<p><strong>Bài 5: tìm trong dự án của bạn.</strong> Liệt kê mọi SDK và plugin bên thứ ba dự án đang dùng. Mỗi cái được gọi trực tiếp ở bao nhiêu file? Cái nào rủi ro nhất nếu phải thay?</p>
+<hr>
+<h2 id="tom-tat-5-cau-hoi-cot-loi"><a class="anchor" href="#tom-tat-5-cau-hoi-cot-loi" aria-hidden="true">#</a>Tóm tắt: 5 câu hỏi cốt lõi</h2>
+<div class="table-wrap"><table><thead><tr><th>Câu hỏi</th><th>Trả lời</th></tr></thead><tbody><tr><td><strong>Why</strong></td><td>Vì code game gọi thẳng API bên thứ ba (hoặc legacy) có interface không khớp và hay thay đổi, nên đổi vendor phải sửa khắp nơi và không test được trong Editor</td></tr><tr><td><strong>What</strong></td><td>Một lớp bọc dịch interface có sẵn (Adaptee) sang interface mà client cần (Target)</td></tr><tr><td><strong>How</strong></td><td>Định nghĩa Target theo nhu cầu của game. Adapter implement Target, giữ Adaptee, dịch lời gọi và kết quả</td></tr><tr><td><strong>When</strong></td><td>Dùng SDK, thư viện, legacy không khớp hoặc có thể thay đổi; cần fake cho Editor. <strong>Không</strong> dùng cho code mình sở hữu và sửa được</td></tr><tr><td><strong>Trade-off</strong></td><td>Được: cô lập bên thứ ba, đổi vendor dễ, test được. Mất: thêm tầng gián tiếp, Target có thể thành mẫu số chung nhỏ nhất</td></tr></tbody></table></div>
+</article><nav class="pager"><a class="pager-prev" href="decorator.html"><span class="pager-label">← Bài trước</span><span class="pager-title">Decorator</span></a><a class="pager-next" href="facade.html"><span class="pager-label">Bài tiếp →</span><span class="pager-title">Facade</span></a></nav>
+  <footer class="page-foot">Nguồn markdown: <code>content/10-adapter.md</code></footer></main>
+  <aside class="toc" aria-label="Mục lục"><div class="toc-title">Trong bài này</div><ul><li class="toc-d2"><a href="#giai-doan-1-why-what">Giai đoạn 1 — Why &amp; What</a></li><li class="toc-d3"><a href="#1-problem-van-de-dat-ra">1. Problem: vấn đề đặt ra</a></li><li class="toc-d3"><a href="#2-solution-intent-y-tuong-giai-quyet">2. Solution &amp; Intent: ý tưởng giải quyết</a></li><li class="toc-d3"><a href="#3-applicability-khi-nao-nen-va-khong-nen-dung">3. Applicability: khi nào nên và không nên dùng</a></li><li class="toc-d2"><a href="#giai-doan-2-how">Giai đoạn 2 — How</a></li><li class="toc-d3"><a href="#4-structure-cau-truc-tong-quat">4. Structure: cấu trúc tổng quát</a></li><li class="toc-d3"><a href="#5-implementation-trien-khai-trong-unity">5. Implementation: triển khai trong Unity</a></li><li class="toc-d3"><a href="#6-refactoring-tu-goi-sdk-truc-tiep-sang-adapter">6. Refactoring: từ gọi SDK trực tiếp sang Adapter</a></li><li class="toc-d3"><a href="#7-examples-vi-du-minh-hoa">7. Examples: ví dụ minh họa</a></li><li class="toc-d2"><a href="#giai-doan-3-trade-offs">Giai đoạn 3 — Trade-offs</a></li><li class="toc-d3"><a href="#8-pros-cons">8. Pros &amp; Cons</a></li><li class="toc-d3"><a href="#9-common-mistakes-loi-thuong-gap">9. Common Mistakes: lỗi thường gặp</a></li><li class="toc-d3"><a href="#10-design-principles-nguyen-ly-thiet-ke-lien-quan">10. Design Principles: nguyên lý thiết kế liên quan</a></li><li class="toc-d2"><a href="#giai-doan-4-advanced">Giai đoạn 4 — Advanced</a></li><li class="toc-d3"><a href="#11-variations-cac-bien-the">11. Variations: các biến thể</a></li><li class="toc-d3"><a href="#12-related-patterns-phan-biet-theo-intent">12. Related Patterns: phân biệt theo Intent</a></li><li class="toc-d3"><a href="#13-pattern-combination-ket-hop-voi-pattern-khac">13. Pattern Combination: kết hợp với pattern khác</a></li><li class="toc-d2"><a href="#bai-tap-thuc-hanh">Bài tập thực hành</a></li><li class="toc-d2"><a href="#tom-tat-5-cau-hoi-cot-loi">Tóm tắt: 5 câu hỏi cốt lõi</a></li></ul></aside>
+</div>
+<div class="scrim" hidden></div>
+<script src="assets/vendor/mermaid.min.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

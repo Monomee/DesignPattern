@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Iterator — Design Patterns cho Unity Dev</title>
+<meta name="description" content="Duyệt qua các phần tử của một tập hợp mà không lộ cấu trúc bên trong của nó.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧩</text></svg>">
+<script>try{var t=localStorage.getItem('dp-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.dataset.theme=t;}catch(e){}</script>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body class="has-toc">
+<a class="skip" href="#main">Bỏ qua tới nội dung</a>
+<header class="topbar">
+  <button class="menu-btn" type="button" aria-label="Mở menu" aria-expanded="false">☰</button>
+  <a class="brand" href="index.html"><span class="logo">🧩</span><span>Design Patterns cho Unity Dev</span></a>
+  <div class="search">
+    <input id="search-input" type="search" placeholder="Tìm pattern, khái niệm…  ( / )" autocomplete="off" aria-label="Tìm kiếm">
+    <div id="search-results" class="search-results" hidden></div>
+  </div>
+  <button class="theme-btn" type="button" aria-label="Đổi giao diện sáng/tối">🌓</button>
+</header>
+<div class="layout">
+  <aside class="sidebar"><nav class="sidebar-nav" aria-label="Danh sách bài học"><div class="nav-group"><div class="nav-group-title">Bắt đầu</div><ul><li><a href="index.html" class="">🏠 Trang chủ</a></li><li><a href="cach-hoc.html" class="">📖 Cách học &amp; kiến thức nền</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Chặng 1 — Gameplay hằng ngày</div><ul><li><a href="strategy.html" class=""><span class="num">01</span>Strategy</a></li><li><a href="state.html" class=""><span class="num">02</span>State</a></li><li><a href="observer.html" class=""><span class="num">03</span>Observer</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Chặng 2 — Xương sống của game</div><ul><li><a href="command.html" class=""><span class="num">04</span>Command</a></li><li><a href="object-pool.html" class=""><span class="num">05</span>Object Pool</a></li><li><a href="singleton.html" class=""><span class="num">06</span>Singleton</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Chặng 3 — Tạo và bọc object</div><ul><li><a href="factory-method.html" class=""><span class="num">07</span>Factory Method</a></li><li><a href="abstract-factory.html" class=""><span class="num">08</span>Abstract Factory</a></li><li><a href="decorator.html" class=""><span class="num">09</span>Decorator</a></li><li><a href="adapter.html" class=""><span class="num">10</span>Adapter</a></li><li><a href="facade.html" class=""><span class="num">11</span>Facade</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Chặng 4 — Tổ chức hệ thống lớn</div><ul><li><a href="mediator.html" class=""><span class="num">12</span>Mediator</a></li><li><a href="composite.html" class=""><span class="num">13</span>Composite</a></li><li><a href="template-method.html" class=""><span class="num">14</span>Template Method</a></li><li><a href="builder.html" class=""><span class="num">15</span>Builder</a></li><li><a href="prototype.html" class=""><span class="num">16</span>Prototype</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Chặng 5 — Bộ GoF còn lại</div><ul><li><a href="proxy.html" class=""><span class="num">17</span>Proxy</a></li><li><a href="bridge.html" class=""><span class="num">18</span>Bridge</a></li><li><a href="flyweight.html" class=""><span class="num">19</span>Flyweight</a></li><li><a href="chain-of-responsibility.html" class=""><span class="num">20</span>Chain of Responsibility</a></li><li><a href="iterator.html" class="active"><span class="num">21</span>Iterator</a></li><li><a href="memento.html" class=""><span class="num">22</span>Memento</a></li><li><a href="visitor.html" class=""><span class="num">23</span>Visitor</a></li><li><a href="interpreter.html" class=""><span class="num">24</span>Interpreter</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Tổng hợp</div><ul><li><a href="so-sanh.html" class="">📊 Bảng so sánh tổng hợp</a></li></ul></div></nav></aside>
+  <main id="main" class="content"><article class="prose"><div class="page-meta">
+    <span class="lesson-no">Bài 21 / 24</span>
+    <span class="badge cat-behavioral" title="Behavioral">Hành vi</span>
+    <span class="difficulty" title="Độ khó">●●○○○</span>
+    <span class="freq">Tần suất dùng trong Unity: <b>Rất cao (nhưng hầu như luôn dùng sẵn qua foreach / IEnumerable)</b></span>
+  </div><h1 id="iterator-pattern">Iterator Pattern</h1>
+<blockquote><p><strong>Intent:</strong> Cung cấp cách <strong>truy cập tuần tự</strong> các phần tử của một tập hợp (aggregate) <strong>mà không làm lộ cấu trúc bên dưới</strong> của nó (mảng, cây, đồ thị, grid…).</p>
+</blockquote>
+<div class="key-box">
+
+<p><strong>Một câu để nhớ:</strong> <em>&quot;Người duyệt chỉ hỏi &#39;có phần tử tiếp theo không? cho tôi phần tử đó&#39;. Tập hợp bên trong là mảng, cây hay dữ liệu tải dần từ server thì người duyệt không cần biết.&quot;</em></p>
+<p><strong>Ẩn dụ đời thường:</strong> Nút &quot;bài tiếp theo&quot; trong ứng dụng nghe nhạc. Danh sách phát có thể là thư mục trên máy, playlist trực tuyến hay chế độ trộn ngẫu nhiên. Bạn chỉ bấm &quot;Next&quot;.</p>
+</div>
+
+<div class="callout callout-note"><div class="callout-title">ℹ️ Ghi chú</div><p>Trong C#, Iterator đã <strong>được tích hợp vào ngôn ngữ</strong>: <code>IEnumerable&lt;T&gt;</code>, <code>IEnumerator&lt;T&gt;</code>, <code>foreach</code> và <code>yield return</code>. Bài này giúp bạn hiểu <strong>cơ chế bên dưới</strong>, biết <strong>tự viết</strong> iterator cho cấu trúc dữ liệu của game, và hiểu vì sao <strong>Coroutine của Unity chính là một iterator</strong>.</p>
+</div>
+<hr>
+<h2 id="giai-doan-1-why-what"><a class="anchor" href="#giai-doan-1-why-what" aria-hidden="true">#</a>Giai đoạn 1 — Why &amp; What</h2>
+<h3 id="1-problem-van-de-dat-ra"><a class="anchor" href="#1-problem-van-de-dat-ra" aria-hidden="true">#</a>1. Problem: vấn đề đặt ra</h3>
+<p>Inventory của bạn được lưu thành <strong>các túi</strong> (bag), mỗi túi là một <strong>grid 2D</strong>, một số ô có thể trống:</p>
+<div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title">Inventory</span>
+{
+    <span class="hljs-keyword">public</span> List&lt;Bag&gt; bags = <span class="hljs-keyword">new</span>();         <span class="hljs-comment">// public để code khác duyệt...</span>
+}
+<span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title">Bag</span>
+{
+    <span class="hljs-keyword">public</span> ItemStack[,] slots;             <span class="hljs-comment">// public luôn...</span>
+}</code></pre></div>
+<p>Mọi nơi cần duyệt vật phẩm đều viết lại vòng lặp lồng nhau:</p>
+<div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-comment">// UI đếm số bình máu</span>
+<span class="hljs-built_in">int</span> count = <span class="hljs-number">0</span>;
+<span class="hljs-keyword">foreach</span> (<span class="hljs-keyword">var</span> bag <span class="hljs-keyword">in</span> inventory.bags)
+    <span class="hljs-keyword">for</span> (<span class="hljs-built_in">int</span> x = <span class="hljs-number">0</span>; x &lt; bag.slots.GetLength(<span class="hljs-number">0</span>); x++)
+        <span class="hljs-keyword">for</span> (<span class="hljs-built_in">int</span> y = <span class="hljs-number">0</span>; y &lt; bag.slots.GetLength(<span class="hljs-number">1</span>); y++)
+            <span class="hljs-keyword">if</span> (bag.slots[x, y] != <span class="hljs-literal">null</span> &amp;&amp; bag.slots[x, y].Item.Id == <span class="hljs-string">&quot;potion_hp&quot;</span>)
+                count += bag.slots[x, y].Count;
+
+<span class="hljs-comment">// Hệ thống crafting kiểm tra nguyên liệu: copy y chang 3 vòng lặp</span>
+<span class="hljs-comment">// Hệ thống save: copy y chang</span>
+<span class="hljs-comment">// Bán đồ rác hàng loạt: copy y chang, rồi thêm bug sửa collection khi đang duyệt</span></code></pre></div>
+<p>Rồi designer muốn thêm <strong>túi đặc biệt</strong> dạng danh sách (không phải grid), và <strong>kho chung của guild</strong> tải từ server. Mọi vòng lặp trong game phải sửa.</p>
+<p><strong>Code thông thường gãy ở đâu?</strong></p>
+<div class="table-wrap"><table><thead><tr><th>Vấn đề</th><th>Hậu quả thực tế</th></tr></thead><tbody><tr><td><strong>Lộ cấu trúc bên trong</strong></td><td><code>public slots[,]</code>, client phụ thuộc vào việc dữ liệu là mảng 2D</td></tr><tr><td><strong>Vòng lặp bị copy khắp nơi</strong></td><td>Thêm điều kiện &quot;bỏ qua ô bị khóa&quot; phải sửa N chỗ</td></tr><tr><td><strong>Đổi cấu trúc dữ liệu thì vỡ mọi client</strong></td><td>Từ grid sang list hoặc từ local sang server đều phải viết lại</td></tr><tr><td><strong>Không có nhiều cách duyệt</strong></td><td>Muốn duyệt &quot;theo độ hiếm&quot;, &quot;chỉ trang bị&quot;, &quot;từ dưới lên&quot; thì mỗi nơi tự lọc</td></tr></tbody></table></div>
+<h3 id="2-solution-intent-y-tuong-giai-quyet"><a class="anchor" href="#2-solution-intent-y-tuong-giai-quyet" aria-hidden="true">#</a>2. Solution &amp; Intent: ý tưởng giải quyết</h3>
+<ol>
+<li>Tách <strong>trách nhiệm duyệt</strong> ra khỏi tập hợp, đưa vào một object <strong>Iterator</strong>.</li>
+<li>Iterator có interface tối thiểu: <strong>di chuyển tới phần tử tiếp theo</strong> và <strong>lấy phần tử hiện tại</strong>.</li>
+<li>Tập hợp chỉ cần <strong>tạo iterator</strong> (<code>GetEnumerator()</code>); cấu trúc bên trong được <strong>ẩn đi</strong>.</li>
+<li>Client duyệt bằng interface chung, cụ thể là <code>foreach</code>.</li>
+</ol>
+<div class="diagram"><pre class="mermaid" data-src="flowchart LR
+    C[Client&lt;br/&gt;foreach] -- &quot;MoveNext()&lt;br/&gt;Current&quot; --&gt; IT[Iterator]
+    IT -. biết cách đi qua .-&gt; AGG
+    subgraph AGG[Aggregate: ẩn bên trong]
+        B1[&quot;Bag 1: grid 4×4&quot;]
+        B2[&quot;Bag 2: list&quot;]
+        B3[&quot;Guild storage: server&quot;]
+    end">flowchart LR
+    C[Client&lt;br/&gt;foreach] -- &quot;MoveNext()&lt;br/&gt;Current&quot; --&gt; IT[Iterator]
+    IT -. biết cách đi qua .-&gt; AGG
+    subgraph AGG[Aggregate: ẩn bên trong]
+        B1[&quot;Bag 1: grid 4×4&quot;]
+        B2[&quot;Bag 2: list&quot;]
+        B3[&quot;Guild storage: server&quot;]
+    end</pre></div>
+<p>Trong C#, iterator chính là <code>IEnumerator&lt;T&gt;</code> với <code>MoveNext()</code> + <code>Current</code>. Và nhờ <strong><code>yield return</code></strong>, compiler <strong>tự sinh</strong> class iterator (một state machine) cho bạn:</p>
+<div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-function"><span class="hljs-keyword">public</span> IEnumerable&lt;ItemStack&gt; <span class="hljs-title">AllItems</span>()</span>
+{
+    <span class="hljs-keyword">foreach</span> (<span class="hljs-keyword">var</span> bag <span class="hljs-keyword">in</span> bags)
+        <span class="hljs-keyword">foreach</span> (<span class="hljs-keyword">var</span> stack <span class="hljs-keyword">in</span> bag.Stacks())   <span class="hljs-comment">// mỗi loại túi tự biết cách duyệt mình</span>
+            <span class="hljs-keyword">yield</span> <span class="hljs-keyword">return</span> stack;               <span class="hljs-comment">// &quot;tạm dừng&quot; ở đây, trả một phần tử, lần sau chạy tiếp</span>
+}</code></pre></div>
+<h3 id="3-applicability-khi-nao-nen-va-khong-nen-dung"><a class="anchor" href="#3-applicability-khi-nao-nen-va-khong-nen-dung" aria-hidden="true">#</a>3. Applicability: khi nào nên và không nên dùng</h3>
+<p><strong>✅ Nên dùng khi:</strong></p>
+<ul>
+<li>Tập hợp có <strong>cấu trúc phức tạp</strong> (cây, grid, đồ thị, nhiều tầng) mà bạn muốn <strong>ẩn</strong> khỏi client.</li>
+<li>Cần <strong>nhiều cách duyệt</strong> khác nhau trên cùng dữ liệu (BFS/DFS, xoắn ốc, theo lọc).</li>
+<li>Muốn <strong>giảm trùng lặp</strong> code duyệt.</li>
+<li>Muốn <strong>duyệt lười (lazy)</strong>: chỉ tính phần tử khi cần, có thể dừng sớm, hoặc tập hợp <strong>vô hạn</strong> hay <strong>tải dần</strong>.</li>
+</ul>
+<p><strong>❌ Không nên dùng khi:</strong></p>
+<ul>
+<li>Chỉ là <code>List&lt;T&gt;</code> hay mảng đơn giản: <code>foreach</code> có sẵn là đủ, đừng tự viết iterator.</li>
+<li>Đoạn code <strong>nóng</strong> (chạy hàng nghìn lần mỗi frame) cần hiệu năng tối đa. <code>IEnumerable</code> qua interface có thể cấp phát và gọi ảo; vòng <code>for</code> trên mảng nhanh hơn.</li>
+</ul>
+<div class="callout callout-tip"><div class="callout-title">💡 Mẹo từ senior</div><p><strong>&quot;Chỉ có một List thì có cần Iterator không?&quot;</strong> Bạn <strong>đã</strong> đang dùng nó: <code>List&lt;T&gt;</code> có <code>GetEnumerator()</code> dạng struct, và <code>foreach</code> gọi nó. Câu hỏi thực sự là: <em>&quot;có nên tự viết <code>IEnumerable</code> cho class của mình không?&quot;</em> Hãy làm khi class có <strong>cấu trúc bên trong cần ẩn</strong> hoặc có <strong>cách duyệt đặc biệt</strong>. Nếu không, trả về <code>IReadOnlyList&lt;T&gt;</code> là đủ.</p>
+</div>
+<hr>
+<h2 id="giai-doan-2-how"><a class="anchor" href="#giai-doan-2-how" aria-hidden="true">#</a>Giai đoạn 2 — How</h2>
+<h3 id="4-structure-cau-truc-tong-quat"><a class="anchor" href="#4-structure-cau-truc-tong-quat" aria-hidden="true">#</a>4. Structure: cấu trúc tổng quát</h3>
+<div class="diagram"><pre class="mermaid" data-src="classDiagram
+    class IEnumerable~T~ {
+        &lt;&lt;interface&gt;&gt;
+        +GetEnumerator() IEnumerator~T~
+    }
+    class IEnumerator~T~ {
+        &lt;&lt;interface&gt;&gt;
+        +Current T
+        +MoveNext() bool
+        +Reset()
+        +Dispose()
+    }
+    class Inventory {
+        -List~Bag~ bags
+        +GetEnumerator() IEnumerator~ItemStack~
+    }
+    class InventoryEnumerator {
+        -Inventory inv
+        -int bagIndex, slotIndex
+        +Current ItemStack
+        +MoveNext() bool
+    }
+    class Client
+    Client --&gt; IEnumerable~T~
+    Client --&gt; IEnumerator~T~
+    IEnumerable~T~ &lt;|.. Inventory
+    IEnumerator~T~ &lt;|.. InventoryEnumerator
+    Inventory ..&gt; InventoryEnumerator : tạo">classDiagram
+    class IEnumerable~T~ {
+        &lt;&lt;interface&gt;&gt;
+        +GetEnumerator() IEnumerator~T~
+    }
+    class IEnumerator~T~ {
+        &lt;&lt;interface&gt;&gt;
+        +Current T
+        +MoveNext() bool
+        +Reset()
+        +Dispose()
+    }
+    class Inventory {
+        -List~Bag~ bags
+        +GetEnumerator() IEnumerator~ItemStack~
+    }
+    class InventoryEnumerator {
+        -Inventory inv
+        -int bagIndex, slotIndex
+        +Current ItemStack
+        +MoveNext() bool
+    }
+    class Client
+    Client --&gt; IEnumerable~T~
+    Client --&gt; IEnumerator~T~
+    IEnumerable~T~ &lt;|.. Inventory
+    IEnumerator~T~ &lt;|.. InventoryEnumerator
+    Inventory ..&gt; InventoryEnumerator : tạo</pre></div>
+<div class="table-wrap"><table><thead><tr><th>Vai trò GoF</th><th>Trong C#</th><th>Trong ví dụ</th></tr></thead><tbody><tr><td><strong>Iterator</strong> (interface)</td><td><code>IEnumerator&lt;T&gt;</code></td><td></td></tr><tr><td><strong>Concrete Iterator</strong></td><td>class tự viết, hoặc <strong>compiler sinh từ <code>yield</code></strong></td><td><code>InventoryEnumerator</code></td></tr><tr><td><strong>Aggregate</strong> (interface)</td><td><code>IEnumerable&lt;T&gt;</code></td><td></td></tr><tr><td><strong>Concrete Aggregate</strong></td><td>class của bạn</td><td><code>Inventory</code>, <code>Bag</code>, <code>QuadTree</code></td></tr><tr><td><strong>Client</strong></td><td>code dùng <code>foreach</code>, LINQ</td><td>UI, crafting, save</td></tr></tbody></table></div>
+<p>Iterator <strong>giữ trạng thái duyệt</strong> (đang ở đâu). Nhờ vậy <strong>nhiều iterator có thể duyệt cùng một tập hợp đồng thời</strong>, độc lập nhau.</p>
+<h3 id="5-implementation-trien-khai-trong-unity"><a class="anchor" href="#5-implementation-trien-khai-trong-unity" aria-hidden="true">#</a>5. Implementation: triển khai trong Unity</h3>
+<h4 id="a-cach-c-hien-dai-yield-return"><a class="anchor" href="#a-cach-c-hien-dai-yield-return" aria-hidden="true">#</a>A. Cách C# hiện đại: <code>yield return</code></h4>
+<div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-keyword">public</span> <span class="hljs-keyword">interface</span> <span class="hljs-title">IBag</span>
+{
+    <span class="hljs-function">IEnumerable&lt;ItemStack&gt; <span class="hljs-title">Stacks</span>()</span>;          <span class="hljs-comment">// mỗi loại túi tự biết duyệt chính nó</span>
+}
+
+<span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title">GridBag</span> : <span class="hljs-title">IBag</span>
+{
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">readonly</span> ItemStack[,] _slots;     <span class="hljs-comment">// private: không ai thấy cấu trúc</span>
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-title">GridBag</span>(<span class="hljs-params"><span class="hljs-built_in">int</span> w, <span class="hljs-built_in">int</span> h</span>)</span> =&gt; _slots = <span class="hljs-keyword">new</span> ItemStack[w, h];
+
+    <span class="hljs-function"><span class="hljs-keyword">public</span> IEnumerable&lt;ItemStack&gt; <span class="hljs-title">Stacks</span>()</span>
+    {
+        <span class="hljs-keyword">for</span> (<span class="hljs-built_in">int</span> y = <span class="hljs-number">0</span>; y &lt; _slots.GetLength(<span class="hljs-number">1</span>); y++)
+            <span class="hljs-keyword">for</span> (<span class="hljs-built_in">int</span> x = <span class="hljs-number">0</span>; x &lt; _slots.GetLength(<span class="hljs-number">0</span>); x++)
+                <span class="hljs-keyword">if</span> (_slots[x, y] != <span class="hljs-literal">null</span>) <span class="hljs-keyword">yield</span> <span class="hljs-keyword">return</span> _slots[x, y];
+    }
+}
+
+<span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title">ListBag</span> : <span class="hljs-title">IBag</span>
+{
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">readonly</span> List&lt;ItemStack&gt; _items = <span class="hljs-keyword">new</span>();
+    <span class="hljs-function"><span class="hljs-keyword">public</span> IEnumerable&lt;ItemStack&gt; <span class="hljs-title">Stacks</span>()</span> =&gt; _items;
+}
+
+<span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title">Inventory</span> : <span class="hljs-title">IEnumerable</span>&lt;<span class="hljs-title">ItemStack</span>&gt;
+{
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">readonly</span> List&lt;IBag&gt; _bags = <span class="hljs-keyword">new</span>();
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">void</span> <span class="hljs-title">AddBag</span>(<span class="hljs-params">IBag b</span>)</span> =&gt; _bags.Add(b);
+
+    <span class="hljs-function"><span class="hljs-keyword">public</span> IEnumerator&lt;ItemStack&gt; <span class="hljs-title">GetEnumerator</span>()</span>
+    {
+        <span class="hljs-keyword">foreach</span> (<span class="hljs-keyword">var</span> bag <span class="hljs-keyword">in</span> _bags)
+            <span class="hljs-keyword">foreach</span> (<span class="hljs-keyword">var</span> s <span class="hljs-keyword">in</span> bag.Stacks())
+                <span class="hljs-keyword">yield</span> <span class="hljs-keyword">return</span> s;
+    }
+    System.Collections.IEnumerator System.Collections.IEnumerable.GetEnumerator() =&gt; GetEnumerator();
+
+    <span class="hljs-comment">// Nhiều cách duyệt khác nhau = nhiều method trả IEnumerable</span>
+    <span class="hljs-function"><span class="hljs-keyword">public</span> IEnumerable&lt;ItemStack&gt; <span class="hljs-title">OfCategory</span>(<span class="hljs-params">ItemCategory c</span>)</span>
+    {
+        <span class="hljs-keyword">foreach</span> (<span class="hljs-keyword">var</span> s <span class="hljs-keyword">in</span> <span class="hljs-keyword">this</span>) <span class="hljs-keyword">if</span> (s.Item.Category == c) <span class="hljs-keyword">yield</span> <span class="hljs-keyword">return</span> s;
+    }
+}</code></pre></div>
+<p>Client đơn giản hẳn:</p>
+<div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-built_in">int</span> potions = <span class="hljs-number">0</span>;
+<span class="hljs-keyword">foreach</span> (<span class="hljs-keyword">var</span> s <span class="hljs-keyword">in</span> inventory) <span class="hljs-keyword">if</span> (s.Item.Id == <span class="hljs-string">&quot;potion_hp&quot;</span>) potions += s.Count;
+
+<span class="hljs-comment">// hoặc LINQ (chỉ dùng ngoài vòng lặp nóng, vì LINQ cấp phát):</span>
+<span class="hljs-built_in">int</span> potions2 = inventory.Where(s =&gt; s.Item.Id == <span class="hljs-string">&quot;potion_hp&quot;</span>).Sum(s =&gt; s.Count);</code></pre></div>
+<h4 id="b-iterator-tu-viet-bang-tay-de-hieu-ben-duoi-va-tranh-cap-phat"><a class="anchor" href="#b-iterator-tu-viet-bang-tay-de-hieu-ben-duoi-va-tranh-cap-phat" aria-hidden="true">#</a>B. Iterator tự viết bằng tay để hiểu bên dưới (và tránh cấp phát)</h4>
+<p><code>yield return</code> sinh ra một <strong>class</strong> nên mỗi lần <code>foreach</code> cấp phát một object nhỏ trên heap. Trong đoạn code nóng, có thể viết <strong>struct enumerator</strong> như cách <code>List&lt;T&gt;</code> làm:</p>
+<div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title">EnemyRegistry</span>
+{
+    <span class="hljs-keyword">private</span> Enemy[] _items = <span class="hljs-keyword">new</span> Enemy[<span class="hljs-number">256</span>];
+    <span class="hljs-keyword">private</span> <span class="hljs-built_in">int</span> _count;
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">void</span> <span class="hljs-title">Add</span>(<span class="hljs-params">Enemy e</span>)</span> { <span class="hljs-keyword">if</span> (_count == _items.Length) System.Array.Resize(<span class="hljs-keyword">ref</span> _items, _count * <span class="hljs-number">2</span>); _items[_count++] = e; }
+
+    <span class="hljs-comment">// foreach chỉ cần một method GetEnumerator() trả về kiểu có MoveNext()/Current (duck typing),</span>
+    <span class="hljs-comment">// không bắt buộc implement IEnumerable. Trả về struct thì không cấp phát.</span>
+    <span class="hljs-function"><span class="hljs-keyword">public</span> Enumerator <span class="hljs-title">GetEnumerator</span>()</span> =&gt; <span class="hljs-keyword">new</span> Enumerator(<span class="hljs-keyword">this</span>);
+
+    <span class="hljs-keyword">public</span> <span class="hljs-keyword">struct</span> Enumerator
+    {
+        <span class="hljs-keyword">private</span> <span class="hljs-keyword">readonly</span> EnemyRegistry _r; <span class="hljs-keyword">private</span> <span class="hljs-built_in">int</span> _i;
+        <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-title">Enumerator</span>(<span class="hljs-params">EnemyRegistry r</span>)</span> { _r = r; _i = <span class="hljs-number">-1</span>; }
+        <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-built_in">bool</span> <span class="hljs-title">MoveNext</span>()</span>
+        {
+            <span class="hljs-keyword">while</span> (++_i &lt; _r._count)
+                <span class="hljs-keyword">if</span> (_r._items[_i] != <span class="hljs-literal">null</span> &amp;&amp; _r._items[_i].IsAlive) <span class="hljs-keyword">return</span> <span class="hljs-literal">true</span>;   <span class="hljs-comment">// bỏ qua quái đã chết</span>
+            <span class="hljs-keyword">return</span> <span class="hljs-literal">false</span>;
+        }
+        <span class="hljs-keyword">public</span> Enemy Current =&gt; _r._items[_i];
+    }
+}
+
+<span class="hljs-comment">// foreach (var e in registry) ...  → không GC alloc</span></code></pre></div>
+<h4 id="c-duyet-cau-truc-phuc-tap-cac-o-trong-ban-kinh-theo-vong-xoan-oc"><a class="anchor" href="#c-duyet-cau-truc-phuc-tap-cac-o-trong-ban-kinh-theo-vong-xoan-oc" aria-hidden="true">#</a>C. Duyệt cấu trúc phức tạp: các ô trong bán kính theo vòng xoắn ốc</h4>
+<div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-keyword">public</span> <span class="hljs-keyword">static</span> <span class="hljs-keyword">class</span> <span class="hljs-title">GridWalk</span>
+{
+    <span class="hljs-comment"><span class="hljs-doctag">///</span> Duyệt các ô quanh tâm theo vòng xoắn ốc từ trong ra ngoài, rất tiện cho &quot;tìm ô trống gần nhất&quot;.</span>
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">static</span> IEnumerable&lt;Vector2Int&gt; <span class="hljs-title">Spiral</span>(<span class="hljs-params">Vector2Int center, <span class="hljs-built_in">int</span> maxRadius</span>)</span>
+    {
+        <span class="hljs-keyword">yield</span> <span class="hljs-keyword">return</span> center;
+        <span class="hljs-keyword">for</span> (<span class="hljs-built_in">int</span> r = <span class="hljs-number">1</span>; r &lt;= maxRadius; r++)
+        {
+            <span class="hljs-keyword">var</span> p = center + <span class="hljs-keyword">new</span> Vector2Int(-r, -r);
+            <span class="hljs-keyword">foreach</span> (<span class="hljs-keyword">var</span> dir <span class="hljs-keyword">in</span> <span class="hljs-keyword">new</span>[] { Vector2Int.right, Vector2Int.up, Vector2Int.left, Vector2Int.down })
+                <span class="hljs-keyword">for</span> (<span class="hljs-built_in">int</span> i = <span class="hljs-number">0</span>; i &lt; <span class="hljs-number">2</span> * r; i++) { <span class="hljs-keyword">yield</span> <span class="hljs-keyword">return</span> p; p += dir; }
+        }
+    }
+}
+
+<span class="hljs-comment">// Tìm ô trống gần nhất để thả vật phẩm, dừng ngay khi tìm thấy (lazy: không tính các vòng ngoài)</span>
+<span class="hljs-keyword">foreach</span> (<span class="hljs-keyword">var</span> cell <span class="hljs-keyword">in</span> GridWalk.Spiral(playerCell, <span class="hljs-number">10</span>))
+    <span class="hljs-keyword">if</span> (grid.IsFree(cell)) { Drop(item, cell); <span class="hljs-keyword">break</span>; }</code></pre></div>
+<p>Đây là điểm mạnh của iterator lười: <strong>thuật toán duyệt</strong> (xoắn ốc) tách khỏi <strong>điều kiện dừng</strong> (ô trống), và không tính thừa.</p>
+<h4 id="d-coroutine-chinh-la-iterator"><a class="anchor" href="#d-coroutine-chinh-la-iterator" aria-hidden="true">#</a>D. Coroutine chính là Iterator</h4>
+<div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-function">IEnumerator <span class="hljs-title">Countdown</span>()</span>
+{
+    <span class="hljs-keyword">for</span> (<span class="hljs-built_in">int</span> i = <span class="hljs-number">3</span>; i &gt; <span class="hljs-number">0</span>; i--)
+    {
+        label.text = i.ToString();
+        <span class="hljs-function"><span class="hljs-keyword">yield</span> <span class="hljs-keyword">return</span> <span class="hljs-keyword">new</span> <span class="hljs-title">WaitForSeconds</span>(<span class="hljs-params"><span class="hljs-number">1</span></span>)</span>;   <span class="hljs-comment">// trả một &quot;phần tử&quot; cho Unity</span>
+    }
+    label.text = <span class="hljs-string">&quot;GO!&quot;</span>;
+}</code></pre></div>
+<p><code>StartCoroutine</code> nhận một <code>IEnumerator</code>. Mỗi frame, Unity gọi <code>MoveNext()</code>, xem <code>Current</code> (<code>WaitForSeconds</code>, <code>null</code>, <code>WaitUntil</code>…) để biết khi nào gọi tiếp. Compiler biến hàm của bạn thành một <strong>state machine</strong> nhớ vị trí đang dừng. Hiểu Iterator giúp bạn hiểu vì sao:</p>
+<ul>
+<li>Biến local trong coroutine <strong>được giữ lại</strong> giữa các frame (chúng trở thành field của state machine).</li>
+<li><code>StopCoroutine</code> chỉ đơn giản là Unity <strong>ngừng gọi <code>MoveNext()</code></strong>. Code sau <code>yield</code> không bao giờ chạy, kể cả <code>finally</code> không được đảm bảo chạy như bạn nghĩ.</li>
+</ul>
+<h3 id="6-refactoring-tu-vong-lap-lo-cau-truc-sang-iterator"><a class="anchor" href="#6-refactoring-tu-vong-lap-lo-cau-truc-sang-iterator" aria-hidden="true">#</a>6. Refactoring: từ vòng lặp lộ cấu trúc sang Iterator</h3>
+<p><strong>Bước 1: tìm mọi chỗ duyệt</strong> <code>inventory.bags[...].slots[...]</code> (Find Usages trên field public).</p>
+<p><strong>Bước 2: thêm <code>GetEnumerator()</code>/<code>IEnumerable</code></strong> vào aggregate, viết bằng <code>yield return</code> với logic duyệt <strong>một lần</strong>.</p>
+<p><strong>Bước 3: thay vòng lặp ở client</strong> bằng <code>foreach (var s in inventory)</code>.</p>
+<p><strong>Bước 4: đổi field thành <code>private</code>.</strong> Compiler sẽ chỉ ra mọi chỗ còn sót.</p>
+<p><strong>Bước 5: thêm các cách duyệt có tên</strong> (<code>OfCategory</code>, <code>Equipment()</code>), xóa các bộ lọc copy.</p>
+<div class="ba">
+<div class="before">
+<div class="ba-title">Before: client biết túi là mảng 2D</div>
+
+<div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-keyword">foreach</span> (<span class="hljs-keyword">var</span> bag <span class="hljs-keyword">in</span> inv.bags)
+  <span class="hljs-keyword">for</span> (<span class="hljs-built_in">int</span> x = <span class="hljs-number">0</span>; x &lt; bag.slots.GetLength(<span class="hljs-number">0</span>); x++)
+    <span class="hljs-keyword">for</span> (<span class="hljs-built_in">int</span> y = <span class="hljs-number">0</span>; y &lt; bag.slots.GetLength(<span class="hljs-number">1</span>); y++) {
+      <span class="hljs-keyword">var</span> s = bag.slots[x, y];
+      <span class="hljs-keyword">if</span> (s != <span class="hljs-literal">null</span> &amp;&amp; s.Item.Id == id) n += s.Count;
+    }
+<span class="hljs-comment">// copy ở 6 nơi; thêm ListBag → sửa cả 6</span></code></pre></div>
+</div>
+<div class="after">
+<div class="ba-title">After: client chỉ biết "duyệt được"</div>
+
+<div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-keyword">foreach</span> (<span class="hljs-keyword">var</span> s <span class="hljs-keyword">in</span> inv)
+  <span class="hljs-keyword">if</span> (s.Item.Id == id) n += s.Count;
+
+<span class="hljs-comment">// Inventory.GetEnumerator() là chỗ DUY NHẤT</span>
+<span class="hljs-comment">// biết về bags/slots. Thêm ListBag,</span>
+<span class="hljs-comment">// GuildStorage: không client nào đổi.</span></code></pre></div>
+</div>
+</div>
+
+<blockquote><p><strong>Vì sao cần interface (<code>IEnumerable</code>, <code>IBag.Stacks()</code>)?</strong> Để mỗi loại túi tự định nghĩa cách duyệt của mình, còn <code>Inventory</code> và client chỉ biết &quot;đây là thứ duyệt được&quot;. Đó là đa hình cho việc duyệt.</p>
+</blockquote>
+<blockquote><p><strong>Vì sao tách logic duyệt ra khỏi client?</strong> Một chỗ duy nhất biết cấu trúc, nên đổi cấu trúc (grid sang list, thêm ô khóa) chỉ sửa một chỗ. Và có thể <strong>đóng gói field</strong> (private) để không ai làm hỏng dữ liệu.</p>
+</blockquote>
+<h3 id="7-examples-vi-du-minh-hoa"><a class="anchor" href="#7-examples-vi-du-minh-hoa" aria-hidden="true">#</a>7. Examples: ví dụ minh họa</h3>
+<h4 id="vi-du-co-ban-duyet-cay-transform-theo-chieu-sau"><a class="anchor" href="#vi-du-co-ban-duyet-cay-transform-theo-chieu-sau" aria-hidden="true">#</a>Ví dụ cơ bản: duyệt cây Transform theo chiều sâu</h4>
+<div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-keyword">public</span> <span class="hljs-keyword">static</span> <span class="hljs-keyword">class</span> <span class="hljs-title">TransformExt</span>
+{
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">static</span> IEnumerable&lt;Transform&gt; <span class="hljs-title">DescendantsDepthFirst</span>(<span class="hljs-params"><span class="hljs-keyword">this</span> Transform root</span>)</span>
+    {
+        <span class="hljs-keyword">var</span> stack = <span class="hljs-keyword">new</span> Stack&lt;Transform&gt;();
+        stack.Push(root);
+        <span class="hljs-keyword">while</span> (stack.Count &gt; <span class="hljs-number">0</span>)
+        {
+            <span class="hljs-keyword">var</span> t = stack.Pop();
+            <span class="hljs-keyword">yield</span> <span class="hljs-keyword">return</span> t;
+            <span class="hljs-keyword">for</span> (<span class="hljs-built_in">int</span> i = t.childCount - <span class="hljs-number">1</span>; i &gt;= <span class="hljs-number">0</span>; i--) stack.Push(t.GetChild(i));
+        }
+    }
+}
+<span class="hljs-comment">// foreach (var t in transform.DescendantsDepthFirst()) if (t.CompareTag(&quot;Spawn&quot;)) ...</span></code></pre></div>
+<p>(Dùng stack tường minh thay vì đệ quy <code>yield</code>, vì đệ quy <code>yield</code> lồng nhau tạo O(depth) iterator cho mỗi phần tử.)</p>
+<h4 id="vi-du-thuc-te-1-duyet-quadtree-theo-vung"><a class="anchor" href="#vi-du-thuc-te-1-duyet-quadtree-theo-vung" aria-hidden="true">#</a>Ví dụ thực tế 1: duyệt quadtree theo vùng</h4>
+<div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-function"><span class="hljs-keyword">public</span> IEnumerable&lt;T&gt; <span class="hljs-title">Query</span>(<span class="hljs-params">Rect area</span>)</span>
+{
+    <span class="hljs-keyword">var</span> stack = <span class="hljs-keyword">new</span> Stack&lt;Node&gt;(); stack.Push(_root);
+    <span class="hljs-keyword">while</span> (stack.Count &gt; <span class="hljs-number">0</span>)
+    {
+        <span class="hljs-keyword">var</span> n = stack.Pop();
+        <span class="hljs-keyword">if</span> (!n.Bounds.Overlaps(area)) <span class="hljs-keyword">continue</span>;           <span class="hljs-comment">// bỏ cả nhánh</span>
+        <span class="hljs-keyword">foreach</span> (<span class="hljs-keyword">var</span> item <span class="hljs-keyword">in</span> n.Items) <span class="hljs-keyword">if</span> (area.Contains(item.Pos)) <span class="hljs-keyword">yield</span> <span class="hljs-keyword">return</span> item.Value;
+        <span class="hljs-keyword">if</span> (n.Children != <span class="hljs-literal">null</span>) <span class="hljs-keyword">foreach</span> (<span class="hljs-keyword">var</span> c <span class="hljs-keyword">in</span> n.Children) stack.Push(c);
+    }
+}</code></pre></div>
+<p>Client không biết gì về node, bounds hay độ sâu. Client chỉ <code>foreach (var e in tree.Query(view))</code>.</p>
+<h4 id="vi-du-thuc-te-2-phan-bo-cong-viec-nang-qua-nhieu-frame"><a class="anchor" href="#vi-du-thuc-te-2-phan-bo-cong-viec-nang-qua-nhieu-frame" aria-hidden="true">#</a>Ví dụ thực tế 2: phân bổ công việc nặng qua nhiều frame</h4>
+<div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-comment">// Iterator cho phép &quot;cắt&quot; thuật toán dài thành nhiều bước nhỏ</span>
+<span class="hljs-function">IEnumerable&lt;<span class="hljs-built_in">float</span>&gt; <span class="hljs-title">BuildNavGraphSteps</span>()</span>
+{
+    <span class="hljs-keyword">for</span> (<span class="hljs-built_in">int</span> i = <span class="hljs-number">0</span>; i &lt; cells.Length; i++)
+    {
+        ProcessCell(i);
+        <span class="hljs-keyword">if</span> (i % <span class="hljs-number">200</span> == <span class="hljs-number">0</span>) <span class="hljs-function"><span class="hljs-keyword">yield</span> <span class="hljs-title">return</span> (<span class="hljs-params"><span class="hljs-built_in">float</span></span>)i / cells.Length</span>;   <span class="hljs-comment">// báo tiến độ</span>
+    }
+}
+
+<span class="hljs-function">IEnumerator <span class="hljs-title">BuildOverFrames</span>()</span>
+{
+    <span class="hljs-keyword">foreach</span> (<span class="hljs-function"><span class="hljs-keyword">var</span> progress <span class="hljs-keyword">in</span> <span class="hljs-title">BuildNavGraphSteps</span>())</span>
+    {
+        loadingBar.<span class="hljs-keyword">value</span> = progress;
+        <span class="hljs-keyword">yield</span> <span class="hljs-keyword">return</span> <span class="hljs-literal">null</span>;          <span class="hljs-comment">// nhường frame</span>
+    }
+}</code></pre></div>
+<h4 id="iterator-co-san-trong-unity-net"><a class="anchor" href="#iterator-co-san-trong-unity-net" aria-hidden="true">#</a>Iterator có sẵn trong Unity / .NET</h4>
+<ul>
+<li><code>foreach</code> trên mọi collection; <code>IEnumerable&lt;T&gt;</code>, LINQ (một chuỗi iterator lười).</li>
+<li><code>Transform</code> implement <code>IEnumerable</code>: <code>foreach (Transform child in transform)</code> (chỉ con trực tiếp).</li>
+<li>Coroutine (<code>IEnumerator</code>), <code>Physics.RaycastNonAlloc</code> + <code>for</code>, kiểu duyệt &quot;không iterator&quot; để tránh cấp phát.</li>
+</ul>
+<hr>
+<h2 id="giai-doan-3-trade-offs"><a class="anchor" href="#giai-doan-3-trade-offs" aria-hidden="true">#</a>Giai đoạn 3 — Trade-offs</h2>
+<h3 id="8-pros-cons"><a class="anchor" href="#8-pros-cons" aria-hidden="true">#</a>8. Pros &amp; Cons</h3>
+<div class="table-wrap"><table><thead><tr><th>✅ Ưu điểm</th><th>❌ Nhược điểm</th></tr></thead><tbody><tr><td><strong>Ẩn cấu trúc bên trong</strong>, client không phụ thuộc</td><td><strong>Overkill</strong> cho collection đơn giản</td></tr><tr><td><strong>Single Responsibility</strong>: logic duyệt tách khỏi dữ liệu và client</td><td><code>yield</code>/interface có thể <strong>cấp phát GC</strong> và chậm hơn <code>for</code> trên mảng</td></tr><tr><td><strong>Nhiều cách duyệt</strong> trên cùng dữ liệu, <strong>nhiều iterator song song</strong></td><td><strong>Lazy</strong> gây bất ngờ: code chạy lúc duyệt, không phải lúc gọi method</td></tr><tr><td><strong>Lazy</strong>: dừng sớm, tập vô hạn, tải dần</td><td>Sửa collection khi đang duyệt gây lỗi hoặc hành vi khó đoán</td></tr><tr><td>Client code ngắn, đọc như ngôn ngữ tự nhiên</td><td>Duyệt nhiều lần một <code>IEnumerable</code> lười thì tính lại nhiều lần</td></tr></tbody></table></div>
+<h3 id="9-common-mistakes-loi-thuong-gap"><a class="anchor" href="#9-common-mistakes-loi-thuong-gap" aria-hidden="true">#</a>9. Common Mistakes: lỗi thường gặp</h3>
+<p><strong>❌ 1. Sửa collection trong lúc <code>foreach</code>.</strong> <code>foreach (var e in enemies) if (e.Dead) enemies.Remove(e);</code> gây <code>InvalidOperationException: Collection was modified</code>. ✅ Duyệt ngược bằng <code>for</code> và <code>RemoveAt</code>, hoặc gom danh sách cần xóa rồi xóa sau, hoặc <code>RemoveAll(predicate)</code>.</p>
+<p><strong>❌ 2. Duyệt nhiều lần một IEnumerable lười.</strong> <code>var visible = enemies.Where(IsVisible);</code> rồi <code>visible.Count()</code> và <code>foreach (var e in visible)</code> thì lọc <strong>hai lần</strong>. Nếu nguồn đã thay đổi giữa hai lần, kết quả khác nhau. ✅ <code>.ToList()</code> một lần nếu cần dùng nhiều lần (chấp nhận cấp phát), hoặc tính trong một vòng.</p>
+<p><strong>❌ 3. LINQ / yield trong <code>Update()</code> của hàng trăm object.</strong> Mỗi frame cấp phát rác và GC spike. ✅ Vòng lặp nóng dùng <code>for</code> trên mảng/<code>List</code>, hoặc struct enumerator.</p>
+<p><strong>❌ 4. Lộ collection có thể sửa.</strong> Trả về <code>List&lt;T&gt;</code> thật thì client <code>.Clear()</code> được. ✅ Trả <code>IReadOnlyList&lt;T&gt;</code> hoặc <code>IEnumerable&lt;T&gt;</code>.</p>
+<p><strong>❌ 5. Hiểu sai thời điểm chạy của <code>yield</code>.</strong> Kiểm tra tham số (<code>if (x == null) throw</code>) đặt trong hàm <code>yield</code> chỉ chạy khi <strong>bắt đầu duyệt</strong>, không phải lúc gọi hàm. ✅ Tách thành hàm công khai kiểm tra tham số + hàm private chứa <code>yield</code>.</p>
+<h3 id="10-design-principles-nguyen-ly-thiet-ke-lien-quan"><a class="anchor" href="#10-design-principles-nguyen-ly-thiet-ke-lien-quan" aria-hidden="true">#</a>10. Design Principles: nguyên lý thiết kế liên quan</h3>
+<div class="table-wrap"><table><thead><tr><th>Nguyên lý</th><th>Iterator thể hiện nó thế nào</th></tr></thead><tbody><tr><td><strong>Encapsulation</strong></td><td>Ẩn cấu trúc dữ liệu bên trong</td></tr><tr><td><strong>Single Responsibility (S)</strong></td><td>Tập hợp lưu dữ liệu, iterator lo việc duyệt</td></tr><tr><td><strong>Open/Closed (O)</strong></td><td>Thêm cách duyệt mới hoặc loại túi mới mà client không đổi</td></tr><tr><td><strong>Law of Demeter</strong></td><td>Client không cần <code>inv.bags[i].slots[x,y]</code>, chỉ nói chuyện với <code>inv</code></td></tr></tbody></table></div>
+<hr>
+<h2 id="giai-doan-4-advanced"><a class="anchor" href="#giai-doan-4-advanced" aria-hidden="true">#</a>Giai đoạn 4 — Advanced</h2>
+<h3 id="11-variations-cac-bien-the"><a class="anchor" href="#11-variations-cac-bien-the" aria-hidden="true">#</a>11. Variations: các biến thể</h3>
+<p><strong>a) External iterator</strong> (client điều khiển: <code>MoveNext()</code>, <code>foreach</code>) và <strong>Internal iterator</strong> (tập hợp điều khiển, client truyền hàm: <code>list.ForEach(x =&gt; ...)</code>, <code>inventory.Each(action)</code>). Internal dễ dùng hơn nhưng khó dừng sớm hoặc duyệt song song hai tập hợp.</p>
+<p><strong>b) Lazy (yield) và Eager (trả về List).</strong> Lazy tiết kiệm khi dừng sớm; eager an toàn khi nguồn có thể đổi.</p>
+<p><strong>c) Struct enumerator / duck-typed <code>GetEnumerator</code>.</strong> Không cấp phát, như <code>List&lt;T&gt;.Enumerator</code>. Lưu ý: nếu ép kiểu về <code>IEnumerable&lt;T&gt;</code> thì struct bị <strong>boxing</strong> và cấp phát trở lại.</p>
+<p><strong>d) Filtering / transforming iterator.</strong> Iterator bọc iterator khác: <code>Where</code>, <code>Select</code>, <code>Take</code>. Đó là bản chất của LINQ. Mỗi toán tử là một <strong>Decorator cho iterator</strong>.</p>
+<p><strong>e) Async iterator</strong> (<code>IAsyncEnumerable&lt;T&gt;</code>, <code>await foreach</code>, C# 8). Duyệt dữ liệu tải dần từ server (trang 1, trang 2…). Unity hỗ trợ từ bản có .NET Standard 2.1, hoặc dùng UniTask (<code>IUniTaskAsyncEnumerable</code>).</p>
+<p><strong>f) Robust iterator.</strong> Iterator chịu được việc collection bị sửa khi đang duyệt (bằng snapshot hoặc version check). <code>List&lt;T&gt;</code> chọn &quot;fail-fast&quot; (ném exception) thay vì cố chịu.</p>
+<h3 id="12-related-patterns-phan-biet-theo-intent"><a class="anchor" href="#12-related-patterns-phan-biet-theo-intent" aria-hidden="true">#</a>12. Related Patterns: phân biệt theo Intent</h3>
+<h4 id="iterator-vs-visitor-so-sanh-chi-tiet"><a class="anchor" href="#iterator-vs-visitor-so-sanh-chi-tiet" aria-hidden="true">#</a>Iterator vs Visitor (so sánh chi tiết)</h4>
+<div class="table-wrap"><table><thead><tr><th>Tiêu chí</th><th>Iterator</th><th>Visitor</th></tr></thead><tbody><tr><td><strong>Intent</strong></td><td><strong>Đi qua</strong> các phần tử</td><td><strong>Làm một thao tác</strong> trên các phần tử khác <strong>kiểu</strong> nhau</td></tr><tr><td><strong>Câu hỏi trả lời</strong></td><td>&quot;Phần tử tiếp theo là gì?&quot;</td><td>&quot;Với phần tử kiểu X thì làm gì?&quot;</td></tr><tr><td><strong>Ai biết thao tác</strong></td><td>Client (trong thân <code>foreach</code>)</td><td>Class visitor</td></tr><tr><td><strong>Đi cùng nhau</strong></td><td>Iterator <strong>đi</strong>, visitor <strong>làm</strong> tại mỗi điểm dừng</td><td></td></tr></tbody></table></div>
+<h4 id="iterator-vs-composite"><a class="anchor" href="#iterator-vs-composite" aria-hidden="true">#</a>Iterator vs Composite</h4>
+<p>Composite tạo <strong>cây</strong>; Iterator là cách <strong>duyệt cây</strong> đó (DFS, BFS) mà client không cần đệ quy.</p>
+<h4 id="iterator-vs-memento"><a class="anchor" href="#iterator-vs-memento" aria-hidden="true">#</a>Iterator vs Memento</h4>
+<p>Memento có thể lưu <strong>trạng thái của iterator</strong> để quay lại vị trí duyệt (VD: tiếp tục &quot;duyệt từ chỗ cũ&quot; sau khi load game).</p>
+<h4 id="iterator-vs-factory-method"><a class="anchor" href="#iterator-vs-factory-method" aria-hidden="true">#</a>Iterator vs Factory Method</h4>
+<p><code>GetEnumerator()</code> chính là một <strong>Factory Method</strong>: mỗi collection quyết định tạo loại iterator nào.</p>
+<h3 id="13-pattern-combination-ket-hop-voi-pattern-khac"><a class="anchor" href="#13-pattern-combination-ket-hop-voi-pattern-khac" aria-hidden="true">#</a>13. Pattern Combination: kết hợp với pattern khác</h3>
+<ul>
+<li><strong>Iterator + Composite:</strong> duyệt cây UI, scene graph, behavior tree.</li>
+<li><strong>Iterator + Visitor:</strong> iterator đi qua cây AST hoặc cây scene, visitor xử lý từng node.</li>
+<li><strong>Iterator + Factory Method:</strong> <code>GetEnumerator()</code> tạo iterator phù hợp.</li>
+<li><strong>Iterator + Decorator:</strong> LINQ: <code>Where(Select(source))</code>.</li>
+<li><strong>Iterator + Command/Coroutine:</strong> chia công việc nặng thành các bước <code>yield</code> qua nhiều frame.</li>
+</ul>
+<div class="diagram"><pre class="mermaid" data-src="flowchart LR
+    SRC[(Inventory&lt;br/&gt;grid + list + server)] --&gt;|GetEnumerator| IT[Iterator]
+    IT --&gt; W[&quot;Where(category)&lt;br/&gt;Decorator&quot;] --&gt; S[&quot;Select(value)&lt;br/&gt;Decorator&quot;] --&gt; C[foreach ở client]">flowchart LR
+    SRC[(Inventory&lt;br/&gt;grid + list + server)] --&gt;|GetEnumerator| IT[Iterator]
+    IT --&gt; W[&quot;Where(category)&lt;br/&gt;Decorator&quot;] --&gt; S[&quot;Select(value)&lt;br/&gt;Decorator&quot;] --&gt; C[foreach ở client]</pre></div>
+<hr>
+<h2 id="bai-tap-thuc-hanh"><a class="anchor" href="#bai-tap-thuc-hanh" aria-hidden="true">#</a>Bài tập thực hành</h2>
+<p><strong>Bài 1: tự triển khai.</strong> Viết <code>IEnumerable&lt;Vector2Int&gt; Line(Vector2Int a, Vector2Int b)</code> duyệt các ô nằm trên đoạn thẳng giữa hai ô (thuật toán Bresenham), dùng <code>yield return</code>. Dùng nó để kiểm tra tầm nhìn: dừng ngay khi gặp tường. Không nhìn code mẫu.</p>
+<p><strong>Bài 2: refactor.</strong> Cho <code>QuestLog</code> có <code>public Dictionary&lt;string, Quest&gt; active; public List&lt;Quest&gt; completed;</code> và UI duyệt trực tiếp hai collection này ở 4 chỗ. Refactor để ẩn cấu trúc, cung cấp <code>All()</code>, <code>Active()</code>, <code>Tracked()</code>, <code>ByRegion(region)</code>.</p>
+<p><strong>Bài 3: kiểm tra khả năng mở rộng.</strong> Thêm vào inventory: (a) <strong>túi bị khóa</strong> (chưa mở khóa thì không duyệt tới); (b) <strong>kho guild</strong> tải theo trang từ server (100 vật phẩm mỗi trang). Với (b), iterator đồng bộ có vấn đề gì? <code>IAsyncEnumerable</code> giải quyết thế nào?</p>
+<details>
+<summary>Xem gợi ý</summary>
+
+<p>(a) chỉ sửa <code>Inventory.GetEnumerator()</code>: bỏ qua bag có <code>IsLocked</code>. (b) iterator đồng bộ phải <strong>chặn</strong> main thread khi tải trang, gây treo game. <code>await foreach (var item in guild.ItemsAsync())</code> cho phép chờ mạng mà không chặn.</p>
+</details>
+
+<p><strong>Bài 4: giải bằng cách khác.</strong> Thay vì iterator, cho <code>Inventory</code> method <code>ForEachItem(Action&lt;ItemStack&gt;)</code> (internal iterator). So sánh: dừng sớm khi tìm thấy thì sao? Duyệt <strong>hai</strong> inventory song song (so sánh để trade) thì sao? Cấp phát closure thì sao?</p>
+<p><strong>Bài 5: tìm trong dự án của bạn.</strong> Tìm field collection <code>public</code> mà nhiều class duyệt trực tiếp. Tìm LINQ trong <code>Update()</code>. Bật <strong>Deep Profile</strong> hoặc xem cột GC Alloc trong Profiler để thấy chỗ cấp phát mỗi frame.</p>
+<hr>
+<h2 id="tom-tat-5-cau-hoi-cot-loi"><a class="anchor" href="#tom-tat-5-cau-hoi-cot-loi" aria-hidden="true">#</a>Tóm tắt: 5 câu hỏi cốt lõi</h2>
+<div class="table-wrap"><table><thead><tr><th>Câu hỏi</th><th>Trả lời</th></tr></thead><tbody><tr><td><strong>Why</strong></td><td>Vì client duyệt trực tiếp cấu trúc bên trong gây lộ dữ liệu, copy vòng lặp, đổi cấu trúc là vỡ mọi nơi</td></tr><tr><td><strong>What</strong></td><td>Một object (iterator) biết cách đi qua tập hợp, cung cấp &quot;phần tử tiếp theo&quot; qua interface chung</td></tr><tr><td><strong>How</strong></td><td>Trong C#: implement <code>IEnumerable&lt;T&gt;</code> bằng <code>yield return</code> (compiler sinh state machine), hoặc struct enumerator khi cần tránh GC</td></tr><tr><td><strong>When</strong></td><td>Cấu trúc phức tạp cần ẩn, nhiều cách duyệt, duyệt lười hoặc chia frame. <strong>Không</strong> tự viết cho List/mảng đơn giản</td></tr><tr><td><strong>Trade-off</strong></td><td>Được: ẩn cấu trúc, tái dùng, lazy. Mất: có thể cấp phát/chậm hơn <code>for</code>, lazy gây bất ngờ, không sửa được khi đang duyệt</td></tr></tbody></table></div>
+</article><nav class="pager"><a class="pager-prev" href="chain-of-responsibility.html"><span class="pager-label">← Bài trước</span><span class="pager-title">Chain of Responsibility</span></a><a class="pager-next" href="memento.html"><span class="pager-label">Bài tiếp →</span><span class="pager-title">Memento</span></a></nav>
+  <footer class="page-foot">Nguồn markdown: <code>content/21-iterator.md</code></footer></main>
+  <aside class="toc" aria-label="Mục lục"><div class="toc-title">Trong bài này</div><ul><li class="toc-d2"><a href="#giai-doan-1-why-what">Giai đoạn 1 — Why &amp; What</a></li><li class="toc-d3"><a href="#1-problem-van-de-dat-ra">1. Problem: vấn đề đặt ra</a></li><li class="toc-d3"><a href="#2-solution-intent-y-tuong-giai-quyet">2. Solution &amp; Intent: ý tưởng giải quyết</a></li><li class="toc-d3"><a href="#3-applicability-khi-nao-nen-va-khong-nen-dung">3. Applicability: khi nào nên và không nên dùng</a></li><li class="toc-d2"><a href="#giai-doan-2-how">Giai đoạn 2 — How</a></li><li class="toc-d3"><a href="#4-structure-cau-truc-tong-quat">4. Structure: cấu trúc tổng quát</a></li><li class="toc-d3"><a href="#5-implementation-trien-khai-trong-unity">5. Implementation: triển khai trong Unity</a></li><li class="toc-d3"><a href="#6-refactoring-tu-vong-lap-lo-cau-truc-sang-iterator">6. Refactoring: từ vòng lặp lộ cấu trúc sang Iterator</a></li><li class="toc-d3"><a href="#7-examples-vi-du-minh-hoa">7. Examples: ví dụ minh họa</a></li><li class="toc-d2"><a href="#giai-doan-3-trade-offs">Giai đoạn 3 — Trade-offs</a></li><li class="toc-d3"><a href="#8-pros-cons">8. Pros &amp; Cons</a></li><li class="toc-d3"><a href="#9-common-mistakes-loi-thuong-gap">9. Common Mistakes: lỗi thường gặp</a></li><li class="toc-d3"><a href="#10-design-principles-nguyen-ly-thiet-ke-lien-quan">10. Design Principles: nguyên lý thiết kế liên quan</a></li><li class="toc-d2"><a href="#giai-doan-4-advanced">Giai đoạn 4 — Advanced</a></li><li class="toc-d3"><a href="#11-variations-cac-bien-the">11. Variations: các biến thể</a></li><li class="toc-d3"><a href="#12-related-patterns-phan-biet-theo-intent">12. Related Patterns: phân biệt theo Intent</a></li><li class="toc-d3"><a href="#13-pattern-combination-ket-hop-voi-pattern-khac">13. Pattern Combination: kết hợp với pattern khác</a></li><li class="toc-d2"><a href="#bai-tap-thuc-hanh">Bài tập thực hành</a></li><li class="toc-d2"><a href="#tom-tat-5-cau-hoi-cot-loi">Tóm tắt: 5 câu hỏi cốt lõi</a></li></ul></aside>
+</div>
+<div class="scrim" hidden></div>
+<script src="assets/vendor/mermaid.min.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

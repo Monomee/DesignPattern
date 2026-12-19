@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Abstract Factory — Design Patterns cho Unity Dev</title>
+<meta name="description" content="Cung cấp interface để tạo các họ object liên quan nhau mà không cần chỉ rõ class cụ thể, đảm bảo chúng luôn đi đúng bộ.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧩</text></svg>">
+<script>try{var t=localStorage.getItem('dp-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.dataset.theme=t;}catch(e){}</script>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body class="has-toc">
+<a class="skip" href="#main">Bỏ qua tới nội dung</a>
+<header class="topbar">
+  <button class="menu-btn" type="button" aria-label="Mở menu" aria-expanded="false">☰</button>
+  <a class="brand" href="index.html"><span class="logo">🧩</span><span>Design Patterns cho Unity Dev</span></a>
+  <div class="search">
+    <input id="search-input" type="search" placeholder="Tìm pattern, khái niệm…  ( / )" autocomplete="off" aria-label="Tìm kiếm">
+    <div id="search-results" class="search-results" hidden></div>
+  </div>
+  <button class="theme-btn" type="button" aria-label="Đổi giao diện sáng/tối">🌓</button>
+</header>
+<div class="layout">
+  <aside class="sidebar"><nav class="sidebar-nav" aria-label="Danh sách bài học"><div class="nav-group"><div class="nav-group-title">Bắt đầu</div><ul><li><a href="index.html" class="">🏠 Trang chủ</a></li><li><a href="cach-hoc.html" class="">📖 Cách học &amp; kiến thức nền</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Chặng 1 — Gameplay hằng ngày</div><ul><li><a href="strategy.html" class=""><span class="num">01</span>Strategy</a></li><li><a href="state.html" class=""><span class="num">02</span>State</a></li><li><a href="observer.html" class=""><span class="num">03</span>Observer</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Chặng 2 — Xương sống của game</div><ul><li><a href="command.html" class=""><span class="num">04</span>Command</a></li><li><a href="object-pool.html" class=""><span class="num">05</span>Object Pool</a></li><li><a href="singleton.html" class=""><span class="num">06</span>Singleton</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Chặng 3 — Tạo và bọc object</div><ul><li><a href="factory-method.html" class=""><span class="num">07</span>Factory Method</a></li><li><a href="abstract-factory.html" class="active"><span class="num">08</span>Abstract Factory</a></li><li><a href="decorator.html" class=""><span class="num">09</span>Decorator</a></li><li><a href="adapter.html" class=""><span class="num">10</span>Adapter</a></li><li><a href="facade.html" class=""><span class="num">11</span>Facade</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Chặng 4 — Tổ chức hệ thống lớn</div><ul><li><a href="mediator.html" class=""><span class="num">12</span>Mediator</a></li><li><a href="composite.html" class=""><span class="num">13</span>Composite</a></li><li><a href="template-method.html" class=""><span class="num">14</span>Template Method</a></li><li><a href="builder.html" class=""><span class="num">15</span>Builder</a></li><li><a href="prototype.html" class=""><span class="num">16</span>Prototype</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Chặng 5 — Bộ GoF còn lại</div><ul><li><a href="proxy.html" class=""><span class="num">17</span>Proxy</a></li><li><a href="bridge.html" class=""><span class="num">18</span>Bridge</a></li><li><a href="flyweight.html" class=""><span class="num">19</span>Flyweight</a></li><li><a href="chain-of-responsibility.html" class=""><span class="num">20</span>Chain of Responsibility</a></li><li><a href="iterator.html" class=""><span class="num">21</span>Iterator</a></li><li><a href="memento.html" class=""><span class="num">22</span>Memento</a></li><li><a href="visitor.html" class=""><span class="num">23</span>Visitor</a></li><li><a href="interpreter.html" class=""><span class="num">24</span>Interpreter</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Tổng hợp</div><ul><li><a href="so-sanh.html" class="">📊 Bảng so sánh tổng hợp</a></li></ul></div></nav></aside>
+  <main id="main" class="content"><article class="prose"><div class="page-meta">
+    <span class="lesson-no">Bài 08 / 24</span>
+    <span class="badge cat-creational" title="Creational">Khởi tạo</span>
+    <span class="difficulty" title="Độ khó">●●●○○</span>
+    <span class="freq">Tần suất dùng trong Unity: <b>Trung bình</b></span>
+  </div><h1 id="abstract-factory-pattern">Abstract Factory Pattern</h1>
+<blockquote><p><strong>Intent:</strong> Cung cấp một <strong>interface để tạo ra các họ (family) object liên quan hoặc phụ thuộc nhau</strong>, mà <strong>không cần chỉ rõ class cụ thể</strong> của chúng.</p>
+</blockquote>
+<div class="key-box">
+
+<p><strong>Một câu để nhớ:</strong> <em>&quot;Một nhà máy, một bộ sưu tập.&quot; Chọn nhà máy Halloween thì mọi thứ tạo ra (enemy, chướng ngại, nền đất, nhạc) đều theo phong cách Halloween. Không bao giờ lẫn một cây thông Noel vào map Halloween.</em></p>
+<p><strong>Ẩn dụ đời thường:</strong> Mua nội thất theo <strong>bộ</strong>. Chọn phong cách Scandinavian thì ghế, bàn, tủ đều Scandinavian. Cửa hàng (factory) đảm bảo bạn không mang về một cái ghế Baroque đặt cạnh cái bàn tối giản.</p>
+</div>
+
+<hr>
+<h2 id="giai-doan-1-why-what"><a class="anchor" href="#giai-doan-1-why-what" aria-hidden="true">#</a>Giai đoạn 1 — Why &amp; What</h2>
+<h3 id="1-problem-van-de-dat-ra"><a class="anchor" href="#1-problem-van-de-dat-ra" aria-hidden="true">#</a>1. Problem: vấn đề đặt ra</h3>
+<p>Game endless runner có nhiều <strong>biome</strong>: Rừng, Sa mạc, Băng tuyết. Mỗi đoạn đường được sinh ngẫu nhiên gồm: <strong>tile nền</strong>, <strong>chướng ngại vật</strong>, <strong>enemy</strong>, <strong>vật phẩm</strong>. Tất cả phải <strong>cùng biome</strong>.</p>
+<div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title">ChunkGenerator</span> : <span class="hljs-title">MonoBehaviour</span>
+{
+    <span class="hljs-keyword">public</span> Biome currentBiome;
+    <span class="hljs-keyword">public</span> GameObject forestTile, desertTile, iceTile;
+    <span class="hljs-keyword">public</span> GameObject forestLog, desertCactus, iceSpike;
+    <span class="hljs-keyword">public</span> GameObject forestWolf, desertScorpion, icePenguin;
+    <span class="hljs-keyword">public</span> GameObject forestBerry, desertWater, iceFish;
+
+    <span class="hljs-function"><span class="hljs-keyword">void</span> <span class="hljs-title">GenerateChunk</span>(<span class="hljs-params">Vector3 pos</span>)</span>
+    {
+        <span class="hljs-keyword">switch</span> (currentBiome)
+        {
+            <span class="hljs-keyword">case</span> Biome.Forest: Instantiate(forestTile, pos, Quaternion.identity); <span class="hljs-keyword">break</span>;
+            <span class="hljs-keyword">case</span> Biome.Desert: Instantiate(desertTile, pos, Quaternion.identity); <span class="hljs-keyword">break</span>;
+            <span class="hljs-keyword">case</span> Biome.Ice:    Instantiate(iceTile, pos, Quaternion.identity); <span class="hljs-keyword">break</span>;
+        }
+        <span class="hljs-keyword">for</span> (<span class="hljs-built_in">int</span> i = <span class="hljs-number">0</span>; i &lt; <span class="hljs-number">3</span>; i++)
+        {
+            <span class="hljs-keyword">switch</span> (currentBiome)
+            {
+                <span class="hljs-keyword">case</span> Biome.Forest: Instantiate(forestLog, RandomLane(pos), Quaternion.identity); <span class="hljs-keyword">break</span>;
+                <span class="hljs-keyword">case</span> Biome.Desert: Instantiate(desertCactus, RandomLane(pos), Quaternion.identity); <span class="hljs-keyword">break</span>;
+                <span class="hljs-keyword">case</span> Biome.Ice:    Instantiate(iceSpike, RandomLane(pos), Quaternion.identity); <span class="hljs-keyword">break</span>;
+            }
+        }
+        <span class="hljs-comment">// ...thêm 2 cái switch y hệt cho enemy và vật phẩm</span>
+    }
+}</code></pre></div>
+<p>Rồi designer muốn thêm biome <strong>Núi lửa</strong>, rồi <strong>Đầm lầy</strong>, rồi biome <strong>sự kiện Tết</strong>…</p>
+<p><strong>Code thông thường gãy ở đâu?</strong></p>
+<div class="table-wrap"><table><thead><tr><th>Vấn đề</th><th>Hậu quả thực tế</th></tr></thead><tbody><tr><td><strong>N <code>switch</code> cùng theo biome</strong></td><td>4 loại object × mỗi lần thêm biome = sửa 4 chỗ. Quên một chỗ là <strong>Núi lửa có chim cánh cụt</strong></td></tr><tr><td><strong>Không gì đảm bảo đúng bộ</strong></td><td>Hoàn toàn có thể tạo tile Rừng + chướng ngại Sa mạc do một dòng code sai</td></tr><tr><td><strong><code>ChunkGenerator</code> biết 12 prefab (và tăng theo cấp số nhân)</strong></td><td>5 biome × 4 loại = 20 field trong Inspector</td></tr><tr><td><strong>Không tách được khi test</strong></td><td>Muốn test sinh map thì phải có đủ asset của mọi biome</td></tr></tbody></table></div>
+<div class="callout callout-note"><div class="callout-title">ℹ️ Ghi chú</div><p>Mùi code cần nhận ra: <strong>nhiều <code>switch</code> cùng theo một biến &quot;họ/phong cách/nền tảng&quot;</strong>, mỗi <code>switch</code> tạo một <em>loại</em> object khác nhau, và các object đó <strong>phải khớp nhau</strong>.</p>
+</div>
+<h3 id="2-solution-intent-y-tuong-giai-quyet"><a class="anchor" href="#2-solution-intent-y-tuong-giai-quyet" aria-hidden="true">#</a>2. Solution &amp; Intent: ý tưởng giải quyết</h3>
+<p>Nhìn bài toán như một <strong>bảng 2 chiều</strong>: hàng là <em>họ</em> (biome), cột là <em>loại sản phẩm</em>.</p>
+<div class="table-wrap"><table><thead><tr><th></th><th>Tile</th><th>Obstacle</th><th>Enemy</th><th>Pickup</th></tr></thead><tbody><tr><td><strong>Forest</strong></td><td>ForestTile</td><td>Log</td><td>Wolf</td><td>Berry</td></tr><tr><td><strong>Desert</strong></td><td>DesertTile</td><td>Cactus</td><td>Scorpion</td><td>Water</td></tr><tr><td><strong>Ice</strong></td><td>IceTile</td><td>Spike</td><td>Penguin</td><td>Fish</td></tr></tbody></table></div>
+<ol>
+<li>Mỗi <strong>cột</strong> có một <strong>interface sản phẩm</strong>: <code>ITile</code>, <code>IObstacle</code>, <code>IEnemy</code>, <code>IPickup</code> (hoặc dùng chung base class).</li>
+<li>Một <strong>Abstract Factory</strong> khai báo <strong>một method tạo cho mỗi cột</strong>: <code>CreateTile()</code>, <code>CreateObstacle()</code>, <code>CreateEnemy()</code>, <code>CreatePickup()</code>.</li>
+<li>Mỗi <strong>hàng</strong> là một <strong>Concrete Factory</strong>: <code>ForestFactory</code>, <code>DesertFactory</code>, <code>IceFactory</code>.</li>
+<li><code>ChunkGenerator</code> chỉ giữ <strong>một</strong> <code>IBiomeFactory</code>. Đổi biome = <strong>đổi factory</strong>. Mọi thứ tạo ra <strong>tự động đúng bộ</strong>.</li>
+</ol>
+<div class="diagram"><pre class="mermaid" data-src="flowchart LR
+    G[ChunkGenerator] -- &quot;chỉ biết&quot; --&gt; F{{IBiomeFactory}}
+    F -.-&gt; FF[ForestFactory]
+    F -.-&gt; DF[DesertFactory]
+    F -.-&gt; IF[IceFactory]
+    FF --&gt; a1[Tile rừng] &amp; a2[Khúc gỗ] &amp; a3[Sói] &amp; a4[Quả mọng]
+    DF --&gt; b1[Tile cát] &amp; b2[Xương rồng] &amp; b3[Bọ cạp] &amp; b4[Nước]">flowchart LR
+    G[ChunkGenerator] -- &quot;chỉ biết&quot; --&gt; F{{IBiomeFactory}}
+    F -.-&gt; FF[ForestFactory]
+    F -.-&gt; DF[DesertFactory]
+    F -.-&gt; IF[IceFactory]
+    FF --&gt; a1[Tile rừng] &amp; a2[Khúc gỗ] &amp; a3[Sói] &amp; a4[Quả mọng]
+    DF --&gt; b1[Tile cát] &amp; b2[Xương rồng] &amp; b3[Bọ cạp] &amp; b4[Nước]</pre></div>
+<p><strong>Bản chất:</strong> gom toàn bộ quyết định <strong>&quot;thuộc họ nào&quot;</strong> về <strong>một chỗ duy nhất</strong>: việc chọn factory. Sau đó, không ai có thể vô tình trộn lẫn các họ.</p>
+<h3 id="3-applicability-khi-nao-nen-va-khong-nen-dung"><a class="anchor" href="#3-applicability-khi-nao-nen-va-khong-nen-dung" aria-hidden="true">#</a>3. Applicability: khi nào nên và không nên dùng</h3>
+<p><strong>✅ Nên dùng khi:</strong></p>
+<ul>
+<li>Có <strong>nhiều loại sản phẩm</strong> phải được <strong>dùng cùng nhau theo bộ</strong> (theme, biome, nền tảng, phong cách đồ họa).</li>
+<li>Muốn <strong>đổi cả bộ một lúc</strong> (đổi biome, đổi nền tảng) chỉ bằng cách đổi một object.</li>
+<li>Muốn code client <strong>không phụ thuộc</strong> vào bất kỳ class sản phẩm cụ thể nào.</li>
+<li><strong>Dịch vụ theo nền tảng</strong>: Steam (achievement + leaderboard + cloud save của Steam), Mobile (Game Center/Google Play), Console. Trộn Steam achievement với Google cloud save là sai.</li>
+</ul>
+<p><strong>❌ Không nên dùng khi:</strong></p>
+<ul>
+<li>Chỉ có <strong>một loại sản phẩm</strong> biến đổi theo họ. Factory Method hoặc Strategy là đủ.</li>
+<li>Các họ <strong>không thật sự ràng buộc nhau</strong> (tile và enemy có thể kết hợp tự do). Khi đó tách thành các factory hoặc catalog độc lập linh hoạt hơn.</li>
+<li><strong>Danh sách loại sản phẩm hay thay đổi.</strong> Thêm một cột (VD: <code>CreateWeather()</code>) buộc <strong>sửa interface và mọi concrete factory</strong>. Đây là điểm yếu lớn nhất của pattern này.</li>
+</ul>
+<div class="callout callout-tip"><div class="callout-title">💡 Mẹo từ senior</div><p><strong>&quot;Chỉ có 2 biome thì có cần Abstract Factory không?&quot;</strong> Nếu mỗi biome chỉ khác nhau vài prefab, trong Unity cách đơn giản nhất là <strong>một ScriptableObject <code>BiomeData</code> chứa các prefab của biome đó</strong>, rồi đổi biome bằng cách đổi asset. Về bản chất, đó <strong>chính là Abstract Factory dạng dữ liệu</strong> (xem mục 11b). Bạn chỉ cần class factory riêng khi <strong>logic tạo</strong> khác nhau (Sa mạc có bão cát spawn theo nhóm, Băng có enemy trượt), chứ không chỉ khác prefab.</p>
+</div>
+<hr>
+<h2 id="giai-doan-2-how"><a class="anchor" href="#giai-doan-2-how" aria-hidden="true">#</a>Giai đoạn 2 — How</h2>
+<h3 id="4-structure-cau-truc-tong-quat"><a class="anchor" href="#4-structure-cau-truc-tong-quat" aria-hidden="true">#</a>4. Structure: cấu trúc tổng quát</h3>
+<div class="diagram"><pre class="mermaid" data-src="classDiagram
+    class IAbstractFactory {
+        &lt;&lt;interface&gt;&gt;
+        +CreateProductA() IProductA
+        +CreateProductB() IProductB
+    }
+    class ConcreteFactory1 {
+        +CreateProductA() IProductA
+        +CreateProductB() IProductB
+    }
+    class ConcreteFactory2 {
+        +CreateProductA() IProductA
+        +CreateProductB() IProductB
+    }
+    class IProductA { &lt;&lt;interface&gt;&gt; }
+    class IProductB { &lt;&lt;interface&gt;&gt; }
+    class ProductA1
+    class ProductA2
+    class ProductB1
+    class ProductB2
+    class Client {
+        -IAbstractFactory factory
+    }
+    IAbstractFactory &lt;|.. ConcreteFactory1
+    IAbstractFactory &lt;|.. ConcreteFactory2
+    IProductA &lt;|.. ProductA1
+    IProductA &lt;|.. ProductA2
+    IProductB &lt;|.. ProductB1
+    IProductB &lt;|.. ProductB2
+    ConcreteFactory1 ..&gt; ProductA1
+    ConcreteFactory1 ..&gt; ProductB1
+    ConcreteFactory2 ..&gt; ProductA2
+    ConcreteFactory2 ..&gt; ProductB2
+    Client --&gt; IAbstractFactory">classDiagram
+    class IAbstractFactory {
+        &lt;&lt;interface&gt;&gt;
+        +CreateProductA() IProductA
+        +CreateProductB() IProductB
+    }
+    class ConcreteFactory1 {
+        +CreateProductA() IProductA
+        +CreateProductB() IProductB
+    }
+    class ConcreteFactory2 {
+        +CreateProductA() IProductA
+        +CreateProductB() IProductB
+    }
+    class IProductA { &lt;&lt;interface&gt;&gt; }
+    class IProductB { &lt;&lt;interface&gt;&gt; }
+    class ProductA1
+    class ProductA2
+    class ProductB1
+    class ProductB2
+    class Client {
+        -IAbstractFactory factory
+    }
+    IAbstractFactory &lt;|.. ConcreteFactory1
+    IAbstractFactory &lt;|.. ConcreteFactory2
+    IProductA &lt;|.. ProductA1
+    IProductA &lt;|.. ProductA2
+    IProductB &lt;|.. ProductB1
+    IProductB &lt;|.. ProductB2
+    ConcreteFactory1 ..&gt; ProductA1
+    ConcreteFactory1 ..&gt; ProductB1
+    ConcreteFactory2 ..&gt; ProductA2
+    ConcreteFactory2 ..&gt; ProductB2
+    Client --&gt; IAbstractFactory</pre></div>
+<div class="table-wrap"><table><thead><tr><th>Vai trò</th><th>Trách nhiệm</th><th>Trong ví dụ</th></tr></thead><tbody><tr><td><strong>Abstract Factory</strong></td><td>Khai báo một method tạo cho <strong>mỗi loại</strong> sản phẩm</td><td><code>IBiomeFactory</code></td></tr><tr><td><strong>Concrete Factory</strong></td><td>Tạo các sản phẩm <strong>của một họ</strong></td><td><code>ForestFactory</code>, <code>DesertFactory</code></td></tr><tr><td><strong>Abstract Product</strong></td><td>Interface cho từng loại sản phẩm</td><td><code>IObstacle</code>, <code>IEnemy</code>…</td></tr><tr><td><strong>Concrete Product</strong></td><td>Sản phẩm cụ thể thuộc một họ</td><td><code>Log</code>, <code>Cactus</code>, <code>Wolf</code>…</td></tr><tr><td><strong>Client</strong></td><td>Chỉ dùng các interface. Nhận factory từ bên ngoài</td><td><code>ChunkGenerator</code></td></tr></tbody></table></div>
+<h3 id="5-implementation-trien-khai-trong-unity"><a class="anchor" href="#5-implementation-trien-khai-trong-unity" aria-hidden="true">#</a>5. Implementation: triển khai trong Unity</h3>
+<h4 id="phien-ban-dung-scriptableobject-lam-concrete-factory-khuyen-dung-trong-unity"><a class="anchor" href="#phien-ban-dung-scriptableobject-lam-concrete-factory-khuyen-dung-trong-unity" aria-hidden="true">#</a>Phiên bản dùng ScriptableObject làm Concrete Factory (khuyên dùng trong Unity)</h4>
+<div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-comment">// ===== Abstract Products (dùng base MonoBehaviour cho dễ serialize) =====</span>
+<span class="hljs-keyword">public</span> <span class="hljs-keyword">abstract</span> <span class="hljs-keyword">class</span> <span class="hljs-title">Obstacle</span> : <span class="hljs-title">MonoBehaviour</span> { <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">abstract</span> <span class="hljs-keyword">void</span> <span class="hljs-title">OnPlayerHit</span>(<span class="hljs-params">Runner r</span>)</span>; }
+<span class="hljs-keyword">public</span> <span class="hljs-keyword">abstract</span> <span class="hljs-keyword">class</span> <span class="hljs-title">Pickup</span>   : <span class="hljs-title">MonoBehaviour</span> { <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">abstract</span> <span class="hljs-keyword">void</span> <span class="hljs-title">Collect</span>(<span class="hljs-params">Runner r</span>)</span>; }
+<span class="hljs-keyword">public</span> <span class="hljs-keyword">abstract</span> <span class="hljs-keyword">class</span> <span class="hljs-title">Critter</span>  : <span class="hljs-title">MonoBehaviour</span> { <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">abstract</span> <span class="hljs-keyword">void</span> <span class="hljs-title">Activate</span>(<span class="hljs-params">Transform player</span>)</span>; }
+
+<span class="hljs-comment">// ===== Abstract Factory =====</span>
+<span class="hljs-keyword">public</span> <span class="hljs-keyword">abstract</span> <span class="hljs-keyword">class</span> <span class="hljs-title">BiomeFactory</span> : <span class="hljs-title">ScriptableObject</span>
+{
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">abstract</span> GameObject <span class="hljs-title">CreateGroundTile</span>(<span class="hljs-params">Vector3 pos, Transform parent</span>)</span>;
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">abstract</span> Obstacle   <span class="hljs-title">CreateObstacle</span>(<span class="hljs-params">Vector3 pos, Transform parent</span>)</span>;
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">abstract</span> Critter    <span class="hljs-title">CreateCritter</span>(<span class="hljs-params">Vector3 pos, Transform parent</span>)</span>;
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">abstract</span> Pickup     <span class="hljs-title">CreatePickup</span>(<span class="hljs-params">Vector3 pos, Transform parent</span>)</span>;
+    <span class="hljs-keyword">public</span> <span class="hljs-keyword">abstract</span> Color      FogColor { <span class="hljs-keyword">get</span>; }   <span class="hljs-comment">// factory cũng có thể cung cấp &quot;sản phẩm&quot; không phải object</span>
+}</code></pre></div>
+<div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-comment">// ===== Concrete Factory: Forest (chỉ khác prefab → logic đơn giản) =====</span>
+[<span class="hljs-meta">CreateAssetMenu(menuName = <span class="hljs-string">&quot;Biomes/Forest Factory&quot;</span>)</span>]
+<span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title">ForestFactory</span> : <span class="hljs-title">BiomeFactory</span>
+{
+    [<span class="hljs-meta">SerializeField</span>] <span class="hljs-keyword">private</span> GameObject tile;
+    [<span class="hljs-meta">SerializeField</span>] <span class="hljs-keyword">private</span> Obstacle[] logs;
+    [<span class="hljs-meta">SerializeField</span>] <span class="hljs-keyword">private</span> Critter wolf;
+    [<span class="hljs-meta">SerializeField</span>] <span class="hljs-keyword">private</span> Pickup berry;
+    [<span class="hljs-meta">SerializeField</span>] <span class="hljs-keyword">private</span> Color fog = <span class="hljs-keyword">new</span>(<span class="hljs-number">0.6f</span>, <span class="hljs-number">0.8f</span>, <span class="hljs-number">0.6f</span>);
+
+    <span class="hljs-keyword">public</span> <span class="hljs-keyword">override</span> Color FogColor =&gt; fog;
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">override</span> GameObject <span class="hljs-title">CreateGroundTile</span>(<span class="hljs-params">Vector3 p, Transform parent</span>)</span> =&gt; Instantiate(tile, p, Quaternion.identity, parent);
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">override</span> Obstacle <span class="hljs-title">CreateObstacle</span>(<span class="hljs-params">Vector3 p, Transform parent</span>)</span> =&gt; Instantiate(logs[Random.Range(<span class="hljs-number">0</span>, logs.Length)], p, Quaternion.identity, parent);
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">override</span> Critter  <span class="hljs-title">CreateCritter</span>(<span class="hljs-params">Vector3 p, Transform parent</span>)</span>  =&gt; Instantiate(wolf, p, Quaternion.identity, parent);
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">override</span> Pickup   <span class="hljs-title">CreatePickup</span>(<span class="hljs-params">Vector3 p, Transform parent</span>)</span>   =&gt; Instantiate(berry, p, Quaternion.identity, parent);
+}
+
+<span class="hljs-comment">// ===== Concrete Factory: Desert (logic tạo khác: xương rồng mọc theo cụm, bọ cạp chui từ cát lên) =====</span>
+[<span class="hljs-meta">CreateAssetMenu(menuName = <span class="hljs-string">&quot;Biomes/Desert Factory&quot;</span>)</span>]
+<span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title">DesertFactory</span> : <span class="hljs-title">BiomeFactory</span>
+{
+    [<span class="hljs-meta">SerializeField</span>] <span class="hljs-keyword">private</span> GameObject tile;
+    [<span class="hljs-meta">SerializeField</span>] <span class="hljs-keyword">private</span> Obstacle cactus;
+    [<span class="hljs-meta">SerializeField</span>] <span class="hljs-keyword">private</span> Critter scorpion;
+    [<span class="hljs-meta">SerializeField</span>] <span class="hljs-keyword">private</span> Pickup water;
+    [<span class="hljs-meta">SerializeField</span>] <span class="hljs-keyword">private</span> Color fog = <span class="hljs-keyword">new</span>(<span class="hljs-number">0.95f</span>, <span class="hljs-number">0.85f</span>, <span class="hljs-number">0.6f</span>);
+
+    <span class="hljs-keyword">public</span> <span class="hljs-keyword">override</span> Color FogColor =&gt; fog;
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">override</span> GameObject <span class="hljs-title">CreateGroundTile</span>(<span class="hljs-params">Vector3 p, Transform parent</span>)</span> =&gt; Instantiate(tile, p, Quaternion.identity, parent);
+
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">override</span> Obstacle <span class="hljs-title">CreateObstacle</span>(<span class="hljs-params">Vector3 p, Transform parent</span>)</span>
+    {
+        <span class="hljs-keyword">var</span> main = Instantiate(cactus, p, Quaternion.identity, parent);
+        <span class="hljs-keyword">if</span> (Random.<span class="hljs-keyword">value</span> &lt; <span class="hljs-number">0.4f</span>)                                   <span class="hljs-comment">// logic riêng của biome sa mạc</span>
+            Instantiate(cactus, p + Vector3.forward * <span class="hljs-number">1.2f</span>, Quaternion.identity, parent);
+        <span class="hljs-keyword">return</span> main;
+    }
+
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">override</span> Critter <span class="hljs-title">CreateCritter</span>(<span class="hljs-params">Vector3 p, Transform parent</span>)</span>
+        =&gt; Instantiate(scorpion, p + Vector3.down * <span class="hljs-number">1f</span>, Quaternion.identity, parent);   <span class="hljs-comment">// bắt đầu dưới cát</span>
+
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">override</span> Pickup <span class="hljs-title">CreatePickup</span>(<span class="hljs-params">Vector3 p, Transform parent</span>)</span> =&gt; Instantiate(water, p, Quaternion.identity, parent);
+}</code></pre></div>
+<div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-comment">// ===== Client: không biết Forest hay Desert =====</span>
+<span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title">ChunkGenerator</span> : <span class="hljs-title">MonoBehaviour</span>
+{
+    [<span class="hljs-meta">SerializeField</span>] <span class="hljs-keyword">private</span> BiomeFactory biome;     <span class="hljs-comment">// kéo asset Forest/Desert/Ice vào</span>
+    [<span class="hljs-meta">SerializeField</span>] <span class="hljs-keyword">private</span> <span class="hljs-built_in">float</span> chunkLength = <span class="hljs-number">30f</span>;
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">readonly</span> <span class="hljs-built_in">float</span>[] _lanes = { <span class="hljs-number">-2f</span>, <span class="hljs-number">0f</span>, <span class="hljs-number">2f</span> };
+
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">void</span> <span class="hljs-title">SetBiome</span>(<span class="hljs-params">BiomeFactory next</span>)</span>
+    {
+        biome = next;
+        RenderSettings.fogColor = biome.FogColor;
+    }
+
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">void</span> <span class="hljs-title">GenerateChunk</span>(<span class="hljs-params">Vector3 origin, Transform parent</span>)</span>
+    {
+        biome.CreateGroundTile(origin, parent);
+        <span class="hljs-keyword">for</span> (<span class="hljs-built_in">int</span> i = <span class="hljs-number">0</span>; i &lt; <span class="hljs-number">3</span>; i++)
+            biome.CreateObstacle(RandomLanePos(origin), parent);
+        <span class="hljs-keyword">if</span> (Random.<span class="hljs-keyword">value</span> &lt; <span class="hljs-number">0.5f</span>) biome.CreateCritter(RandomLanePos(origin), parent);
+        <span class="hljs-keyword">for</span> (<span class="hljs-built_in">int</span> i = <span class="hljs-number">0</span>; i &lt; <span class="hljs-number">5</span>; i++)
+            biome.CreatePickup(RandomLanePos(origin), parent);
+    }
+
+    <span class="hljs-function"><span class="hljs-keyword">private</span> Vector3 <span class="hljs-title">RandomLanePos</span>(<span class="hljs-params">Vector3 o</span>)</span>
+        =&gt; o + <span class="hljs-keyword">new</span> Vector3(_lanes[Random.Range(<span class="hljs-number">0</span>, _lanes.Length)], <span class="hljs-number">0f</span>, Random.Range(<span class="hljs-number">0f</span>, chunkLength));
+}</code></pre></div>
+<p>Thêm biome Núi lửa: viết <code>VolcanoFactory</code> (hoặc dùng lại một factory dạng dữ liệu, mục 11b), tạo asset, kéo vào. <code>ChunkGenerator</code> <strong>không đổi một dòng nào</strong>, và <strong>không thể</strong> tạo ra Núi lửa lẫn chim cánh cụt.</p>
+<h4 id="vi-du-2-dich-vu-theo-nen-tang-c-thuan"><a class="anchor" href="#vi-du-2-dich-vu-theo-nen-tang-c-thuan" aria-hidden="true">#</a>Ví dụ 2: dịch vụ theo nền tảng (C# thuần)</h4>
+<div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-keyword">public</span> <span class="hljs-keyword">interface</span> <span class="hljs-title">IAchievements</span> { <span class="hljs-function"><span class="hljs-keyword">void</span> <span class="hljs-title">Unlock</span>(<span class="hljs-params"><span class="hljs-built_in">string</span> id</span>)</span>; }
+<span class="hljs-keyword">public</span> <span class="hljs-keyword">interface</span> <span class="hljs-title">ILeaderboard</span>  { <span class="hljs-function"><span class="hljs-keyword">void</span> <span class="hljs-title">Submit</span>(<span class="hljs-params"><span class="hljs-built_in">string</span> board, <span class="hljs-built_in">long</span> score</span>)</span>; }
+<span class="hljs-keyword">public</span> <span class="hljs-keyword">interface</span> <span class="hljs-title">ICloudSave</span>    { System.Threading.Tasks.<span class="hljs-function">Task <span class="hljs-title">SaveAsync</span>(<span class="hljs-params"><span class="hljs-built_in">string</span> key, <span class="hljs-built_in">byte</span>[] data</span>)</span>; }
+
+<span class="hljs-keyword">public</span> <span class="hljs-keyword">interface</span> <span class="hljs-title">IPlatformServices</span>
+{
+    <span class="hljs-function">IAchievements <span class="hljs-title">CreateAchievements</span>()</span>;
+    <span class="hljs-function">ILeaderboard  <span class="hljs-title">CreateLeaderboard</span>()</span>;
+    <span class="hljs-function">ICloudSave    <span class="hljs-title">CreateCloudSave</span>()</span>;
+}
+
+<span class="hljs-comment">// Mỗi concrete factory trả về bộ dịch vụ CỦA MỘT nền tảng (các class Steam*, Mobile*, Local* bọc SDK tương ứng)</span>
+<span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title">SteamServices</span> : <span class="hljs-title">IPlatformServices</span>
+{
+    <span class="hljs-function"><span class="hljs-keyword">public</span> IAchievements <span class="hljs-title">CreateAchievements</span>()</span> =&gt; <span class="hljs-keyword">new</span> SteamAchievements();
+    <span class="hljs-function"><span class="hljs-keyword">public</span> ILeaderboard  <span class="hljs-title">CreateLeaderboard</span>()</span>  =&gt; <span class="hljs-keyword">new</span> SteamLeaderboard();
+    <span class="hljs-function"><span class="hljs-keyword">public</span> ICloudSave    <span class="hljs-title">CreateCloudSave</span>()</span>    =&gt; <span class="hljs-keyword">new</span> SteamCloudSave();
+}
+
+<span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title">MobileServices</span> : <span class="hljs-title">IPlatformServices</span>    <span class="hljs-comment">// Game Center (iOS) / Google Play Games (Android)</span>
+{
+    <span class="hljs-function"><span class="hljs-keyword">public</span> IAchievements <span class="hljs-title">CreateAchievements</span>()</span> =&gt; <span class="hljs-keyword">new</span> MobileAchievements();
+    <span class="hljs-function"><span class="hljs-keyword">public</span> ILeaderboard  <span class="hljs-title">CreateLeaderboard</span>()</span>  =&gt; <span class="hljs-keyword">new</span> MobileLeaderboard();
+    <span class="hljs-function"><span class="hljs-keyword">public</span> ICloudSave    <span class="hljs-title">CreateCloudSave</span>()</span>    =&gt; <span class="hljs-keyword">new</span> MobileCloudSave();
+}
+
+<span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title">OfflineServices</span> : <span class="hljs-title">IPlatformServices</span>   <span class="hljs-comment">// lưu local, dùng khi dev và test</span>
+{
+    <span class="hljs-function"><span class="hljs-keyword">public</span> IAchievements <span class="hljs-title">CreateAchievements</span>()</span> =&gt; <span class="hljs-keyword">new</span> LocalAchievements();
+    <span class="hljs-function"><span class="hljs-keyword">public</span> ILeaderboard  <span class="hljs-title">CreateLeaderboard</span>()</span>  =&gt; <span class="hljs-keyword">new</span> LocalLeaderboard();
+    <span class="hljs-function"><span class="hljs-keyword">public</span> ICloudSave    <span class="hljs-title">CreateCloudSave</span>()</span>    =&gt; <span class="hljs-keyword">new</span> LocalFileSave();
+}
+
+<span class="hljs-keyword">public</span> <span class="hljs-keyword">static</span> <span class="hljs-keyword">class</span> <span class="hljs-title">PlatformBootstrap</span>
+{
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">static</span> IPlatformServices <span class="hljs-title">Create</span>()</span>
+    {
+<span class="hljs-meta">#<span class="hljs-keyword">if</span> UNITY_STANDALONE &amp;&amp; STEAM</span>
+        <span class="hljs-keyword">return</span> <span class="hljs-keyword">new</span> SteamServices();
+<span class="hljs-meta">#<span class="hljs-keyword">elif</span> UNITY_IOS || UNITY_ANDROID</span>
+        <span class="hljs-keyword">return</span> <span class="hljs-keyword">new</span> MobileServices();
+<span class="hljs-meta">#<span class="hljs-keyword">else</span></span>
+        <span class="hljs-keyword">return</span> <span class="hljs-keyword">new</span> OfflineServices();
+<span class="hljs-meta">#<span class="hljs-keyword">endif</span></span>
+    }
+}</code></pre></div>
+<p>Đây là chỗ <strong>duy nhất</strong> trong code có <code>#if</code> theo nền tảng. Mọi chỗ khác chỉ làm việc với <code>IAchievements</code>, <code>ILeaderboard</code>…</p>
+<h3 id="6-refactoring-tu-n-cai-switch-sang-abstract-factory"><a class="anchor" href="#6-refactoring-tu-n-cai-switch-sang-abstract-factory" aria-hidden="true">#</a>6. Refactoring: từ N cái <code>switch</code> sang Abstract Factory</h3>
+<p><strong>Bước 0: nhận diện.</strong> Đếm các <code>switch (currentBiome)</code>: có 4 cái, mỗi cái tạo một loại object. Chúng <strong>cùng một biến điều khiển</strong> và <strong>phải khớp nhau</strong>. Đây là dấu hiệu rõ ràng.</p>
+<p><strong>Bước 1: vẽ bảng họ × loại</strong> (như ở mục 2). Bảng này cho bạn biết: số method của factory = số cột, số concrete factory = số hàng.</p>
+<p><strong>Bước 2: định nghĩa interface sản phẩm cho từng cột</strong> (hoặc base class). Client chỉ được dùng những gì nằm trong interface.</p>
+<blockquote><p><strong>Vì sao cần interface cho cả factory lẫn sản phẩm?</strong> Interface <strong>factory</strong> để client đổi họ mà không đổi code. Interface <strong>sản phẩm</strong> để client dùng <code>Obstacle</code> mà không biết nó là <code>Log</code> hay <code>Cactus</code>. Thiếu một trong hai thì <code>switch</code> sẽ quay lại ở đâu đó.</p>
+</blockquote>
+<p><strong>Bước 3: tạo Abstract Factory với một method cho mỗi cột</strong>, rồi viết concrete factory cho <strong>một</strong> biome trước (Forest). Cho <code>ChunkGenerator</code> dùng factory khi biome là Forest, các biome khác tạm giữ <code>switch</code>. Chạy thử.</p>
+<p><strong>Bước 4: chuyển dần các biome còn lại</strong>, rồi xóa sạch <code>switch</code> và 12 field prefab trong <code>ChunkGenerator</code>.</p>
+<div class="ba">
+<div class="before">
+<div class="ba-title">❌ Before</div>
+
+<ul>
+<li>4 <code>switch</code> theo <code>currentBiome</code></li>
+<li>12 (rồi 20, 30…) field prefab trong một class</li>
+<li>Thêm biome: sửa 4 chỗ, dễ quên</li>
+<li>Có thể vô tình tạo object lệch họ</li>
+</ul>
+</div>
+<div class="after">
+<div class="ba-title">✅ After</div>
+
+<ul>
+<li>0 <code>switch</code>; một field <code>BiomeFactory biome</code></li>
+<li>Mỗi biome là một asset chứa đúng prefab của nó</li>
+<li>Thêm biome: tạo asset/class mới, không sửa client</li>
+<li>Không thể tạo lệch họ: một factory chỉ biết một họ</li>
+</ul>
+</div>
+</div>
+
+<p><strong>Bước 5: kiểm tra.</strong> Thêm biome <strong>Núi lửa</strong>. Đếm: có bao nhiêu file cũ bị sửa? Đáp án là 0.</p>
+<div class="callout callout-warning"><div class="callout-title">⚠️ Cẩn thận</div><p><strong>Kiểm tra chiều ngược lại:</strong> designer yêu cầu thêm <strong>thời tiết</strong> cho mỗi biome (<code>CreateWeatherEffect()</code>). Bây giờ bạn phải sửa <code>BiomeFactory</code> và <strong>mọi</strong> concrete factory. Đây là trade-off cốt lõi: Abstract Factory <strong>dễ thêm họ (hàng)</strong>, nhưng <strong>khó thêm loại sản phẩm (cột)</strong>.</p>
+</div>
+<h3 id="7-examples-vi-du-minh-hoa"><a class="anchor" href="#7-examples-vi-du-minh-hoa" aria-hidden="true">#</a>7. Examples: ví dụ minh họa</h3>
+<h4 id="vi-du-co-ban-ui-theme"><a class="anchor" href="#vi-du-co-ban-ui-theme" aria-hidden="true">#</a>Ví dụ cơ bản: UI theme</h4>
+<div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-keyword">public</span> <span class="hljs-keyword">interface</span> <span class="hljs-title">IUIThemeFactory</span>
+{
+    <span class="hljs-function">Button <span class="hljs-title">CreateButton</span>(<span class="hljs-params">Transform parent, <span class="hljs-built_in">string</span> label</span>)</span>;
+    <span class="hljs-function">GameObject <span class="hljs-title">CreatePanel</span>(<span class="hljs-params">Transform parent</span>)</span>;
+    TMPro.TMP_FontAsset Font { <span class="hljs-keyword">get</span>; }
+}
+<span class="hljs-comment">// DarkThemeFactory, LightThemeFactory, HalloweenThemeFactory: nút, panel và font luôn cùng một phong cách.</span></code></pre></div>
+<h4 id="vi-du-thuc-te-1-do-kho-duoi-dang-ho-doi-tuong"><a class="anchor" href="#vi-du-thuc-te-1-do-kho-duoi-dang-ho-doi-tuong" aria-hidden="true">#</a>Ví dụ thực tế 1: độ khó dưới dạng họ đối tượng</h4>
+<p><code>EasyFactory</code> tạo enemy chậm, nhiều vật phẩm hồi máu, ít bẫy. <code>HardFactory</code> tạo enemy có giáp, ít vật phẩm, bẫy tinh vi hơn. Mọi thứ được điều chỉnh <strong>nhất quán</strong> theo một lựa chọn.</p>
+<h4 id="vi-du-thuc-te-2-mock-factory-cho-test"><a class="anchor" href="#vi-du-thuc-te-2-mock-factory-cho-test" aria-hidden="true">#</a>Ví dụ thực tế 2: Mock factory cho test</h4>
+<div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title">TestBiomeFactory</span> : <span class="hljs-title">BiomeFactory</span>
+{
+    <span class="hljs-keyword">public</span> <span class="hljs-built_in">int</span> ObstaclesCreated;
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">override</span> Obstacle <span class="hljs-title">CreateObstacle</span>(<span class="hljs-params">Vector3 p, Transform parent</span>)</span> { ObstaclesCreated++; <span class="hljs-keyword">return</span> <span class="hljs-literal">null</span>; }
+    <span class="hljs-comment">// ... trả về null hoặc object rỗng, không cần asset thật</span>
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">override</span> GameObject <span class="hljs-title">CreateGroundTile</span>(<span class="hljs-params">Vector3 p, Transform parent</span>)</span> =&gt; <span class="hljs-literal">null</span>;
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">override</span> Critter <span class="hljs-title">CreateCritter</span>(<span class="hljs-params">Vector3 p, Transform parent</span>)</span> =&gt; <span class="hljs-literal">null</span>;
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">override</span> Pickup <span class="hljs-title">CreatePickup</span>(<span class="hljs-params">Vector3 p, Transform parent</span>)</span> =&gt; <span class="hljs-literal">null</span>;
+    <span class="hljs-keyword">public</span> <span class="hljs-keyword">override</span> Color FogColor =&gt; Color.gray;
+}
+<span class="hljs-comment">// Test: generator.GenerateChunk(...) → Assert.AreEqual(3, factory.ObstaclesCreated);</span></code></pre></div>
+<p>Đây là lợi ích &quot;ngầm&quot; rất lớn: logic sinh map được <strong>test mà không cần một asset nghệ thuật nào</strong>.</p>
+<hr>
+<h2 id="giai-doan-3-trade-offs"><a class="anchor" href="#giai-doan-3-trade-offs" aria-hidden="true">#</a>Giai đoạn 3 — Trade-offs</h2>
+<h3 id="8-pros-cons"><a class="anchor" href="#8-pros-cons" aria-hidden="true">#</a>8. Pros &amp; Cons</h3>
+<div class="table-wrap"><table><thead><tr><th>✅ Ưu điểm</th><th>❌ Nhược điểm</th></tr></thead><tbody><tr><td><strong>Đảm bảo sản phẩm đúng bộ</strong>: không thể trộn họ</td><td><strong>Thêm loại sản phẩm mới (cột) rất tốn</strong>: sửa interface và mọi concrete factory</td></tr><tr><td><strong>Đổi cả họ bằng một dòng</strong> (đổi factory)</td><td><strong>Nhiều interface và class</strong> (với n họ và m loại sản phẩm là m interface, n factory, n×m sản phẩm)</td></tr><tr><td><strong>Client hoàn toàn độc lập</strong> với class cụ thể</td><td>Có thể <strong>over-engineering</strong> nếu các họ chỉ khác nhau prefab (dùng data là đủ)</td></tr><tr><td><strong>Open/Closed theo chiều họ</strong>: thêm họ không sửa client</td><td>Interface factory có thể phình to nếu cố nhét mọi thứ vào</td></tr><tr><td>Dễ test bằng factory giả</td><td>Thêm một tầng gián tiếp, đọc code khó hơn</td></tr><tr><td>Gom mọi <code>#if PLATFORM</code> về một chỗ</td><td></td></tr></tbody></table></div>
+<h3 id="9-common-mistakes-loi-thuong-gap"><a class="anchor" href="#9-common-mistakes-loi-thuong-gap" aria-hidden="true">#</a>9. Common Mistakes: lỗi thường gặp</h3>
+<p><strong>❌ 1. Dùng Abstract Factory khi các họ chỉ khác prefab.</strong> Viết 5 class <code>ForestFactory</code>, <code>DesertFactory</code>… với code <strong>giống hệt nhau</strong>, chỉ khác field. ✅ Một class <code>DataDrivenBiomeFactory</code> và 5 <strong>asset</strong> với prefab khác nhau.</p>
+<p><strong>❌ 2. Factory &quot;biết quá nhiều&quot;, kiêm luôn việc đặt và sắp xếp object.</strong> <code>CreateObstacle</code> tự quyết định lane, khoảng cách, số lượng… Factory đang làm việc của generator. ✅ Factory <strong>tạo</strong>, client <strong>sắp xếp</strong>. (Logic riêng về <em>cách một sản phẩm xuất hiện</em>, như bọ cạp chui từ cát, thì ổn.)</p>
+<p><strong>❌ 3. Client vẫn kiểm tra kiểu sản phẩm.</strong> <code>if (obstacle is Cactus)</code> là bạn đã thua. ✅ Mọi hành vi client cần phải nằm trong interface sản phẩm.</p>
+<p><strong>❌ 4. Interface factory &quot;tạp hóa&quot;.</strong> <code>IGameFactory</code> có 25 method tạo đủ thứ, từ enemy, UI, âm thanh tới VFX. ✅ Một factory cho <strong>một họ có ràng buộc thật sự</strong>. Các thứ không ràng buộc nhau thì tách factory.</p>
+<p><strong>❌ 5. Tạo factory ở khắp nơi.</strong> <code>new ForestFactory()</code> rải ở 6 file là quay về vấn đề cũ. ✅ Factory được <strong>chọn ở một chỗ</strong> (bootstrap, level loader, Inspector) và <strong>truyền vào</strong> client.</p>
+<h3 id="10-design-principles-nguyen-ly-thiet-ke-lien-quan"><a class="anchor" href="#10-design-principles-nguyen-ly-thiet-ke-lien-quan" aria-hidden="true">#</a>10. Design Principles: nguyên lý thiết kế liên quan</h3>
+<div class="table-wrap"><table><thead><tr><th>Nguyên lý</th><th>Abstract Factory thể hiện nó thế nào</th></tr></thead><tbody><tr><td><strong>Dependency Inversion (D)</strong></td><td>Client phụ thuộc <code>IBiomeFactory</code>, <code>Obstacle</code>, không phụ thuộc class cụ thể</td></tr><tr><td><strong>Open/Closed (O)</strong></td><td>Mở để thêm họ mới. (⚠️ Nhưng <em>đóng kém</em> với việc thêm loại sản phẩm)</td></tr><tr><td><strong>Single Responsibility (S)</strong></td><td>Việc tạo object của một họ được gom vào một class</td></tr><tr><td><strong>Interface Segregation (I)</strong></td><td>Cần cẩn thận: factory interface không nên nhồi những sản phẩm không liên quan</td></tr><tr><td><strong>Consistency by construction</strong></td><td>Ràng buộc &quot;đúng bộ&quot; được đảm bảo bằng cấu trúc, không phải bằng kỷ luật của lập trình viên</td></tr></tbody></table></div>
+<hr>
+<h2 id="giai-doan-4-advanced"><a class="anchor" href="#giai-doan-4-advanced" aria-hidden="true">#</a>Giai đoạn 4 — Advanced</h2>
+<h3 id="11-variations-cac-bien-the"><a class="anchor" href="#11-variations-cac-bien-the" aria-hidden="true">#</a>11. Variations: các biến thể</h3>
+<p><strong>a) Concrete factory là Singleton / asset duy nhất.</strong> Mỗi họ chỉ cần một factory. Trong Unity, SO asset đã là &quot;một instance&quot; một cách tự nhiên.</p>
+<p><strong>b) Data-driven factory (Unity-style).</strong> Một class factory, nhiều asset:</p>
+<div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp">[<span class="hljs-meta">CreateAssetMenu(menuName = <span class="hljs-string">&quot;Biomes/Data Biome&quot;</span>)</span>]
+<span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title">DataBiomeFactory</span> : <span class="hljs-title">BiomeFactory</span>
+{
+    [<span class="hljs-meta">SerializeField</span>] <span class="hljs-keyword">private</span> GameObject tile; [SerializeField] <span class="hljs-keyword">private</span> Obstacle[] obstacles;
+    [<span class="hljs-meta">SerializeField</span>] <span class="hljs-keyword">private</span> Critter[] critters; [SerializeField] <span class="hljs-keyword">private</span> Pickup[] pickups; [SerializeField] <span class="hljs-keyword">private</span> Color fog;
+    <span class="hljs-keyword">public</span> <span class="hljs-keyword">override</span> Color FogColor =&gt; fog;
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">override</span> GameObject <span class="hljs-title">CreateGroundTile</span>(<span class="hljs-params">Vector3 p, Transform t</span>)</span> =&gt; Instantiate(tile, p, Quaternion.identity, t);
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">override</span> Obstacle <span class="hljs-title">CreateObstacle</span>(<span class="hljs-params">Vector3 p, Transform t</span>)</span> =&gt; Instantiate(obstacles[Random.Range(<span class="hljs-number">0</span>, obstacles.Length)], p, Quaternion.identity, t);
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">override</span> Critter <span class="hljs-title">CreateCritter</span>(<span class="hljs-params">Vector3 p, Transform t</span>)</span> =&gt; Instantiate(critters[Random.Range(<span class="hljs-number">0</span>, critters.Length)], p, Quaternion.identity, t);
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">override</span> Pickup <span class="hljs-title">CreatePickup</span>(<span class="hljs-params">Vector3 p, Transform t</span>)</span> =&gt; Instantiate(pickups[Random.Range(<span class="hljs-number">0</span>, pickups.Length)], p, Quaternion.identity, t);
+}</code></pre></div>
+<p>90% biome dùng cái này. Chỉ biome có logic đặc biệt (Desert) mới cần class riêng <strong>kế thừa cùng base</strong>. Client không phân biệt được.</p>
+<p><strong>c) Factory có tham số loại</strong> (<code>Create(ProductKind kind)</code>). Thêm loại sản phẩm không cần sửa interface, nhưng mất type-safety (trả về <code>object</code> hoặc base chung, rồi phải cast).</p>
+<p><strong>d) Prototype-based Abstract Factory.</strong> Factory giữ một bộ <strong>prototype</strong> (prefab) và clone chúng. Trong Unity, đây chính là biến thể (b), vì <code>Instantiate</code> là clone.</p>
+<p><strong>e) Factory kết hợp pool.</strong> Mỗi <code>Create*</code> lấy từ pool riêng của loại đó, rất phù hợp với endless runner (tile được tái sử dụng liên tục).</p>
+<h3 id="12-related-patterns-phan-biet-theo-intent"><a class="anchor" href="#12-related-patterns-phan-biet-theo-intent" aria-hidden="true">#</a>12. Related Patterns: phân biệt theo Intent</h3>
+<h4 id="abstract-factory-vs-factory-method"><a class="anchor" href="#abstract-factory-vs-factory-method" aria-hidden="true">#</a>Abstract Factory vs Factory Method</h4>
+<div class="table-wrap"><table><thead><tr><th>Tiêu chí</th><th>Abstract Factory</th><th>Factory Method</th></tr></thead><tbody><tr><td><strong>Intent</strong></td><td>Tạo <strong>họ</strong> sản phẩm <strong>đúng bộ</strong></td><td>Để class con quyết định tạo <strong>một</strong> sản phẩm</td></tr><tr><td><strong>Cơ chế</strong></td><td><strong>Object composition</strong>: client <em>có</em> một factory</td><td><strong>Kế thừa</strong>: creator <em>là</em> class cha, class con override</td></tr><tr><td><strong>Số method tạo</strong></td><td>Nhiều (một cho mỗi loại)</td><td>Một</td></tr><tr><td><strong>Factory có làm việc khác?</strong></td><td>Không, chỉ tạo</td><td>Có, factory method là một bước của nghiệp vụ</td></tr><tr><td><strong>Đổi lúc runtime</strong></td><td>✅ Đổi object factory</td><td>❌ (class được chọn lúc thiết kế)</td></tr></tbody></table></div>
+<p>Câu hỏi để phân biệt: <em>&quot;Tôi cần tạo <strong>một thứ</strong> theo cách khác nhau (Factory Method), hay <strong>nhiều thứ phải đi cùng nhau</strong> (Abstract Factory)?&quot;</em></p>
+<h4 id="abstract-factory-vs-builder"><a class="anchor" href="#abstract-factory-vs-builder" aria-hidden="true">#</a>Abstract Factory vs Builder</h4>
+<p>Abstract Factory tạo <strong>nhiều sản phẩm khác loại, mỗi cái trong một bước</strong>, và trả về <strong>ngay</strong>. Builder tạo <strong>một sản phẩm phức tạp qua nhiều bước</strong>, và trả về <strong>ở cuối</strong>. Ví dụ: factory cho bạn &quot;một cái ghế + một cái bàn cùng bộ&quot;, còn builder lắp ráp &quot;một cái ghế có đệm, có tay vịn, chân gỗ&quot;.</p>
+<h4 id="abstract-factory-vs-prototype"><a class="anchor" href="#abstract-factory-vs-prototype" aria-hidden="true">#</a>Abstract Factory vs Prototype</h4>
+<p>Có thể cài đặt Abstract Factory <strong>bằng</strong> Prototype: factory giữ các mẫu và clone chúng. Prototype tránh được việc phải có class con cho mỗi họ.</p>
+<h4 id="abstract-factory-vs-facade"><a class="anchor" href="#abstract-factory-vs-facade" aria-hidden="true">#</a>Abstract Factory vs Facade</h4>
+<p>Facade <strong>đơn giản hóa</strong> việc dùng một hệ thống con. Abstract Factory <strong>che giấu việc tạo</strong> các object của hệ thống con. Đôi khi dùng cùng nhau: Facade dùng factory bên trong để khởi tạo các thành phần theo nền tảng.</p>
+<h4 id="abstract-factory-vs-bridge"><a class="anchor" href="#abstract-factory-vs-bridge" aria-hidden="true">#</a>Abstract Factory vs Bridge</h4>
+<p>Bridge tách <strong>abstraction</strong> khỏi <strong>implementation</strong>. Abstract Factory có thể là thứ <strong>tạo và cấu hình</strong> đúng implementation cho bridge (VD: chọn bộ renderer theo nền tảng).</p>
+<h3 id="13-pattern-combination-ket-hop-voi-pattern-khac"><a class="anchor" href="#13-pattern-combination-ket-hop-voi-pattern-khac" aria-hidden="true">#</a>13. Pattern Combination: kết hợp với pattern khác</h3>
+<ul>
+<li><strong>Abstract Factory + Factory Method:</strong> mỗi method <code>Create*</code> của concrete factory thường là một factory method.</li>
+<li><strong>Abstract Factory + Singleton:</strong> mỗi concrete factory chỉ cần một instance.</li>
+<li><strong>Abstract Factory + Prototype:</strong> factory clone prefab (cách tự nhiên trong Unity).</li>
+<li><strong>Abstract Factory + Object Pool:</strong> tạo nhanh, tái sử dụng tile và chướng ngại vật.</li>
+<li><strong>Abstract Factory + Strategy:</strong> đổi factory lúc runtime (khi qua biome mới) giống như đổi một strategy tạo object.</li>
+<li><strong>Abstract Factory + Bridge / Adapter:</strong> factory theo nền tảng tạo ra các adapter bọc SDK (bài 10).</li>
+</ul>
+<div class="diagram"><pre class="mermaid" data-src="flowchart LR
+    LL[LevelLoader] --&gt;|chọn họ| F{{BiomeFactory}}
+    F --&gt; P1[(Pool Tile)] &amp; P2[(Pool Obstacle)]
+    P1 --&gt;|trống| PR1[&quot;Instantiate(prefab)&quot;]
+    CG[ChunkGenerator] --&gt; F">flowchart LR
+    LL[LevelLoader] --&gt;|chọn họ| F{{BiomeFactory}}
+    F --&gt; P1[(Pool Tile)] &amp; P2[(Pool Obstacle)]
+    P1 --&gt;|trống| PR1[&quot;Instantiate(prefab)&quot;]
+    CG[ChunkGenerator] --&gt; F</pre></div>
+<hr>
+<h2 id="bai-tap-thuc-hanh"><a class="anchor" href="#bai-tap-thuc-hanh" aria-hidden="true">#</a>Bài tập thực hành</h2>
+<p><strong>Bài 1: tự triển khai.</strong> Viết <code>ICharacterSkinFactory</code> với <code>CreateBody()</code>, <code>CreateWeapon()</code>, <code>CreateHat()</code>, <code>GetVoicePack()</code>. Hai skin: <strong>Ninja</strong> và <strong>Robot</strong>. Nhân vật đổi skin lúc runtime (xóa các phần cũ, tạo các phần mới từ factory mới). Không nhìn code mẫu.</p>
+<details>
+<summary>Xem gợi ý</summary>
+
+<ul>
+<li>Sản phẩm là các prefab gắn vào các &quot;socket&quot; (Transform con) của nhân vật.</li>
+<li>Thử vừa làm class riêng cho mỗi skin, vừa làm <code>DataSkinFactory</code> (mục 11b). Bạn có thật sự cần class riêng không?</li>
+</ul>
+</details>
+
+<p><strong>Bài 2: refactor.</strong> Có <code>UIBuilder</code> với 3 <code>switch (platform)</code> để tạo nút (PC: nút nhỏ + phím tắt; Mobile: nút to; Console: nút có icon tay cầm), tạo hint (&quot;Press E&quot; / &quot;Tap&quot; / &quot;Press Ⓐ&quot;), và tạo cursor (có / không / không). Refactor bằng Abstract Factory.</p>
+<details>
+<summary>Xem gợi ý</summary>
+
+<p><code>IInputPresentationFactory { CreateButton(); CreateHint(string action); CreateCursor(); }</code>. Chọn factory <strong>một lần</strong> lúc khởi động, hoặc <strong>mỗi khi thiết bị input thay đổi</strong> (người chơi PC cắm tay cầm). Input System có <code>InputUser.onChange</code> và <code>PlayerInput.onControlsChanged</code>.</p>
+</details>
+
+<p><strong>Bài 3: kiểm tra khả năng mở rộng.</strong> (a) Thêm biome <strong>Đầm lầy</strong>: đếm số file sửa và số file mới. (b) Thêm loại sản phẩm <strong>Decoration</strong> (cây, đá trang trí không va chạm): đếm số file sửa. Kết quả có khớp với trade-off ở mục 8 không?</p>
+<p><strong>Bài 4: giải bằng pattern khác.</strong> Giải bài toán biome bằng <strong>ba Simple Factory độc lập</strong> (<code>ObstacleFactory.Create(biome)</code>, <code>EnemyFactory.Create(biome)</code>…). Thứ gì đảm bảo chúng &quot;đúng bộ&quot;? Viết một test cố tình tạo lệch họ. Thiết kế nào ngăn được lỗi đó?</p>
+<p><strong>Bài 5: tìm trong dự án của bạn.</strong> Tìm các <code>#if UNITY_ANDROID</code>, <code>#if UNITY_IOS</code>, <code>#if STEAM</code> trong dự án. Chúng có rải ở nhiều file không? Có thể gom về một platform factory không?</p>
+<hr>
+<h2 id="tom-tat-5-cau-hoi-cot-loi"><a class="anchor" href="#tom-tat-5-cau-hoi-cot-loi" aria-hidden="true">#</a>Tóm tắt: 5 câu hỏi cốt lõi</h2>
+<div class="table-wrap"><table><thead><tr><th>Câu hỏi</th><th>Trả lời</th></tr></thead><tbody><tr><td><strong>Why</strong></td><td>Vì nhiều <code>switch</code> cùng theo một &quot;họ&quot; để tạo các loại object phải khớp nhau dễ quên, dễ lệch bộ, và client biết quá nhiều class cụ thể</td></tr><tr><td><strong>What</strong></td><td>Một interface tạo cả họ sản phẩm. Mỗi concrete factory tạo một họ đúng bộ</td></tr><tr><td><strong>How</strong></td><td>Abstract Factory có một method <code>Create*</code> cho mỗi loại. Client giữ một factory. Đổi họ thì đổi factory</td></tr><tr><td><strong>When</strong></td><td>Nhiều loại sản phẩm phải đi theo bộ (theme, biome, nền tảng). <strong>Không</strong> dùng khi chỉ một loại biến đổi, hoặc danh sách loại hay thay đổi</td></tr><tr><td><strong>Trade-off</strong></td><td>Được: đúng bộ, đổi họ dễ, client tách rời, test dễ. Mất: thêm loại sản phẩm rất tốn, nhiều class</td></tr></tbody></table></div>
+</article><nav class="pager"><a class="pager-prev" href="factory-method.html"><span class="pager-label">← Bài trước</span><span class="pager-title">Factory Method</span></a><a class="pager-next" href="decorator.html"><span class="pager-label">Bài tiếp →</span><span class="pager-title">Decorator</span></a></nav>
+  <footer class="page-foot">Nguồn markdown: <code>content/08-abstract-factory.md</code></footer></main>
+  <aside class="toc" aria-label="Mục lục"><div class="toc-title">Trong bài này</div><ul><li class="toc-d2"><a href="#giai-doan-1-why-what">Giai đoạn 1 — Why &amp; What</a></li><li class="toc-d3"><a href="#1-problem-van-de-dat-ra">1. Problem: vấn đề đặt ra</a></li><li class="toc-d3"><a href="#2-solution-intent-y-tuong-giai-quyet">2. Solution &amp; Intent: ý tưởng giải quyết</a></li><li class="toc-d3"><a href="#3-applicability-khi-nao-nen-va-khong-nen-dung">3. Applicability: khi nào nên và không nên dùng</a></li><li class="toc-d2"><a href="#giai-doan-2-how">Giai đoạn 2 — How</a></li><li class="toc-d3"><a href="#4-structure-cau-truc-tong-quat">4. Structure: cấu trúc tổng quát</a></li><li class="toc-d3"><a href="#5-implementation-trien-khai-trong-unity">5. Implementation: triển khai trong Unity</a></li><li class="toc-d3"><a href="#6-refactoring-tu-n-cai-switch-sang-abstract-factory">6. Refactoring: từ N cái switch sang Abstract Factory</a></li><li class="toc-d3"><a href="#7-examples-vi-du-minh-hoa">7. Examples: ví dụ minh họa</a></li><li class="toc-d2"><a href="#giai-doan-3-trade-offs">Giai đoạn 3 — Trade-offs</a></li><li class="toc-d3"><a href="#8-pros-cons">8. Pros &amp; Cons</a></li><li class="toc-d3"><a href="#9-common-mistakes-loi-thuong-gap">9. Common Mistakes: lỗi thường gặp</a></li><li class="toc-d3"><a href="#10-design-principles-nguyen-ly-thiet-ke-lien-quan">10. Design Principles: nguyên lý thiết kế liên quan</a></li><li class="toc-d2"><a href="#giai-doan-4-advanced">Giai đoạn 4 — Advanced</a></li><li class="toc-d3"><a href="#11-variations-cac-bien-the">11. Variations: các biến thể</a></li><li class="toc-d3"><a href="#12-related-patterns-phan-biet-theo-intent">12. Related Patterns: phân biệt theo Intent</a></li><li class="toc-d3"><a href="#13-pattern-combination-ket-hop-voi-pattern-khac">13. Pattern Combination: kết hợp với pattern khác</a></li><li class="toc-d2"><a href="#bai-tap-thuc-hanh">Bài tập thực hành</a></li><li class="toc-d2"><a href="#tom-tat-5-cau-hoi-cot-loi">Tóm tắt: 5 câu hỏi cốt lõi</a></li></ul></aside>
+</div>
+<div class="scrim" hidden></div>
+<script src="assets/vendor/mermaid.min.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

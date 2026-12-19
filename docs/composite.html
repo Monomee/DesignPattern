@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Composite — Design Patterns cho Unity Dev</title>
+<meta name="description" content="Tổ chức object thành cấu trúc cây và cho phép client đối xử với object đơn lẻ và nhóm object theo cùng một cách.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧩</text></svg>">
+<script>try{var t=localStorage.getItem('dp-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.dataset.theme=t;}catch(e){}</script>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body class="has-toc">
+<a class="skip" href="#main">Bỏ qua tới nội dung</a>
+<header class="topbar">
+  <button class="menu-btn" type="button" aria-label="Mở menu" aria-expanded="false">☰</button>
+  <a class="brand" href="index.html"><span class="logo">🧩</span><span>Design Patterns cho Unity Dev</span></a>
+  <div class="search">
+    <input id="search-input" type="search" placeholder="Tìm pattern, khái niệm…  ( / )" autocomplete="off" aria-label="Tìm kiếm">
+    <div id="search-results" class="search-results" hidden></div>
+  </div>
+  <button class="theme-btn" type="button" aria-label="Đổi giao diện sáng/tối">🌓</button>
+</header>
+<div class="layout">
+  <aside class="sidebar"><nav class="sidebar-nav" aria-label="Danh sách bài học"><div class="nav-group"><div class="nav-group-title">Bắt đầu</div><ul><li><a href="index.html" class="">🏠 Trang chủ</a></li><li><a href="cach-hoc.html" class="">📖 Cách học &amp; kiến thức nền</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Chặng 1 — Gameplay hằng ngày</div><ul><li><a href="strategy.html" class=""><span class="num">01</span>Strategy</a></li><li><a href="state.html" class=""><span class="num">02</span>State</a></li><li><a href="observer.html" class=""><span class="num">03</span>Observer</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Chặng 2 — Xương sống của game</div><ul><li><a href="command.html" class=""><span class="num">04</span>Command</a></li><li><a href="object-pool.html" class=""><span class="num">05</span>Object Pool</a></li><li><a href="singleton.html" class=""><span class="num">06</span>Singleton</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Chặng 3 — Tạo và bọc object</div><ul><li><a href="factory-method.html" class=""><span class="num">07</span>Factory Method</a></li><li><a href="abstract-factory.html" class=""><span class="num">08</span>Abstract Factory</a></li><li><a href="decorator.html" class=""><span class="num">09</span>Decorator</a></li><li><a href="adapter.html" class=""><span class="num">10</span>Adapter</a></li><li><a href="facade.html" class=""><span class="num">11</span>Facade</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Chặng 4 — Tổ chức hệ thống lớn</div><ul><li><a href="mediator.html" class=""><span class="num">12</span>Mediator</a></li><li><a href="composite.html" class="active"><span class="num">13</span>Composite</a></li><li><a href="template-method.html" class=""><span class="num">14</span>Template Method</a></li><li><a href="builder.html" class=""><span class="num">15</span>Builder</a></li><li><a href="prototype.html" class=""><span class="num">16</span>Prototype</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Chặng 5 — Bộ GoF còn lại</div><ul><li><a href="proxy.html" class=""><span class="num">17</span>Proxy</a></li><li><a href="bridge.html" class=""><span class="num">18</span>Bridge</a></li><li><a href="flyweight.html" class=""><span class="num">19</span>Flyweight</a></li><li><a href="chain-of-responsibility.html" class=""><span class="num">20</span>Chain of Responsibility</a></li><li><a href="iterator.html" class=""><span class="num">21</span>Iterator</a></li><li><a href="memento.html" class=""><span class="num">22</span>Memento</a></li><li><a href="visitor.html" class=""><span class="num">23</span>Visitor</a></li><li><a href="interpreter.html" class=""><span class="num">24</span>Interpreter</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Tổng hợp</div><ul><li><a href="so-sanh.html" class="">📊 Bảng so sánh tổng hợp</a></li></ul></div></nav></aside>
+  <main id="main" class="content"><article class="prose"><div class="page-meta">
+    <span class="lesson-no">Bài 13 / 24</span>
+    <span class="badge cat-structural" title="Structural">Cấu trúc</span>
+    <span class="difficulty" title="Độ khó">●●●○○</span>
+    <span class="freq">Tần suất dùng trong Unity: <b>Trung bình</b></span>
+  </div><h1 id="composite-pattern">Composite Pattern</h1>
+<blockquote><p><strong>Intent:</strong> Tổ chức các object thành <strong>cấu trúc cây</strong> để biểu diễn quan hệ <strong>bộ phận – toàn thể</strong> (part–whole). Composite cho phép client <strong>đối xử với object đơn lẻ và tổ hợp object theo cùng một cách</strong>.</p>
+</blockquote>
+<div class="key-box">
+
+<p><strong>Một câu để nhớ:</strong> <em>&quot;Một cái và một nhóm trông giống hệt nhau.&quot; Hỏi một món đồ &quot;nặng bao nhiêu?&quot; hay hỏi một cái túi chứa 10 món đồ và 2 túi con &quot;nặng bao nhiêu?&quot;, câu hỏi và cách gọi đều giống nhau.</em></p>
+<p><strong>Ẩn dụ đời thường:</strong> Quân đội. Tướng ra lệnh &quot;tiến lên&quot; cho một sư đoàn. Sư đoàn chuyển lệnh cho các trung đoàn, trung đoàn chuyển cho các đại đội… cho tới từng người lính. Tướng không cần biết đang ra lệnh cho 1 người hay 10.000 người.</p>
+</div>
+
+<hr>
+<h2 id="giai-doan-1-why-what"><a class="anchor" href="#giai-doan-1-why-what" aria-hidden="true">#</a>Giai đoạn 1 — Why &amp; What</h2>
+<h3 id="1-problem-van-de-dat-ra"><a class="anchor" href="#1-problem-van-de-dat-ra" aria-hidden="true">#</a>1. Problem: vấn đề đặt ra</h3>
+<p>Game sinh tồn có <strong>túi đồ</strong>. Túi chứa <strong>vật phẩm</strong> và <strong>túi con</strong> (túi thuốc, hộp đạn), túi con lại chứa túi con nữa. Người chơi bị giới hạn <strong>tổng trọng lượng</strong>. Code ban đầu:</p>
+<div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title">Item</span> { <span class="hljs-keyword">public</span> <span class="hljs-built_in">string</span> name; <span class="hljs-keyword">public</span> <span class="hljs-built_in">float</span> weight; <span class="hljs-keyword">public</span> <span class="hljs-built_in">int</span> <span class="hljs-keyword">value</span>; }
+
+<span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title">Bag</span>
+{
+    <span class="hljs-keyword">public</span> <span class="hljs-built_in">float</span> selfWeight;
+    <span class="hljs-keyword">public</span> List&lt;Item&gt; items = <span class="hljs-keyword">new</span>();
+    <span class="hljs-keyword">public</span> List&lt;Bag&gt; bags = <span class="hljs-keyword">new</span>();      <span class="hljs-comment">// túi con</span>
+}
+
+<span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title">Inventory</span>
+{
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-built_in">float</span> <span class="hljs-title">TotalWeight</span>(<span class="hljs-params">Bag bag</span>)</span>
+    {
+        <span class="hljs-built_in">float</span> w = bag.selfWeight;
+        <span class="hljs-keyword">foreach</span> (<span class="hljs-keyword">var</span> item <span class="hljs-keyword">in</span> bag.items) w += item.weight;
+        <span class="hljs-keyword">foreach</span> (<span class="hljs-keyword">var</span> sub <span class="hljs-keyword">in</span> bag.bags) w += TotalWeight(sub);   <span class="hljs-comment">// đệ quy thủ công</span>
+        <span class="hljs-keyword">return</span> w;
+    }
+
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-built_in">int</span> <span class="hljs-title">TotalValue</span>(<span class="hljs-params">Bag bag</span>)</span>
+    {
+        <span class="hljs-built_in">int</span> v = <span class="hljs-number">0</span>;
+        <span class="hljs-keyword">foreach</span> (<span class="hljs-keyword">var</span> item <span class="hljs-keyword">in</span> bag.items) v += item.<span class="hljs-keyword">value</span>;
+        <span class="hljs-keyword">foreach</span> (<span class="hljs-keyword">var</span> sub <span class="hljs-keyword">in</span> bag.bags) v += TotalValue(sub);    <span class="hljs-comment">// lại đệ quy y hệt</span>
+        <span class="hljs-keyword">return</span> v;
+    }
+
+    <span class="hljs-function"><span class="hljs-keyword">public</span> Item <span class="hljs-title">FindByName</span>(<span class="hljs-params">Bag bag, <span class="hljs-built_in">string</span> name</span>)</span> { <span class="hljs-comment">/* lại vòng lặp đôi + đệ quy y hệt */</span> <span class="hljs-keyword">return</span> <span class="hljs-literal">null</span>; }
+}</code></pre></div>
+<p>Rồi thêm yêu cầu:</p>
+<ul>
+<li>Có <strong>&quot;Túi không đáy&quot;</strong>: trọng lượng đồ bên trong chỉ tính 50%.</li>
+<li>Có <strong>&quot;Hộp đạn&quot;</strong>: chứa được nhiều viên đạn, tính theo số lượng.</li>
+<li>UI cần <strong>hiển thị cây</strong> có thể mở rộng hoặc thu gọn.</li>
+<li>Có <strong>&quot;Vũ khí có phụ kiện&quot;</strong> (súng gắn ống ngắm, băng đạn), và vũ khí <strong>cũng là một vật chứa</strong>.</li>
+</ul>
+<p><strong>Code thông thường gãy ở đâu?</strong></p>
+<div class="table-wrap"><table><thead><tr><th>Vấn đề</th><th>Hậu quả thực tế</th></tr></thead><tbody><tr><td><strong>Client phải phân biệt &quot;lá&quot; và &quot;nhánh&quot;</strong></td><td>Mọi hàm đều có hai vòng lặp: một cho <code>items</code>, một cho <code>bags</code></td></tr><tr><td><strong>Đệ quy bị copy ở mọi thao tác</strong></td><td><code>TotalWeight</code>, <code>TotalValue</code>, <code>Find</code>, <code>Count</code>, <code>Sort</code>… mỗi cái một bản</td></tr><tr><td><strong>Thêm loại vật chứa mới phải sửa mọi hàm</strong></td><td>Túi không đáy, hộp đạn, vũ khí có phụ kiện → thêm <code>if (bag is BottomlessBag)</code> vào từng hàm</td></tr><tr><td><strong>Không có kiểu chung</strong></td><td>Không thể có <code>List&lt;???&gt;</code> chứa cả item lẫn bag. Kéo thả trong UI phải xử lý hai trường hợp</td></tr></tbody></table></div>
+<div class="callout callout-note"><div class="callout-title">ℹ️ Ghi chú</div><p>Mùi code cần nhận ra: dữ liệu có <strong>dạng cây</strong> (thứ chứa thứ), và code <strong>phân biệt &quot;đơn lẻ&quot; với &quot;nhóm&quot;</strong> ở mọi nơi bằng <code>if</code> hoặc hai vòng lặp riêng.</p>
+</div>
+<h3 id="2-solution-intent-y-tuong-giai-quyet"><a class="anchor" href="#2-solution-intent-y-tuong-giai-quyet" aria-hidden="true">#</a>2. Solution &amp; Intent: ý tưởng giải quyết</h3>
+<ol>
+<li>Định nghĩa <strong>một interface chung</strong> <code>IInventoryNode</code> cho <strong>cả</strong> vật phẩm lẫn vật chứa: <code>Weight</code>, <code>Value</code>, <code>Find(name)</code>.</li>
+<li><strong>Leaf</strong> (<code>Item</code>) implement trực tiếp: trả về trọng lượng của chính nó.</li>
+<li><strong>Composite</strong> (<code>Bag</code>) <strong>chứa danh sách <code>IInventoryNode</code></strong> (có thể là item hoặc bag) và implement bằng cách <strong>ủy thác cho các con</strong> rồi tổng hợp kết quả.</li>
+<li>Client chỉ cần gọi <code>root.Weight</code>. Đệ quy diễn ra <strong>tự nhiên</strong> qua đa hình.</li>
+</ol>
+<div class="diagram"><pre class="mermaid" data-src="flowchart TB
+    R[&quot;🎒 Ba lô (Composite)&lt;br/&gt;Weight = 1 + Σ con&quot;] --&gt; I1[&quot;🗡️ Kiếm (Leaf) 3kg&quot;]
+    R --&gt; B1[&quot;💊 Túi thuốc (Composite)&quot;]
+    R --&gt; B2[&quot;♾️ Túi không đáy (Composite)&lt;br/&gt;Weight = 0.5 + 50% Σ con&quot;]
+    B1 --&gt; I2[&quot;🧪 Bình máu 0.3kg&quot;]
+    B1 --&gt; I3[&quot;🧪 Bình mana 0.3kg&quot;]
+    B2 --&gt; I4[&quot;🪨 Đá 10kg&quot;]
+    B2 --&gt; B3[&quot;📦 Hộp đạn (Composite)&quot;]
+    B3 --&gt; I5[&quot;• Đạn x60&quot;]">flowchart TB
+    R[&quot;🎒 Ba lô (Composite)&lt;br/&gt;Weight = 1 + Σ con&quot;] --&gt; I1[&quot;🗡️ Kiếm (Leaf) 3kg&quot;]
+    R --&gt; B1[&quot;💊 Túi thuốc (Composite)&quot;]
+    R --&gt; B2[&quot;♾️ Túi không đáy (Composite)&lt;br/&gt;Weight = 0.5 + 50% Σ con&quot;]
+    B1 --&gt; I2[&quot;🧪 Bình máu 0.3kg&quot;]
+    B1 --&gt; I3[&quot;🧪 Bình mana 0.3kg&quot;]
+    B2 --&gt; I4[&quot;🪨 Đá 10kg&quot;]
+    B2 --&gt; B3[&quot;📦 Hộp đạn (Composite)&quot;]
+    B3 --&gt; I5[&quot;• Đạn x60&quot;]</pre></div>
+<p><strong>Bản chất:</strong> Composite xóa bỏ sự khác biệt giữa &quot;một&quot; và &quot;nhiều&quot; ở <strong>góc nhìn của client</strong>. Mỗi node <strong>tự biết</strong> cách tính của nó, kể cả composite. Thêm loại node mới chỉ là thêm một class.</p>
+<h3 id="3-applicability-khi-nao-nen-va-khong-nen-dung"><a class="anchor" href="#3-applicability-khi-nao-nen-va-khong-nen-dung" aria-hidden="true">#</a>3. Applicability: khi nào nên và không nên dùng</h3>
+<p><strong>✅ Nên dùng khi:</strong></p>
+<ul>
+<li>Dữ liệu hoặc object có <strong>cấu trúc cây</strong> (bộ phận – toàn thể): túi đồ, menu lồng nhau, scene graph, cây kỹ năng, nhóm unit, Behaviour Tree, file/folder.</li>
+<li>Muốn client <strong>đối xử đồng nhất</strong> với một phần tử và một nhóm phần tử.</li>
+<li>Có <strong>nhiều thao tác đệ quy</strong> trên cây (tính tổng, tìm kiếm, vẽ, áp dụng hiệu ứng).</li>
+</ul>
+<p><strong>❌ Không nên dùng khi:</strong></p>
+<ul>
+<li>Cấu trúc <strong>phẳng</strong> (danh sách) hoặc chỉ sâu <strong>một cấp cố định</strong>. Một <code>List&lt;T&gt;</code> là đủ.</li>
+<li>Lá và nhánh có <strong>hành vi rất khác nhau</strong>, buộc interface chung phải có nhiều method &quot;không áp dụng được&quot; cho một bên (vi phạm Interface Segregation và Liskov).</li>
+<li>Cần <strong>ràng buộc chặt</strong> loại con (túi thuốc chỉ chứa thuốc). Composite tổng quát khó đảm bảo điều đó bằng kiểu, phải kiểm tra lúc runtime.</li>
+</ul>
+<div class="callout callout-tip"><div class="callout-title">💡 Mẹo từ senior</div><p><strong>&quot;Túi đồ chỉ có một cấp (không có túi con) thì có cần Composite không?&quot;</strong> Không. <code>List&lt;Item&gt;</code> và <code>items.Sum(i =&gt; i.weight)</code> là xong. Composite chỉ có giá trị khi có <strong>lồng nhau với độ sâu tùy ý</strong>, hoặc khi bạn muốn <strong>&quot;một nhóm&quot; dùng được ở mọi nơi &quot;một cái&quot; được dùng</strong> (VD: một nhóm hiệu ứng truyền vào chỗ nhận một hiệu ứng).</p>
+</div>
+<hr>
+<h2 id="giai-doan-2-how"><a class="anchor" href="#giai-doan-2-how" aria-hidden="true">#</a>Giai đoạn 2 — How</h2>
+<h3 id="4-structure-cau-truc-tong-quat"><a class="anchor" href="#4-structure-cau-truc-tong-quat" aria-hidden="true">#</a>4. Structure: cấu trúc tổng quát</h3>
+<div class="diagram"><pre class="mermaid" data-src="classDiagram
+    class IComponent {
+        &lt;&lt;interface&gt;&gt;
+        +Operation()
+    }
+    class Leaf {
+        +Operation()
+    }
+    class Composite {
+        -List~IComponent~ children
+        +Add(IComponent c)
+        +Remove(IComponent c)
+        +GetChildren()
+        +Operation()
+    }
+    class Client
+    IComponent &lt;|.. Leaf
+    IComponent &lt;|.. Composite
+    Composite o--&gt; &quot;0..*&quot; IComponent : children
+    Client --&gt; IComponent">classDiagram
+    class IComponent {
+        &lt;&lt;interface&gt;&gt;
+        +Operation()
+    }
+    class Leaf {
+        +Operation()
+    }
+    class Composite {
+        -List~IComponent~ children
+        +Add(IComponent c)
+        +Remove(IComponent c)
+        +GetChildren()
+        +Operation()
+    }
+    class Client
+    IComponent &lt;|.. Leaf
+    IComponent &lt;|.. Composite
+    Composite o--&gt; &quot;0..*&quot; IComponent : children
+    Client --&gt; IComponent</pre></div>
+<div class="table-wrap"><table><thead><tr><th>Vai trò</th><th>Trách nhiệm</th><th>Trong ví dụ</th></tr></thead><tbody><tr><td><strong>Component</strong> (interface)</td><td>Khai báo thao tác chung cho cả lá và nhánh</td><td><code>IInventoryNode</code></td></tr><tr><td><strong>Leaf</strong></td><td>Phần tử không có con, làm việc thật</td><td><code>Item</code></td></tr><tr><td><strong>Composite</strong></td><td>Chứa con (kiểu <code>IComponent</code>). Thực hiện thao tác bằng cách <strong>ủy thác cho các con</strong> và tổng hợp</td><td><code>Bag</code>, <code>BottomlessBag</code>, <code>AmmoBox</code></td></tr><tr><td><strong>Client</strong></td><td>Làm việc với mọi node qua <code>IComponent</code></td><td><code>Inventory</code>, UI</td></tr></tbody></table></div>
+<p><strong>Mũi tên đặc trưng:</strong> <code>Composite o--&gt; IComponent</code>. Composite chứa <strong>interface</strong>, không chứa <code>Leaf</code>, nên composite chứa được composite. Đó là nguồn gốc của cấu trúc cây đệ quy.</p>
+<h3 id="5-implementation-trien-khai-trong-unity"><a class="anchor" href="#5-implementation-trien-khai-trong-unity" aria-hidden="true">#</a>5. Implementation: triển khai trong Unity</h3>
+<div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-comment">// ===== Component =====</span>
+<span class="hljs-keyword">public</span> <span class="hljs-keyword">interface</span> <span class="hljs-title">IInventoryNode</span>
+{
+    <span class="hljs-built_in">string</span> Name { <span class="hljs-keyword">get</span>; }
+    <span class="hljs-built_in">float</span> Weight { <span class="hljs-keyword">get</span>; }
+    <span class="hljs-built_in">int</span> Value { <span class="hljs-keyword">get</span>; }
+    <span class="hljs-function">IInventoryNode <span class="hljs-title">Find</span>(<span class="hljs-params"><span class="hljs-built_in">string</span> name</span>)</span>;
+    <span class="hljs-function"><span class="hljs-keyword">void</span> <span class="hljs-title">Accept</span>(<span class="hljs-params">System.Action&lt;IInventoryNode, <span class="hljs-built_in">int</span>&gt; visit, <span class="hljs-built_in">int</span> depth = <span class="hljs-number">0</span></span>)</span>;   <span class="hljs-comment">// duyệt cây (dùng cho UI)</span>
+}
+
+<span class="hljs-comment">// ===== Leaf =====</span>
+<span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title">Item</span> : <span class="hljs-title">IInventoryNode</span>
+{
+    <span class="hljs-keyword">public</span> <span class="hljs-built_in">string</span> Name { <span class="hljs-keyword">get</span>; }
+    <span class="hljs-keyword">public</span> <span class="hljs-built_in">float</span> Weight { <span class="hljs-keyword">get</span>; }
+    <span class="hljs-keyword">public</span> <span class="hljs-built_in">int</span> Value { <span class="hljs-keyword">get</span>; }
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-title">Item</span>(<span class="hljs-params"><span class="hljs-built_in">string</span> name, <span class="hljs-built_in">float</span> weight, <span class="hljs-built_in">int</span> <span class="hljs-keyword">value</span></span>)</span> { Name = name; Weight = weight; Value = <span class="hljs-keyword">value</span>; }
+
+    <span class="hljs-function"><span class="hljs-keyword">public</span> IInventoryNode <span class="hljs-title">Find</span>(<span class="hljs-params"><span class="hljs-built_in">string</span> name</span>)</span> =&gt; Name == name ? <span class="hljs-keyword">this</span> : <span class="hljs-literal">null</span>;
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">void</span> <span class="hljs-title">Accept</span>(<span class="hljs-params">System.Action&lt;IInventoryNode, <span class="hljs-built_in">int</span>&gt; visit, <span class="hljs-built_in">int</span> depth = <span class="hljs-number">0</span></span>)</span> =&gt; visit(<span class="hljs-keyword">this</span>, depth);
+}
+
+<span class="hljs-comment">// ===== Leaf có số lượng =====</span>
+<span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title">StackItem</span> : <span class="hljs-title">IInventoryNode</span>
+{
+    <span class="hljs-keyword">public</span> <span class="hljs-built_in">string</span> Name { <span class="hljs-keyword">get</span>; }
+    <span class="hljs-keyword">public</span> <span class="hljs-built_in">int</span> Count { <span class="hljs-keyword">get</span>; <span class="hljs-keyword">set</span>; }
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">readonly</span> <span class="hljs-built_in">float</span> _unitWeight; <span class="hljs-keyword">private</span> <span class="hljs-keyword">readonly</span> <span class="hljs-built_in">int</span> _unitValue;
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-title">StackItem</span>(<span class="hljs-params"><span class="hljs-built_in">string</span> name, <span class="hljs-built_in">int</span> count, <span class="hljs-built_in">float</span> unitWeight, <span class="hljs-built_in">int</span> unitValue</span>)</span> { Name = name; Count = count; _unitWeight = unitWeight; _unitValue = unitValue; }
+
+    <span class="hljs-keyword">public</span> <span class="hljs-built_in">float</span> Weight =&gt; Count * _unitWeight;
+    <span class="hljs-keyword">public</span> <span class="hljs-built_in">int</span> Value =&gt; Count * _unitValue;
+    <span class="hljs-function"><span class="hljs-keyword">public</span> IInventoryNode <span class="hljs-title">Find</span>(<span class="hljs-params"><span class="hljs-built_in">string</span> name</span>)</span> =&gt; Name == name ? <span class="hljs-keyword">this</span> : <span class="hljs-literal">null</span>;
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">void</span> <span class="hljs-title">Accept</span>(<span class="hljs-params">System.Action&lt;IInventoryNode, <span class="hljs-built_in">int</span>&gt; visit, <span class="hljs-built_in">int</span> depth = <span class="hljs-number">0</span></span>)</span> =&gt; visit(<span class="hljs-keyword">this</span>, depth);
+}</code></pre></div>
+<div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-comment">// ===== Composite =====</span>
+<span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title">Bag</span> : <span class="hljs-title">IInventoryNode</span>
+{
+    <span class="hljs-keyword">public</span> <span class="hljs-built_in">string</span> Name { <span class="hljs-keyword">get</span>; }
+    <span class="hljs-keyword">protected</span> <span class="hljs-keyword">readonly</span> <span class="hljs-built_in">float</span> selfWeight;
+    <span class="hljs-keyword">protected</span> <span class="hljs-keyword">readonly</span> <span class="hljs-built_in">int</span> capacity;
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">readonly</span> List&lt;IInventoryNode&gt; _children = <span class="hljs-keyword">new</span>();
+    <span class="hljs-keyword">public</span> IReadOnlyList&lt;IInventoryNode&gt; Children =&gt; _children;
+
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-title">Bag</span>(<span class="hljs-params"><span class="hljs-built_in">string</span> name, <span class="hljs-built_in">float</span> selfWeight, <span class="hljs-built_in">int</span> capacity</span>)</span> { Name = name; <span class="hljs-keyword">this</span>.selfWeight = selfWeight; <span class="hljs-keyword">this</span>.capacity = capacity; }
+
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-built_in">bool</span> <span class="hljs-title">Add</span>(<span class="hljs-params">IInventoryNode node</span>)</span>
+    {
+        <span class="hljs-keyword">if</span> (node == <span class="hljs-keyword">this</span> || _children.Count &gt;= capacity) <span class="hljs-keyword">return</span> <span class="hljs-literal">false</span>;
+        <span class="hljs-keyword">if</span> (node <span class="hljs-keyword">is</span> Bag b &amp;&amp; b.ContainsNode(<span class="hljs-keyword">this</span>)) <span class="hljs-keyword">return</span> <span class="hljs-literal">false</span>;   <span class="hljs-comment">// chặn vòng lặp: túi A chứa túi B chứa túi A</span>
+        _children.Add(node);
+        <span class="hljs-keyword">return</span> <span class="hljs-literal">true</span>;
+    }
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-built_in">bool</span> <span class="hljs-title">Remove</span>(<span class="hljs-params">IInventoryNode node</span>)</span> =&gt; _children.Remove(node);
+
+    <span class="hljs-comment">// Thao tác = ủy thác cho con + tổng hợp. Không cần biết con là Item, Bag hay thứ gì khác.</span>
+    <span class="hljs-keyword">public</span> <span class="hljs-keyword">virtual</span> <span class="hljs-built_in">float</span> Weight
+    {
+        <span class="hljs-keyword">get</span> { <span class="hljs-built_in">float</span> w = selfWeight; <span class="hljs-keyword">foreach</span> (<span class="hljs-keyword">var</span> c <span class="hljs-keyword">in</span> _children) w += c.Weight; <span class="hljs-keyword">return</span> w; }
+    }
+    <span class="hljs-keyword">public</span> <span class="hljs-built_in">int</span> Value { <span class="hljs-keyword">get</span> { <span class="hljs-built_in">int</span> v = <span class="hljs-number">0</span>; <span class="hljs-keyword">foreach</span> (<span class="hljs-keyword">var</span> c <span class="hljs-keyword">in</span> _children) v += c.Value; <span class="hljs-keyword">return</span> v; } }
+
+    <span class="hljs-function"><span class="hljs-keyword">public</span> IInventoryNode <span class="hljs-title">Find</span>(<span class="hljs-params"><span class="hljs-built_in">string</span> name</span>)</span>
+    {
+        <span class="hljs-keyword">if</span> (Name == name) <span class="hljs-keyword">return</span> <span class="hljs-keyword">this</span>;
+        <span class="hljs-keyword">foreach</span> (<span class="hljs-keyword">var</span> c <span class="hljs-keyword">in</span> _children) { <span class="hljs-keyword">var</span> hit = c.Find(name); <span class="hljs-keyword">if</span> (hit != <span class="hljs-literal">null</span>) <span class="hljs-keyword">return</span> hit; }
+        <span class="hljs-keyword">return</span> <span class="hljs-literal">null</span>;
+    }
+
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">void</span> <span class="hljs-title">Accept</span>(<span class="hljs-params">System.Action&lt;IInventoryNode, <span class="hljs-built_in">int</span>&gt; visit, <span class="hljs-built_in">int</span> depth = <span class="hljs-number">0</span></span>)</span>
+    {
+        visit(<span class="hljs-keyword">this</span>, depth);
+        <span class="hljs-keyword">foreach</span> (<span class="hljs-keyword">var</span> c <span class="hljs-keyword">in</span> _children) c.Accept(visit, depth + <span class="hljs-number">1</span>);
+    }
+
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-built_in">bool</span> <span class="hljs-title">ContainsNode</span>(<span class="hljs-params">IInventoryNode target</span>)   <span class="hljs-comment">// so sánh theo tham chiếu, ở mọi độ sâu</span></span>
+    {
+        <span class="hljs-keyword">foreach</span> (<span class="hljs-keyword">var</span> c <span class="hljs-keyword">in</span> _children)
+            <span class="hljs-keyword">if</span> (c == target || (c <span class="hljs-keyword">is</span> Bag b &amp;&amp; b.ContainsNode(target))) <span class="hljs-keyword">return</span> <span class="hljs-literal">true</span>;
+        <span class="hljs-keyword">return</span> <span class="hljs-literal">false</span>;
+    }
+}
+
+<span class="hljs-comment">// ===== Composite đặc biệt: chỉ override phần khác biệt =====</span>
+<span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title">BottomlessBag</span> : <span class="hljs-title">Bag</span>
+{
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-title">BottomlessBag</span>(<span class="hljs-params"><span class="hljs-built_in">string</span> name</span>) : <span class="hljs-title">base</span>(<span class="hljs-params">name, <span class="hljs-number">0.5f</span>, <span class="hljs-number">50</span></span>)</span> { }
+    <span class="hljs-keyword">public</span> <span class="hljs-keyword">override</span> <span class="hljs-built_in">float</span> Weight
+    {
+        <span class="hljs-keyword">get</span> { <span class="hljs-built_in">float</span> inner = <span class="hljs-number">0</span>; <span class="hljs-keyword">foreach</span> (<span class="hljs-keyword">var</span> c <span class="hljs-keyword">in</span> Children) inner += c.Weight; <span class="hljs-keyword">return</span> selfWeight + inner * <span class="hljs-number">0.5f</span>; }
+    }
+}</code></pre></div>
+<div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-comment">// ===== Client: không bao giờ hỏi &quot;đây là item hay bag?&quot; =====</span>
+<span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title">InventoryController</span> : <span class="hljs-title">MonoBehaviour</span>
+{
+    [<span class="hljs-meta">SerializeField</span>] <span class="hljs-keyword">private</span> <span class="hljs-built_in">float</span> maxWeight = <span class="hljs-number">40f</span>;
+    <span class="hljs-keyword">private</span> Bag _backpack;
+
+    <span class="hljs-function"><span class="hljs-keyword">void</span> <span class="hljs-title">Start</span>()</span>
+    {
+        _backpack = <span class="hljs-keyword">new</span> Bag(<span class="hljs-string">&quot;Ba lô&quot;</span>, <span class="hljs-number">1f</span>, <span class="hljs-number">20</span>);
+        _backpack.Add(<span class="hljs-keyword">new</span> Item(<span class="hljs-string">&quot;Kiếm&quot;</span>, <span class="hljs-number">3f</span>, <span class="hljs-number">150</span>));
+        <span class="hljs-keyword">var</span> potions = <span class="hljs-keyword">new</span> Bag(<span class="hljs-string">&quot;Túi thuốc&quot;</span>, <span class="hljs-number">0.2f</span>, <span class="hljs-number">10</span>);
+        potions.Add(<span class="hljs-keyword">new</span> StackItem(<span class="hljs-string">&quot;Bình máu&quot;</span>, <span class="hljs-number">5</span>, <span class="hljs-number">0.3f</span>, <span class="hljs-number">25</span>));
+        _backpack.Add(potions);
+        <span class="hljs-keyword">var</span> magic = <span class="hljs-keyword">new</span> BottomlessBag(<span class="hljs-string">&quot;Túi không đáy&quot;</span>);
+        magic.Add(<span class="hljs-keyword">new</span> Item(<span class="hljs-string">&quot;Đá&quot;</span>, <span class="hljs-number">10f</span>, <span class="hljs-number">1</span>));
+        _backpack.Add(magic);
+
+        Debug.Log(<span class="hljs-string">$&quot;Tổng: <span class="hljs-subst">{_backpack.Weight}</span>kg, <span class="hljs-subst">{_backpack.Value}</span> vàng&quot;</span>);   <span class="hljs-comment">// một lời gọi, đệ quy tự nhiên</span>
+        _backpack.Accept((node, depth) =&gt; Debug.Log(<span class="hljs-string">$&quot;<span class="hljs-subst">{<span class="hljs-keyword">new</span> <span class="hljs-built_in">string</span>(<span class="hljs-string">&#x27; &#x27;</span>, depth * <span class="hljs-number">2</span>)}</span>- <span class="hljs-subst">{node.Name}</span> (<span class="hljs-subst">{node.Weight:<span class="hljs-number">0.0</span>}</span>kg)&quot;</span>));
+    }
+
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-built_in">bool</span> <span class="hljs-title">CanPickUp</span>(<span class="hljs-params">IInventoryNode thing</span>)</span> =&gt; _backpack.Weight + thing.Weight &lt;= maxWeight;   <span class="hljs-comment">// thing có thể là cả một túi!</span>
+}</code></pre></div>
+<div class="callout callout-important"><div class="callout-title">📌 Quan trọng</div><p>Để ý <code>CanPickUp(IInventoryNode thing)</code>: nhặt <strong>một thanh kiếm</strong> hay nhặt <strong>cả một cái túi đầy đồ</strong> đều dùng chung một hàm. Đó là sức mạnh của Composite: <strong>mọi API nhận &quot;một cái&quot; tự động nhận được &quot;một nhóm&quot;</strong>.</p>
+</div>
+<h4 id="hai-cach-thiet-ke-interface-transparency-vs-safety"><a class="anchor" href="#hai-cach-thiet-ke-interface-transparency-vs-safety" aria-hidden="true">#</a>Hai cách thiết kế interface: &quot;Transparency&quot; vs &quot;Safety&quot;</h4>
+<div class="table-wrap"><table><thead><tr><th></th><th><strong>Transparent</strong> (GoF)</th><th><strong>Safe</strong></th></tr></thead><tbody><tr><td><code>Add/Remove/GetChildren</code> khai báo ở</td><td><strong>Component</strong> (cả Leaf cũng có)</td><td><strong>Chỉ Composite</strong></td></tr><tr><td>Ưu điểm</td><td>Client hoàn toàn đồng nhất, không cần cast</td><td>Không thể gọi <code>Add</code> lên Leaf</td></tr><tr><td>Nhược điểm</td><td>Leaf phải implement <code>Add</code> vô nghĩa (ném exception hoặc bỏ qua) → vi phạm Liskov</td><td>Client muốn thêm con phải kiểm tra <code>node is Bag</code></td></tr><tr><td>Ví dụ ở trên</td><td></td><td>✅ chọn cách này</td></tr></tbody></table></div>
+<p>Mình thường chọn <strong>Safe</strong>: thao tác <em>đọc/tính toán</em> (Weight, Find, Draw) nằm ở interface chung, còn thao tác <em>quản lý con</em> chỉ nằm ở composite.</p>
+<h3 id="6-refactoring-tu-phan-biet-la-nhanh-sang-composite"><a class="anchor" href="#6-refactoring-tu-phan-biet-la-nhanh-sang-composite" aria-hidden="true">#</a>6. Refactoring: từ phân biệt lá/nhánh sang Composite</h3>
+<p><strong>Bước 0: nhận diện.</strong> Mọi hàm trong <code>Inventory</code> có cùng dạng: <code>foreach items… foreach bags… đệ quy</code>. Hai kiểu <code>Item</code> và <code>Bag</code> không có kiểu chung.</p>
+<p><strong>Bước 1: tìm thao tác chung.</strong> Cả item lẫn bag đều cần trả lời: nặng bao nhiêu? giá trị bao nhiêu? có phải thứ tôi tìm không? Từ đó ra <code>IInventoryNode</code>.</p>
+<blockquote><p><strong>Vì sao cần interface chung?</strong> Để <code>Bag</code> chứa <strong>một danh sách duy nhất</strong> <code>List&lt;IInventoryNode&gt;</code> (thay vì hai list <code>items</code> và <code>bags</code>), và để client gọi <code>node.Weight</code> mà không cần biết loại. Thiếu interface chung thì <code>if (x is Bag)</code> sẽ tồn tại mãi.</p>
+</blockquote>
+<p><strong>Bước 2: gộp hai danh sách con thành một</strong> <code>List&lt;IInventoryNode&gt;</code>.</p>
+<p><strong>Bước 3: chuyển logic tính toán vào từng class.</strong> <code>TotalWeight(bag)</code> trong <code>Inventory</code> trở thành property <code>Weight</code> của <strong>mỗi</strong> node.</p>
+<div class="ba">
+<div class="before">
+<div class="ba-title">Before: client làm đệ quy thủ công</div>
+
+<div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-function"><span class="hljs-built_in">float</span> <span class="hljs-title">TotalWeight</span>(<span class="hljs-params">Bag bag</span>)</span>
+{
+    <span class="hljs-built_in">float</span> w = bag.selfWeight;
+    <span class="hljs-keyword">foreach</span> (<span class="hljs-keyword">var</span> i <span class="hljs-keyword">in</span> bag.items) w += i.weight;
+    <span class="hljs-keyword">foreach</span> (<span class="hljs-keyword">var</span> b <span class="hljs-keyword">in</span> bag.bags) w += TotalWeight(b);
+    <span class="hljs-keyword">return</span> w;
+}
+<span class="hljs-comment">// + TotalValue, Find, Count... cùng một kiểu</span>
+<span class="hljs-comment">// + if (bag is BottomlessBag) ở mọi hàm</span></code></pre></div>
+</div>
+<div class="after">
+<div class="ba-title">After: mỗi node tự tính</div>
+
+<div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-comment">// Item:          Weight =&gt; weight;</span>
+<span class="hljs-comment">// Bag:           Weight =&gt; self + Σ child.Weight;</span>
+<span class="hljs-comment">// BottomlessBag: Weight =&gt; self + 0.5 * Σ child.Weight;</span>
+
+<span class="hljs-built_in">float</span> total = backpack.Weight;   <span class="hljs-comment">// client: 1 dòng</span></code></pre></div>
+</div>
+</div>
+
+<blockquote><p><strong>Vì sao tách logic vào từng class?</strong> Vì &quot;cách tính trọng lượng của túi không đáy&quot; là <strong>kiến thức của túi không đáy</strong>, nên nó phải nằm trong class đó. Thêm <code>AmmoBox</code> với cách tính riêng thì chỉ cần tạo một class, <code>Inventory</code> không đổi.</p>
+</blockquote>
+<p><strong>Bước 4: xóa các hàm đệ quy thủ công</strong> trong <code>Inventory</code>.</p>
+<p><strong>Bước 5: kiểm tra.</strong> Thêm &quot;Súng có phụ kiện&quot; (vũ khí là một composite chứa ống ngắm, băng đạn): tạo <code>Weapon : Bag</code> (hoặc class composite riêng). UI, hàm tính trọng lượng, giới hạn mang vác đều hoạt động ngay mà không cần sửa.</p>
+<h3 id="7-examples-vi-du-minh-hoa"><a class="anchor" href="#7-examples-vi-du-minh-hoa" aria-hidden="true">#</a>7. Examples: ví dụ minh họa</h3>
+<h4 id="vi-du-co-ban-ky-nang-ghep-tu-nhieu-hieu-ung"><a class="anchor" href="#vi-du-co-ban-ky-nang-ghep-tu-nhieu-hieu-ung" aria-hidden="true">#</a>Ví dụ cơ bản: kỹ năng ghép từ nhiều hiệu ứng</h4>
+<div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-keyword">public</span> <span class="hljs-keyword">interface</span> <span class="hljs-title">IEffect</span> { <span class="hljs-function"><span class="hljs-keyword">void</span> <span class="hljs-title">Apply</span>(<span class="hljs-params">Unit caster, Unit target</span>)</span>; }
+
+<span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title">DamageEffect</span> : <span class="hljs-title">IEffect</span> { <span class="hljs-keyword">public</span> <span class="hljs-built_in">int</span> amount; <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">void</span> <span class="hljs-title">Apply</span>(<span class="hljs-params">Unit c, Unit t</span>)</span> =&gt; t.TakeDamage(amount); }
+<span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title">StunEffect</span>   : <span class="hljs-title">IEffect</span> { <span class="hljs-keyword">public</span> <span class="hljs-built_in">float</span> seconds; <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">void</span> <span class="hljs-title">Apply</span>(<span class="hljs-params">Unit c, Unit t</span>)</span> =&gt; t.Stun(seconds); }
+<span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title">HealSelf</span>     : <span class="hljs-title">IEffect</span> { <span class="hljs-keyword">public</span> <span class="hljs-built_in">int</span> amount; <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">void</span> <span class="hljs-title">Apply</span>(<span class="hljs-params">Unit c, Unit t</span>)</span> =&gt; c.Heal(amount); }
+
+<span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title">CompositeEffect</span> : <span class="hljs-title">IEffect</span>
+{
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">readonly</span> List&lt;IEffect&gt; _effects = <span class="hljs-keyword">new</span>();
+    <span class="hljs-function"><span class="hljs-keyword">public</span> CompositeEffect <span class="hljs-title">Add</span>(<span class="hljs-params">IEffect e</span>)</span> { _effects.Add(e); <span class="hljs-keyword">return</span> <span class="hljs-keyword">this</span>; }
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">void</span> <span class="hljs-title">Apply</span>(<span class="hljs-params">Unit c, Unit t</span>)</span> { <span class="hljs-keyword">foreach</span> (<span class="hljs-keyword">var</span> e <span class="hljs-keyword">in</span> _effects) e.Apply(c, t); }
+}
+
+<span class="hljs-comment">// &quot;Búa sấm&quot;: gây 50 damage + choáng 1s + hồi 10 máu cho bản thân</span>
+IEffect thunderHammer = <span class="hljs-keyword">new</span> CompositeEffect()
+    .Add(<span class="hljs-keyword">new</span> DamageEffect { amount = <span class="hljs-number">50</span> })
+    .Add(<span class="hljs-keyword">new</span> StunEffect { seconds = <span class="hljs-number">1f</span> })
+    .Add(<span class="hljs-keyword">new</span> HealSelf { amount = <span class="hljs-number">10</span> });
+<span class="hljs-comment">// Ở bất kỳ đâu nhận IEffect (vũ khí, bẫy, item) đều dùng được &quot;Búa sấm&quot;</span></code></pre></div>
+<p>Kết hợp với <code>[SerializeReference] List&lt;IEffect&gt;</code>, designer có thể <strong>lắp ráp kỹ năng trong Inspector</strong>.</p>
+<h4 id="vi-du-thuc-te-1-chon-nhom-unit-trong-rts"><a class="anchor" href="#vi-du-thuc-te-1-chon-nhom-unit-trong-rts" aria-hidden="true">#</a>Ví dụ thực tế 1: chọn nhóm unit trong RTS</h4>
+<div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-keyword">public</span> <span class="hljs-keyword">interface</span> <span class="hljs-title">ICommandable</span> { <span class="hljs-function"><span class="hljs-keyword">void</span> <span class="hljs-title">MoveTo</span>(<span class="hljs-params">Vector3 p</span>)</span>; <span class="hljs-function"><span class="hljs-keyword">void</span> <span class="hljs-title">Attack</span>(<span class="hljs-params">ICommandable target</span>)</span>; Vector3 Position { <span class="hljs-keyword">get</span>; } }
+<span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title">UnitAgent</span> : <span class="hljs-title">MonoBehaviour</span>, <span class="hljs-title">ICommandable</span> { <span class="hljs-comment">/* NavMeshAgent... */</span> <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">void</span> <span class="hljs-title">MoveTo</span>(<span class="hljs-params">Vector3 p</span>)</span> { } <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">void</span> <span class="hljs-title">Attack</span>(<span class="hljs-params">ICommandable t</span>)</span> { } <span class="hljs-keyword">public</span> Vector3 Position =&gt; transform.position; }
+
+<span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title">Squad</span> : <span class="hljs-title">ICommandable</span>
+{
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">readonly</span> List&lt;ICommandable&gt; _members = <span class="hljs-keyword">new</span>();
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">void</span> <span class="hljs-title">Add</span>(<span class="hljs-params">ICommandable m</span>)</span> =&gt; _members.Add(m);
+    <span class="hljs-keyword">public</span> Vector3 Position { <span class="hljs-keyword">get</span> { <span class="hljs-keyword">var</span> sum = Vector3.zero; <span class="hljs-keyword">foreach</span> (<span class="hljs-keyword">var</span> m <span class="hljs-keyword">in</span> _members) sum += m.Position; <span class="hljs-keyword">return</span> _members.Count &gt; <span class="hljs-number">0</span> ? sum / _members.Count : sum; } }
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">void</span> <span class="hljs-title">MoveTo</span>(<span class="hljs-params">Vector3 p</span>)</span>
+    {
+        <span class="hljs-comment">// giữ đội hình: mỗi thành viên giữ offset so với tâm</span>
+        <span class="hljs-keyword">var</span> center = Position;
+        <span class="hljs-keyword">foreach</span> (<span class="hljs-keyword">var</span> m <span class="hljs-keyword">in</span> _members) m.MoveTo(p + (m.Position - center));
+    }
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">void</span> <span class="hljs-title">Attack</span>(<span class="hljs-params">ICommandable target</span>)</span> { <span class="hljs-keyword">foreach</span> (<span class="hljs-keyword">var</span> m <span class="hljs-keyword">in</span> _members) m.Attack(target); }
+}
+<span class="hljs-comment">// Kéo chuột chọn 12 lính + 1 đội đã nhóm sẵn (Ctrl+1) → một Squad. Click phải → squad.MoveTo(point).</span></code></pre></div>
+<h4 id="vi-du-thuc-te-2-behaviour-tree-la-mot-composite"><a class="anchor" href="#vi-du-thuc-te-2-behaviour-tree-la-mot-composite" aria-hidden="true">#</a>Ví dụ thực tế 2: Behaviour Tree là một Composite</h4>
+<div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-keyword">public</span> <span class="hljs-built_in">enum</span> Status { Success, Failure, Running }
+<span class="hljs-keyword">public</span> <span class="hljs-keyword">abstract</span> <span class="hljs-keyword">class</span> <span class="hljs-title">BTNode</span> { <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">abstract</span> Status <span class="hljs-title">Tick</span>()</span>; }
+
+<span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title">Sequence</span> : <span class="hljs-title">BTNode</span>     <span class="hljs-comment">// composite: chạy lần lượt, dừng khi có con thất bại</span>
+{
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">readonly</span> BTNode[] _children; <span class="hljs-keyword">private</span> <span class="hljs-built_in">int</span> _i;
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-title">Sequence</span>(<span class="hljs-params"><span class="hljs-keyword">params</span> BTNode[] c</span>)</span> =&gt; _children = c;
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">override</span> Status <span class="hljs-title">Tick</span>()</span>
+    {
+        <span class="hljs-keyword">for</span> (; _i &lt; _children.Length; _i++)
+        {
+            <span class="hljs-keyword">var</span> s = _children[_i].Tick();
+            <span class="hljs-keyword">if</span> (s != Status.Success) { <span class="hljs-keyword">if</span> (s == Status.Failure) _i = <span class="hljs-number">0</span>; <span class="hljs-keyword">return</span> s; }
+        }
+        _i = <span class="hljs-number">0</span>; <span class="hljs-keyword">return</span> Status.Success;
+    }
+}
+
+<span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title">Selector</span> : <span class="hljs-title">BTNode</span>     <span class="hljs-comment">// composite: thử lần lượt, dừng khi có con thành công</span>
+{
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">readonly</span> BTNode[] _children;
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-title">Selector</span>(<span class="hljs-params"><span class="hljs-keyword">params</span> BTNode[] c</span>)</span> =&gt; _children = c;
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">override</span> Status <span class="hljs-title">Tick</span>()</span>
+    {
+        <span class="hljs-keyword">foreach</span> (<span class="hljs-keyword">var</span> c <span class="hljs-keyword">in</span> _children) { <span class="hljs-keyword">var</span> s = c.Tick(); <span class="hljs-keyword">if</span> (s != Status.Failure) <span class="hljs-keyword">return</span> s; }
+        <span class="hljs-keyword">return</span> Status.Failure;
+    }
+}
+<span class="hljs-comment">// Leaf: IsPlayerVisible, MoveToPlayer, Attack, Patrol…</span>
+<span class="hljs-comment">// var ai = new Selector(new Sequence(new IsPlayerVisible(), new MoveToPlayer(), new Attack()), new Patrol());</span></code></pre></div>
+<div class="callout callout-note"><div class="callout-title">ℹ️ Ghi chú</div><p><code>Selector</code> ở trên được đơn giản hóa (không nhớ con nào đang <code>Running</code>). Behaviour Tree trong production có thêm decorator node (Inverter, Repeater), blackboard và cơ chế abort. Nhưng xương sống của nó chính là Composite.</p>
+</div>
+<h4 id="composite-co-san-trong-unity"><a class="anchor" href="#composite-co-san-trong-unity" aria-hidden="true">#</a>Composite có sẵn trong Unity</h4>
+<ul>
+<li><strong><code>Transform</code> hierarchy</strong>: di chuyển cha thì mọi con đi theo. <code>GetComponentsInChildren&lt;T&gt;()</code> duyệt cây.</li>
+<li><strong>UI <code>RectTransform</code></strong> + Layout Group: nhóm layout chứa phần tử hoặc nhóm layout khác.</li>
+<li><strong><code>CanvasGroup</code></strong>: đặt <code>alpha</code> hoặc <code>interactable</code> cho cả một nhánh cây UI.</li>
+</ul>
+<hr>
+<h2 id="giai-doan-3-trade-offs"><a class="anchor" href="#giai-doan-3-trade-offs" aria-hidden="true">#</a>Giai đoạn 3 — Trade-offs</h2>
+<h3 id="8-pros-cons"><a class="anchor" href="#8-pros-cons" aria-hidden="true">#</a>8. Pros &amp; Cons</h3>
+<div class="table-wrap"><table><thead><tr><th>✅ Ưu điểm</th><th>❌ Nhược điểm</th></tr></thead><tbody><tr><td><strong>Client đơn giản</strong>: không phân biệt một và nhiều</td><td><strong>Interface chung có thể quá tổng quát</strong>: khó ràng buộc loại con (túi thuốc chỉ chứa thuốc)</td></tr><tr><td><strong>Open/Closed</strong>: thêm loại node mới không sửa client</td><td>Cách &quot;transparent&quot; buộc Leaf có <code>Add/Remove</code> vô nghĩa (vi phạm Liskov)</td></tr><tr><td><strong>Đệ quy tự nhiên</strong> qua đa hình, không phải copy</td><td><strong>Hiệu năng</strong>: thao tác như <code>Weight</code> tính lại cả cây mỗi lần gọi (cần cache nếu cây lớn)</td></tr><tr><td>Dễ xây cấu trúc phức tạp từ phần nhỏ (kỹ năng ghép, đội hình lồng nhau)</td><td><strong>Khó debug</strong> cây sâu. Nguy cơ <strong>vòng lặp</strong> (A chứa B chứa A)</td></tr><tr><td></td><td>Thứ tự duyệt con có thể ảnh hưởng kết quả</td></tr></tbody></table></div>
+<h3 id="9-common-mistakes-loi-thuong-gap"><a class="anchor" href="#9-common-mistakes-loi-thuong-gap" aria-hidden="true">#</a>9. Common Mistakes: lỗi thường gặp</h3>
+<p><strong>❌ 1. Client vẫn kiểm tra kiểu.</strong> <code>if (node is Bag bag) { foreach (var c in bag.Children) ... }</code> trong client khi chỉ cần tính tổng. ✅ Thêm thao tác vào interface, để node tự làm.</p>
+<p><strong>❌ 2. Không chặn vòng lặp.</strong> Kéo túi A vào túi B đang nằm trong túi A, và <code>Weight</code> đệ quy vô hạn dẫn tới <code>StackOverflowException</code>, crash cả Editor. ✅ Kiểm tra &quot;là tổ tiên của mình không?&quot; trong <code>Add</code>.</p>
+<p><strong>❌ 3. Tính lại cả cây mỗi frame.</strong> UI gọi <code>backpack.Weight</code> trong <code>Update</code> của 50 slot, mỗi lần duyệt cả cây. ✅ Cache giá trị, và <strong>đánh dấu dirty</strong> khi cây thay đổi (con báo cha, cha báo lên tới gốc).</p>
+<p><strong>❌ 4. Leaf có <code>Add</code> ném exception</strong> (kiểu transparent), rồi client gọi nhầm và crash lúc runtime. ✅ Dùng kiểu Safe, hoặc cho Leaf trả về <code>false</code>.</p>
+<p><strong>❌ 5. Con không biết cha khi cần.</strong> UI cần &quot;di chuyển item lên túi cha&quot;, hoặc cần báo dirty lên trên. ✅ Thêm tham chiếu <code>Parent</code> (và cập nhật nó cẩn thận khi Add/Remove).</p>
+<p><strong>❌ 6. Dùng Composite cho dữ liệu phẳng.</strong> Danh sách 30 item không lồng nhau mà vẫn tạo <code>Bag</code>, <code>IInventoryNode</code>… ✅ <code>List&lt;Item&gt;</code> là đủ.</p>
+<h3 id="10-design-principles-nguyen-ly-thiet-ke-lien-quan"><a class="anchor" href="#10-design-principles-nguyen-ly-thiet-ke-lien-quan" aria-hidden="true">#</a>10. Design Principles: nguyên lý thiết kế liên quan</h3>
+<div class="table-wrap"><table><thead><tr><th>Nguyên lý</th><th>Composite thể hiện nó thế nào</th></tr></thead><tbody><tr><td><strong>Open/Closed (O)</strong></td><td>Thêm loại lá hoặc nhánh mới, client không đổi</td></tr><tr><td><strong>Liskov Substitution (L)</strong></td><td>Composite thay được Leaf ở mọi chỗ (cần cẩn thận với kiểu transparent)</td></tr><tr><td><strong>Single Responsibility (S)</strong></td><td>Mỗi node biết cách tính của chính nó</td></tr><tr><td><strong>Polymorphism thay cho điều kiện</strong></td><td>Bỏ <code>if (x is Bag)</code> bằng lời gọi đa hình</td></tr><tr><td><strong>Recursive composition</strong></td><td>Cấu trúc lớn được ghép từ cấu trúc nhỏ cùng kiểu</td></tr></tbody></table></div>
+<hr>
+<h2 id="giai-doan-4-advanced"><a class="anchor" href="#giai-doan-4-advanced" aria-hidden="true">#</a>Giai đoạn 4 — Advanced</h2>
+<h3 id="11-variations-cac-bien-the"><a class="anchor" href="#11-variations-cac-bien-the" aria-hidden="true">#</a>11. Variations: các biến thể</h3>
+<p><strong>a) Transparent vs Safe.</strong> Xem bảng ở mục 5.</p>
+<p><strong>b) Composite có tham chiếu cha.</strong> Hỗ trợ đi ngược lên (đường dẫn &quot;Ba lô &gt; Túi thuốc &gt; Bình máu&quot;, báo dirty lên gốc).</p>
+<p><strong>c) Composite có cache + dirty flag.</strong></p>
+<div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-keyword">private</span> <span class="hljs-built_in">float</span> _cachedWeight; <span class="hljs-keyword">private</span> <span class="hljs-built_in">bool</span> _dirty = <span class="hljs-literal">true</span>;
+<span class="hljs-keyword">public</span> <span class="hljs-built_in">float</span> Weight { <span class="hljs-keyword">get</span> { <span class="hljs-keyword">if</span> (_dirty) { _cachedWeight = Recalculate(); _dirty = <span class="hljs-literal">false</span>; } <span class="hljs-keyword">return</span> _cachedWeight; } }
+<span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">void</span> <span class="hljs-title">MarkDirty</span>()</span> { _dirty = <span class="hljs-literal">true</span>; Parent?.MarkDirty(); }   <span class="hljs-comment">// gọi khi Add/Remove/đổi số lượng</span></code></pre></div>
+<p><strong>d) Composite dạng ScriptableObject / <code>[SerializeReference]</code>.</strong> Designer lắp kỹ năng (<code>CompositeEffect</code>) hoặc cây AI trong Inspector, kéo thả node.</p>
+<p><strong>e) Composite với thứ tự hoặc chính sách tổng hợp khác nhau.</strong> <code>Sequence</code> (lần lượt, dừng khi lỗi), <code>Parallel</code> (tất cả cùng lúc), <code>Random</code> (chọn một con ngẫu nhiên). Đây chính là các composite node của Behaviour Tree.</p>
+<p><strong>f) Flyweight leaf.</strong> Hàng nghìn lá giống nhau (đạn trong hộp, tile trong map) dùng chung dữ liệu, kết hợp với Flyweight.</p>
+<h3 id="12-related-patterns-phan-biet-theo-intent"><a class="anchor" href="#12-related-patterns-phan-biet-theo-intent" aria-hidden="true">#</a>12. Related Patterns: phân biệt theo Intent</h3>
+<h4 id="composite-vs-decorator"><a class="anchor" href="#composite-vs-decorator" aria-hidden="true">#</a>Composite vs Decorator</h4>
+<div class="table-wrap"><table><thead><tr><th>Tiêu chí</th><th>Composite</th><th>Decorator</th></tr></thead><tbody><tr><td><strong>Intent</strong></td><td>Biểu diễn <strong>bộ phận – toàn thể</strong>, đối xử nhóm như một</td><td><strong>Thêm hành vi</strong> cho một object</td></tr><tr><td><strong>Số con</strong></td><td><strong>Nhiều</strong></td><td><strong>Một</strong> (wrappee)</td></tr><tr><td><strong>Thao tác</strong></td><td><strong>Tổng hợp</strong> kết quả từ các con (tổng, duyệt, phát cho tất cả)</td><td><strong>Làm thêm</strong> rồi chuyển tiếp</td></tr><tr><td><strong>Ví dụ</strong></td><td>Túi chứa nhiều đồ, kỹ năng gồm nhiều hiệu ứng</td><td>Vũ khí + lửa + bắn đôi</td></tr></tbody></table></div>
+<p>Hai pattern <strong>có cấu trúc đệ quy giống nhau</strong> và thường dùng cùng nhau: một decorator bọc một composite, hoặc một composite chứa các object đã được decorate.</p>
+<h4 id="composite-vs-iterator"><a class="anchor" href="#composite-vs-iterator" aria-hidden="true">#</a>Composite vs Iterator</h4>
+<p><strong>Composite</strong> định nghĩa <strong>cấu trúc</strong> cây. <strong>Iterator</strong> định nghĩa <strong>cách duyệt</strong> một cấu trúc. Thường đi cùng nhau: một iterator duyệt cây composite theo chiều sâu hoặc chiều rộng.</p>
+<h4 id="composite-vs-visitor"><a class="anchor" href="#composite-vs-visitor" aria-hidden="true">#</a>Composite vs Visitor</h4>
+<p>Muốn thêm <strong>thao tác mới</strong> trên cây (xuất JSON, tính thuế, vẽ UI) mà <strong>không sửa</strong> các class node, hãy dùng <strong>Visitor</strong> (bài 23) đi qua cây Composite. Composite giúp <strong>dễ thêm loại node</strong>, Visitor giúp <strong>dễ thêm thao tác</strong>.</p>
+<h4 id="composite-vs-chain-of-responsibility"><a class="anchor" href="#composite-vs-chain-of-responsibility" aria-hidden="true">#</a>Composite vs Chain of Responsibility</h4>
+<p>Trong cây Composite, một request có thể <strong>đi ngược từ lá lên gốc</strong> qua tham chiếu cha. Đó chính là Chain of Responsibility (VD: sự kiện click nổi bọt từ nút lên panel lên canvas).</p>
+<h4 id="composite-vs-flyweight"><a class="anchor" href="#composite-vs-flyweight" aria-hidden="true">#</a>Composite vs Flyweight</h4>
+<p>Lá của Composite có thể là flyweight để tiết kiệm bộ nhớ (nhưng khi đó lá không thể giữ tham chiếu cha riêng).</p>
+<h3 id="13-pattern-combination-ket-hop-voi-pattern-khac"><a class="anchor" href="#13-pattern-combination-ket-hop-voi-pattern-khac" aria-hidden="true">#</a>13. Pattern Combination: kết hợp với pattern khác</h3>
+<ul>
+<li><strong>Composite + Iterator:</strong> duyệt cây theo nhiều cách (DFS, BFS, chỉ lá).</li>
+<li><strong>Composite + Visitor:</strong> thêm thao tác mới cho cây mà không sửa node.</li>
+<li><strong>Composite + Decorator:</strong> decorate một nhánh của cây.</li>
+<li><strong>Composite + Command:</strong> <code>MacroCommand</code> là một composite của command (bài 04).</li>
+<li><strong>Composite + Builder:</strong> builder dựng cây phức tạp (bài 15: dựng Behaviour Tree bằng fluent builder).</li>
+<li><strong>Composite + Chain of Responsibility:</strong> sự kiện nổi bọt từ lá lên gốc.</li>
+<li><strong>Composite + Prototype:</strong> clone cả một nhánh cây (copy cả túi đồ với mọi thứ bên trong).</li>
+</ul>
+<div class="diagram"><pre class="mermaid" data-src="flowchart LR
+    B[TreeBuilder] --&gt;|dựng| C[Cây Composite]
+    V[Visitor: ExportJson / DrawUI] --&gt;|đi qua| C
+    I[Iterator: DFS] --&gt;|duyệt| C">flowchart LR
+    B[TreeBuilder] --&gt;|dựng| C[Cây Composite]
+    V[Visitor: ExportJson / DrawUI] --&gt;|đi qua| C
+    I[Iterator: DFS] --&gt;|duyệt| C</pre></div>
+<hr>
+<h2 id="bai-tap-thuc-hanh"><a class="anchor" href="#bai-tap-thuc-hanh" aria-hidden="true">#</a>Bài tập thực hành</h2>
+<p><strong>Bài 1: tự triển khai.</strong> Viết hệ thống <strong>menu cài đặt lồng nhau</strong>: <code>IMenuEntry { string Label; void Render(int indent); }</code>, leaf là <code>ToggleEntry</code>, <code>SliderEntry</code>, composite là <code>SubMenu</code>. Hỗ trợ &quot;Reset to default&quot; cho cả cây hoặc một nhánh. Không nhìn code mẫu.</p>
+<details>
+<summary>Xem gợi ý</summary>
+
+<ul>
+<li><code>ResetToDefault()</code> nằm trong interface chung. Leaf reset giá trị của nó, <code>SubMenu</code> gọi cho mọi con.</li>
+<li>Thử thêm <code>SearchEntry(string keyword)</code> trả về mọi entry khớp, ở bất kỳ độ sâu nào.</li>
+</ul>
+</details>
+
+<p><strong>Bài 2: refactor.</strong> Code hiện tại có <code>ApplyBuff(Unit u)</code> và <code>ApplyBuffToGroup(List&lt;Unit&gt; units)</code> và <code>ApplyBuffToArmy(List&lt;List&lt;Unit&gt;&gt; squads)</code>, logic giống nhau với số vòng lặp khác nhau. Refactor bằng Composite (<code>IBuffTarget</code>).</p>
+<details>
+<summary>Xem gợi ý</summary>
+
+<p><code>Unit : IBuffTarget</code>, <code>Group : IBuffTarget</code> (chứa <code>List&lt;IBuffTarget&gt;</code>). Còn đúng một hàm <code>ApplyBuff(IBuffTarget t)</code>. Army chỉ là một Group chứa các Group.</p>
+</details>
+
+<p><strong>Bài 3: kiểm tra khả năng mở rộng.</strong> Thêm vào ví dụ túi đồ (mục 5): (a) <code>CursedBag</code>, mọi thứ bên trong nặng gấp đôi; (b) <code>Weapon</code> có slot phụ kiện (là composite); (c) cache trọng lượng với dirty flag. Đếm số dòng thay đổi trong <code>InventoryController</code>.</p>
+<p><strong>Bài 4: giải bằng cách khác.</strong> Làm bài 2 <strong>không có Composite</strong>, chỉ bằng <code>IEnumerable&lt;Unit&gt;</code> và LINQ <code>SelectMany</code> để làm phẳng. Khi nào cách &quot;làm phẳng&quot; tốt hơn? Khi nào cấu trúc cây cần thiết (gợi ý: đội hình, tham chiếu cha, buff áp dụng khác nhau theo cấp)?</p>
+<p><strong>Bài 5: tìm trong dự án của bạn.</strong> Tìm các hàm có hai phiên bản, kiểu &quot;một cái&quot; và &quot;nhiều cái&quot; (<code>DoX(item)</code> và <code>DoXAll(items)</code>), hoặc có đệ quy thủ công trên dữ liệu lồng nhau. Đó là ứng viên Composite.</p>
+<hr>
+<h2 id="tom-tat-5-cau-hoi-cot-loi"><a class="anchor" href="#tom-tat-5-cau-hoi-cot-loi" aria-hidden="true">#</a>Tóm tắt: 5 câu hỏi cốt lõi</h2>
+<div class="table-wrap"><table><thead><tr><th>Câu hỏi</th><th>Trả lời</th></tr></thead><tbody><tr><td><strong>Why</strong></td><td>Vì dữ liệu dạng cây khiến client phải phân biệt lá và nhánh ở mọi thao tác, copy đệ quy khắp nơi, và sửa mọi hàm khi thêm loại node</td></tr><tr><td><strong>What</strong></td><td>Cấu trúc cây trong đó lá và nhánh có cùng interface. Client đối xử một và nhiều như nhau</td></tr><tr><td><strong>How</strong></td><td>Interface chung. Leaf làm việc thật. Composite chứa <code>List&lt;IComponent&gt;</code>, ủy thác cho các con và tổng hợp kết quả</td></tr><tr><td><strong>When</strong></td><td>Cấu trúc bộ phận – toàn thể lồng nhau tùy ý, nhiều thao tác đệ quy. <strong>Không</strong> dùng cho dữ liệu phẳng hoặc khi lá và nhánh khác nhau quá nhiều</td></tr><tr><td><strong>Trade-off</strong></td><td>Được: client đơn giản, dễ thêm loại node, đệ quy tự nhiên. Mất: interface quá tổng quát, khó ràng buộc loại con, nguy cơ vòng lặp và chi phí tính lại</td></tr></tbody></table></div>
+</article><nav class="pager"><a class="pager-prev" href="mediator.html"><span class="pager-label">← Bài trước</span><span class="pager-title">Mediator</span></a><a class="pager-next" href="template-method.html"><span class="pager-label">Bài tiếp →</span><span class="pager-title">Template Method</span></a></nav>
+  <footer class="page-foot">Nguồn markdown: <code>content/13-composite.md</code></footer></main>
+  <aside class="toc" aria-label="Mục lục"><div class="toc-title">Trong bài này</div><ul><li class="toc-d2"><a href="#giai-doan-1-why-what">Giai đoạn 1 — Why &amp; What</a></li><li class="toc-d3"><a href="#1-problem-van-de-dat-ra">1. Problem: vấn đề đặt ra</a></li><li class="toc-d3"><a href="#2-solution-intent-y-tuong-giai-quyet">2. Solution &amp; Intent: ý tưởng giải quyết</a></li><li class="toc-d3"><a href="#3-applicability-khi-nao-nen-va-khong-nen-dung">3. Applicability: khi nào nên và không nên dùng</a></li><li class="toc-d2"><a href="#giai-doan-2-how">Giai đoạn 2 — How</a></li><li class="toc-d3"><a href="#4-structure-cau-truc-tong-quat">4. Structure: cấu trúc tổng quát</a></li><li class="toc-d3"><a href="#5-implementation-trien-khai-trong-unity">5. Implementation: triển khai trong Unity</a></li><li class="toc-d3"><a href="#6-refactoring-tu-phan-biet-la-nhanh-sang-composite">6. Refactoring: từ phân biệt lá/nhánh sang Composite</a></li><li class="toc-d3"><a href="#7-examples-vi-du-minh-hoa">7. Examples: ví dụ minh họa</a></li><li class="toc-d2"><a href="#giai-doan-3-trade-offs">Giai đoạn 3 — Trade-offs</a></li><li class="toc-d3"><a href="#8-pros-cons">8. Pros &amp; Cons</a></li><li class="toc-d3"><a href="#9-common-mistakes-loi-thuong-gap">9. Common Mistakes: lỗi thường gặp</a></li><li class="toc-d3"><a href="#10-design-principles-nguyen-ly-thiet-ke-lien-quan">10. Design Principles: nguyên lý thiết kế liên quan</a></li><li class="toc-d2"><a href="#giai-doan-4-advanced">Giai đoạn 4 — Advanced</a></li><li class="toc-d3"><a href="#11-variations-cac-bien-the">11. Variations: các biến thể</a></li><li class="toc-d3"><a href="#12-related-patterns-phan-biet-theo-intent">12. Related Patterns: phân biệt theo Intent</a></li><li class="toc-d3"><a href="#13-pattern-combination-ket-hop-voi-pattern-khac">13. Pattern Combination: kết hợp với pattern khác</a></li><li class="toc-d2"><a href="#bai-tap-thuc-hanh">Bài tập thực hành</a></li><li class="toc-d2"><a href="#tom-tat-5-cau-hoi-cot-loi">Tóm tắt: 5 câu hỏi cốt lõi</a></li></ul></aside>
+</div>
+<div class="scrim" hidden></div>
+<script src="assets/vendor/mermaid.min.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Interpreter — Design Patterns cho Unity Dev</title>
+<meta name="description" content="Biểu diễn ngữ pháp của một ngôn ngữ nhỏ bằng cây class, mỗi class biết tự diễn giải chính nó.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧩</text></svg>">
+<script>try{var t=localStorage.getItem('dp-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.dataset.theme=t;}catch(e){}</script>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body class="has-toc">
+<a class="skip" href="#main">Bỏ qua tới nội dung</a>
+<header class="topbar">
+  <button class="menu-btn" type="button" aria-label="Mở menu" aria-expanded="false">☰</button>
+  <a class="brand" href="index.html"><span class="logo">🧩</span><span>Design Patterns cho Unity Dev</span></a>
+  <div class="search">
+    <input id="search-input" type="search" placeholder="Tìm pattern, khái niệm…  ( / )" autocomplete="off" aria-label="Tìm kiếm">
+    <div id="search-results" class="search-results" hidden></div>
+  </div>
+  <button class="theme-btn" type="button" aria-label="Đổi giao diện sáng/tối">🌓</button>
+</header>
+<div class="layout">
+  <aside class="sidebar"><nav class="sidebar-nav" aria-label="Danh sách bài học"><div class="nav-group"><div class="nav-group-title">Bắt đầu</div><ul><li><a href="index.html" class="">🏠 Trang chủ</a></li><li><a href="cach-hoc.html" class="">📖 Cách học &amp; kiến thức nền</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Chặng 1 — Gameplay hằng ngày</div><ul><li><a href="strategy.html" class=""><span class="num">01</span>Strategy</a></li><li><a href="state.html" class=""><span class="num">02</span>State</a></li><li><a href="observer.html" class=""><span class="num">03</span>Observer</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Chặng 2 — Xương sống của game</div><ul><li><a href="command.html" class=""><span class="num">04</span>Command</a></li><li><a href="object-pool.html" class=""><span class="num">05</span>Object Pool</a></li><li><a href="singleton.html" class=""><span class="num">06</span>Singleton</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Chặng 3 — Tạo và bọc object</div><ul><li><a href="factory-method.html" class=""><span class="num">07</span>Factory Method</a></li><li><a href="abstract-factory.html" class=""><span class="num">08</span>Abstract Factory</a></li><li><a href="decorator.html" class=""><span class="num">09</span>Decorator</a></li><li><a href="adapter.html" class=""><span class="num">10</span>Adapter</a></li><li><a href="facade.html" class=""><span class="num">11</span>Facade</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Chặng 4 — Tổ chức hệ thống lớn</div><ul><li><a href="mediator.html" class=""><span class="num">12</span>Mediator</a></li><li><a href="composite.html" class=""><span class="num">13</span>Composite</a></li><li><a href="template-method.html" class=""><span class="num">14</span>Template Method</a></li><li><a href="builder.html" class=""><span class="num">15</span>Builder</a></li><li><a href="prototype.html" class=""><span class="num">16</span>Prototype</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Chặng 5 — Bộ GoF còn lại</div><ul><li><a href="proxy.html" class=""><span class="num">17</span>Proxy</a></li><li><a href="bridge.html" class=""><span class="num">18</span>Bridge</a></li><li><a href="flyweight.html" class=""><span class="num">19</span>Flyweight</a></li><li><a href="chain-of-responsibility.html" class=""><span class="num">20</span>Chain of Responsibility</a></li><li><a href="iterator.html" class=""><span class="num">21</span>Iterator</a></li><li><a href="memento.html" class=""><span class="num">22</span>Memento</a></li><li><a href="visitor.html" class=""><span class="num">23</span>Visitor</a></li><li><a href="interpreter.html" class="active"><span class="num">24</span>Interpreter</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Tổng hợp</div><ul><li><a href="so-sanh.html" class="">📊 Bảng so sánh tổng hợp</a></li></ul></div></nav></aside>
+  <main id="main" class="content"><article class="prose"><div class="page-meta">
+    <span class="lesson-no">Bài 24 / 24</span>
+    <span class="badge cat-behavioral" title="Behavioral">Hành vi</span>
+    <span class="difficulty" title="Độ khó">●●●●○</span>
+    <span class="freq">Tần suất dùng trong Unity: <b>Thấp</b></span>
+  </div><h1 id="interpreter-pattern">Interpreter Pattern</h1>
+<blockquote><p><strong>Intent:</strong> Với một ngôn ngữ, định nghĩa <strong>cách biểu diễn ngữ pháp</strong> của nó (mỗi quy tắc ngữ pháp là một class) cùng với một <strong>trình diễn giải</strong> dùng cách biểu diễn đó để <strong>diễn giải các câu</strong> trong ngôn ngữ.</p>
+</blockquote>
+<div class="key-box">
+
+<p><strong>Một câu để nhớ:</strong> <em>&quot;Khi designer cứ phải nhờ lập trình viên viết thêm <code>if</code> cho mỗi điều kiện quest, hãy cho họ một <strong>ngôn ngữ nhỏ</strong>. Mỗi phần của câu (số, biến, phép AND, so sánh) là một object biết tự tính giá trị.&quot;</em></p>
+<p><strong>Ẩn dụ đời thường:</strong> Bản nhạc. Ký hiệu nốt, dấu lặng, nhịp là <strong>ngữ pháp</strong>; một bản nhạc cụ thể là <strong>câu</strong>; nhạc công là <strong>interpreter</strong> đọc từng ký hiệu và chơi ra âm thanh.</p>
+</div>
+
+<div class="callout callout-note"><div class="callout-title">ℹ️ Ghi chú</div><p>Interpreter của GoF <strong>không</strong> dạy bạn viết parser (bộ phân tích cú pháp từ text sang cây). Nó tập trung vào việc <strong>biểu diễn và diễn giải cây</strong>. Bài này có kèm một parser nhỏ để ví dụ trọn vẹn, nhưng trọng tâm là cấu trúc cây biểu thức.</p>
+</div>
+<hr>
+<h2 id="giai-doan-1-why-what"><a class="anchor" href="#giai-doan-1-why-what" aria-hidden="true">#</a>Giai đoạn 1 — Why &amp; What</h2>
+<h3 id="1-problem-van-de-dat-ra"><a class="anchor" href="#1-problem-van-de-dat-ra" aria-hidden="true">#</a>1. Problem: vấn đề đặt ra</h3>
+<p>Game RPG có hàng trăm quest và đoạn hội thoại. Mỗi cái có <strong>điều kiện</strong> để mở:</p>
+<ul>
+<li>&quot;Cấp ≥ 10 <strong>và</strong> đã hoàn thành quest <em>Rồng Lửa</em>&quot;</li>
+<li>&quot;Có ≥ 3 <em>Thảo dược</em> <strong>hoặc</strong> danh vọng với làng ≥ 50&quot;</li>
+<li>&quot;<strong>Không</strong> phải ban đêm <strong>và</strong> (đang ở Vùng Đầm Lầy <strong>hoặc</strong> đang cưỡi ngựa)&quot;</li>
+</ul>
+<p>Lúc đầu, lập trình viên viết mỗi điều kiện thành code:</p>
+<div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title">QuestConditions</span>
+{
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">static</span> <span class="hljs-built_in">bool</span> <span class="hljs-title">CanStartDragonQuest2</span>(<span class="hljs-params">Player p</span>)</span> =&gt;
+        p.Level &gt;= <span class="hljs-number">10</span> &amp;&amp; p.Quests.IsCompleted(<span class="hljs-string">&quot;dragon_fire&quot;</span>);
+
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">static</span> <span class="hljs-built_in">bool</span> <span class="hljs-title">CanTalkToHerbalist</span>(<span class="hljs-params">Player p</span>)</span> =&gt;
+        p.Inventory.Count(<span class="hljs-string">&quot;herb&quot;</span>) &gt;= <span class="hljs-number">3</span> || p.Reputation(<span class="hljs-string">&quot;village&quot;</span>) &gt;= <span class="hljs-number">50</span>;
+
+    <span class="hljs-comment">// ... 300 hàm như vậy. Designer muốn đổi 10 thành 12 thì phải tạo ticket, chờ build mới.</span>
+}</code></pre></div>
+<p>Thử cách &quot;dữ liệu hóa&quot; bằng enum và field cố định:</p>
+<div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp">[<span class="hljs-meta">System.Serializable</span>]
+<span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title">QuestCondition</span>
+{
+    <span class="hljs-keyword">public</span> <span class="hljs-built_in">int</span> minLevel;
+    <span class="hljs-keyword">public</span> <span class="hljs-built_in">string</span> requiredQuest;
+    <span class="hljs-keyword">public</span> <span class="hljs-built_in">string</span> requiredItem; <span class="hljs-keyword">public</span> <span class="hljs-built_in">int</span> requiredItemCount;
+    <span class="hljs-comment">// ❌ không biểu diễn được OR, NOT, lồng nhau. Mỗi loại điều kiện mới lại thêm field.</span>
+}</code></pre></div>
+<p><strong>Code thông thường gãy ở đâu?</strong></p>
+<div class="table-wrap"><table><thead><tr><th>Vấn đề</th><th>Hậu quả thực tế</th></tr></thead><tbody><tr><td><strong>Logic điều kiện cứng trong code</strong></td><td>Mọi thay đổi nhỏ cần lập trình viên + build lại</td></tr><tr><td><strong>Dữ liệu cố định không đủ biểu đạt</strong></td><td>Không có AND/OR/NOT lồng nhau, mỗi trường hợp mới phải thêm field</td></tr><tr><td><strong>Không mod được, không hot-reload được</strong></td><td>Không cập nhật điều kiện qua server (live ops) mà không phát hành bản mới</td></tr><tr><td><strong>Trùng lặp</strong></td><td>Cùng kiểu &quot;cấp ≥ X&quot; viết lại ở 300 hàm</td></tr></tbody></table></div>
+<div class="callout callout-note"><div class="callout-title">ℹ️ Ghi chú</div><p>Mùi code cần nhận ra: một <strong>loại bài toán lặp lại</strong> được biểu diễn bằng các <strong>tổ hợp</strong> của vài phần tử cơ bản (so sánh, AND, OR, NOT, biến, hằng số). Và <strong>người không phải lập trình viên</strong> cần tạo ra các tổ hợp đó.</p>
+</div>
+<h3 id="2-solution-intent-y-tuong-giai-quyet"><a class="anchor" href="#2-solution-intent-y-tuong-giai-quyet" aria-hidden="true">#</a>2. Solution &amp; Intent: ý tưởng giải quyết</h3>
+<ol>
+<li>Xác định <strong>ngữ pháp</strong> của ngôn ngữ nhỏ:<div class="code-block"><div class="code-head"><span>text</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-text">expr    := or
+or      := and ( &quot;or&quot; and )*
+and     := not ( &quot;and&quot; not )*
+not     := &quot;not&quot; not | compare
+compare := value ( (&quot;&gt;=&quot; | &quot;&lt;=&quot; | &quot;==&quot; | &quot;!=&quot; | &quot;&gt;&quot; | &quot;&lt;&quot;) value )?
+value   := NUMBER | IDENT | IDENT &quot;(&quot; STRING &quot;)&quot; | &quot;(&quot; expr &quot;)&quot;</code></pre></div>
+</li>
+<li>Mỗi quy tắc thành <strong>một class</strong> trong cây biểu thức (<strong>Abstract Syntax Tree</strong>, AST):<ul>
+<li><strong>Terminal expression</strong> (lá): <code>Number(10)</code>, <code>Variable(&quot;level&quot;)</code>, <code>Function(&quot;questDone&quot;, &quot;dragon_fire&quot;)</code>.</li>
+<li><strong>Non-terminal expression</strong> (nút trong): <code>And(left, right)</code>, <code>Or</code>, <code>Not(inner)</code>, <code>Compare(op, left, right)</code>.</li>
+</ul>
+</li>
+<li>Mỗi class có <code>Interpret(context)</code>: lá trả về giá trị; nút trong gọi <code>Interpret</code> của con rồi kết hợp.</li>
+<li>Câu <code>level &gt;= 10 and questDone(&quot;dragon_fire&quot;)</code> trở thành <strong>cây object</strong>, và chạy cây là đánh giá điều kiện.</li>
+</ol>
+<div class="diagram"><pre class="mermaid" data-src="flowchart TD
+    AND((and)) --&gt; GE((&quot;&gt;=&quot;))
+    AND --&gt; QD[&quot;questDone('dragon_fire')&quot;]
+    GE --&gt; LV[level]
+    GE --&gt; N10[10]
+    style AND fill:#fde68a,stroke:#b45309,color:#1f2937
+    style GE fill:#fde68a,stroke:#b45309,color:#1f2937
+    style QD fill:#bbf7d0,stroke:#15803d,color:#1f2937
+    style LV fill:#bbf7d0,stroke:#15803d,color:#1f2937
+    style N10 fill:#bbf7d0,stroke:#15803d,color:#1f2937">flowchart TD
+    AND((and)) --&gt; GE((&quot;&gt;=&quot;))
+    AND --&gt; QD[&quot;questDone('dragon_fire')&quot;]
+    GE --&gt; LV[level]
+    GE --&gt; N10[10]
+    style AND fill:#fde68a,stroke:#b45309,color:#1f2937
+    style GE fill:#fde68a,stroke:#b45309,color:#1f2937
+    style QD fill:#bbf7d0,stroke:#15803d,color:#1f2937
+    style LV fill:#bbf7d0,stroke:#15803d,color:#1f2937
+    style N10 fill:#bbf7d0,stroke:#15803d,color:#1f2937</pre></div>
+<p><em>Vàng: non-terminal (kết hợp). Xanh: terminal (lá).</em> <code>Interpret</code> chạy <strong>đệ quy</strong> từ gốc xuống lá rồi gộp kết quả ngược lên.</p>
+<h3 id="3-applicability-khi-nao-nen-va-khong-nen-dung"><a class="anchor" href="#3-applicability-khi-nao-nen-va-khong-nen-dung" aria-hidden="true">#</a>3. Applicability: khi nào nên và không nên dùng</h3>
+<p><strong>✅ Nên dùng khi:</strong></p>
+<ul>
+<li>Có một <strong>ngôn ngữ nhỏ, ngữ pháp đơn giản</strong> lặp đi lặp lại (điều kiện, công thức, lệnh, mẫu text).</li>
+<li><strong>Người không lập trình</strong> (designer, writer, modder) cần tạo các câu trong ngôn ngữ đó.</li>
+<li>Cần <strong>thay đổi logic không cần build lại</strong> (dữ liệu từ server, file mod).</li>
+<li><strong>Hiệu năng không quá quan trọng</strong>, hoặc cây được đánh giá ít lần (khi mở quest, khi bắt đầu hội thoại).</li>
+</ul>
+<p><strong>❌ Không nên dùng khi:</strong></p>
+<ul>
+<li>Ngữ pháp <strong>phức tạp</strong> (vòng lặp, hàm, kiểu dữ liệu): dùng thư viện có sẵn (<strong>MoonSharp</strong> cho Lua, <strong>Ink</strong>, <strong>Yarn Spinner</strong>, <strong>NCalc</strong>) hoặc parser generator.</li>
+<li>Đánh giá <strong>mỗi frame cho hàng nghìn object</strong>: cây object chậm hơn code biên dịch.</li>
+<li>Chỉ có <strong>vài điều kiện</strong> cố định: viết code thẳng.</li>
+<li>Có thể dùng công cụ <strong>trực quan</strong> sẵn có (node graph, ScriptableObject lồng nhau) thay vì text.</li>
+</ul>
+<div class="callout callout-tip"><div class="callout-title">💡 Mẹo từ senior</div><p><strong>&quot;Chỉ có 5 quest với điều kiện đơn giản thì có cần Interpreter không?&quot;</strong> <strong>Không.</strong> Viết code hoặc dùng vài field SO. Interpreter đáng giá khi số lượng câu <strong>lớn</strong> (hàng trăm), <strong>người khác</strong> viết chúng, và chúng <strong>thay đổi</strong> thường xuyên. Đây là pattern dễ bị over-engineer nhất nếu làm quá sớm.</p>
+</div>
+<hr>
+<h2 id="giai-doan-2-how"><a class="anchor" href="#giai-doan-2-how" aria-hidden="true">#</a>Giai đoạn 2 — How</h2>
+<h3 id="4-structure-cau-truc-tong-quat"><a class="anchor" href="#4-structure-cau-truc-tong-quat" aria-hidden="true">#</a>4. Structure: cấu trúc tổng quát</h3>
+<div class="diagram"><pre class="mermaid" data-src="classDiagram
+    class IExpression {
+        &lt;&lt;interface&gt;&gt;
+        +Interpret(Context) Value
+    }
+    class TerminalExpression {
+        +Interpret(Context) Value
+    }
+    class NonTerminalExpression {
+        -IExpression[] children
+        +Interpret(Context) Value
+    }
+    class Context {
+        +Lookup(name) Value
+    }
+    class Client
+    IExpression &lt;|.. TerminalExpression
+    IExpression &lt;|.. NonTerminalExpression
+    NonTerminalExpression o--&gt; IExpression : con
+    Client --&gt; IExpression : dựng hoặc parse cây
+    Client --&gt; Context
+    IExpression ..&gt; Context : đọc dữ liệu">classDiagram
+    class IExpression {
+        &lt;&lt;interface&gt;&gt;
+        +Interpret(Context) Value
+    }
+    class TerminalExpression {
+        +Interpret(Context) Value
+    }
+    class NonTerminalExpression {
+        -IExpression[] children
+        +Interpret(Context) Value
+    }
+    class Context {
+        +Lookup(name) Value
+    }
+    class Client
+    IExpression &lt;|.. TerminalExpression
+    IExpression &lt;|.. NonTerminalExpression
+    NonTerminalExpression o--&gt; IExpression : con
+    Client --&gt; IExpression : dựng hoặc parse cây
+    Client --&gt; Context
+    IExpression ..&gt; Context : đọc dữ liệu</pre></div>
+<div class="table-wrap"><table><thead><tr><th>Vai trò</th><th>Trách nhiệm</th><th>Trong ví dụ</th></tr></thead><tbody><tr><td><strong>AbstractExpression</strong></td><td>Interface chung với <code>Interpret(context)</code></td><td><code>ICondition</code> / <code>IExpr</code></td></tr><tr><td><strong>TerminalExpression</strong></td><td>Lá của cây: hằng số, biến, hàm truy vấn</td><td><code>NumberExpr</code>, <code>VarExpr</code>, <code>FuncExpr</code></td></tr><tr><td><strong>NonTerminalExpression</strong></td><td>Nút trong: kết hợp con theo quy tắc ngữ pháp</td><td><code>AndExpr</code>, <code>OrExpr</code>, <code>NotExpr</code>, <code>CompareExpr</code></td></tr><tr><td><strong>Context</strong></td><td>Thông tin toàn cục cho việc diễn giải (biến, trạng thái game)</td><td><code>GameContext</code></td></tr><tr><td><strong>Client</strong></td><td>Dựng cây (bằng tay hoặc qua parser) và gọi <code>Interpret</code></td><td><code>QuestSystem</code></td></tr></tbody></table></div>
+<p>Nhận ra không? Đây chính là <strong>Composite</strong>: terminal là Leaf, non-terminal là Composite, và <code>Interpret</code> là thao tác đệ quy. Interpreter = Composite <strong>áp dụng cho ngữ pháp</strong>.</p>
+<h3 id="5-implementation-trien-khai-trong-unity"><a class="anchor" href="#5-implementation-trien-khai-trong-unity" aria-hidden="true">#</a>5. Implementation: triển khai trong Unity</h3>
+<h4 id="a-cay-bieu-thuc"><a class="anchor" href="#a-cay-bieu-thuc" aria-hidden="true">#</a>A. Cây biểu thức</h4>
+<div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-keyword">public</span> <span class="hljs-keyword">interface</span> <span class="hljs-title">IGameContext</span>
+{
+    <span class="hljs-function"><span class="hljs-built_in">float</span> <span class="hljs-title">GetVar</span>(<span class="hljs-params"><span class="hljs-built_in">string</span> name</span>)</span>;                       <span class="hljs-comment">// level, gold, hour...</span>
+    <span class="hljs-function"><span class="hljs-built_in">float</span> <span class="hljs-title">Call</span>(<span class="hljs-params"><span class="hljs-built_in">string</span> func, <span class="hljs-built_in">string</span> arg</span>)</span>;             <span class="hljs-comment">// questDone(&quot;x&quot;), itemCount(&quot;herb&quot;)...</span>
+}
+
+<span class="hljs-keyword">public</span> <span class="hljs-keyword">interface</span> <span class="hljs-title">IExpr</span> { <span class="hljs-function"><span class="hljs-built_in">float</span> <span class="hljs-title">Eval</span>(<span class="hljs-params">IGameContext ctx</span>)</span>; }    <span class="hljs-comment">// dùng float cho mọi thứ: bool = 0/1</span>
+
+<span class="hljs-keyword">public</span> <span class="hljs-keyword">sealed</span> <span class="hljs-keyword">class</span> <span class="hljs-title">NumberExpr</span> : <span class="hljs-title">IExpr</span>
+{
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">readonly</span> <span class="hljs-built_in">float</span> _v; <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-title">NumberExpr</span>(<span class="hljs-params"><span class="hljs-built_in">float</span> v</span>)</span> =&gt; _v = v;
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-built_in">float</span> <span class="hljs-title">Eval</span>(<span class="hljs-params">IGameContext _</span>)</span> =&gt; _v;
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">override</span> <span class="hljs-built_in">string</span> <span class="hljs-title">ToString</span>()</span> =&gt; _v.ToString(System.Globalization.CultureInfo.InvariantCulture);
+}
+
+<span class="hljs-keyword">public</span> <span class="hljs-keyword">sealed</span> <span class="hljs-keyword">class</span> <span class="hljs-title">VarExpr</span> : <span class="hljs-title">IExpr</span>
+{
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">readonly</span> <span class="hljs-built_in">string</span> _name; <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-title">VarExpr</span>(<span class="hljs-params"><span class="hljs-built_in">string</span> n</span>)</span> =&gt; _name = n;
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-built_in">float</span> <span class="hljs-title">Eval</span>(<span class="hljs-params">IGameContext c</span>)</span> =&gt; c.GetVar(_name);
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">override</span> <span class="hljs-built_in">string</span> <span class="hljs-title">ToString</span>()</span> =&gt; _name;
+}
+
+<span class="hljs-keyword">public</span> <span class="hljs-keyword">sealed</span> <span class="hljs-keyword">class</span> <span class="hljs-title">FuncExpr</span> : <span class="hljs-title">IExpr</span>
+{
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">readonly</span> <span class="hljs-built_in">string</span> _func, _arg;
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-title">FuncExpr</span>(<span class="hljs-params"><span class="hljs-built_in">string</span> f, <span class="hljs-built_in">string</span> a</span>)</span> { _func = f; _arg = a; }
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-built_in">float</span> <span class="hljs-title">Eval</span>(<span class="hljs-params">IGameContext c</span>)</span> =&gt; c.Call(_func, _arg);
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">override</span> <span class="hljs-built_in">string</span> <span class="hljs-title">ToString</span>()</span> =&gt; <span class="hljs-string">$&quot;<span class="hljs-subst">{_func}</span>(\&quot;<span class="hljs-subst">{_arg}</span>\&quot;)&quot;</span>;
+}
+
+<span class="hljs-keyword">public</span> <span class="hljs-keyword">sealed</span> <span class="hljs-keyword">class</span> <span class="hljs-title">AndExpr</span> : <span class="hljs-title">IExpr</span>
+{
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">readonly</span> IExpr _l, _r; <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-title">AndExpr</span>(<span class="hljs-params">IExpr l, IExpr r</span>)</span> { _l = l; _r = r; }
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-built_in">float</span> <span class="hljs-title">Eval</span>(<span class="hljs-params">IGameContext c</span>)</span> =&gt; _l.Eval(c) != <span class="hljs-number">0</span> &amp;&amp; _r.Eval(c) != <span class="hljs-number">0</span> ? <span class="hljs-number">1</span> : <span class="hljs-number">0</span>;   <span class="hljs-comment">// short-circuit</span>
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">override</span> <span class="hljs-built_in">string</span> <span class="hljs-title">ToString</span>()</span> =&gt; <span class="hljs-string">$&quot;(<span class="hljs-subst">{_l}</span> and <span class="hljs-subst">{_r}</span>)&quot;</span>;
+}
+
+<span class="hljs-keyword">public</span> <span class="hljs-keyword">sealed</span> <span class="hljs-keyword">class</span> <span class="hljs-title">OrExpr</span> : <span class="hljs-title">IExpr</span>
+{
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">readonly</span> IExpr _l, _r; <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-title">OrExpr</span>(<span class="hljs-params">IExpr l, IExpr r</span>)</span> { _l = l; _r = r; }
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-built_in">float</span> <span class="hljs-title">Eval</span>(<span class="hljs-params">IGameContext c</span>)</span> =&gt; _l.Eval(c) != <span class="hljs-number">0</span> || _r.Eval(c) != <span class="hljs-number">0</span> ? <span class="hljs-number">1</span> : <span class="hljs-number">0</span>;
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">override</span> <span class="hljs-built_in">string</span> <span class="hljs-title">ToString</span>()</span> =&gt; <span class="hljs-string">$&quot;(<span class="hljs-subst">{_l}</span> or <span class="hljs-subst">{_r}</span>)&quot;</span>;
+}
+
+<span class="hljs-keyword">public</span> <span class="hljs-keyword">sealed</span> <span class="hljs-keyword">class</span> <span class="hljs-title">NotExpr</span> : <span class="hljs-title">IExpr</span>
+{
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">readonly</span> IExpr _e; <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-title">NotExpr</span>(<span class="hljs-params">IExpr e</span>)</span> =&gt; _e = e;
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-built_in">float</span> <span class="hljs-title">Eval</span>(<span class="hljs-params">IGameContext c</span>)</span> =&gt; _e.Eval(c) == <span class="hljs-number">0</span> ? <span class="hljs-number">1</span> : <span class="hljs-number">0</span>;
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">override</span> <span class="hljs-built_in">string</span> <span class="hljs-title">ToString</span>()</span> =&gt; <span class="hljs-string">$&quot;not <span class="hljs-subst">{_e}</span>&quot;</span>;
+}
+
+<span class="hljs-keyword">public</span> <span class="hljs-keyword">sealed</span> <span class="hljs-keyword">class</span> <span class="hljs-title">CompareExpr</span> : <span class="hljs-title">IExpr</span>
+{
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">readonly</span> <span class="hljs-built_in">string</span> _op; <span class="hljs-keyword">private</span> <span class="hljs-keyword">readonly</span> IExpr _l, _r;
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-title">CompareExpr</span>(<span class="hljs-params"><span class="hljs-built_in">string</span> op, IExpr l, IExpr r</span>)</span> { _op = op; _l = l; _r = r; }
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-built_in">float</span> <span class="hljs-title">Eval</span>(<span class="hljs-params">IGameContext c</span>)</span>
+    {
+        <span class="hljs-built_in">float</span> a = _l.Eval(c), b = _r.Eval(c);
+        <span class="hljs-built_in">bool</span> res = _op <span class="hljs-keyword">switch</span>
+        {
+            <span class="hljs-string">&quot;&gt;=&quot;</span> =&gt; a &gt;= b, <span class="hljs-string">&quot;&lt;=&quot;</span> =&gt; a &lt;= b, <span class="hljs-string">&quot;&gt;&quot;</span> =&gt; a &gt; b, <span class="hljs-string">&quot;&lt;&quot;</span> =&gt; a &lt; b,
+            <span class="hljs-string">&quot;==&quot;</span> =&gt; Mathf.Approximately(a, b), <span class="hljs-string">&quot;!=&quot;</span> =&gt; !Mathf.Approximately(a, b),
+            _ =&gt; <span class="hljs-keyword">throw</span> <span class="hljs-keyword">new</span> System.InvalidOperationException(_op)
+        };
+        <span class="hljs-keyword">return</span> res ? <span class="hljs-number">1</span> : <span class="hljs-number">0</span>;
+    }
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">override</span> <span class="hljs-built_in">string</span> <span class="hljs-title">ToString</span>()</span> =&gt; <span class="hljs-string">$&quot;<span class="hljs-subst">{_l}</span> <span class="hljs-subst">{_op}</span> <span class="hljs-subst">{_r}</span>&quot;</span>;
+}</code></pre></div>
+<p>Dựng cây <strong>bằng tay</strong> (chưa cần parser) để thấy bản chất:</p>
+<div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-comment">// level &gt;= 10 and questDone(&quot;dragon_fire&quot;)</span>
+IExpr cond = <span class="hljs-keyword">new</span> AndExpr(
+    <span class="hljs-keyword">new</span> CompareExpr(<span class="hljs-string">&quot;&gt;=&quot;</span>, <span class="hljs-keyword">new</span> VarExpr(<span class="hljs-string">&quot;level&quot;</span>), <span class="hljs-keyword">new</span> NumberExpr(<span class="hljs-number">10</span>)),
+    <span class="hljs-keyword">new</span> FuncExpr(<span class="hljs-string">&quot;questDone&quot;</span>, <span class="hljs-string">&quot;dragon_fire&quot;</span>));
+
+<span class="hljs-built_in">bool</span> ok = cond.Eval(gameContext) != <span class="hljs-number">0</span>;</code></pre></div>
+<h4 id="b-context-cau-noi-toi-trang-thai-game"><a class="anchor" href="#b-context-cau-noi-toi-trang-thai-game" aria-hidden="true">#</a>B. Context: cầu nối tới trạng thái game</h4>
+<div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title">GameContext</span> : <span class="hljs-title">IGameContext</span>
+{
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">readonly</span> Player _p; <span class="hljs-keyword">private</span> <span class="hljs-keyword">readonly</span> WorldClock _clock;
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-title">GameContext</span>(<span class="hljs-params">Player p, WorldClock clock</span>)</span> { _p = p; _clock = clock; }
+
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-built_in">float</span> <span class="hljs-title">GetVar</span>(<span class="hljs-params"><span class="hljs-built_in">string</span> name</span>)</span> =&gt; name <span class="hljs-keyword">switch</span>
+    {
+        <span class="hljs-string">&quot;level&quot;</span> =&gt; _p.Level,
+        <span class="hljs-string">&quot;gold&quot;</span>  =&gt; _p.Gold,
+        <span class="hljs-string">&quot;hour&quot;</span>  =&gt; _clock.Hour,
+        <span class="hljs-string">&quot;night&quot;</span> =&gt; _clock.IsNight ? <span class="hljs-number">1</span> : <span class="hljs-number">0</span>,
+        _ =&gt; <span class="hljs-keyword">throw</span> <span class="hljs-keyword">new</span> System.ArgumentException(<span class="hljs-string">$&quot;Biến không tồn tại: <span class="hljs-subst">{name}</span>&quot;</span>)
+    };
+
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-built_in">float</span> <span class="hljs-title">Call</span>(<span class="hljs-params"><span class="hljs-built_in">string</span> func, <span class="hljs-built_in">string</span> arg</span>)</span> =&gt; func <span class="hljs-keyword">switch</span>
+    {
+        <span class="hljs-string">&quot;questDone&quot;</span>  =&gt; _p.Quests.IsCompleted(arg) ? <span class="hljs-number">1</span> : <span class="hljs-number">0</span>,
+        <span class="hljs-string">&quot;itemCount&quot;</span>  =&gt; _p.Inventory.Count(arg),
+        <span class="hljs-string">&quot;reputation&quot;</span> =&gt; _p.Reputation(arg),
+        <span class="hljs-string">&quot;inRegion&quot;</span>   =&gt; _p.CurrentRegion == arg ? <span class="hljs-number">1</span> : <span class="hljs-number">0</span>,
+        _ =&gt; <span class="hljs-keyword">throw</span> <span class="hljs-keyword">new</span> System.ArgumentException(<span class="hljs-string">$&quot;Hàm không tồn tại: <span class="hljs-subst">{func}</span>&quot;</span>)
+    };
+}</code></pre></div>
+<p><strong>Context là &quot;API&quot; mà ngôn ngữ được phép chạm vào game.</strong> Designer chỉ dùng được những gì bạn cho phép ở đây, nên an toàn hơn nhiều so với cho chạy script tùy ý.</p>
+<h4 id="c-parser-nho-recursive-descent-tu-text-sang-cay"><a class="anchor" href="#c-parser-nho-recursive-descent-tu-text-sang-cay" aria-hidden="true">#</a>C. Parser nhỏ (recursive descent) từ text sang cây</h4>
+<div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-keyword">public</span> <span class="hljs-keyword">static</span> <span class="hljs-keyword">class</span> <span class="hljs-title">ConditionParser</span>
+{
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">static</span> IExpr <span class="hljs-title">Parse</span>(<span class="hljs-params"><span class="hljs-built_in">string</span> src</span>)</span>
+    {
+        <span class="hljs-keyword">var</span> p = <span class="hljs-keyword">new</span> P(Tokenize(src));
+        <span class="hljs-keyword">var</span> e = p.Or();
+        <span class="hljs-keyword">if</span> (!p.End) <span class="hljs-keyword">throw</span> <span class="hljs-keyword">new</span> System.FormatException(<span class="hljs-string">$&quot;Thừa ký tự sau &#x27;<span class="hljs-subst">{p.Peek}</span>&#x27;&quot;</span>);
+        <span class="hljs-keyword">return</span> e;
+    }
+
+    <span class="hljs-function"><span class="hljs-keyword">private</span> <span class="hljs-keyword">static</span> List&lt;<span class="hljs-built_in">string</span>&gt; <span class="hljs-title">Tokenize</span>(<span class="hljs-params"><span class="hljs-built_in">string</span> s</span>)</span>
+    {
+        <span class="hljs-keyword">var</span> tokens = <span class="hljs-keyword">new</span> List&lt;<span class="hljs-built_in">string</span>&gt;(); <span class="hljs-built_in">int</span> i = <span class="hljs-number">0</span>;
+        <span class="hljs-keyword">while</span> (i &lt; s.Length)
+        {
+            <span class="hljs-built_in">char</span> ch = s[i];
+            <span class="hljs-keyword">if</span> (<span class="hljs-built_in">char</span>.IsWhiteSpace(ch)) { i++; <span class="hljs-keyword">continue</span>; }
+            <span class="hljs-keyword">if</span> (<span class="hljs-built_in">char</span>.IsLetter(ch) || ch == <span class="hljs-string">&#x27;_&#x27;</span>)
+            { <span class="hljs-built_in">int</span> st = i; <span class="hljs-keyword">while</span> (i &lt; s.Length &amp;&amp; (<span class="hljs-built_in">char</span>.IsLetterOrDigit(s[i]) || s[i] == <span class="hljs-string">&#x27;_&#x27;</span>)) i++; tokens.Add(s[st..i]); <span class="hljs-keyword">continue</span>; }
+            <span class="hljs-keyword">if</span> (<span class="hljs-built_in">char</span>.IsDigit(ch))
+            { <span class="hljs-built_in">int</span> st = i; <span class="hljs-keyword">while</span> (i &lt; s.Length &amp;&amp; (<span class="hljs-built_in">char</span>.IsDigit(s[i]) || s[i] == <span class="hljs-string">&#x27;.&#x27;</span>)) i++; tokens.Add(s[st..i]); <span class="hljs-keyword">continue</span>; }
+            <span class="hljs-keyword">if</span> (ch == <span class="hljs-string">&#x27;&quot;&#x27;</span>)
+            { <span class="hljs-built_in">int</span> st = ++i; <span class="hljs-keyword">while</span> (i &lt; s.Length &amp;&amp; s[i] != <span class="hljs-string">&#x27;&quot;&#x27;</span>) i++; tokens.Add(<span class="hljs-string">&quot;\&quot;&quot;</span> + s[st..i]); i++; <span class="hljs-keyword">continue</span>; }
+            <span class="hljs-keyword">if</span> (i + <span class="hljs-number">1</span> &lt; s.Length &amp;&amp; (s.Substring(i, <span class="hljs-number">2</span>) <span class="hljs-keyword">is</span> <span class="hljs-string">&quot;&gt;=&quot;</span> <span class="hljs-keyword">or</span> <span class="hljs-string">&quot;&lt;=&quot;</span> <span class="hljs-keyword">or</span> <span class="hljs-string">&quot;==&quot;</span> <span class="hljs-keyword">or</span> <span class="hljs-string">&quot;!=&quot;</span>))
+            { tokens.Add(s.Substring(i, <span class="hljs-number">2</span>)); i += <span class="hljs-number">2</span>; <span class="hljs-keyword">continue</span>; }
+            tokens.Add(ch.ToString()); i++;
+        }
+        <span class="hljs-keyword">return</span> tokens;
+    }
+
+    <span class="hljs-comment">// Mỗi method ứng với một quy tắc ngữ pháp, nên cấu trúc code giống hệt ngữ pháp.</span>
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">class</span> <span class="hljs-title">P</span>
+    {
+        <span class="hljs-keyword">private</span> <span class="hljs-keyword">readonly</span> List&lt;<span class="hljs-built_in">string</span>&gt; _t; <span class="hljs-keyword">private</span> <span class="hljs-built_in">int</span> _i;
+        <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-title">P</span>(<span class="hljs-params">List&lt;<span class="hljs-built_in">string</span>&gt; t</span>)</span> =&gt; _t = t;
+        <span class="hljs-keyword">public</span> <span class="hljs-built_in">bool</span> End =&gt; _i &gt;= _t.Count;
+        <span class="hljs-keyword">public</span> <span class="hljs-built_in">string</span> Peek =&gt; End ? <span class="hljs-string">&quot;&lt;hết&gt;&quot;</span> : _t[_i];
+        <span class="hljs-function"><span class="hljs-keyword">private</span> <span class="hljs-built_in">bool</span> <span class="hljs-title">Accept</span>(<span class="hljs-params"><span class="hljs-built_in">string</span> tok</span>)</span> { <span class="hljs-keyword">if</span> (!End &amp;&amp; _t[_i] == tok) { _i++; <span class="hljs-keyword">return</span> <span class="hljs-literal">true</span>; } <span class="hljs-keyword">return</span> <span class="hljs-literal">false</span>; }
+        <span class="hljs-function"><span class="hljs-keyword">private</span> <span class="hljs-keyword">void</span> <span class="hljs-title">Expect</span>(<span class="hljs-params"><span class="hljs-built_in">string</span> tok</span>)</span> { <span class="hljs-keyword">if</span> (!Accept(tok)) <span class="hljs-keyword">throw</span> <span class="hljs-keyword">new</span> System.FormatException(<span class="hljs-string">$&quot;Cần &#x27;<span class="hljs-subst">{tok}</span>&#x27; nhưng gặp &#x27;<span class="hljs-subst">{Peek}</span>&#x27;&quot;</span>); }
+
+        <span class="hljs-function"><span class="hljs-keyword">public</span> IExpr <span class="hljs-title">Or</span>()</span>  { <span class="hljs-keyword">var</span> e = And(); <span class="hljs-keyword">while</span> (Accept(<span class="hljs-string">&quot;or&quot;</span>))  e = <span class="hljs-keyword">new</span> OrExpr(e, And());  <span class="hljs-keyword">return</span> e; }
+        <span class="hljs-function"><span class="hljs-keyword">public</span> IExpr <span class="hljs-title">And</span>()</span> { <span class="hljs-keyword">var</span> e = Not(); <span class="hljs-keyword">while</span> (Accept(<span class="hljs-string">&quot;and&quot;</span>)) e = <span class="hljs-keyword">new</span> AndExpr(e, Not()); <span class="hljs-keyword">return</span> e; }
+        <span class="hljs-function"><span class="hljs-keyword">public</span> IExpr <span class="hljs-title">Not</span>()</span> =&gt; Accept(<span class="hljs-string">&quot;not&quot;</span>) ? <span class="hljs-keyword">new</span> NotExpr(Not()) : Compare();
+        <span class="hljs-function"><span class="hljs-keyword">public</span> IExpr <span class="hljs-title">Compare</span>()</span>
+        {
+            <span class="hljs-keyword">var</span> l = Value();
+            <span class="hljs-keyword">foreach</span> (<span class="hljs-keyword">var</span> op <span class="hljs-keyword">in</span> <span class="hljs-keyword">new</span>[] { <span class="hljs-string">&quot;&gt;=&quot;</span>, <span class="hljs-string">&quot;&lt;=&quot;</span>, <span class="hljs-string">&quot;==&quot;</span>, <span class="hljs-string">&quot;!=&quot;</span>, <span class="hljs-string">&quot;&gt;&quot;</span>, <span class="hljs-string">&quot;&lt;&quot;</span> })
+                <span class="hljs-keyword">if</span> (Accept(op)) <span class="hljs-keyword">return</span> <span class="hljs-keyword">new</span> CompareExpr(op, l, Value());
+            <span class="hljs-keyword">return</span> l;
+        }
+        <span class="hljs-function"><span class="hljs-keyword">public</span> IExpr <span class="hljs-title">Value</span>()</span>
+        {
+            <span class="hljs-keyword">if</span> (Accept(<span class="hljs-string">&quot;(&quot;</span>)) { <span class="hljs-keyword">var</span> e = Or(); Expect(<span class="hljs-string">&quot;)&quot;</span>); <span class="hljs-keyword">return</span> e; }
+            <span class="hljs-keyword">if</span> (End) <span class="hljs-keyword">throw</span> <span class="hljs-keyword">new</span> System.FormatException(<span class="hljs-string">&quot;Thiếu giá trị ở cuối biểu thức&quot;</span>);
+            <span class="hljs-keyword">var</span> tok = _t[_i++];
+            <span class="hljs-keyword">if</span> (<span class="hljs-built_in">char</span>.IsDigit(tok[<span class="hljs-number">0</span>]))
+                <span class="hljs-keyword">return</span> <span class="hljs-keyword">new</span> NumberExpr(<span class="hljs-built_in">float</span>.Parse(tok, System.Globalization.CultureInfo.InvariantCulture));
+            <span class="hljs-keyword">if</span> (Accept(<span class="hljs-string">&quot;(&quot;</span>))
+            {
+                <span class="hljs-keyword">var</span> arg = _t[_i++]; Expect(<span class="hljs-string">&quot;)&quot;</span>);
+                <span class="hljs-keyword">return</span> <span class="hljs-keyword">new</span> FuncExpr(tok, arg.TrimStart(<span class="hljs-string">&#x27;&quot;&#x27;</span>));
+            }
+            <span class="hljs-keyword">return</span> <span class="hljs-keyword">new</span> VarExpr(tok);
+        }
+    }
+}</code></pre></div>
+<div class="callout callout-warning"><div class="callout-title">⚠️ Cẩn thận</div><p>Nhớ dùng <code>CultureInfo.InvariantCulture</code> khi parse số. Trên máy có locale tiếng Việt hoặc tiếng Đức, <code>float.Parse(&quot;1.5&quot;)</code> có thể hiểu dấu chấm là phân cách hàng nghìn, gây ra bug &quot;chỉ xảy ra trên máy người chơi châu Âu&quot;.</p>
+</div>
+<h4 id="d-dung-trong-scriptableobject-cho-designer"><a class="anchor" href="#d-dung-trong-scriptableobject-cho-designer" aria-hidden="true">#</a>D. Dùng trong ScriptableObject cho designer</h4>
+<div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp">[<span class="hljs-meta">CreateAssetMenu(menuName = <span class="hljs-string">&quot;Quest/Quest&quot;</span>)</span>]
+<span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title">QuestDef</span> : <span class="hljs-title">ScriptableObject</span>
+{
+    <span class="hljs-keyword">public</span> <span class="hljs-built_in">string</span> id;
+    [<span class="hljs-meta">TextArea</span>] <span class="hljs-keyword">public</span> <span class="hljs-built_in">string</span> startCondition = <span class="hljs-string">&quot;level &gt;= 10 and questDone(\&quot;dragon_fire\&quot;)&quot;</span>;
+
+    <span class="hljs-keyword">private</span> IExpr _compiled;                                     <span class="hljs-comment">// parse một lần, dùng nhiều lần</span>
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-built_in">bool</span> <span class="hljs-title">CanStart</span>(<span class="hljs-params">IGameContext ctx</span>)</span> =&gt; (_compiled ??= ConditionParser.Parse(startCondition)).Eval(ctx) != <span class="hljs-number">0</span>;
+
+<span class="hljs-meta">#<span class="hljs-keyword">if</span> UNITY_EDITOR</span>
+    <span class="hljs-function"><span class="hljs-keyword">void</span> <span class="hljs-title">OnValidate</span>()                                            <span class="hljs-comment">// báo lỗi cú pháp ngay khi designer gõ</span></span>
+    {
+        _compiled = <span class="hljs-literal">null</span>;
+        <span class="hljs-keyword">try</span> { ConditionParser.Parse(startCondition); }
+        <span class="hljs-keyword">catch</span> (System.Exception e) { Debug.LogError(<span class="hljs-string">$&quot;[<span class="hljs-subst">{name}</span>] Điều kiện lỗi: <span class="hljs-subst">{e.Message}</span>&quot;</span>, <span class="hljs-keyword">this</span>); }
+    }
+<span class="hljs-meta">#<span class="hljs-keyword">endif</span></span>
+}</code></pre></div>
+<p>Designer gõ <code>itemCount(&quot;herb&quot;) &gt;= 3 or reputation(&quot;village&quot;) &gt;= 50</code> vào Inspector. Viết sai cú pháp thì Console báo ngay, không cần lập trình viên.</p>
+<h3 id="6-refactoring-tu-300-ham-dieu-kien-sang-interpreter"><a class="anchor" href="#6-refactoring-tu-300-ham-dieu-kien-sang-interpreter" aria-hidden="true">#</a>6. Refactoring: từ 300 hàm điều kiện sang Interpreter</h3>
+<p><strong>Bước 1: tìm &quot;ngữ pháp&quot; ẩn.</strong> Đọc 300 hàm, thấy chúng chỉ dùng: so sánh số, AND/OR/NOT, và khoảng 6 truy vấn (<code>Level</code>, <code>IsCompleted</code>, <code>Count</code>, <code>Reputation</code>, <code>Region</code>, <code>IsNight</code>).</p>
+<p><strong>Bước 2: viết cây biểu thức</strong> (terminal + non-terminal) và <code>Context</code> chứa đúng 6 truy vấn đó.</p>
+<p><strong>Bước 3: viết parser</strong> (hoặc dùng cấu trúc SO lồng nhau nếu không muốn text).</p>
+<p><strong>Bước 4: chuyển đổi dần</strong>: mỗi hàm <code>CanX</code> thành một chuỗi trong <code>QuestDef</code>. Viết test: với 20 trạng thái player ngẫu nhiên, kết quả cũ và mới phải giống nhau.</p>
+<p><strong>Bước 5: xóa <code>QuestConditions.cs</code></strong>, trao quyền cho designer.</p>
+<div class="ba">
+<div class="before">
+<div class="ba-title">Before: mỗi điều kiện là một hàm C#</div>
+
+<div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-function"><span class="hljs-keyword">static</span> <span class="hljs-built_in">bool</span> <span class="hljs-title">CanStartDragonQuest2</span>(<span class="hljs-params">Player p</span>)</span> =&gt;
+  p.Level &gt;= <span class="hljs-number">10</span> &amp;&amp;
+  p.Quests.IsCompleted(<span class="hljs-string">&quot;dragon_fire&quot;</span>);
+
+<span class="hljs-function"><span class="hljs-keyword">static</span> <span class="hljs-built_in">bool</span> <span class="hljs-title">CanTalkToHerbalist</span>(<span class="hljs-params">Player p</span>)</span> =&gt;
+  p.Inventory.Count(<span class="hljs-string">&quot;herb&quot;</span>) &gt;= <span class="hljs-number">3</span> ||
+  p.Reputation(<span class="hljs-string">&quot;village&quot;</span>) &gt;= <span class="hljs-number">50</span>;
+<span class="hljs-comment">// × 300. Đổi 10 → 12: ticket + build</span></code></pre></div>
+</div>
+<div class="after">
+<div class="ba-title">After: điều kiện là dữ liệu, designer tự viết</div>
+
+<div class="code-block"><div class="code-head"><span>text</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-text">dragon_quest_2.asset
+  startCondition: level &gt;= 10 and questDone(&quot;dragon_fire&quot;)
+
+herbalist.asset
+  startCondition: itemCount(&quot;herb&quot;) &gt;= 3
+                  or reputation(&quot;village&quot;) &gt;= 50</code></pre></div>
+<div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp">quest.CanStart(ctx)   <span class="hljs-comment">// một dòng cho mọi quest</span></code></pre></div>
+</div>
+</div>
+
+<blockquote><p><strong>Vì sao cần interface <code>IExpr</code> chung?</strong> Để node <code>And</code> không cần biết con của nó là so sánh, hàm hay một <code>Or</code> khác. Nhờ đó cây lồng <strong>bao nhiêu tầng cũng được</strong>. Đây là sức mạnh của Composite.</p>
+</blockquote>
+<blockquote><p><strong>Vì sao mỗi quy tắc ngữ pháp là một class riêng?</strong> Mỗi class nhỏ, đúng một ý nghĩa, test riêng được. Thêm toán tử <code>xor</code> chỉ là một class mới + một dòng trong parser.</p>
+</blockquote>
+<h3 id="7-examples-vi-du-minh-hoa"><a class="anchor" href="#7-examples-vi-du-minh-hoa" aria-hidden="true">#</a>7. Examples: ví dụ minh họa</h3>
+<h4 id="vi-du-co-ban-cong-thuc-sat-thuong-do-designer-viet"><a class="anchor" href="#vi-du-co-ban-cong-thuc-sat-thuong-do-designer-viet" aria-hidden="true">#</a>Ví dụ cơ bản: công thức sát thương do designer viết</h4>
+<div class="code-block"><div class="code-head"><span>text</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-text">damage = atk * (1 + str / 100) - def * 0.5</code></pre></div>
+<p>Thêm vào cây: <code>AddExpr</code>, <code>SubExpr</code>, <code>MulExpr</code>, <code>DivExpr</code>. Ngữ pháp quen thuộc: <code>expr := term ((&quot;+&quot;|&quot;-&quot;) term)*</code>, <code>term := factor ((&quot;*&quot;|&quot;/&quot;) factor)*</code>. Designer cân bằng game bằng cách sửa chuỗi trong SO.</p>
+<h4 id="vi-du-thuc-te-1-console-lenh-debug"><a class="anchor" href="#vi-du-thuc-te-1-console-lenh-debug" aria-hidden="true">#</a>Ví dụ thực tế 1: console lệnh debug</h4>
+<div class="code-block"><div class="code-head"><span>text</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-text">&gt; give sword 3
+&gt; teleport 120 0 45
+&gt; set timescale 0.2
+&gt; spawn goblin 10 near player</code></pre></div>
+<p>Ngữ pháp đơn giản: <code>command := VERB arg*</code>. Mỗi verb là một class lệnh (kết hợp với <strong>Command pattern</strong>: interpreter tạo ra command object rồi chạy).</p>
+<h4 id="vi-du-thuc-te-2-mo-ta-ky-nang-co-tham-so-dong"><a class="anchor" href="#vi-du-thuc-te-2-mo-ta-ky-nang-co-tham-so-dong" aria-hidden="true">#</a>Ví dụ thực tế 2: mô tả kỹ năng có tham số động</h4>
+<div class="code-block"><div class="code-head"><span>text</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-text">&quot;Gây {damage * 1.5} sát thương lửa và làm chậm {slow * 100}% trong {duration} giây.&quot;</code></pre></div>
+<p>Interpreter tìm các đoạn <code>{...}</code>, parse thành biểu thức, đánh giá với chỉ số hiện tại của kỹ năng (cấp, buff). Tooltip luôn đúng số liệu khi cân bằng game.</p>
+<h4 id="interpreter-co-san-hoac-lien-quan"><a class="anchor" href="#interpreter-co-san-hoac-lien-quan" aria-hidden="true">#</a>Interpreter có sẵn hoặc liên quan</h4>
+<ul>
+<li><strong>Regex</strong> (<code>System.Text.RegularExpressions</code>): một interpreter cho ngôn ngữ mẫu chuỗi.</li>
+<li><strong><code>System.Linq.Expressions</code></strong>: cây biểu thức có thể <strong>compile</strong> thành delegate để chạy nhanh. Lưu ý IL2CPP không hỗ trợ sinh code lúc chạy, nên trên nền tảng IL2CPP sẽ phải diễn giải chậm hơn.</li>
+<li><strong>Shader Graph, Animator transition conditions, Visual Scripting</strong>: các &quot;ngôn ngữ&quot; dạng đồ thị mà Unity diễn giải hoặc biên dịch.</li>
+<li><strong>Ink, Yarn Spinner, MoonSharp (Lua)</strong>: khi ngôn ngữ của bạn lớn dần, đây là lúc chuyển sang.</li>
+</ul>
+<hr>
+<h2 id="giai-doan-3-trade-offs"><a class="anchor" href="#giai-doan-3-trade-offs" aria-hidden="true">#</a>Giai đoạn 3 — Trade-offs</h2>
+<h3 id="8-pros-cons"><a class="anchor" href="#8-pros-cons" aria-hidden="true">#</a>8. Pros &amp; Cons</h3>
+<div class="table-wrap"><table><thead><tr><th>✅ Ưu điểm</th><th>❌ Nhược điểm</th></tr></thead><tbody><tr><td><strong>Designer và modder tự viết logic</strong>, không cần build lại</td><td><strong>Chậm hơn</strong> code biên dịch (gọi ảo, đệ quy, boxing nếu không cẩn thận)</td></tr><tr><td>Dễ <strong>mở rộng ngữ pháp</strong>: thêm toán tử là thêm một class</td><td>Ngữ pháp <strong>lớn</strong> làm số class bùng nổ và khó bảo trì</td></tr><tr><td>Mỗi quy tắc một class, <strong>dễ hiểu, dễ test</strong></td><td><strong>Thông báo lỗi</strong> cho người dùng cần đầu tư (dòng, cột, gợi ý)</td></tr><tr><td>Logic cập nhật được qua <strong>server hoặc mod</strong></td><td>Phải tự viết <strong>parser</strong>, công cụ, tài liệu cho ngôn ngữ</td></tr><tr><td><strong>Sandbox</strong>: chỉ chạm được những gì Context cho phép</td><td>Dễ <strong>over-engineer</strong>: tự chế ngôn ngữ khi chỉ cần vài field</td></tr></tbody></table></div>
+<h3 id="9-common-mistakes-loi-thuong-gap"><a class="anchor" href="#9-common-mistakes-loi-thuong-gap" aria-hidden="true">#</a>9. Common Mistakes: lỗi thường gặp</h3>
+<p><strong>❌ 1. Tự chế ngôn ngữ lập trình đầy đủ.</strong> Bắt đầu bằng điều kiện, rồi thêm biến, vòng lặp, hàm, cuối cùng tạo ra một ngôn ngữ tệ hơn Lua. ✅ Giữ ngôn ngữ <strong>nhỏ và chuyên biệt</strong>. Khi cần nhiều hơn, dùng <strong>MoonSharp/Lua, Ink, Yarn</strong> có sẵn.</p>
+<p><strong>❌ 2. Parse lại mỗi lần đánh giá.</strong> <code>ConditionParser.Parse(text).Eval(ctx)</code> trong <code>Update()</code> gây cấp phát và chậm. ✅ Parse <strong>một lần</strong>, cache cây (như <code>_compiled</code> ở mục 5D).</p>
+<p><strong>❌ 3. Lỗi chỉ phát hiện lúc chạy.</strong> Designer gõ sai tên hàm <code>questDon(...)</code> và chỉ biết khi người chơi đến đó. ✅ <strong>Validate lúc Editor</strong> (<code>OnValidate</code>, menu &quot;Validate all quests&quot;, chạy trong CI) kiểm tra cả cú pháp lẫn tên biến/hàm.</p>
+<p><strong>❌ 4. Parse số phụ thuộc locale.</strong> ✅ <code>CultureInfo.InvariantCulture</code>.</p>
+<p><strong>❌ 5. Context cho phép quá nhiều.</strong> Cho script gọi reflection tới bất kỳ method nào, và file mod trở thành lỗ hổng bảo mật. ✅ <strong>Whitelist</strong> biến và hàm trong Context.</p>
+<p><strong>❌ 6. Dùng Interpreter khi chỉ cần dữ liệu.</strong> 5 quest chỉ cần &quot;cấp tối thiểu&quot;. ✅ Một field <code>int minLevel</code>.</p>
+<h3 id="10-design-principles-nguyen-ly-thiet-ke-lien-quan"><a class="anchor" href="#10-design-principles-nguyen-ly-thiet-ke-lien-quan" aria-hidden="true">#</a>10. Design Principles: nguyên lý thiết kế liên quan</h3>
+<div class="table-wrap"><table><thead><tr><th>Nguyên lý</th><th>Interpreter thể hiện nó thế nào</th></tr></thead><tbody><tr><td><strong>Data-driven design</strong></td><td>Logic thành dữ liệu, người không lập trình chỉnh được</td></tr><tr><td><strong>Open/Closed (O)</strong></td><td>Thêm toán tử hoặc hàm mà không sửa node cũ</td></tr><tr><td><strong>Single Responsibility (S)</strong></td><td>Mỗi class một quy tắc ngữ pháp</td></tr><tr><td><strong>Composite</strong></td><td>Cây biểu thức đệ quy, đối xử đồng nhất lá và nút</td></tr><tr><td><strong>Least privilege</strong></td><td>Context chỉ lộ đúng những gì ngôn ngữ cần</td></tr></tbody></table></div>
+<hr>
+<h2 id="giai-doan-4-advanced"><a class="anchor" href="#giai-doan-4-advanced" aria-hidden="true">#</a>Giai đoạn 4 — Advanced</h2>
+<h3 id="11-variations-cac-bien-the"><a class="anchor" href="#11-variations-cac-bien-the" aria-hidden="true">#</a>11. Variations: các biến thể</h3>
+<p><strong>a) Tree-walking interpreter</strong> (bài này): đơn giản, đủ nhanh cho điều kiện và công thức.</p>
+<p><strong>b) Compile sang delegate:</strong> duyệt cây một lần để tạo <code>Func&lt;IGameContext, float&gt;</code> lồng nhau (closure), rồi gọi delegate thay vì duyệt cây. Nhanh hơn, vẫn chạy được trên IL2CPP (không cần sinh IL).</p>
+<div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-comment">// Mỗi node có thêm Compile() trả về delegate:</span>
+<span class="hljs-comment">// AndExpr.Compile() =&gt; { var l = _l.Compile(); var r = _r.Compile(); return c =&gt; l(c) != 0 &amp;&amp; r(c) != 0 ? 1 : 0; }</span></code></pre></div>
+<p><strong>c) Bytecode + stack VM:</strong> biên dịch cây thành mảng lệnh (<code>PUSH 10</code>, <code>LOAD level</code>, <code>GE</code>, <code>AND</code>) và chạy bằng vòng lặp. Nhanh và không đệ quy. Đây là cách Lua và nhiều ngôn ngữ thực tế làm (xem chương &quot;Bytecode&quot; trong <em>Game Programming Patterns</em>).</p>
+<p><strong>d) Không dùng text: cây ScriptableObject/SerializeReference.</strong> Designer dựng cây trong Inspector (<code>AndCondition</code> chứa list <code>[SerializeReference] ICondition</code>). Không cần parser, không lỗi cú pháp, nhưng khó đọc khi cây lớn. Nhiều studio chọn cách này cho điều kiện quest.</p>
+<p><strong>e) Visitor thay cho <code>Interpret()</code> trong node:</strong> khi có nhiều thao tác trên cây (đánh giá, in đẹp, kiểm tra biến, tối ưu hằng số), tách chúng ra thành Visitor (xem bài <a href="visitor.html">Visitor</a>).</p>
+<h3 id="12-related-patterns-phan-biet-theo-intent"><a class="anchor" href="#12-related-patterns-phan-biet-theo-intent" aria-hidden="true">#</a>12. Related Patterns: phân biệt theo Intent</h3>
+<h4 id="interpreter-vs-composite-so-sanh-chi-tiet"><a class="anchor" href="#interpreter-vs-composite-so-sanh-chi-tiet" aria-hidden="true">#</a>Interpreter vs Composite (so sánh chi tiết)</h4>
+<div class="table-wrap"><table><thead><tr><th>Tiêu chí</th><th>Interpreter</th><th>Composite</th></tr></thead><tbody><tr><td><strong>Intent</strong></td><td>Biểu diễn và <strong>diễn giải câu</strong> của một ngôn ngữ</td><td>Biểu diễn <strong>cây phần–toàn thể</strong>, đối xử lá và nhánh như nhau</td></tr><tr><td><strong>Cấu trúc</strong></td><td><strong>Là</strong> một Composite (terminal = leaf, non-terminal = composite)</td><td>Tổng quát hơn</td></tr><tr><td><strong>Ý nghĩa của cây</strong></td><td>Cây <strong>cú pháp</strong>: theo quy tắc ngữ pháp</td><td>Cây <strong>cấu trúc</strong>: thư mục, UI, trang bị</td></tr><tr><td><strong>Thao tác chính</strong></td><td><code>Interpret(context)</code> cho ra giá trị</td><td>Bất kỳ (<code>Draw</code>, <code>GetCost</code>…)</td></tr></tbody></table></div>
+<blockquote><p>Interpreter = Composite + <strong>ngữ pháp</strong> + <strong>context</strong>.</p>
+</blockquote>
+<h4 id="interpreter-vs-visitor"><a class="anchor" href="#interpreter-vs-visitor" aria-hidden="true">#</a>Interpreter vs Visitor</h4>
+<p>Interpreter đặt thao tác vào node; Visitor tách thao tác ra ngoài. Khi AST có nhiều thao tác, chuyển sang Visitor.</p>
+<h4 id="interpreter-vs-strategy"><a class="anchor" href="#interpreter-vs-strategy" aria-hidden="true">#</a>Interpreter vs Strategy</h4>
+<p>Một cây biểu thức đã dựng có thể xem như một <strong>strategy được tạo từ dữ liệu</strong>. Strategy chọn thuật toán <strong>có sẵn trong code</strong>; Interpreter <strong>dựng</strong> thuật toán từ dữ liệu lúc chạy.</p>
+<h4 id="interpreter-vs-command"><a class="anchor" href="#interpreter-vs-command" aria-hidden="true">#</a>Interpreter vs Command</h4>
+<p>Interpreter <strong>phân tích</strong> câu lệnh text, còn <strong>Command</strong> đóng gói việc thực thi. Console debug: parser (interpreter) tạo <code>GiveItemCommand</code>, rồi command chạy và có thể undo.</p>
+<h4 id="interpreter-flyweight"><a class="anchor" href="#interpreter-flyweight" aria-hidden="true">#</a>Interpreter + Flyweight</h4>
+<p>Các terminal giống nhau (<code>NumberExpr(0)</code>, <code>VarExpr(&quot;level&quot;)</code>) có thể dùng chung một instance.</p>
+<h3 id="13-pattern-combination-ket-hop-voi-pattern-khac"><a class="anchor" href="#13-pattern-combination-ket-hop-voi-pattern-khac" aria-hidden="true">#</a>13. Pattern Combination: kết hợp với pattern khác</h3>
+<ul>
+<li><strong>Interpreter + Composite:</strong> bản chất của cây biểu thức.</li>
+<li><strong>Interpreter + Visitor:</strong> nhiều thao tác trên AST.</li>
+<li><strong>Interpreter + Command:</strong> console lệnh, script cutscene.</li>
+<li><strong>Interpreter + Flyweight:</strong> chia sẻ terminal giống nhau.</li>
+<li><strong>Interpreter + Iterator:</strong> duyệt cây để tối ưu hoặc kiểm tra.</li>
+<li><strong>Interpreter + Observer:</strong> đánh giá lại điều kiện khi biến liên quan thay đổi (thay vì mỗi frame): quest &quot;sáng lên&quot; khi player lên cấp 10.</li>
+</ul>
+<div class="diagram"><pre class="mermaid" data-src="flowchart LR
+    SO[&quot;QuestDef.asset&lt;br/&gt;startCondition (text)&quot;] --&gt; PARSE[&quot;ConditionParser&lt;br/&gt;(parse một lần)&quot;]
+    PARSE --&gt; TREE[(&quot;Cây IExpr&lt;br/&gt;Composite&quot;)]
+    TREE -- &quot;Eval(ctx)&quot; --&gt; RES{true / false}
+    CTX[&quot;GameContext&lt;br/&gt;(whitelist biến/hàm)&quot;] -.-&gt; TREE
+    EV{{&quot;event LevelUp / QuestCompleted&lt;br/&gt;(Observer)&quot;}} -- &quot;đánh giá lại&quot; --&gt; TREE
+    TREE -- Accept --&gt; VAL[&quot;ValidateVisitor&lt;br/&gt;(Editor / CI)&quot;]">flowchart LR
+    SO[&quot;QuestDef.asset&lt;br/&gt;startCondition (text)&quot;] --&gt; PARSE[&quot;ConditionParser&lt;br/&gt;(parse một lần)&quot;]
+    PARSE --&gt; TREE[(&quot;Cây IExpr&lt;br/&gt;Composite&quot;)]
+    TREE -- &quot;Eval(ctx)&quot; --&gt; RES{true / false}
+    CTX[&quot;GameContext&lt;br/&gt;(whitelist biến/hàm)&quot;] -.-&gt; TREE
+    EV{{&quot;event LevelUp / QuestCompleted&lt;br/&gt;(Observer)&quot;}} -- &quot;đánh giá lại&quot; --&gt; TREE
+    TREE -- Accept --&gt; VAL[&quot;ValidateVisitor&lt;br/&gt;(Editor / CI)&quot;]</pre></div>
+<hr>
+<h2 id="bai-tap-thuc-hanh"><a class="anchor" href="#bai-tap-thuc-hanh" aria-hidden="true">#</a>Bài tập thực hành</h2>
+<p><strong>Bài 1: tự triển khai.</strong> Viết interpreter cho <strong>công thức số</strong> (<code>+ - * /</code>, ngoặc, biến <code>atk</code>, <code>str</code>, <code>level</code>), có parser. Đánh giá <code>atk * (1 + str / 100)</code> với <code>atk=50, str=20</code> phải ra <code>60</code>. Không nhìn code mẫu.</p>
+<details>
+<summary>Xem gợi ý</summary>
+
+<p>Độ ưu tiên toán tử được mã hóa bằng <strong>tầng của ngữ pháp</strong>: <code>expr</code> (cộng trừ) gọi <code>term</code> (nhân chia) gọi <code>factor</code> (số, biến, ngoặc). Nhân chia nằm sâu hơn nên được nhóm trước.</p>
+</details>
+
+<p><strong>Bài 2: refactor.</strong> Cho 20 hàm <code>bool CanOpenDialogueX(Player p)</code> trong một file. Chuyển sang <code>DialogueDef.condition</code> (string) + interpreter. Viết test so sánh kết quả cũ và mới cho 50 trạng thái player ngẫu nhiên.</p>
+<p><strong>Bài 3: kiểm tra khả năng mở rộng.</strong> Thêm: (a) toán tử <code>xor</code>; (b) hàm <code>random(0.3)</code> (đúng với xác suất 30%); (c) thông báo lỗi có <strong>vị trí ký tự</strong> (&quot;Lỗi ở cột 17: cần &#39;)&#39;&quot;). Mỗi yêu cầu sửa những file nào? Hàm <code>random</code> có làm hỏng tính chất gì của điều kiện (VD: kiểm tra 2 lần cho kết quả khác nhau)?</p>
+<p><strong>Bài 4: giải bằng cách khác.</strong> Thay vì text, dựng điều kiện bằng <code>[SerializeReference] ICondition</code> lồng nhau trong Inspector (<code>AllOf</code>, <code>AnyOf</code>, <code>Not</code>, <code>LevelAtLeast</code>, <code>QuestCompleted</code>). So sánh với text: designer thích cách nào? Cách nào dễ review trong Git diff? Cách nào không thể có lỗi cú pháp?</p>
+<p><strong>Bài 5: tìm trong dự án của bạn.</strong> Tìm nơi designer thường xuyên nhờ bạn sửa một con số hoặc một điều kiện. Tìm file có rất nhiều hàm cùng &quot;hình dạng&quot; (cùng kiểu so sánh, kết hợp). Đó là nơi một ngôn ngữ nhỏ hoặc cây điều kiện dữ liệu có thể giúp.</p>
+<hr>
+<h2 id="tom-tat-5-cau-hoi-cot-loi"><a class="anchor" href="#tom-tat-5-cau-hoi-cot-loi" aria-hidden="true">#</a>Tóm tắt: 5 câu hỏi cốt lõi</h2>
+<div class="table-wrap"><table><thead><tr><th>Câu hỏi</th><th>Trả lời</th></tr></thead><tbody><tr><td><strong>Why</strong></td><td>Vì logic lặp lại dạng tổ hợp (điều kiện, công thức) bị cứng trong code; người không lập trình không chỉnh được</td></tr><tr><td><strong>What</strong></td><td>Biểu diễn ngữ pháp của một ngôn ngữ nhỏ bằng cây class; mỗi node biết tự diễn giải</td></tr><tr><td><strong>How</strong></td><td>Terminal (số, biến, hàm) + non-terminal (and, or, so sánh) cùng interface <code>Interpret(ctx)</code>; parser chuyển text thành cây; Context là whitelist truy cập game</td></tr><tr><td><strong>When</strong></td><td>Ngôn ngữ nhỏ, nhiều câu, người khác viết, cần đổi không build lại. <strong>Không</strong> dùng cho ngữ pháp lớn (dùng Lua/Ink) hoặc chỉ vài điều kiện</td></tr><tr><td><strong>Trade-off</strong></td><td>Được: data-driven, mở rộng dễ, sandbox. Mất: chậm hơn code, phải tự làm parser và báo lỗi, dễ over-engineer</td></tr></tbody></table></div>
+</article><nav class="pager"><a class="pager-prev" href="visitor.html"><span class="pager-label">← Bài trước</span><span class="pager-title">Visitor</span></a><a class="pager-next" href="so-sanh.html"><span class="pager-label">Bài tiếp →</span><span class="pager-title">Bảng so sánh tổng hợp</span></a></nav>
+  <footer class="page-foot">Nguồn markdown: <code>content/24-interpreter.md</code></footer></main>
+  <aside class="toc" aria-label="Mục lục"><div class="toc-title">Trong bài này</div><ul><li class="toc-d2"><a href="#giai-doan-1-why-what">Giai đoạn 1 — Why &amp; What</a></li><li class="toc-d3"><a href="#1-problem-van-de-dat-ra">1. Problem: vấn đề đặt ra</a></li><li class="toc-d3"><a href="#2-solution-intent-y-tuong-giai-quyet">2. Solution &amp; Intent: ý tưởng giải quyết</a></li><li class="toc-d3"><a href="#3-applicability-khi-nao-nen-va-khong-nen-dung">3. Applicability: khi nào nên và không nên dùng</a></li><li class="toc-d2"><a href="#giai-doan-2-how">Giai đoạn 2 — How</a></li><li class="toc-d3"><a href="#4-structure-cau-truc-tong-quat">4. Structure: cấu trúc tổng quát</a></li><li class="toc-d3"><a href="#5-implementation-trien-khai-trong-unity">5. Implementation: triển khai trong Unity</a></li><li class="toc-d3"><a href="#6-refactoring-tu-300-ham-dieu-kien-sang-interpreter">6. Refactoring: từ 300 hàm điều kiện sang Interpreter</a></li><li class="toc-d3"><a href="#7-examples-vi-du-minh-hoa">7. Examples: ví dụ minh họa</a></li><li class="toc-d2"><a href="#giai-doan-3-trade-offs">Giai đoạn 3 — Trade-offs</a></li><li class="toc-d3"><a href="#8-pros-cons">8. Pros &amp; Cons</a></li><li class="toc-d3"><a href="#9-common-mistakes-loi-thuong-gap">9. Common Mistakes: lỗi thường gặp</a></li><li class="toc-d3"><a href="#10-design-principles-nguyen-ly-thiet-ke-lien-quan">10. Design Principles: nguyên lý thiết kế liên quan</a></li><li class="toc-d2"><a href="#giai-doan-4-advanced">Giai đoạn 4 — Advanced</a></li><li class="toc-d3"><a href="#11-variations-cac-bien-the">11. Variations: các biến thể</a></li><li class="toc-d3"><a href="#12-related-patterns-phan-biet-theo-intent">12. Related Patterns: phân biệt theo Intent</a></li><li class="toc-d3"><a href="#13-pattern-combination-ket-hop-voi-pattern-khac">13. Pattern Combination: kết hợp với pattern khác</a></li><li class="toc-d2"><a href="#bai-tap-thuc-hanh">Bài tập thực hành</a></li><li class="toc-d2"><a href="#tom-tat-5-cau-hoi-cot-loi">Tóm tắt: 5 câu hỏi cốt lõi</a></li></ul></aside>
+</div>
+<div class="scrim" hidden></div>
+<script src="assets/vendor/mermaid.min.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

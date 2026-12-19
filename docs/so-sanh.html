@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bảng so sánh tổng hợp — Design Patterns cho Unity Dev</title>
+<meta name="description" content="Phân biệt các pattern dễ nhầm theo Intent, kèm cây quyết định &quot;gặp vấn đề này thì nghĩ tới pattern nào&quot;.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧩</text></svg>">
+<script>try{var t=localStorage.getItem('dp-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.dataset.theme=t;}catch(e){}</script>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body class="has-toc">
+<a class="skip" href="#main">Bỏ qua tới nội dung</a>
+<header class="topbar">
+  <button class="menu-btn" type="button" aria-label="Mở menu" aria-expanded="false">☰</button>
+  <a class="brand" href="index.html"><span class="logo">🧩</span><span>Design Patterns cho Unity Dev</span></a>
+  <div class="search">
+    <input id="search-input" type="search" placeholder="Tìm pattern, khái niệm…  ( / )" autocomplete="off" aria-label="Tìm kiếm">
+    <div id="search-results" class="search-results" hidden></div>
+  </div>
+  <button class="theme-btn" type="button" aria-label="Đổi giao diện sáng/tối">🌓</button>
+</header>
+<div class="layout">
+  <aside class="sidebar"><nav class="sidebar-nav" aria-label="Danh sách bài học"><div class="nav-group"><div class="nav-group-title">Bắt đầu</div><ul><li><a href="index.html" class="">🏠 Trang chủ</a></li><li><a href="cach-hoc.html" class="">📖 Cách học &amp; kiến thức nền</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Chặng 1 — Gameplay hằng ngày</div><ul><li><a href="strategy.html" class=""><span class="num">01</span>Strategy</a></li><li><a href="state.html" class=""><span class="num">02</span>State</a></li><li><a href="observer.html" class=""><span class="num">03</span>Observer</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Chặng 2 — Xương sống của game</div><ul><li><a href="command.html" class=""><span class="num">04</span>Command</a></li><li><a href="object-pool.html" class=""><span class="num">05</span>Object Pool</a></li><li><a href="singleton.html" class=""><span class="num">06</span>Singleton</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Chặng 3 — Tạo và bọc object</div><ul><li><a href="factory-method.html" class=""><span class="num">07</span>Factory Method</a></li><li><a href="abstract-factory.html" class=""><span class="num">08</span>Abstract Factory</a></li><li><a href="decorator.html" class=""><span class="num">09</span>Decorator</a></li><li><a href="adapter.html" class=""><span class="num">10</span>Adapter</a></li><li><a href="facade.html" class=""><span class="num">11</span>Facade</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Chặng 4 — Tổ chức hệ thống lớn</div><ul><li><a href="mediator.html" class=""><span class="num">12</span>Mediator</a></li><li><a href="composite.html" class=""><span class="num">13</span>Composite</a></li><li><a href="template-method.html" class=""><span class="num">14</span>Template Method</a></li><li><a href="builder.html" class=""><span class="num">15</span>Builder</a></li><li><a href="prototype.html" class=""><span class="num">16</span>Prototype</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Chặng 5 — Bộ GoF còn lại</div><ul><li><a href="proxy.html" class=""><span class="num">17</span>Proxy</a></li><li><a href="bridge.html" class=""><span class="num">18</span>Bridge</a></li><li><a href="flyweight.html" class=""><span class="num">19</span>Flyweight</a></li><li><a href="chain-of-responsibility.html" class=""><span class="num">20</span>Chain of Responsibility</a></li><li><a href="iterator.html" class=""><span class="num">21</span>Iterator</a></li><li><a href="memento.html" class=""><span class="num">22</span>Memento</a></li><li><a href="visitor.html" class=""><span class="num">23</span>Visitor</a></li><li><a href="interpreter.html" class=""><span class="num">24</span>Interpreter</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Tổng hợp</div><ul><li><a href="so-sanh.html" class="active">📊 Bảng so sánh tổng hợp</a></li></ul></div></nav></aside>
+  <main id="main" class="content"><article class="prose"><h1 id="bang-so-sanh-tong-hop">Bảng so sánh tổng hợp</h1>
+<p>Sau 24 bài, câu hỏi khó nhất thường không phải &quot;pattern X là gì&quot; mà là <strong>&quot;pattern X khác pattern Y chỗ nào, khi cấu trúc class của chúng gần như y hệt nhau?&quot;</strong>. Trang này gom tất cả các cặp dễ nhầm lại một chỗ.</p>
+<div class="key-box">
+
+<p><strong>Nguyên tắc vàng:</strong> <em>Pattern được phân biệt bằng <strong>Intent</strong> (ý định, vấn đề nó giải quyết), không phải bằng sơ đồ UML.</em> Strategy, State, Bridge, Command đều là &quot;class giữ một interface và gọi nó&quot;. Thứ làm chúng khác nhau là <strong>câu hỏi mà mỗi pattern trả lời</strong>.</p>
+</div>
+
+<hr>
+<h2 id="1-toan-canh-moi-pattern-tra-loi-cau-hoi-gi"><a class="anchor" href="#1-toan-canh-moi-pattern-tra-loi-cau-hoi-gi" aria-hidden="true">#</a>1. Toàn cảnh: mỗi pattern trả lời câu hỏi gì?</h2>
+<h3 id="creational-tao-object"><a class="anchor" href="#creational-tao-object" aria-hidden="true">#</a>Creational: tạo object</h3>
+<div class="table-wrap"><table><thead><tr><th>Pattern</th><th>Câu hỏi nó trả lời</th><th>Ví dụ Unity một dòng</th></tr></thead><tbody><tr><td><a href="factory-method.html">Factory Method</a></td><td>&quot;Lớp con quyết định tạo <strong>loại</strong> object nào&quot;</td><td><code>EnemySpawner.CreateEnemy()</code> do từng spawner override</td></tr><tr><td><a href="abstract-factory.html">Abstract Factory</a></td><td>&quot;Tạo <strong>cả một họ</strong> object đi cùng nhau, đảm bảo nhất quán&quot;</td><td><code>IPlatformServices</code> tạo Achievement + Storage + IAP cùng nền tảng</td></tr><tr><td><a href="builder.html">Builder</a></td><td>&quot;Dựng object <strong>phức tạp từng bước</strong>, nhiều cấu hình&quot;</td><td><code>new CharacterBuilder().WithRace().WithClass().Build()</code></td></tr><tr><td><a href="prototype.html">Prototype</a></td><td>&quot;Tạo object bằng cách <strong>sao chép</strong> một mẫu có sẵn&quot;</td><td><code>Instantiate(prefab)</code>, clone <code>EnemyConfig</code></td></tr><tr><td><a href="singleton.html">Singleton</a></td><td>&quot;Đảm bảo <strong>chỉ một</strong> instance và có điểm truy cập toàn cục&quot;</td><td><code>AudioManager.Instance</code></td></tr><tr><td><a href="object-pool.html">Object Pool</a></td><td>&quot;<strong>Tái sử dụng</strong> object thay vì tạo/hủy liên tục&quot;</td><td><code>ObjectPool&lt;Bullet&gt;</code></td></tr></tbody></table></div>
+<h3 id="structural-ghep-object-va-class"><a class="anchor" href="#structural-ghep-object-va-class" aria-hidden="true">#</a>Structural: ghép object và class</h3>
+<div class="table-wrap"><table><thead><tr><th>Pattern</th><th>Câu hỏi nó trả lời</th><th>Ví dụ Unity một dòng</th></tr></thead><tbody><tr><td><a href="adapter.html">Adapter</a></td><td>&quot;Làm cho interface <strong>không tương thích</strong> dùng được&quot;</td><td>Bọc SDK quảng cáo bên thứ ba thành <code>IAdService</code></td></tr><tr><td><a href="bridge.html">Bridge</a></td><td>&quot;Tách <strong>hai chiều thay đổi</strong> để tránh N×M class&quot;</td><td>Tháp (cách nhắm) × Nguyên tố (hiệu ứng)</td></tr><tr><td><a href="composite.html">Composite</a></td><td>&quot;Đối xử <strong>một</strong> object và <strong>nhóm</strong> object như nhau (cây)&quot;</td><td>Cây trang bị, cây UI, behavior tree</td></tr><tr><td><a href="decorator.html">Decorator</a></td><td>&quot;<strong>Thêm hành vi</strong> cho object một cách động, xếp chồng&quot;</td><td><code>new FireRounds(new DoubleShot(gun))</code></td></tr><tr><td><a href="facade.html">Facade</a></td><td>&quot;Cung cấp <strong>cửa ngõ đơn giản</strong> cho hệ thống phức tạp&quot;</td><td><code>SceneFlow.LoadLevel()</code> che Addressables, fade, audio</td></tr><tr><td><a href="flyweight.html">Flyweight</a></td><td>&quot;<strong>Chia sẻ</strong> dữ liệu chung giữa rất nhiều object&quot;</td><td><code>BulletType</code> SO, <code>sharedMaterial</code></td></tr><tr><td><a href="proxy.html">Proxy</a></td><td>&quot;<strong>Kiểm soát truy cập</strong> tới object (lazy, cache, quyền)&quot;</td><td><code>AssetReference</code>, <code>CachedLeaderboard</code></td></tr></tbody></table></div>
+<h3 id="behavioral-giao-tiep-va-phan-chia-trach-nhiem"><a class="anchor" href="#behavioral-giao-tiep-va-phan-chia-trach-nhiem" aria-hidden="true">#</a>Behavioral: giao tiếp và phân chia trách nhiệm</h3>
+<div class="table-wrap"><table><thead><tr><th>Pattern</th><th>Câu hỏi nó trả lời</th><th>Ví dụ Unity một dòng</th></tr></thead><tbody><tr><td><a href="strategy.html">Strategy</a></td><td>&quot;<strong>Hoán đổi thuật toán</strong> mà không sửa nơi dùng&quot;</td><td><code>IMovementStrategy</code> cho AI</td></tr><tr><td><a href="state.html">State</a></td><td>&quot;Object <strong>đổi hành vi theo trạng thái</strong>, trạng thái tự chuyển&quot;</td><td>FSM nhân vật: Idle → Run → Jump</td></tr><tr><td><a href="observer.html">Observer</a></td><td>&quot;<strong>Thông báo</strong> cho nhiều bên khi có sự kiện, không phụ thuộc họ&quot;</td><td><code>event Action&lt;int&gt; OnHealthChanged</code></td></tr><tr><td><a href="command.html">Command</a></td><td>&quot;Biến <strong>yêu cầu thành object</strong> để hàng đợi, undo, replay&quot;</td><td><code>MoveCommand</code> với <code>Execute/Undo</code></td></tr><tr><td><a href="mediator.html">Mediator</a></td><td>&quot;<strong>Điều phối</strong> nhiều object để chúng không biết nhau&quot;</td><td><code>UIMediator</code> giữa các panel</td></tr><tr><td><a href="template-method.html">Template Method</a></td><td>&quot;Cố định <strong>khung thuật toán</strong>, cho lớp con điền các bước&quot;</td><td><code>Ability.Activate()</code> gọi <code>OnCast()</code> abstract</td></tr><tr><td><a href="chain-of-responsibility.html">Chain of Responsibility</a></td><td>&quot;Chuyển yêu cầu <strong>dọc chuỗi</strong> handler, ai xử lý cũng được&quot;</td><td>Pipeline sát thương: khiên → giáp → máu</td></tr><tr><td><a href="iterator.html">Iterator</a></td><td>&quot;<strong>Duyệt</strong> tập hợp mà không lộ cấu trúc&quot;</td><td><code>foreach</code>, <code>yield return</code>, Coroutine</td></tr><tr><td><a href="memento.html">Memento</a></td><td>&quot;<strong>Chụp và khôi phục</strong> trạng thái mà không phá đóng gói&quot;</td><td>Checkpoint, undo, rewind</td></tr><tr><td><a href="visitor.html">Visitor</a></td><td>&quot;<strong>Thêm thao tác</strong> trên nhiều loại phần tử mà không sửa chúng&quot;</td><td><code>ValidateVisitor</code> trên object level</td></tr><tr><td><a href="interpreter.html">Interpreter</a></td><td>&quot;Diễn giải <strong>ngôn ngữ nhỏ</strong> bằng cây class&quot;</td><td>Điều kiện quest do designer viết</td></tr></tbody></table></div>
+<hr>
+<h2 id="2-cac-cap-de-nham-phan-biet-theo-intent"><a class="anchor" href="#2-cac-cap-de-nham-phan-biet-theo-intent" aria-hidden="true">#</a>2. Các cặp dễ nhầm, phân biệt theo Intent</h2>
+<h3 id="strategy-vs-state"><a class="anchor" href="#strategy-vs-state" aria-hidden="true">#</a>Strategy vs State</h3>
+<div class="ba">
+<div class="before">
+<div class="ba-title">Strategy: "cách làm"</div>
+
+<ul>
+<li><strong>Client chọn</strong> strategy từ bên ngoài.</li>
+<li>Các strategy <strong>không biết nhau</strong>.</li>
+<li>Thường <strong>ít đổi</strong> trong vòng đời object.</li>
+<li><em>&quot;Dùng thuật toán tìm đường nào?&quot;</em></li>
+</ul>
+</div>
+<div class="after">
+<div class="ba-title">State: "đang ở trạng thái nào"</div>
+
+<ul>
+<li><strong>State tự chuyển</strong> sang state khác.</li>
+<li>Các state <strong>biết</strong> về state kế tiếp.</li>
+<li>Đổi <strong>liên tục</strong> theo sự kiện.</li>
+<li><em>&quot;Nhân vật đang nhảy thì bấm A làm gì?&quot;</em></li>
+</ul>
+</div>
+</div>
+
+<p><strong>Câu hỏi kiểm tra:</strong> <em>Ai quyết định thay đổi?</em> Bên ngoài thì là <strong>Strategy</strong>. Chính object hoặc state hiện tại thì là <strong>State</strong>.</p>
+<h3 id="factory-method-vs-abstract-factory"><a class="anchor" href="#factory-method-vs-abstract-factory" aria-hidden="true">#</a>Factory Method vs Abstract Factory</h3>
+<div class="table-wrap"><table><thead><tr><th></th><th>Factory Method</th><th>Abstract Factory</th></tr></thead><tbody><tr><td><strong>Tạo</strong></td><td><strong>Một</strong> sản phẩm</td><td><strong>Một họ</strong> sản phẩm liên quan</td></tr><tr><td><strong>Cơ chế</strong></td><td><strong>Kế thừa</strong>: lớp con override method tạo</td><td><strong>Composition</strong>: client giữ object factory</td></tr><tr><td><strong>Mục tiêu</strong></td><td>Cho lớp con quyết định loại object</td><td>Đảm bảo các sản phẩm <strong>nhất quán</strong> với nhau</td></tr><tr><td><strong>Dấu hiệu</strong></td><td><code>protected abstract Enemy Create()</code></td><td><code>IUIFactory { Button(); Panel(); Font(); }</code></td></tr></tbody></table></div>
+<p><strong>Quan hệ:</strong> mỗi method trong Abstract Factory thường <strong>là</strong> một Factory Method.</p>
+<h3 id="decorator-vs-proxy"><a class="anchor" href="#decorator-vs-proxy" aria-hidden="true">#</a>Decorator vs Proxy</h3>
+<div class="table-wrap"><table><thead><tr><th></th><th>Decorator</th><th>Proxy</th></tr></thead><tbody><tr><td><strong>Intent</strong></td><td><strong>Thêm</strong> hành vi</td><td><strong>Kiểm soát</strong> truy cập</td></tr><tr><td><strong>Ai tạo object bên trong</strong></td><td>Client tạo rồi đưa vào</td><td>Proxy thường tự tạo hoặc quản lý</td></tr><tr><td><strong>Số lớp bọc</strong></td><td>Nhiều, xếp chồng</td><td>Thường một</td></tr><tr><td><strong>Bỏ wrapper đi</strong></td><td>Vẫn đúng, chỉ mất tính năng</td><td>Có thể sai (load sớm, không kiểm quyền)</td></tr></tbody></table></div>
+<p><strong>Câu hỏi kiểm tra:</strong> <em>Tôi đang <strong>bổ sung</strong> hay đang <strong>canh cổng</strong>?</em></p>
+<h3 id="adapter-vs-facade-vs-proxy-vs-decorator-bon-loai-wrapper"><a class="anchor" href="#adapter-vs-facade-vs-proxy-vs-decorator-bon-loai-wrapper" aria-hidden="true">#</a>Adapter vs Facade vs Proxy vs Decorator (bốn loại wrapper)</h3>
+<div class="table-wrap"><table><thead><tr><th>Wrapper</th><th>Interface so với object bên trong</th><th>Bọc bao nhiêu object</th><th>Mục đích</th></tr></thead><tbody><tr><td><strong>Adapter</strong></td><td><strong>Khác</strong>: chuyển sang interface client cần</td><td>Thường một</td><td>Tương thích</td></tr><tr><td><strong>Facade</strong></td><td><strong>Mới, đơn giản hơn</strong></td><td><strong>Nhiều</strong> (cả hệ thống con)</td><td>Đơn giản hóa</td></tr><tr><td><strong>Proxy</strong></td><td><strong>Giống hệt</strong></td><td>Một</td><td>Kiểm soát truy cập</td></tr><tr><td><strong>Decorator</strong></td><td><strong>Giống hệt</strong> (có thể mở rộng)</td><td>Một (nhưng xếp chồng)</td><td>Thêm hành vi</td></tr></tbody></table></div>
+<div class="diagram"><pre class="mermaid" data-src="flowchart LR
+    Q1{Interface có&lt;br/&gt;giống object&lt;br/&gt;bên trong?} -- Khác --&gt; Q2{Bọc một hay&lt;br/&gt;cả hệ thống?}
+    Q2 -- Một object --&gt; AD[Adapter]
+    Q2 -- Nhiều object --&gt; FA[Facade]
+    Q1 -- Giống --&gt; Q3{Mục đích?}
+    Q3 -- Thêm hành vi --&gt; DE[Decorator]
+    Q3 -- Kiểm soát truy cập --&gt; PR[Proxy]">flowchart LR
+    Q1{Interface có&lt;br/&gt;giống object&lt;br/&gt;bên trong?} -- Khác --&gt; Q2{Bọc một hay&lt;br/&gt;cả hệ thống?}
+    Q2 -- Một object --&gt; AD[Adapter]
+    Q2 -- Nhiều object --&gt; FA[Facade]
+    Q1 -- Giống --&gt; Q3{Mục đích?}
+    Q3 -- Thêm hành vi --&gt; DE[Decorator]
+    Q3 -- Kiểm soát truy cập --&gt; PR[Proxy]</pre></div>
+<h3 id="observer-vs-mediator"><a class="anchor" href="#observer-vs-mediator" aria-hidden="true">#</a>Observer vs Mediator</h3>
+<div class="table-wrap"><table><thead><tr><th></th><th>Observer</th><th>Mediator</th></tr></thead><tbody><tr><td><strong>Hướng giao tiếp</strong></td><td><strong>Một → nhiều</strong>, một chiều</td><td><strong>Nhiều ↔ nhiều</strong>, qua trung gian</td></tr><tr><td><strong>Ai biết logic điều phối</strong></td><td>Không ai: subject chỉ phát, observer tự phản ứng</td><td><strong>Mediator</strong> biết hết và quyết định</td></tr><tr><td><strong>Phụ thuộc</strong></td><td>Subject không biết observer cụ thể</td><td>Các bên chỉ biết mediator</td></tr><tr><td><strong>Khi nào</strong></td><td>&quot;Máu thay đổi, ai quan tâm thì nghe&quot;</td><td>&quot;Chọn item trong túi thì panel chi tiết, nút Bán, preview 3D cùng phản ứng theo luật&quot;</td></tr></tbody></table></div>
+<p><strong>Thường dùng cùng nhau:</strong> mediator <strong>subscribe</strong> event của các thành phần (Observer), rồi điều phối.</p>
+<h3 id="command-vs-strategy"><a class="anchor" href="#command-vs-strategy" aria-hidden="true">#</a>Command vs Strategy</h3>
+<div class="table-wrap"><table><thead><tr><th></th><th>Command</th><th>Strategy</th></tr></thead><tbody><tr><td><strong>Đóng gói</strong></td><td><strong>Một yêu cầu</strong> (ai, làm gì, với tham số gì)</td><td><strong>Một thuật toán</strong> (cách làm)</td></tr><tr><td><strong>Vòng đời</strong></td><td>Tạo, đưa vào hàng đợi, thực thi, có thể undo</td><td>Gắn vào context, gọi nhiều lần</td></tr><tr><td><strong>Có trạng thái</strong></td><td>Thường có (tham số, dữ liệu undo)</td><td>Thường không</td></tr></tbody></table></div>
+<h3 id="template-method-vs-strategy"><a class="anchor" href="#template-method-vs-strategy" aria-hidden="true">#</a>Template Method vs Strategy</h3>
+<div class="table-wrap"><table><thead><tr><th></th><th>Template Method</th><th>Strategy</th></tr></thead><tbody><tr><td><strong>Cơ chế</strong></td><td><strong>Kế thừa</strong>: lớp con override bước</td><td><strong>Composition</strong>: truyền object vào</td></tr><tr><td><strong>Đổi lúc runtime</strong></td><td>Không</td><td>Có</td></tr><tr><td><strong>Phạm vi thay đổi</strong></td><td><strong>Một vài bước</strong> trong khung cố định</td><td><strong>Toàn bộ</strong> thuật toán</td></tr></tbody></table></div>
+<h3 id="composite-vs-decorator"><a class="anchor" href="#composite-vs-decorator" aria-hidden="true">#</a>Composite vs Decorator</h3>
+<p>Cả hai đều dùng cấu trúc đệ quy cùng interface. <strong>Composite</strong> có <strong>nhiều con</strong> và mục đích là <strong>gộp</strong> (&quot;tổng của cả nhóm&quot;). <strong>Decorator</strong> có <strong>đúng một</strong> con và mục đích là <strong>bổ sung</strong>.</p>
+<h3 id="chain-of-responsibility-vs-decorator"><a class="anchor" href="#chain-of-responsibility-vs-decorator" aria-hidden="true">#</a>Chain of Responsibility vs Decorator</h3>
+<p>Cùng là linked list các object cùng interface. <strong>Chain</strong> được phép <strong>dừng</strong> giữa chừng và mục đích là tìm người xử lý. <strong>Decorator</strong> <strong>luôn</strong> chuyển tới object bên trong.</p>
+<h3 id="chain-of-responsibility-vs-observer"><a class="anchor" href="#chain-of-responsibility-vs-observer" aria-hidden="true">#</a>Chain of Responsibility vs Observer</h3>
+<p><strong>Chain</strong>: tuần tự, có thứ tự, một handler có thể <strong>chặn</strong> các handler sau. <strong>Observer</strong>: mọi subscriber đều nhận, không ai chặn được ai.</p>
+<h3 id="bridge-vs-strategy"><a class="anchor" href="#bridge-vs-strategy" aria-hidden="true">#</a>Bridge vs Strategy</h3>
+<p>Cấu trúc gần như giống nhau. <strong>Bridge</strong> khi <strong>cả hai phía</strong> đều có hệ phân cấp (N cách nhắm × M nguyên tố). <strong>Strategy</strong> khi chỉ có <strong>một</strong> context và nhiều thuật toán.</p>
+<h3 id="flyweight-vs-object-pool-vs-singleton"><a class="anchor" href="#flyweight-vs-object-pool-vs-singleton" aria-hidden="true">#</a>Flyweight vs Object Pool vs Singleton</h3>
+<div class="table-wrap"><table><thead><tr><th></th><th>Flyweight</th><th>Object Pool</th><th>Singleton</th></tr></thead><tbody><tr><td><strong>Số instance</strong></td><td>Một <strong>mỗi loại</strong></td><td>Nhiều, <strong>tái sử dụng</strong></td><td><strong>Một</strong> cho cả class</td></tr><tr><td><strong>Dùng đồng thời bởi</strong></td><td><strong>Nhiều</strong> client cùng lúc</td><td><strong>Một</strong> client mỗi lúc (mượn/trả)</td><td>Mọi client</td></tr><tr><td><strong>Trạng thái</strong></td><td>Bất biến</td><td>Thay đổi, reset khi trả</td><td>Thường thay đổi</td></tr><tr><td><strong>Giải quyết</strong></td><td>Dữ liệu trùng lặp</td><td>Chi phí tạo/hủy, GC</td><td>Truy cập toàn cục, duy nhất</td></tr></tbody></table></div>
+<h3 id="prototype-vs-memento"><a class="anchor" href="#prototype-vs-memento" aria-hidden="true">#</a>Prototype vs Memento</h3>
+<p>Cả hai đều copy trạng thái. <strong>Prototype</strong> copy để tạo <strong>object mới hoạt động độc lập</strong>. <strong>Memento</strong> copy để <strong>cất đi</strong> và <strong>khôi phục</strong> object cũ.</p>
+<h3 id="memento-vs-command-cho-undo"><a class="anchor" href="#memento-vs-command-cho-undo" aria-hidden="true">#</a>Memento vs Command (cho Undo)</h3>
+<p><strong>Memento</strong> lưu <strong>trạng thái</strong>: luôn đúng, tốn bộ nhớ. <strong>Command</strong> lưu <strong>thao tác</strong>: nhẹ, nhưng <code>Undo()</code> phải viết đúng. Thực tế hay <strong>kết hợp</strong>: command chụp memento nhỏ của phần bị ảnh hưởng.</p>
+<h3 id="builder-vs-abstract-factory-vs-factory-method"><a class="anchor" href="#builder-vs-abstract-factory-vs-factory-method" aria-hidden="true">#</a>Builder vs Abstract Factory vs Factory Method</h3>
+<div class="table-wrap"><table><thead><tr><th></th><th>Builder</th><th>Abstract Factory</th><th>Factory Method</th></tr></thead><tbody><tr><td><strong>Trọng tâm</strong></td><td><strong>Cách dựng</strong> từng bước</td><td><strong>Họ</strong> sản phẩm nhất quán</td><td><strong>Loại</strong> sản phẩm do lớp con chọn</td></tr><tr><td><strong>Trả về</strong></td><td>Một object phức tạp, <strong>sau nhiều bước</strong></td><td>Mỗi method trả một sản phẩm <strong>ngay</strong></td><td>Một sản phẩm <strong>ngay</strong></td></tr></tbody></table></div>
+<h3 id="iterator-vs-visitor"><a class="anchor" href="#iterator-vs-visitor" aria-hidden="true">#</a>Iterator vs Visitor</h3>
+<p><strong>Iterator</strong> <strong>đi qua</strong> các phần tử (&quot;tiếp theo là gì?&quot;). <strong>Visitor</strong> <strong>làm việc</strong> tại mỗi phần tử theo kiểu của nó (&quot;với loại X thì làm gì?&quot;). Hay dùng cùng nhau.</p>
+<h3 id="interpreter-vs-composite"><a class="anchor" href="#interpreter-vs-composite" aria-hidden="true">#</a>Interpreter vs Composite</h3>
+<p>Interpreter <strong>là</strong> Composite áp dụng cho <strong>ngữ pháp</strong>: terminal là lá, non-terminal là nhánh, <code>Interpret()</code> là thao tác đệ quy, cộng thêm Context.</p>
+<h3 id="facade-vs-mediator-vs-singleton"><a class="anchor" href="#facade-vs-mediator-vs-singleton" aria-hidden="true">#</a>Facade vs Mediator vs Singleton</h3>
+<p>Ba thứ này hay bị gộp thành một class &quot;Manager&quot; khổng lồ:</p>
+<ul>
+<li><strong>Facade</strong>: <strong>đơn giản hóa</strong> cách gọi vào hệ thống con. Hệ thống con <strong>không biết</strong> facade.</li>
+<li><strong>Mediator</strong>: <strong>điều phối</strong> các thành phần <strong>ngang hàng</strong>. Các thành phần <strong>biết</strong> mediator và gửi sự kiện cho nó.</li>
+<li><strong>Singleton</strong>: <strong>cách truy cập</strong> (một instance toàn cục). Nó không phải mục đích thiết kế.</li>
+</ul>
+<p>Một <code>GameManager</code> có thể <strong>vừa</strong> là facade <strong>vừa</strong> là singleton, nhưng nên ý thức rõ mình đang dùng vai trò nào.</p>
+<hr>
+<h2 id="3-gap-van-de-nay-thi-nghi-toi-pattern-nao"><a class="anchor" href="#3-gap-van-de-nay-thi-nghi-toi-pattern-nao" aria-hidden="true">#</a>3. Gặp vấn đề này thì nghĩ tới pattern nào?</h2>
+<div class="table-wrap"><table><thead><tr><th>Triệu chứng trong code</th><th>Nghĩ tới</th></tr></thead><tbody><tr><td><code>switch</code>/<code>if</code> theo <strong>loại thuật toán</strong>, ngày càng dài</td><td>Strategy</td></tr><tr><td><code>switch</code> theo <strong>trạng thái</strong> trong <code>Update()</code>, cờ <code>isJumping</code>, <code>isAttacking</code> chồng chéo</td><td>State</td></tr><tr><td>Class A gọi thẳng UI, audio, achievement khi có sự kiện</td><td>Observer</td></tr><tr><td>Cần <strong>undo</strong>, <strong>replay</strong>, <strong>hàng đợi lệnh</strong>, rebind phím</td><td>Command (+ Memento)</td></tr><tr><td><code>Instantiate</code>/<code>Destroy</code> liên tục gây GC spike</td><td>Object Pool</td></tr><tr><td>Cần một service duy nhất, truy cập từ khắp nơi</td><td>Singleton (cân nhắc Service Locator/DI)</td></tr><tr><td><code>new ConcreteX()</code> rải rác, muốn lớp con chọn loại</td><td>Factory Method</td></tr><tr><td>Phải đảm bảo các object cùng &quot;bộ&quot; (cùng nền tảng, cùng theme)</td><td>Abstract Factory</td></tr><tr><td>Muốn thêm tính năng tổ hợp (lửa + bắn đôi + xuyên giáp) mà không bùng nổ lớp con</td><td>Decorator</td></tr><tr><td>SDK/thư viện bên thứ ba có interface không khớp</td><td>Adapter</td></tr><tr><td>Client phải gọi 5 hệ thống theo đúng thứ tự cho một việc</td><td>Facade</td></tr><tr><td>Nhiều panel/object gọi chéo nhau như mạng nhện</td><td>Mediator</td></tr><tr><td>Cấu trúc cây, muốn xử lý lá và nhóm như nhau</td><td>Composite</td></tr><tr><td>Nhiều class có cùng khung, chỉ khác vài bước</td><td>Template Method</td></tr><tr><td>Constructor 10 tham số, nhiều cấu hình tùy chọn</td><td>Builder</td></tr><tr><td>Cần tạo nhiều biến thể từ một mẫu đã cấu hình</td><td>Prototype</td></tr><tr><td>Asset nặng load quá sớm; gọi server lặp lại; cần kiểm quyền</td><td>Proxy</td></tr><tr><td>Tên class là tích của hai tính từ (<code>FireAreaTower</code>), N×M class</td><td>Bridge</td></tr><tr><td>Hàng nghìn object nhân bản cùng dữ liệu</td><td>Flyweight</td></tr><tr><td>Chuỗi <code>if (...) return;</code> dài, bước thay đổi theo buff/item</td><td>Chain of Responsibility</td></tr><tr><td>Client duyệt thẳng <code>bags[i].slots[x,y]</code></td><td>Iterator</td></tr><tr><td>Hệ thống save/checkpoint đọc field private của object khác</td><td>Memento</td></tr><tr><td>Thêm thao tác (export, validate) phải sửa mọi class phần tử</td><td>Visitor</td></tr><tr><td>Designer liên tục nhờ sửa điều kiện/công thức trong code</td><td>Interpreter (hoặc dữ liệu hóa đơn giản hơn)</td></tr></tbody></table></div>
+<hr>
+<h2 id="4-nhung-pattern-hay-di-cung-nhau-trong-game-unity"><a class="anchor" href="#4-nhung-pattern-hay-di-cung-nhau-trong-game-unity" aria-hidden="true">#</a>4. Những pattern hay đi cùng nhau trong game Unity</h2>
+<div class="diagram"><pre class="mermaid" data-src="flowchart TB
+    subgraph Input
+        CMD[Command] --&gt; COR[Chain of Responsibility&lt;br/&gt;input layers]
+    end
+    subgraph Character
+        ST[State] --&gt; STR[Strategy]
+        ST --&gt; OBS[Observer]
+    end
+    subgraph Combat
+        FAC[Factory] --&gt; POOL[Object Pool]
+        POOL --&gt; FLY[Flyweight SO]
+        DEC[Decorator] --&gt; COR2[Chain&lt;br/&gt;damage pipeline]
+    end
+    subgraph UI
+        MED[Mediator] --&gt; OBS2[Observer]
+        FAC2[Facade] --&gt; PROXY[Proxy / Addressables]
+    end
+    subgraph Data
+        BUI[Builder] --&gt; PROTO[Prototype]
+        MEM[Memento] --&gt; CMD2[Command undo]
+        INT[Interpreter] --&gt; VIS[Visitor] --&gt; COMP[Composite]
+    end
+    Input --&gt; Character --&gt; Combat
+    Combat --&gt; UI">flowchart TB
+    subgraph Input
+        CMD[Command] --&gt; COR[Chain of Responsibility&lt;br/&gt;input layers]
+    end
+    subgraph Character
+        ST[State] --&gt; STR[Strategy]
+        ST --&gt; OBS[Observer]
+    end
+    subgraph Combat
+        FAC[Factory] --&gt; POOL[Object Pool]
+        POOL --&gt; FLY[Flyweight SO]
+        DEC[Decorator] --&gt; COR2[Chain&lt;br/&gt;damage pipeline]
+    end
+    subgraph UI
+        MED[Mediator] --&gt; OBS2[Observer]
+        FAC2[Facade] --&gt; PROXY[Proxy / Addressables]
+    end
+    subgraph Data
+        BUI[Builder] --&gt; PROTO[Prototype]
+        MEM[Memento] --&gt; CMD2[Command undo]
+        INT[Interpreter] --&gt; VIS[Visitor] --&gt; COMP[Composite]
+    end
+    Input --&gt; Character --&gt; Combat
+    Combat --&gt; UI</pre></div>
+<div class="table-wrap"><table><thead><tr><th>Bộ đôi / bộ ba</th><th>Vì sao hợp nhau</th></tr></thead><tbody><tr><td><strong>State + Strategy + Observer</strong></td><td>State quyết định hành vi theo trạng thái, Strategy cho chi tiết thuật toán, Observer báo cho UI/audio</td></tr><tr><td><strong>Factory + Object Pool + Flyweight</strong></td><td>Factory quyết định tạo gì, Pool tái sử dụng, Flyweight chia sẻ dữ liệu cấu hình</td></tr><tr><td><strong>Command + Memento</strong></td><td>Undo/redo: command biết &quot;đã làm gì&quot;, memento biết &quot;quay về thế nào&quot;</td></tr><tr><td><strong>Composite + Visitor + Iterator</strong></td><td>Cây dữ liệu, thao tác tách rời, cách duyệt tách rời</td></tr><tr><td><strong>Interpreter + Composite + Visitor</strong></td><td>Ngôn ngữ nhỏ: cây cú pháp, nhiều thao tác trên cây</td></tr><tr><td><strong>Mediator + Observer</strong></td><td>Mediator nghe event của các thành phần rồi điều phối</td></tr><tr><td><strong>Facade + Proxy + Singleton</strong></td><td>Cửa ngõ đơn giản, kiểm soát tài nguyên nặng, truy cập toàn cục</td></tr><tr><td><strong>Decorator + Chain</strong></td><td>Bổ sung hành vi cho vũ khí; xử lý sát thương theo từng lớp ở phía nhận</td></tr></tbody></table></div>
+<hr>
+<h2 id="5-loi-khuyen-cuoi-tu-mot-senior"><a class="anchor" href="#5-loi-khuyen-cuoi-tu-mot-senior" aria-hidden="true">#</a>5. Lời khuyên cuối từ một senior</h2>
+<ol>
+<li><strong>Đừng bắt đầu bằng pattern.</strong> Bắt đầu bằng code đơn giản nhất chạy được. Pattern là <strong>phản ứng với nỗi đau thật</strong> (lần thứ hai, thứ ba phải sửa cùng một chỗ).</li>
+<li><strong>&quot;Chỉ có 1–2 trường hợp&quot; thì gần như luôn không cần pattern.</strong> YAGNI. Nhưng hãy viết code sao cho <strong>dễ refactor</strong> sang pattern khi trường hợp thứ ba xuất hiện.</li>
+<li><strong>Unity đã cài sẵn nhiều pattern:</strong> component (Strategy/Bridge), prefab (Prototype), ScriptableObject (Flyweight/Strategy), <code>UnityEvent</code>/C# event (Observer), <code>ObjectPool&lt;T&gt;</code> (Object Pool), Coroutine (Iterator), Addressables (Proxy), Animator (State). Hiểu pattern giúp bạn <strong>dùng engine đúng cách</strong>, không chỉ để tự viết lại.</li>
+<li><strong>Gọi tên đúng giúp giao tiếp.</strong> Nói &quot;cái này là Decorator&quot; thì cả team hiểu ngay cấu trúc, cách mở rộng và giới hạn của nó.</li>
+<li><strong>Luôn hỏi 5 câu:</strong> Why, What, How, When, Trade-off. Nếu không trả lời được &quot;Trade-off&quot;, bạn chưa thật sự hiểu pattern đó.</li>
+</ol>
+<p>Chúc bạn học tốt. Quay lại <a href="cach-hoc.html">Cách học Design Pattern</a> hoặc bắt đầu ôn từ <a href="strategy.html">bài 01: Strategy</a>.</p>
+</article><nav class="pager"><a class="pager-prev" href="interpreter.html"><span class="pager-label">← Bài trước</span><span class="pager-title">Interpreter</span></a><span></span></nav>
+  <footer class="page-foot">Nguồn markdown: <code>content/99-so-sanh.md</code></footer></main>
+  <aside class="toc" aria-label="Mục lục"><div class="toc-title">Trong bài này</div><ul><li class="toc-d2"><a href="#1-toan-canh-moi-pattern-tra-loi-cau-hoi-gi">1. Toàn cảnh: mỗi pattern trả lời câu hỏi gì?</a></li><li class="toc-d3"><a href="#creational-tao-object">Creational: tạo object</a></li><li class="toc-d3"><a href="#structural-ghep-object-va-class">Structural: ghép object và class</a></li><li class="toc-d3"><a href="#behavioral-giao-tiep-va-phan-chia-trach-nhiem">Behavioral: giao tiếp và phân chia trách nhiệm</a></li><li class="toc-d2"><a href="#2-cac-cap-de-nham-phan-biet-theo-intent">2. Các cặp dễ nhầm, phân biệt theo Intent</a></li><li class="toc-d3"><a href="#strategy-vs-state">Strategy vs State</a></li><li class="toc-d3"><a href="#factory-method-vs-abstract-factory">Factory Method vs Abstract Factory</a></li><li class="toc-d3"><a href="#decorator-vs-proxy">Decorator vs Proxy</a></li><li class="toc-d3"><a href="#adapter-vs-facade-vs-proxy-vs-decorator-bon-loai-wrapper">Adapter vs Facade vs Proxy vs Decorator (bốn loại wrapper)</a></li><li class="toc-d3"><a href="#observer-vs-mediator">Observer vs Mediator</a></li><li class="toc-d3"><a href="#command-vs-strategy">Command vs Strategy</a></li><li class="toc-d3"><a href="#template-method-vs-strategy">Template Method vs Strategy</a></li><li class="toc-d3"><a href="#composite-vs-decorator">Composite vs Decorator</a></li><li class="toc-d3"><a href="#chain-of-responsibility-vs-decorator">Chain of Responsibility vs Decorator</a></li><li class="toc-d3"><a href="#chain-of-responsibility-vs-observer">Chain of Responsibility vs Observer</a></li><li class="toc-d3"><a href="#bridge-vs-strategy">Bridge vs Strategy</a></li><li class="toc-d3"><a href="#flyweight-vs-object-pool-vs-singleton">Flyweight vs Object Pool vs Singleton</a></li><li class="toc-d3"><a href="#prototype-vs-memento">Prototype vs Memento</a></li><li class="toc-d3"><a href="#memento-vs-command-cho-undo">Memento vs Command (cho Undo)</a></li><li class="toc-d3"><a href="#builder-vs-abstract-factory-vs-factory-method">Builder vs Abstract Factory vs Factory Method</a></li><li class="toc-d3"><a href="#iterator-vs-visitor">Iterator vs Visitor</a></li><li class="toc-d3"><a href="#interpreter-vs-composite">Interpreter vs Composite</a></li><li class="toc-d3"><a href="#facade-vs-mediator-vs-singleton">Facade vs Mediator vs Singleton</a></li><li class="toc-d2"><a href="#3-gap-van-de-nay-thi-nghi-toi-pattern-nao">3. Gặp vấn đề này thì nghĩ tới pattern nào?</a></li><li class="toc-d2"><a href="#4-nhung-pattern-hay-di-cung-nhau-trong-game-unity">4. Những pattern hay đi cùng nhau trong game Unity</a></li><li class="toc-d2"><a href="#5-loi-khuyen-cuoi-tu-mot-senior">5. Lời khuyên cuối từ một senior</a></li></ul></aside>
+</div>
+<div class="scrim" hidden></div>
+<script src="assets/vendor/mermaid.min.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>
