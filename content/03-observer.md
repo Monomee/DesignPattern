@@ -86,7 +86,7 @@ flowchart LR
     PH -- " " --> V[LowHpVignette]
     PH -- "OnDied" --> G[GameOverScreen]
     PH -- " " --> AC[Achievements]
-    style PH fill:#fde7c8,stroke:#c2620e
+    style PH fill:#fde7c8,stroke:#c2620e,color:#1f2937
 ```
 
 - **Subject** (`PlayerHealth`) chỉ biết: "tôi có một danh sách người nghe, và họ có một method nhận thông báo". Không biết họ là UI hay audio.

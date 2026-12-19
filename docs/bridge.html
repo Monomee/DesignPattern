@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bridge — Design Patterns cho Unity Dev</title>
+<meta name="description" content="Tách một khái niệm lớn thành hai hệ phân cấp độc lập (abstraction và implementation) để mỗi bên phát triển riêng.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧩</text></svg>">
+<script>try{var t=localStorage.getItem('dp-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.dataset.theme=t;}catch(e){}</script>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body class="has-toc">
+<a class="skip" href="#main">Bỏ qua tới nội dung</a>
+<header class="topbar">
+  <button class="menu-btn" type="button" aria-label="Mở menu" aria-expanded="false">☰</button>
+  <a class="brand" href="index.html"><span class="logo">🧩</span><span>Design Patterns cho Unity Dev</span></a>
+  <div class="search">
+    <input id="search-input" type="search" placeholder="Tìm pattern, khái niệm…  ( / )" autocomplete="off" aria-label="Tìm kiếm">
+    <div id="search-results" class="search-results" hidden></div>
+  </div>
+  <button class="theme-btn" type="button" aria-label="Đổi giao diện sáng/tối">🌓</button>
+</header>
+<div class="layout">
+  <aside class="sidebar"><nav class="sidebar-nav" aria-label="Danh sách bài học"><div class="nav-group"><div class="nav-group-title">Bắt đầu</div><ul><li><a href="index.html" class="">🏠 Trang chủ</a></li><li><a href="cach-hoc.html" class="">📖 Cách học &amp; kiến thức nền</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Chặng 1 — Gameplay hằng ngày</div><ul><li><a href="strategy.html" class=""><span class="num">01</span>Strategy</a></li><li><a href="state.html" class=""><span class="num">02</span>State</a></li><li><a href="observer.html" class=""><span class="num">03</span>Observer</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Chặng 2 — Xương sống của game</div><ul><li><a href="command.html" class=""><span class="num">04</span>Command</a></li><li><a href="object-pool.html" class=""><span class="num">05</span>Object Pool</a></li><li><a href="singleton.html" class=""><span class="num">06</span>Singleton</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Chặng 3 — Tạo và bọc object</div><ul><li><a href="factory-method.html" class=""><span class="num">07</span>Factory Method</a></li><li><a href="abstract-factory.html" class=""><span class="num">08</span>Abstract Factory</a></li><li><a href="decorator.html" class=""><span class="num">09</span>Decorator</a></li><li><a href="adapter.html" class=""><span class="num">10</span>Adapter</a></li><li><a href="facade.html" class=""><span class="num">11</span>Facade</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Chặng 4 — Tổ chức hệ thống lớn</div><ul><li><a href="mediator.html" class=""><span class="num">12</span>Mediator</a></li><li><a href="composite.html" class=""><span class="num">13</span>Composite</a></li><li><a href="template-method.html" class=""><span class="num">14</span>Template Method</a></li><li><a href="builder.html" class=""><span class="num">15</span>Builder</a></li><li><a href="prototype.html" class=""><span class="num">16</span>Prototype</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Chặng 5 — Bộ GoF còn lại</div><ul><li><a href="proxy.html" class=""><span class="num">17</span>Proxy</a></li><li><a href="bridge.html" class="active"><span class="num">18</span>Bridge</a></li><li><a href="flyweight.html" class=""><span class="num">19</span>Flyweight</a></li><li><a href="chain-of-responsibility.html" class=""><span class="num">20</span>Chain of Responsibility</a></li><li><a href="iterator.html" class=""><span class="num">21</span>Iterator</a></li><li><a href="memento.html" class=""><span class="num">22</span>Memento</a></li><li><a href="visitor.html" class=""><span class="num">23</span>Visitor</a></li><li><a href="interpreter.html" class=""><span class="num">24</span>Interpreter</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Tổng hợp</div><ul><li><a href="so-sanh.html" class="">📊 Bảng so sánh tổng hợp</a></li></ul></div></nav></aside>
+  <main id="main" class="content"><article class="prose"><div class="page-meta">
+    <span class="lesson-no">Bài 18 / 24</span>
+    <span class="badge cat-structural" title="Structural">Cấu trúc</span>
+    <span class="difficulty" title="Độ khó">●●●●○</span>
+    <span class="freq">Tần suất dùng trong Unity: <b>Thấp–Trung bình</b></span>
+  </div><h1 id="bridge-pattern">Bridge Pattern</h1>
+<blockquote><p><strong>Intent:</strong> <strong>Tách abstraction khỏi implementation</strong> để cả hai có thể <strong>thay đổi độc lập</strong>. Thay vì một cây kế thừa phình theo cấp số nhân, ta có <strong>hai cây nhỏ</strong> nối với nhau bằng <strong>composition</strong> (cây cầu).</p>
+</blockquote>
+<div class="key-box">
+
+<p><strong>Một câu để nhớ:</strong> <em>&quot;Khi bạn thấy tên class kiểu <code>MobileXboxFireTurret</code>, tức là đang có 2–3 chiều thay đổi bị nhét vào một cây kế thừa. Hãy chặt nó thành nhiều cây và nối chúng bằng một field.&quot;</em></p>
+<p><strong>Ẩn dụ đời thường:</strong> Điều khiển từ xa (abstraction) và TV (implementation). Có điều khiển cơ bản, điều khiển cao cấp (thêm nút mute, thêm giọng nói). Có TV Sony, TV LG, máy chiếu. Bạn không cần sản xuất &quot;điều khiển cao cấp dành riêng cho LG&quot;. Điều khiển nào cũng nói chuyện với TV qua một <strong>giao thức chung</strong> (cây cầu).</p>
+</div>
+
+<hr>
+<h2 id="giai-doan-1-why-what"><a class="anchor" href="#giai-doan-1-why-what" aria-hidden="true">#</a>Giai đoạn 1 — Why &amp; What</h2>
+<h3 id="1-problem-van-de-dat-ra"><a class="anchor" href="#1-problem-van-de-dat-ra" aria-hidden="true">#</a>1. Problem: vấn đề đặt ra</h3>
+<p>Game tower defense có <strong>tháp phòng thủ</strong>. Ban đầu có 2 loại tháp theo <strong>cách nhắm</strong>: <code>SingleTargetTower</code> và <code>AreaTower</code>. Rồi designer thêm <strong>kiểu sát thương</strong>: Lửa, Băng, Điện.</p>
+<p>Cách tự nhiên nhất là kế thừa:</p>
+<div class="diagram"><pre class="mermaid" data-src="classDiagram
+    Tower &lt;|-- SingleTargetTower
+    Tower &lt;|-- AreaTower
+    SingleTargetTower &lt;|-- FireSingleTower
+    SingleTargetTower &lt;|-- IceSingleTower
+    SingleTargetTower &lt;|-- ElectricSingleTower
+    AreaTower &lt;|-- FireAreaTower
+    AreaTower &lt;|-- IceAreaTower
+    AreaTower &lt;|-- ElectricAreaTower">classDiagram
+    Tower &lt;|-- SingleTargetTower
+    Tower &lt;|-- AreaTower
+    SingleTargetTower &lt;|-- FireSingleTower
+    SingleTargetTower &lt;|-- IceSingleTower
+    SingleTargetTower &lt;|-- ElectricSingleTower
+    AreaTower &lt;|-- FireAreaTower
+    AreaTower &lt;|-- IceAreaTower
+    AreaTower &lt;|-- ElectricAreaTower</pre></div>
+<p>6 class. Thêm một cách nhắm (<code>ChainTower</code>, bắn lan) cần thêm 3 class. Thêm một nguyên tố (<code>Poison</code>) cần thêm 3 class nữa. <strong>N cách nhắm × M nguyên tố = N×M class.</strong> Và code &quot;gây sát thương lửa&quot; bị <strong>copy</strong> trong <code>FireSingleTower</code>, <code>FireAreaTower</code>, <code>FireChainTower</code>.</p>
+<div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title">FireAreaTower</span> : <span class="hljs-title">AreaTower</span>
+{
+    <span class="hljs-function"><span class="hljs-keyword">protected</span> <span class="hljs-keyword">override</span> <span class="hljs-keyword">void</span> <span class="hljs-title">HitTarget</span>(<span class="hljs-params">Enemy e</span>)</span>
+    {
+        e.TakeDamage(damage);
+        e.ApplyBurn(<span class="hljs-number">3f</span>, <span class="hljs-number">5</span>);                 <span class="hljs-comment">// copy y hệt trong FireSingleTower, FireChainTower...</span>
+        VfxPool.Spawn(<span class="hljs-string">&quot;fire_hit&quot;</span>, e.transform.position);
+    }
+}</code></pre></div>
+<p><strong>Code thông thường gãy ở đâu?</strong></p>
+<div class="table-wrap"><table><thead><tr><th>Vấn đề</th><th>Hậu quả thực tế</th></tr></thead><tbody><tr><td><strong>Bùng nổ số class</strong> (N×M)</td><td>4 cách nhắm × 5 nguyên tố = 20 class, phần lớn chỉ khác nhau vài dòng</td></tr><tr><td><strong>Trùng lặp code</strong></td><td>Sửa hiệu ứng Burn phải sửa ở N chỗ, dễ sót</td></tr><tr><td><strong>Hai chiều thay đổi bị khóa vào nhau</strong></td><td>Người làm &quot;cách nhắm&quot; và người làm &quot;nguyên tố&quot; đụng cùng file</td></tr><tr><td><strong>Không đổi được lúc runtime</strong></td><td>Muốn &quot;nâng cấp tháp từ Lửa sang Điện&quot; thì phải hủy object, tạo class khác</td></tr></tbody></table></div>
+<div class="callout callout-note"><div class="callout-title">ℹ️ Ghi chú</div><p>Mùi code cần nhận ra: tên class là <strong>tích Đề-các của nhiều tính từ</strong> (<code>FireAreaTower</code>, <code>IceSingleTower</code>…), và cây kế thừa có <strong>hai lý do thay đổi độc lập</strong> ở hai tầng.</p>
+</div>
+<h3 id="2-solution-intent-y-tuong-giai-quyet"><a class="anchor" href="#2-solution-intent-y-tuong-giai-quyet" aria-hidden="true">#</a>2. Solution &amp; Intent: ý tưởng giải quyết</h3>
+<p>Tách thành <strong>hai hệ phân cấp</strong>:</p>
+<ul>
+<li><strong>Abstraction</strong> (phần &quot;cao&quot;, điều khiển): <em>tháp nhắm thế nào</em>: <code>SingleTargetTower</code>, <code>AreaTower</code>, <code>ChainTower</code>.</li>
+<li><strong>Implementation</strong> (phần &quot;thấp&quot;, làm việc cụ thể): <em>trúng đích thì gây hiệu ứng gì</em>: <code>FireElement</code>, <code>IceElement</code>, <code>ElectricElement</code>.</li>
+</ul>
+<p>Abstraction <strong>giữ một tham chiếu</strong> tới implementation (đó là &quot;cây cầu&quot;) và <strong>ủy quyền</strong> phần việc cụ thể cho nó.</p>
+<div class="diagram"><pre class="mermaid" data-src="classDiagram
+    class Tower {
+        &lt;&lt;abstract&gt;&gt;
+        #IElement element
+        +SetElement(IElement)
+        #Fire()*
+    }
+    class IElement {
+        &lt;&lt;interface&gt;&gt;
+        +OnHit(Enemy, float dmg)
+    }
+    Tower o--&gt; IElement : bridge
+    Tower &lt;|-- SingleTargetTower
+    Tower &lt;|-- AreaTower
+    Tower &lt;|-- ChainTower
+    IElement &lt;|.. FireElement
+    IElement &lt;|.. IceElement
+    IElement &lt;|.. ElectricElement">classDiagram
+    class Tower {
+        &lt;&lt;abstract&gt;&gt;
+        #IElement element
+        +SetElement(IElement)
+        #Fire()*
+    }
+    class IElement {
+        &lt;&lt;interface&gt;&gt;
+        +OnHit(Enemy, float dmg)
+    }
+    Tower o--&gt; IElement : bridge
+    Tower &lt;|-- SingleTargetTower
+    Tower &lt;|-- AreaTower
+    Tower &lt;|-- ChainTower
+    IElement &lt;|.. FireElement
+    IElement &lt;|.. IceElement
+    IElement &lt;|.. ElectricElement</pre></div>
+<p><strong>N + M class thay vì N × M.</strong> Thêm <code>ChainTower</code> thì chỉ thêm 1 class, và nó tự dùng được với mọi nguyên tố. Thêm <code>PoisonElement</code> cũng chỉ 1 class, dùng được với mọi tháp.</p>
+<div class="callout callout-important"><div class="callout-title">📌 Quan trọng</div><p><strong>&quot;Implementation&quot; trong Bridge không có nghĩa là &quot;class implement interface&quot;.</strong> Nó là thuật ngữ của GoF cho <strong>tầng thấp hơn mà abstraction dựa vào</strong>: nền tảng, driver, renderer, phần việc cụ thể. Đừng để từ ngữ đánh lừa.</p>
+</div>
+<h3 id="3-applicability-khi-nao-nen-va-khong-nen-dung"><a class="anchor" href="#3-applicability-khi-nao-nen-va-khong-nen-dung" aria-hidden="true">#</a>3. Applicability: khi nào nên và không nên dùng</h3>
+<p><strong>✅ Nên dùng khi:</strong></p>
+<ul>
+<li>Có <strong>hai (hoặc nhiều) chiều thay đổi độc lập</strong> và đang hoặc sắp bị bùng nổ class.</li>
+<li>Muốn <strong>đổi implementation lúc runtime</strong> (đổi nguyên tố của tháp, đổi renderer, đổi nguồn input).</li>
+<li>Muốn <strong>chia việc</strong>: team A làm abstraction, team B làm implementation, chỉ thống nhất interface ở giữa.</li>
+<li>Làm <strong>đa nền tảng</strong>: logic game (abstraction) độc lập với API của nền tảng (implementation).</li>
+</ul>
+<p><strong>❌ Không nên dùng khi:</strong></p>
+<ul>
+<li>Chỉ có <strong>một chiều</strong> thay đổi: dùng Strategy hoặc kế thừa đơn giản là đủ.</li>
+<li>Hai chiều <strong>không thật sự độc lập</strong> (VD: chỉ có tháp Lửa mới bắn lan). Khi đó có ràng buộc giữa hai cây, Bridge sẽ cho phép những tổ hợp không hợp lệ.</li>
+<li>Số tổ hợp nhỏ và cố định (2×2 mà không bao giờ tăng).</li>
+</ul>
+<div class="callout callout-tip"><div class="callout-title">💡 Mẹo từ senior</div><p><strong>&quot;Chỉ có 2 loại tháp × 2 nguyên tố thì có cần Bridge không?&quot;</strong> 4 class là chấp nhận được. Nhưng hãy hỏi: <em>designer có định thêm không?</em> Trong game, câu trả lời gần như luôn là &quot;có&quot;. Dấu hiệu nên tách là <strong>lần đầu bạn phải copy code</strong> giữa hai class anh em (FireSingle và FireArea có cùng đoạn Burn).</p>
+</div>
+<hr>
+<h2 id="giai-doan-2-how"><a class="anchor" href="#giai-doan-2-how" aria-hidden="true">#</a>Giai đoạn 2 — How</h2>
+<h3 id="4-structure-cau-truc-tong-quat"><a class="anchor" href="#4-structure-cau-truc-tong-quat" aria-hidden="true">#</a>4. Structure: cấu trúc tổng quát</h3>
+<div class="diagram"><pre class="mermaid" data-src="classDiagram
+    class Abstraction {
+        #IImplementation impl
+        +Operation()
+    }
+    class RefinedAbstraction {
+        +Operation()
+        +ExtraOperation()
+    }
+    class IImplementation {
+        &lt;&lt;interface&gt;&gt;
+        +OperationImpl()
+    }
+    class ConcreteImplA
+    class ConcreteImplB
+    class Client
+    Client --&gt; Abstraction
+    Abstraction &lt;|-- RefinedAbstraction
+    Abstraction o--&gt; IImplementation : bridge
+    IImplementation &lt;|.. ConcreteImplA
+    IImplementation &lt;|.. ConcreteImplB
+    note for Abstraction &quot;Operation() {\n  ... impl.OperationImpl(); ...\n}&quot;">classDiagram
+    class Abstraction {
+        #IImplementation impl
+        +Operation()
+    }
+    class RefinedAbstraction {
+        +Operation()
+        +ExtraOperation()
+    }
+    class IImplementation {
+        &lt;&lt;interface&gt;&gt;
+        +OperationImpl()
+    }
+    class ConcreteImplA
+    class ConcreteImplB
+    class Client
+    Client --&gt; Abstraction
+    Abstraction &lt;|-- RefinedAbstraction
+    Abstraction o--&gt; IImplementation : bridge
+    IImplementation &lt;|.. ConcreteImplA
+    IImplementation &lt;|.. ConcreteImplB
+    note for Abstraction &quot;Operation() {\n  ... impl.OperationImpl(); ...\n}&quot;</pre></div>
+<div class="table-wrap"><table><thead><tr><th>Vai trò</th><th>Trách nhiệm</th><th>Trong ví dụ</th></tr></thead><tbody><tr><td><strong>Abstraction</strong></td><td>Logic điều khiển cấp cao, giữ tham chiếu tới implementation</td><td><code>Tower</code></td></tr><tr><td><strong>Refined Abstraction</strong></td><td>Biến thể của abstraction</td><td><code>SingleTargetTower</code>, <code>AreaTower</code>, <code>ChainTower</code></td></tr><tr><td><strong>Implementation</strong> (interface)</td><td>Các thao tác <strong>nguyên thủy</strong> mà abstraction cần</td><td><code>IElement.OnHit</code></td></tr><tr><td><strong>Concrete Implementation</strong></td><td>Cài đặt cụ thể</td><td><code>FireElement</code>, <code>IceElement</code></td></tr><tr><td><strong>Client</strong></td><td>Ghép abstraction với implementation</td><td><code>TowerBuilder</code>, Inspector</td></tr></tbody></table></div>
+<p>Nguyên tắc thiết kế interface Implementation: nó nên chứa <strong>thao tác nguyên thủy</strong>, còn abstraction <strong>ghép</strong> chúng thành hành vi cấp cao. Như vậy abstraction có thể làm những việc phức tạp mà implementation không cần biết.</p>
+<h3 id="5-implementation-trien-khai-trong-unity"><a class="anchor" href="#5-implementation-trien-khai-trong-unity" aria-hidden="true">#</a>5. Implementation: triển khai trong Unity</h3>
+<h4 id="implementation-side-nguyen-to"><a class="anchor" href="#implementation-side-nguyen-to" aria-hidden="true">#</a>Implementation side: nguyên tố</h4>
+<div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-keyword">public</span> <span class="hljs-keyword">interface</span> <span class="hljs-title">IElement</span>
+{
+    Color TrailColor { <span class="hljs-keyword">get</span>; }
+    <span class="hljs-function"><span class="hljs-keyword">void</span> <span class="hljs-title">OnHit</span>(<span class="hljs-params">Enemy target, <span class="hljs-built_in">float</span> baseDamage</span>)</span>;
+}
+
+[<span class="hljs-meta">System.Serializable</span>]
+<span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title">FireElement</span> : <span class="hljs-title">IElement</span>
+{
+    [<span class="hljs-meta">SerializeField</span>] <span class="hljs-keyword">private</span> <span class="hljs-built_in">float</span> burnDuration = <span class="hljs-number">3f</span>;
+    [<span class="hljs-meta">SerializeField</span>] <span class="hljs-keyword">private</span> <span class="hljs-built_in">float</span> burnDps = <span class="hljs-number">5f</span>;
+    <span class="hljs-keyword">public</span> Color TrailColor =&gt; <span class="hljs-keyword">new</span> Color(<span class="hljs-number">1f</span>, <span class="hljs-number">.45f</span>, <span class="hljs-number">.1f</span>);
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">void</span> <span class="hljs-title">OnHit</span>(<span class="hljs-params">Enemy t, <span class="hljs-built_in">float</span> dmg</span>)</span>
+    {
+        t.TakeDamage(dmg);
+        t.Status.Apply(<span class="hljs-keyword">new</span> Burn(burnDuration, burnDps));
+        VfxPool.Spawn(<span class="hljs-string">&quot;fire_hit&quot;</span>, t.transform.position);
+    }
+}
+
+[<span class="hljs-meta">System.Serializable</span>]
+<span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title">IceElement</span> : <span class="hljs-title">IElement</span>
+{
+    [<span class="hljs-meta">SerializeField, Range(0, 1)</span>] <span class="hljs-keyword">private</span> <span class="hljs-built_in">float</span> slow = <span class="hljs-number">.4f</span>;
+    <span class="hljs-keyword">public</span> Color TrailColor =&gt; Color.cyan;
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">void</span> <span class="hljs-title">OnHit</span>(<span class="hljs-params">Enemy t, <span class="hljs-built_in">float</span> dmg</span>)</span>
+    {
+        t.TakeDamage(dmg * <span class="hljs-number">.8f</span>);
+        t.Status.Apply(<span class="hljs-keyword">new</span> Slow(<span class="hljs-number">2f</span>, slow));
+        VfxPool.Spawn(<span class="hljs-string">&quot;ice_hit&quot;</span>, t.transform.position);
+    }
+}
+
+[<span class="hljs-meta">System.Serializable</span>]
+<span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title">ElectricElement</span> : <span class="hljs-title">IElement</span>
+{
+    <span class="hljs-keyword">public</span> Color TrailColor =&gt; Color.yellow;
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">void</span> <span class="hljs-title">OnHit</span>(<span class="hljs-params">Enemy t, <span class="hljs-built_in">float</span> dmg</span>)</span>
+    {
+        t.TakeDamage(dmg * (t.Status.Has&lt;Wet&gt;() ? <span class="hljs-number">2f</span> : <span class="hljs-number">1f</span>));    <span class="hljs-comment">// kết hợp trạng thái</span>
+        VfxPool.Spawn(<span class="hljs-string">&quot;zap_hit&quot;</span>, t.transform.position);
+    }
+}</code></pre></div>
+<h4 id="abstraction-side-thap"><a class="anchor" href="#abstraction-side-thap" aria-hidden="true">#</a>Abstraction side: tháp</h4>
+<div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-keyword">public</span> <span class="hljs-keyword">abstract</span> <span class="hljs-keyword">class</span> <span class="hljs-title">Tower</span> : <span class="hljs-title">MonoBehaviour</span>
+{
+    [<span class="hljs-meta">SerializeField</span>] <span class="hljs-keyword">protected</span> <span class="hljs-built_in">float</span> range = <span class="hljs-number">6f</span>, damage = <span class="hljs-number">10f</span>, fireRate = <span class="hljs-number">1f</span>;
+    [<span class="hljs-meta">SerializeReference, SubclassSelector</span>] <span class="hljs-keyword">protected</span> IElement element = <span class="hljs-keyword">new</span> FireElement();   <span class="hljs-comment">// ← cây cầu</span>
+    <span class="hljs-keyword">private</span> <span class="hljs-built_in">float</span> _cooldown;
+
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">void</span> <span class="hljs-title">SetElement</span>(<span class="hljs-params">IElement e</span>)</span> =&gt; element = e;          <span class="hljs-comment">// đổi lúc runtime (nâng cấp)</span>
+
+    <span class="hljs-function"><span class="hljs-keyword">void</span> <span class="hljs-title">Update</span>()</span>
+    {
+        <span class="hljs-keyword">if</span> ((_cooldown -= Time.deltaTime) &gt; <span class="hljs-number">0</span>) <span class="hljs-keyword">return</span>;
+        <span class="hljs-keyword">if</span> (Fire()) _cooldown = <span class="hljs-number">1f</span> / fireRate;
+    }
+
+    <span class="hljs-comment"><span class="hljs-doctag">///</span> Mỗi loại tháp tự quyết NHẮM như thế nào; trúng thì giao cho element.</span>
+    <span class="hljs-function"><span class="hljs-keyword">protected</span> <span class="hljs-keyword">abstract</span> <span class="hljs-built_in">bool</span> <span class="hljs-title">Fire</span>()</span>;
+
+    <span class="hljs-function"><span class="hljs-keyword">protected</span> <span class="hljs-keyword">void</span> <span class="hljs-title">Hit</span>(<span class="hljs-params">Enemy e, <span class="hljs-built_in">float</span> dmgMultiplier = <span class="hljs-number">1f</span></span>)</span> =&gt; element.OnHit(e, damage * dmgMultiplier);
+}
+
+<span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title">SingleTargetTower</span> : <span class="hljs-title">Tower</span>
+{
+    <span class="hljs-function"><span class="hljs-keyword">protected</span> <span class="hljs-keyword">override</span> <span class="hljs-built_in">bool</span> <span class="hljs-title">Fire</span>()</span>
+    {
+        <span class="hljs-keyword">var</span> target = EnemyQuery.Nearest(transform.position, range);
+        <span class="hljs-keyword">if</span> (target == <span class="hljs-literal">null</span>) <span class="hljs-keyword">return</span> <span class="hljs-literal">false</span>;
+        Hit(target);
+        <span class="hljs-keyword">return</span> <span class="hljs-literal">true</span>;
+    }
+}
+
+<span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title">AreaTower</span> : <span class="hljs-title">Tower</span>
+{
+    [<span class="hljs-meta">SerializeField</span>] <span class="hljs-keyword">private</span> <span class="hljs-built_in">float</span> radius = <span class="hljs-number">2.5f</span>;
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">readonly</span> List&lt;Enemy&gt; _buffer = <span class="hljs-keyword">new</span>();
+    <span class="hljs-function"><span class="hljs-keyword">protected</span> <span class="hljs-keyword">override</span> <span class="hljs-built_in">bool</span> <span class="hljs-title">Fire</span>()</span>
+    {
+        <span class="hljs-keyword">var</span> center = EnemyQuery.Nearest(transform.position, range);
+        <span class="hljs-keyword">if</span> (center == <span class="hljs-literal">null</span>) <span class="hljs-keyword">return</span> <span class="hljs-literal">false</span>;
+        EnemyQuery.InRadius(center.transform.position, radius, _buffer);
+        <span class="hljs-keyword">foreach</span> (<span class="hljs-keyword">var</span> e <span class="hljs-keyword">in</span> _buffer) Hit(e, <span class="hljs-number">.6f</span>);              <span class="hljs-comment">// AOE giảm sát thương mỗi mục tiêu</span>
+        <span class="hljs-keyword">return</span> <span class="hljs-literal">true</span>;
+    }
+}
+
+<span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title">ChainTower</span> : <span class="hljs-title">Tower</span>
+{
+    [<span class="hljs-meta">SerializeField</span>] <span class="hljs-keyword">private</span> <span class="hljs-built_in">int</span> jumps = <span class="hljs-number">4</span>;
+    <span class="hljs-function"><span class="hljs-keyword">protected</span> <span class="hljs-keyword">override</span> <span class="hljs-built_in">bool</span> <span class="hljs-title">Fire</span>()</span>
+    {
+        <span class="hljs-keyword">var</span> current = EnemyQuery.Nearest(transform.position, range);
+        <span class="hljs-keyword">if</span> (current == <span class="hljs-literal">null</span>) <span class="hljs-keyword">return</span> <span class="hljs-literal">false</span>;
+        <span class="hljs-keyword">var</span> hit = <span class="hljs-keyword">new</span> HashSet&lt;Enemy&gt;();
+        <span class="hljs-keyword">for</span> (<span class="hljs-built_in">int</span> i = <span class="hljs-number">0</span>; i &lt; jumps &amp;&amp; current != <span class="hljs-literal">null</span>; i++)
+        {
+            Hit(current, Mathf.Pow(<span class="hljs-number">.75f</span>, i));               <span class="hljs-comment">// mỗi bước nhảy giảm 25%</span>
+            hit.Add(current);
+            current = EnemyQuery.Nearest(current.transform.position, <span class="hljs-number">3f</span>, exclude: hit);
+        }
+        <span class="hljs-keyword">return</span> <span class="hljs-literal">true</span>;
+    }
+}</code></pre></div>
+<div class="callout callout-note"><div class="callout-title">ℹ️ Ghi chú</div><p><code>[SerializeReference]</code> cho phép Inspector lưu field kiểu interface với giá trị là class <code>[Serializable]</code> bất kỳ. Unity <strong>không có sẵn</strong> dropdown chọn class con. <code>SubclassSelector</code> ở trên là attribute từ thư viện mã nguồn mở phổ biến (hoặc bạn tự viết PropertyDrawer). Không có nó thì vẫn chạy, chỉ là gán bằng code. Ngoài ra có thể làm implementation là <strong>ScriptableObject</strong> (<code>ElementSO</code>) để designer kéo thả.</p>
+</div>
+<p>Ghép tổ hợp:</p>
+<div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-comment">// Nâng cấp tháp đang có từ Lửa sang Điện: không hủy object, không đổi class.</span>
+selectedTower.SetElement(<span class="hljs-keyword">new</span> ElectricElement());</code></pre></div>
+<h3 id="6-refactoring-tu-n-m-class-sang-bridge"><a class="anchor" href="#6-refactoring-tu-n-m-class-sang-bridge" aria-hidden="true">#</a>6. Refactoring: từ N×M class sang Bridge</h3>
+<p><strong>Bước 1: nhận diện hai chiều.</strong> Liệt kê tên class: <code>{Fire, Ice, Electric} × {Single, Area}</code>. Chiều 1 là <em>cách nhắm</em> (thuật toán chọn mục tiêu). Chiều 2 là <em>hiệu ứng khi trúng</em>.</p>
+<p><strong>Bước 2: chọn chiều nào là abstraction.</strong> Chiều <strong>điều khiển luồng</strong> (quyết định khi nào gọi cái gì) là abstraction. Ở đây tháp quyết định khi nào bắn, bắn ai, rồi <em>mới</em> gọi hiệu ứng. Vậy tháp là abstraction, nguyên tố là implementation.</p>
+<p><strong>Bước 3: trích interface cho implementation</strong> từ đoạn code bị trùng (<code>HitTarget</code> trong các class Fire*). Ra <code>IElement.OnHit</code>.</p>
+<p><strong>Bước 4: chuyển code trùng vào các Concrete Implementation</strong> (<code>FireElement</code>…), mỗi nguyên tố đúng <strong>một</strong> chỗ.</p>
+<p><strong>Bước 5: tháp giữ field <code>IElement</code></strong> và gọi <code>element.OnHit(...)</code>. Xóa các class tổ hợp.</p>
+<div class="ba">
+<div class="before">
+<div class="ba-title">Before: 6 class, code Burn ở 2–3 chỗ</div>
+
+<div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-keyword">class</span> <span class="hljs-title">FireSingleTower</span> : <span class="hljs-title">SingleTargetTower</span>
+{ <span class="hljs-function"><span class="hljs-keyword">void</span> <span class="hljs-title">HitTarget</span>(<span class="hljs-params">Enemy e</span>)</span> { e.TakeDamage(d);
+    e.ApplyBurn(<span class="hljs-number">3</span>,<span class="hljs-number">5</span>); } }
+<span class="hljs-keyword">class</span> <span class="hljs-title">FireAreaTower</span> : <span class="hljs-title">AreaTower</span>
+{ <span class="hljs-function"><span class="hljs-keyword">void</span> <span class="hljs-title">HitTarget</span>(<span class="hljs-params">Enemy e</span>)</span> { e.TakeDamage(d);
+    e.ApplyBurn(<span class="hljs-number">3</span>,<span class="hljs-number">5</span>); } }   <span class="hljs-comment">// copy</span>
+<span class="hljs-keyword">class</span> <span class="hljs-title">IceSingleTower</span> ... <span class="hljs-keyword">class</span> <span class="hljs-title">IceAreaTower</span> ...
+<span class="hljs-keyword">class</span> <span class="hljs-title">ElectricSingleTower</span> ... <span class="hljs-title">ElectricAreaTower</span> ...
+<span class="hljs-comment">// Thêm Chain → +3 class. Thêm Poison → +3 class.</span></code></pre></div>
+</div>
+<div class="after">
+<div class="ba-title">After: 3 + 3 class, mọi tổ hợp đều có</div>
+
+<div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-keyword">abstract</span> <span class="hljs-keyword">class</span> <span class="hljs-title">Tower</span> { IElement element; ... }
+<span class="hljs-keyword">class</span> <span class="hljs-title">SingleTargetTower</span> : <span class="hljs-title">Tower</span> { ... }
+<span class="hljs-keyword">class</span> <span class="hljs-title">AreaTower</span> : <span class="hljs-title">Tower</span> { ... }
+<span class="hljs-keyword">class</span> <span class="hljs-title">ChainTower</span> : <span class="hljs-title">Tower</span> { ... }
+
+<span class="hljs-keyword">class</span> <span class="hljs-title">FireElement</span> : <span class="hljs-title">IElement</span> { ... }   <span class="hljs-comment">// Burn: 1 chỗ</span>
+<span class="hljs-keyword">class</span> <span class="hljs-title">IceElement</span> : <span class="hljs-title">IElement</span> { ... }
+<span class="hljs-keyword">class</span> <span class="hljs-title">ElectricElement</span> : <span class="hljs-title">IElement</span> { ... }
+<span class="hljs-comment">// Thêm Poison → +1 class, chạy với mọi tháp.</span></code></pre></div>
+</div>
+</div>
+
+<blockquote><p><strong>Vì sao cần interface <code>IElement</code>?</strong> Để tháp <strong>không phụ thuộc</strong> vào nguyên tố cụ thể nào. Đó là điều kiện để hai cây phát triển độc lập: thêm nguyên tố không phải mở file tháp và ngược lại.</p>
+</blockquote>
+<blockquote><p><strong>Vì sao tách thành hai cây thay vì một cây sâu hơn?</strong> Kế thừa chỉ cho phép <strong>một</strong> trục phân loại. Khi có hai trục độc lập, kế thừa buộc bạn chọn một trục làm cha rồi <strong>lặp lại</strong> trục kia ở mọi nhánh. Composition cho phép <strong>mỗi trục có cây riêng</strong>, và tổ hợp được tạo <strong>lúc chạy</strong> thay vì lúc viết code.</p>
+</blockquote>
+<h3 id="7-examples-vi-du-minh-hoa"><a class="anchor" href="#7-examples-vi-du-minh-hoa" aria-hidden="true">#</a>7. Examples: ví dụ minh họa</h3>
+<h4 id="vi-du-co-ban-shape-renderer-vi-du-kinh-dien"><a class="anchor" href="#vi-du-co-ban-shape-renderer-vi-du-kinh-dien" aria-hidden="true">#</a>Ví dụ cơ bản: Shape × Renderer (ví dụ kinh điển)</h4>
+<div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-keyword">public</span> <span class="hljs-keyword">interface</span> <span class="hljs-title">IRenderer</span> { <span class="hljs-function"><span class="hljs-keyword">void</span> <span class="hljs-title">DrawCircle</span>(<span class="hljs-params">Vector2 c, <span class="hljs-built_in">float</span> r</span>)</span>; <span class="hljs-function"><span class="hljs-keyword">void</span> <span class="hljs-title">DrawRect</span>(<span class="hljs-params">Rect r</span>)</span>; }
+<span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title">GizmoRenderer</span> : <span class="hljs-title">IRenderer</span> { <span class="hljs-comment">/* Gizmos.DrawWireSphere ... */</span> <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">void</span> <span class="hljs-title">DrawCircle</span>(<span class="hljs-params">Vector2 c, <span class="hljs-built_in">float</span> r</span>)</span> { } <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">void</span> <span class="hljs-title">DrawRect</span>(<span class="hljs-params">Rect r</span>)</span> { } }
+<span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title">LineRenderer2D</span> : <span class="hljs-title">IRenderer</span> { <span class="hljs-comment">/* LineRenderer ... */</span> <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">void</span> <span class="hljs-title">DrawCircle</span>(<span class="hljs-params">Vector2 c, <span class="hljs-built_in">float</span> r</span>)</span> { } <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">void</span> <span class="hljs-title">DrawRect</span>(<span class="hljs-params">Rect r</span>)</span> { } }
+
+<span class="hljs-keyword">public</span> <span class="hljs-keyword">abstract</span> <span class="hljs-keyword">class</span> <span class="hljs-title">Shape</span> { <span class="hljs-keyword">protected</span> IRenderer r; <span class="hljs-function"><span class="hljs-keyword">protected</span> <span class="hljs-title">Shape</span>(<span class="hljs-params">IRenderer r</span>)</span> =&gt; <span class="hljs-keyword">this</span>.r = r; <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">abstract</span> <span class="hljs-keyword">void</span> <span class="hljs-title">Draw</span>()</span>; }
+<span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title">Circle</span> : <span class="hljs-title">Shape</span> { Vector2 c; <span class="hljs-built_in">float</span> rad; <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-title">Circle</span>(<span class="hljs-params">IRenderer r, Vector2 c, <span class="hljs-built_in">float</span> rad</span>) : <span class="hljs-title">base</span>(<span class="hljs-params">r</span>)</span> { <span class="hljs-keyword">this</span>.c = c; <span class="hljs-keyword">this</span>.rad = rad; } <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">override</span> <span class="hljs-keyword">void</span> <span class="hljs-title">Draw</span>()</span> =&gt; r.DrawCircle(c, rad); }
+<span class="hljs-comment">// Thêm Shape mới hoặc Renderer mới đều chỉ cần 1 class.</span></code></pre></div>
+<h4 id="vi-du-thuc-te-1-character-controller-nguon-dieu-khien"><a class="anchor" href="#vi-du-thuc-te-1-character-controller-nguon-dieu-khien" aria-hidden="true">#</a>Ví dụ thực tế 1: Character controller × nguồn điều khiển</h4>
+<p>Abstraction: <code>CharacterMotor</code> (Humanoid, Vehicle, Flyer), những thứ biết <em>di chuyển</em> thế nào.
+Implementation: <code>IControlSource</code> (PlayerInput, AIBrain, ReplayPlayback, NetworkInput), những thứ quyết định <em>muốn đi đâu</em>.</p>
+<div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-keyword">public</span> <span class="hljs-keyword">interface</span> <span class="hljs-title">IControlSource</span> { Vector2 Move { <span class="hljs-keyword">get</span>; } <span class="hljs-built_in">bool</span> JumpPressed { <span class="hljs-keyword">get</span>; } }
+<span class="hljs-keyword">public</span> <span class="hljs-keyword">abstract</span> <span class="hljs-keyword">class</span> <span class="hljs-title">CharacterMotor</span> : <span class="hljs-title">MonoBehaviour</span>
+{
+    [<span class="hljs-meta">SerializeReference</span>] <span class="hljs-keyword">protected</span> IControlSource control;
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">void</span> <span class="hljs-title">Possess</span>(<span class="hljs-params">IControlSource src</span>)</span> =&gt; control = src;    <span class="hljs-comment">// người chơi nhập vai vào quái, replay, AI takeover khi mất kết nối</span>
+}</code></pre></div>
+<p>Một Vehicle có thể do người lái, do AI lái hoặc phát lại từ replay, mà không cần class <code>AIVehicle</code>, <code>ReplayVehicle</code>.</p>
+<h4 id="vi-du-thuc-te-2-ui-thong-bao-kenh-hien-thi"><a class="anchor" href="#vi-du-thuc-te-2-ui-thong-bao-kenh-hien-thi" aria-hidden="true">#</a>Ví dụ thực tế 2: UI thông báo × kênh hiển thị</h4>
+<p><code>Notification</code> (Reward, Warning, FriendRequest) × <code>INotifyChannel</code> (Toast trong game, Push notification của OS, Popup modal). Thêm kênh &quot;hiển thị trên Steam overlay&quot; không động tới các loại thông báo.</p>
+<h4 id="bridge-co-san-trong-unity"><a class="anchor" href="#bridge-co-san-trong-unity" aria-hidden="true">#</a>Bridge có sẵn trong Unity</h4>
+<ul>
+<li><strong>Scriptable Render Pipeline</strong>: code game (abstraction) gọi <code>Graphics</code>/<code>CommandBuffer</code>, còn <strong>graphics API</strong> (DirectX, Vulkan, Metal, OpenGL) là implementation do engine chọn theo nền tảng.</li>
+<li><strong>Input System</strong>: <code>InputAction</code> (abstraction &quot;Jump&quot;) tách khỏi <strong>binding/device</strong> (bàn phím, gamepad, touch).</li>
+</ul>
+<hr>
+<h2 id="giai-doan-3-trade-offs"><a class="anchor" href="#giai-doan-3-trade-offs" aria-hidden="true">#</a>Giai đoạn 3 — Trade-offs</h2>
+<h3 id="8-pros-cons"><a class="anchor" href="#8-pros-cons" aria-hidden="true">#</a>8. Pros &amp; Cons</h3>
+<div class="table-wrap"><table><thead><tr><th>✅ Ưu điểm</th><th>❌ Nhược điểm</th></tr></thead><tbody><tr><td><strong>N + M thay vì N × M</strong> class</td><td><strong>Khó nhận ra</strong> cần dùng lúc đầu; thường áp dụng khi refactor</td></tr><tr><td>Hai chiều <strong>phát triển độc lập</strong> (Open/Closed ở cả hai phía)</td><td>Thêm tầng gián tiếp; đọc code phải nhảy qua lại</td></tr><tr><td><strong>Đổi implementation lúc runtime</strong></td><td>Thiết kế interface Implementation <strong>đúng</strong> là khó: quá hẹp thì abstraction mới không làm được, quá rộng thì implementation khổ</td></tr><tr><td>Ẩn chi tiết nền tảng khỏi client</td><td>Cho phép cả <strong>tổ hợp không hợp lệ</strong> nếu hai chiều có ràng buộc</td></tr><tr><td>Chia việc theo team dễ</td><td>Over-engineering nếu chỉ có một chiều</td></tr></tbody></table></div>
+<h3 id="9-common-mistakes-loi-thuong-gap"><a class="anchor" href="#9-common-mistakes-loi-thuong-gap" aria-hidden="true">#</a>9. Common Mistakes: lỗi thường gặp</h3>
+<p><strong>❌ 1. Dùng Bridge khi chỉ có một chiều thay đổi.</strong> Một <code>Tower</code> với <code>IElement</code> mà <strong>chỉ có một loại tháp</strong> thì đó là <strong>Strategy</strong>, gọi là Bridge chỉ gây rối. ✅ Bridge cần <strong>cả hai phía đều có hệ phân cấp</strong>.</p>
+<p><strong>❌ 2. Implementation interface &quot;biết&quot; về abstraction.</strong> <code>IElement.OnHit(AreaTower tower, ...)</code> khiến hai cây lại dính nhau. ✅ Implementation chỉ nhận dữ liệu nguyên thủy nó cần.</p>
+<p><strong>❌ 3. Chọn sai chiều làm abstraction.</strong> Nếu để nguyên tố điều khiển việc chọn mục tiêu, mọi nguyên tố phải copy logic nhắm. ✅ Chiều <strong>điều phối luồng</strong> là abstraction.</p>
+<p><strong>❌ 4. Bỏ qua ràng buộc giữa hai chiều.</strong> &quot;Tháp Băng không được bắn lan&quot; mà Bridge vẫn cho ghép. ✅ Kiểm tra ở nơi ghép (factory hoặc validator), hoặc cân nhắc hai chiều có thật sự độc lập không.</p>
+<p><strong>❌ 5. Đặt tên gây nhầm.</strong> Gọi <code>ElementImplementation</code> khiến người mới tưởng là &quot;class implement interface&quot;. ✅ Đặt tên theo miền: <code>IElement</code>, <code>IRenderer</code>, <code>IControlSource</code>.</p>
+<h3 id="10-design-principles-nguyen-ly-thiet-ke-lien-quan"><a class="anchor" href="#10-design-principles-nguyen-ly-thiet-ke-lien-quan" aria-hidden="true">#</a>10. Design Principles: nguyên lý thiết kế liên quan</h3>
+<div class="table-wrap"><table><thead><tr><th>Nguyên lý</th><th>Bridge thể hiện nó thế nào</th></tr></thead><tbody><tr><td><strong>Composition over Inheritance</strong></td><td>Thay một trục kế thừa bằng một field. Đây là bài học trung tâm của Bridge</td></tr><tr><td><strong>Single Responsibility (S)</strong></td><td>Tháp lo nhắm, nguyên tố lo hiệu ứng</td></tr><tr><td><strong>Open/Closed (O)</strong></td><td>Mở rộng cả hai phía độc lập</td></tr><tr><td><strong>Dependency Inversion (D)</strong></td><td>Abstraction phụ thuộc interface Implementation, không phụ thuộc class cụ thể</td></tr><tr><td><strong>DRY</strong></td><td>Mỗi hiệu ứng chỉ viết một lần</td></tr></tbody></table></div>
+<hr>
+<h2 id="giai-doan-4-advanced"><a class="anchor" href="#giai-doan-4-advanced" aria-hidden="true">#</a>Giai đoạn 4 — Advanced</h2>
+<h3 id="11-variations-cac-bien-the"><a class="anchor" href="#11-variations-cac-bien-the" aria-hidden="true">#</a>11. Variations: các biến thể</h3>
+<p><strong>a) Implementation chọn lúc compile hoặc lúc khởi động</strong> (đa nền tảng): <code>#if UNITY_ANDROID</code> chọn <code>AndroidHaptics : IHaptics</code>, gắn một lần rồi không đổi.</p>
+<p><strong>b) Implementation đổi lúc runtime:</strong> nâng cấp tháp, possess nhân vật.</p>
+<p><strong>c) Nhiều cầu (hơn hai chiều):</strong> <code>Tower</code> giữ cả <code>IElement</code> lẫn <code>ITargetingPriority</code> (gần nhất, máu thấp nhất, mạnh nhất). Khi đó tháp là abstraction với hai implementation độc lập, gần với <strong>&quot;component-based&quot;</strong> của Unity.</p>
+<p><strong>d) Implementation dạng ScriptableObject:</strong> <code>ElementSO</code> làm implementation. Designer tạo asset &quot;Fire Lv3&quot; với số liệu riêng, nhiều tháp dùng chung (cũng là Flyweight).</p>
+<p><strong>e) Pimpl idiom (C++):</strong> abstraction công khai giữ con trỏ tới implementation ẩn để giữ ổn định ABI. Đây là Bridge trong vai trò ẩn chi tiết.</p>
+<h3 id="12-related-patterns-phan-biet-theo-intent"><a class="anchor" href="#12-related-patterns-phan-biet-theo-intent" aria-hidden="true">#</a>12. Related Patterns: phân biệt theo Intent</h3>
+<h4 id="bridge-vs-strategy-so-sanh-chi-tiet"><a class="anchor" href="#bridge-vs-strategy-so-sanh-chi-tiet" aria-hidden="true">#</a>Bridge vs Strategy (so sánh chi tiết)</h4>
+<p>Cấu trúc <strong>gần như giống hệt</strong>: một class giữ interface và ủy quyền. Khác biệt nằm ở <strong>Intent và quy mô</strong>:</p>
+<div class="table-wrap"><table><thead><tr><th>Tiêu chí</th><th>Bridge</th><th>Strategy</th></tr></thead><tbody><tr><td><strong>Intent</strong></td><td>Tách <strong>hai hệ phân cấp</strong> để tránh bùng nổ tổ hợp</td><td>Đóng gói <strong>thuật toán hoán đổi được</strong></td></tr><tr><td><strong>Phía &quot;context&quot;</strong></td><td><strong>Cũng là một hệ phân cấp</strong> (Single/Area/Chain)</td><td>Thường là <strong>một class</strong></td></tr><tr><td><strong>Thời điểm thiết kế</strong></td><td>Thường <strong>lên kế hoạch từ đầu</strong> (kiến trúc, nền tảng)</td><td>Thường thêm vào khi cần biến thể thuật toán</td></tr><tr><td><strong>Quy mô</strong></td><td>Cấp kiến trúc: renderer, platform, input</td><td>Cấp hành vi: cách tính sát thương, AI chọn mục tiêu</td></tr></tbody></table></div>
+<blockquote><p>Nói đơn giản: <strong>Bridge là &quot;Strategy ở cả hai đầu&quot;</strong>. Nếu bạn có Strategy và class context bắt đầu có nhiều class con, bạn đang có Bridge.</p>
+</blockquote>
+<h4 id="bridge-vs-adapter"><a class="anchor" href="#bridge-vs-adapter" aria-hidden="true">#</a>Bridge vs Adapter</h4>
+<div class="table-wrap"><table><thead><tr><th></th><th>Bridge</th><th>Adapter</th></tr></thead><tbody><tr><td><strong>Khi nào</strong></td><td><strong>Thiết kế trước</strong> để hai phía phát triển độc lập</td><td><strong>Vá sau</strong> để hai thứ có sẵn không tương thích làm việc được với nhau</td></tr><tr><td><strong>Interface</strong></td><td>Do bạn thiết kế cho cả hai phía</td><td>Interface đích đã có, adaptee đã có</td></tr></tbody></table></div>
+<h4 id="bridge-vs-abstract-factory"><a class="anchor" href="#bridge-vs-abstract-factory" aria-hidden="true">#</a>Bridge vs Abstract Factory</h4>
+<p>Abstract Factory thường dùng để <strong>tạo và ghép</strong> đúng implementation cho abstraction (VD: <code>PlatformFactory</code> trả về đúng <code>IHaptics</code>, <code>IStorage</code> cho nền tảng hiện tại).</p>
+<h4 id="bridge-vs-state"><a class="anchor" href="#bridge-vs-state" aria-hidden="true">#</a>Bridge vs State</h4>
+<p>State cũng giữ một interface và đổi lúc runtime, nhưng <strong>chính State tự quyết định chuyển sang state khác</strong>. Implementation của Bridge <strong>không</strong> biết và không thay đổi abstraction.</p>
+<h3 id="13-pattern-combination-ket-hop-voi-pattern-khac"><a class="anchor" href="#13-pattern-combination-ket-hop-voi-pattern-khac" aria-hidden="true">#</a>13. Pattern Combination: kết hợp với pattern khác</h3>
+<ul>
+<li><strong>Bridge + Abstract Factory:</strong> factory tạo bộ implementation phù hợp nền tảng.</li>
+<li><strong>Bridge + Builder:</strong> builder ghép tháp: chọn loại nhắm, nguyên tố, ưu tiên mục tiêu.</li>
+<li><strong>Bridge + Decorator:</strong> bọc implementation: <code>CritChance(FireElement)</code> thêm chí mạng cho bất kỳ nguyên tố nào.</li>
+<li><strong>Bridge + Flyweight:</strong> implementation dạng SO được nhiều abstraction dùng chung.</li>
+<li><strong>Bridge + Composite:</strong> <code>ComboElement : IElement</code> chứa nhiều element (Lửa + Điện), vẫn là một <code>IElement</code>.</li>
+</ul>
+<div class="diagram"><pre class="mermaid" data-src="flowchart LR
+    subgraph Abstraction[&quot;Cây 1: Cách nhắm&quot;]
+        S[SingleTargetTower]
+        A[AreaTower]
+        C[ChainTower]
+    end
+    subgraph Impl[&quot;Cây 2: Hiệu ứng&quot;]
+        F[FireElement]
+        I[IceElement]
+        CB[&quot;ComboElement&lt;br/&gt;(Composite)&quot;]
+        CR[&quot;CritChance&lt;br/&gt;(Decorator)&quot;]
+    end
+    S &amp; A &amp; C -- &quot;IElement (bridge)&quot; --&gt; Impl
+    CB --&gt; F &amp; I
+    CR --&gt; F">flowchart LR
+    subgraph Abstraction[&quot;Cây 1: Cách nhắm&quot;]
+        S[SingleTargetTower]
+        A[AreaTower]
+        C[ChainTower]
+    end
+    subgraph Impl[&quot;Cây 2: Hiệu ứng&quot;]
+        F[FireElement]
+        I[IceElement]
+        CB[&quot;ComboElement&lt;br/&gt;(Composite)&quot;]
+        CR[&quot;CritChance&lt;br/&gt;(Decorator)&quot;]
+    end
+    S &amp; A &amp; C -- &quot;IElement (bridge)&quot; --&gt; Impl
+    CB --&gt; F &amp; I
+    CR --&gt; F</pre></div>
+<hr>
+<h2 id="bai-tap-thuc-hanh"><a class="anchor" href="#bai-tap-thuc-hanh" aria-hidden="true">#</a>Bài tập thực hành</h2>
+<p><strong>Bài 1: tự triển khai.</strong> Thiết kế hệ thống <strong>thông báo</strong>: 3 loại (<code>RewardNotice</code>, <code>WarningNotice</code>, <code>SocialNotice</code>) × 3 kênh (<code>ToastChannel</code>, <code>PopupChannel</code>, <code>LogChannel</code>). Mỗi loại có cách định dạng nội dung riêng (abstraction), mỗi kênh có cách hiển thị riêng (implementation). Không nhìn code mẫu.</p>
+<details>
+<summary>Xem gợi ý</summary>
+
+<p><code>INotifyChannel { void Show(string title, string body, Sprite icon, Priority p); }</code>: chỉ nhận dữ liệu nguyên thủy. Loại thông báo lo việc <em>tạo</em> title, body, icon và chọn priority.</p>
+</details>
+
+<p><strong>Bài 2: refactor.</strong> Cho các class <code>KeyboardPlayerController</code>, <code>GamepadPlayerController</code>, <code>KeyboardVehicleController</code>, <code>GamepadVehicleController</code>, <code>TouchPlayerController</code>, <code>TouchVehicleController</code>. Refactor bằng Bridge.</p>
+<p><strong>Bài 3: kiểm tra khả năng mở rộng.</strong> Ở hệ tháp của mục 5, thêm: (a) <code>PoisonElement</code> cộng dồn độc; (b) <code>BeamTower</code> bắn tia liên tục (gọi <code>Hit</code> mỗi frame với damage × deltaTime). Bạn sửa bao nhiêu file có sẵn? Có vấn đề gì với <code>FireElement</code> khi bị gọi mỗi frame (spawn VFX mỗi frame)? Sửa interface thế nào?</p>
+<details>
+<summary>Xem gợi ý</summary>
+
+<p>Đây là lúc interface Implementation lộ ra là <strong>quá hẹp</strong>. Có thể tách <code>OnHit</code> thành <code>ApplyDamage</code> + <code>ApplyEffect</code> + <code>PlayHitVfx</code>, để abstraction (<code>BeamTower</code>) quyết định gọi VFX bao lâu một lần. Thiết kế interface Bridge là việc lặp đi lặp lại.</p>
+</details>
+
+<p><strong>Bài 4: giải bằng cách khác.</strong> Giải hệ tháp bằng <strong>Decorator</strong> (<code>new FireDecorator(new AreaTower())</code>) hoặc bằng <strong>component</strong> (gắn <code>FireEffect</code> MonoBehaviour cạnh <code>AreaTower</code>). So sánh với Bridge: cách nào cho phép 2 nguyên tố cùng lúc? Cách nào dễ cho designer? Cách nào kiểm soát thứ tự tốt nhất?</p>
+<p><strong>Bài 5: tìm trong dự án của bạn.</strong> Tìm cây kế thừa có tên class ghép từ hai tính từ trở lên, hoặc chỗ bạn từng copy một đoạn code giữa hai class &quot;anh em&quot;. Đó là ứng viên cho Bridge.</p>
+<hr>
+<h2 id="tom-tat-5-cau-hoi-cot-loi"><a class="anchor" href="#tom-tat-5-cau-hoi-cot-loi" aria-hidden="true">#</a>Tóm tắt: 5 câu hỏi cốt lõi</h2>
+<div class="table-wrap"><table><thead><tr><th>Câu hỏi</th><th>Trả lời</th></tr></thead><tbody><tr><td><strong>Why</strong></td><td>Vì khi có hai chiều thay đổi độc lập, kế thừa gây bùng nổ N×M class và trùng lặp code</td></tr><tr><td><strong>What</strong></td><td>Tách thành hai hệ phân cấp (abstraction và implementation) nối bằng composition</td></tr><tr><td><strong>How</strong></td><td>Abstraction giữ field kiểu interface Implementation và ủy quyền thao tác nguyên thủy cho nó; mỗi bên có cây con riêng</td></tr><tr><td><strong>When</strong></td><td>Có ≥ 2 chiều độc lập đang hoặc sắp bùng nổ; cần đổi implementation lúc runtime; đa nền tảng. <strong>Không</strong> dùng khi chỉ một chiều (dùng Strategy)</td></tr><tr><td><strong>Trade-off</strong></td><td>Được: N+M class, mở rộng độc lập, đổi lúc runtime. Mất: khó thiết kế interface đúng, thêm gián tiếp, có thể cho phép tổ hợp không hợp lệ</td></tr></tbody></table></div>
+</article><nav class="pager"><a class="pager-prev" href="proxy.html"><span class="pager-label">← Bài trước</span><span class="pager-title">Proxy</span></a><a class="pager-next" href="flyweight.html"><span class="pager-label">Bài tiếp →</span><span class="pager-title">Flyweight</span></a></nav>
+  <footer class="page-foot">Nguồn markdown: <code>content/18-bridge.md</code></footer></main>
+  <aside class="toc" aria-label="Mục lục"><div class="toc-title">Trong bài này</div><ul><li class="toc-d2"><a href="#giai-doan-1-why-what">Giai đoạn 1 — Why &amp; What</a></li><li class="toc-d3"><a href="#1-problem-van-de-dat-ra">1. Problem: vấn đề đặt ra</a></li><li class="toc-d3"><a href="#2-solution-intent-y-tuong-giai-quyet">2. Solution &amp; Intent: ý tưởng giải quyết</a></li><li class="toc-d3"><a href="#3-applicability-khi-nao-nen-va-khong-nen-dung">3. Applicability: khi nào nên và không nên dùng</a></li><li class="toc-d2"><a href="#giai-doan-2-how">Giai đoạn 2 — How</a></li><li class="toc-d3"><a href="#4-structure-cau-truc-tong-quat">4. Structure: cấu trúc tổng quát</a></li><li class="toc-d3"><a href="#5-implementation-trien-khai-trong-unity">5. Implementation: triển khai trong Unity</a></li><li class="toc-d3"><a href="#6-refactoring-tu-n-m-class-sang-bridge">6. Refactoring: từ N×M class sang Bridge</a></li><li class="toc-d3"><a href="#7-examples-vi-du-minh-hoa">7. Examples: ví dụ minh họa</a></li><li class="toc-d2"><a href="#giai-doan-3-trade-offs">Giai đoạn 3 — Trade-offs</a></li><li class="toc-d3"><a href="#8-pros-cons">8. Pros &amp; Cons</a></li><li class="toc-d3"><a href="#9-common-mistakes-loi-thuong-gap">9. Common Mistakes: lỗi thường gặp</a></li><li class="toc-d3"><a href="#10-design-principles-nguyen-ly-thiet-ke-lien-quan">10. Design Principles: nguyên lý thiết kế liên quan</a></li><li class="toc-d2"><a href="#giai-doan-4-advanced">Giai đoạn 4 — Advanced</a></li><li class="toc-d3"><a href="#11-variations-cac-bien-the">11. Variations: các biến thể</a></li><li class="toc-d3"><a href="#12-related-patterns-phan-biet-theo-intent">12. Related Patterns: phân biệt theo Intent</a></li><li class="toc-d3"><a href="#13-pattern-combination-ket-hop-voi-pattern-khac">13. Pattern Combination: kết hợp với pattern khác</a></li><li class="toc-d2"><a href="#bai-tap-thuc-hanh">Bài tập thực hành</a></li><li class="toc-d2"><a href="#tom-tat-5-cau-hoi-cot-loi">Tóm tắt: 5 câu hỏi cốt lõi</a></li></ul></aside>
+</div>
+<div class="scrim" hidden></div>
+<script src="assets/vendor/mermaid.min.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

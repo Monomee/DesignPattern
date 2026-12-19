@@ -122,7 +122,7 @@ flowchart LR
     M --> SP[StatPanel]
     M --> PL[PointsLabel]
     M --> CF[Confirm]
-    style M fill:#f1ebfd,stroke:#7a4fd6
+    style M fill:#f1ebfd,stroke:#7a4fd6,color:#1f2937
 ```
 
 Từ N×(N−1) đường nối thành N đường nối. Widget trở nên **ngu ngơ và tái sử dụng được**: `WeaponList` chỉ biết hiển thị danh sách và báo "đã chọn". Ai muốn làm gì với lựa chọn đó là việc của mediator.
