@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Strategy — Design Patterns cho Unity Dev</title>
+<meta name="description" content="Đóng gói từng thuật toán vào class riêng để có thể hoán đổi chúng lúc chạy mà không sửa code nơi dùng.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧩</text></svg>">
+<script>try{var t=localStorage.getItem('dp-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.dataset.theme=t;}catch(e){}</script>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body class="has-toc">
+<a class="skip" href="#main">Bỏ qua tới nội dung</a>
+<header class="topbar">
+  <button class="menu-btn" type="button" aria-label="Mở menu" aria-expanded="false">☰</button>
+  <a class="brand" href="index.html"><span class="logo">🧩</span><span>Design Patterns cho Unity Dev</span></a>
+  <div class="search">
+    <input id="search-input" type="search" placeholder="Tìm pattern, khái niệm…  ( / )" autocomplete="off" aria-label="Tìm kiếm">
+    <div id="search-results" class="search-results" hidden></div>
+  </div>
+  <button class="theme-btn" type="button" aria-label="Đổi giao diện sáng/tối">🌓</button>
+</header>
+<div class="layout">
+  <aside class="sidebar"><nav class="sidebar-nav" aria-label="Danh sách bài học"><div class="nav-group"><div class="nav-group-title">Bắt đầu</div><ul><li><a href="index.html" class="">🏠 Trang chủ</a></li><li><a href="cach-hoc.html" class="">📖 Cách học &amp; kiến thức nền</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Chặng 1 — Gameplay hằng ngày</div><ul><li><a href="strategy.html" class="active"><span class="num">01</span>Strategy</a></li></ul></div></nav></aside>
+  <main id="main" class="content"><article class="prose"><div class="page-meta">
+    <span class="lesson-no">Bài 01 / 1</span>
+    <span class="badge cat-behavioral" title="Behavioral">Hành vi</span>
+    <span class="difficulty" title="Độ khó">●○○○○</span>
+    <span class="freq">Tần suất dùng trong Unity: <b>Rất cao</b></span>
+  </div><h1 id="strategy-pattern">Strategy Pattern</h1>
+<blockquote><p><strong>Intent:</strong> Định nghĩa một <em>họ thuật toán</em>, đóng gói từng thuật toán vào một class riêng và làm cho chúng <strong>có thể hoán đổi cho nhau</strong>. Strategy cho phép thuật toán thay đổi độc lập với nơi sử dụng nó (<em>context</em>).</p>
+</blockquote>
+<div class="key-box">
+
+<p><strong>Một câu để nhớ:</strong> <em>&quot;Cùng một việc, nhiều cách làm. Tách từng cách làm ra để cắm vào hoặc rút ra được.&quot;</em></p>
+<p><strong>Ẩn dụ đời thường:</strong> Bạn cần ra sân bay. &quot;Đi ra sân bay&quot; là việc cần làm (context). Đi taxi, xe buýt hay xe máy là các <em>strategy</em>. Bạn chọn theo tiền và thời gian, nhưng việc &quot;ra sân bay&quot; không đổi.</p>
+</div>
+
+<hr>
+<h2 id="giai-doan-1-why-what"><a class="anchor" href="#giai-doan-1-why-what" aria-hidden="true">#</a>Giai đoạn 1 — Why &amp; What</h2>
+<h3 id="1-problem-van-de-dat-ra"><a class="anchor" href="#1-problem-van-de-dat-ra" aria-hidden="true">#</a>1. Problem: vấn đề đặt ra</h3>
+<p>Bạn làm game top-down shooter. Designer yêu cầu Enemy có <strong>3 kiểu tấn công</strong>: cận chiến (Melee), bắn đạn (Ranged), tự nổ (Kamikaze). Code đầu tiên mà gần như ai cũng viết:</p>
+<div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-keyword">public</span> <span class="hljs-built_in">enum</span> AttackType { Melee, Ranged, Kamikaze }
+
+<span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title">Enemy</span> : <span class="hljs-title">MonoBehaviour</span>
+{
+    <span class="hljs-keyword">public</span> AttackType attackType;
+    <span class="hljs-keyword">public</span> Transform target;
+
+    [<span class="hljs-meta">Header(<span class="hljs-string">&quot;Melee&quot;</span>)</span>]    <span class="hljs-keyword">public</span> <span class="hljs-built_in">float</span> meleeRange = <span class="hljs-number">1.5f</span>;  <span class="hljs-keyword">public</span> <span class="hljs-built_in">int</span> meleeDamage = <span class="hljs-number">10</span>;
+    [<span class="hljs-meta">Header(<span class="hljs-string">&quot;Ranged&quot;</span>)</span>]   <span class="hljs-keyword">public</span> GameObject bulletPrefab;  <span class="hljs-keyword">public</span> <span class="hljs-built_in">float</span> bulletSpeed = <span class="hljs-number">12f</span>;
+    [<span class="hljs-meta">Header(<span class="hljs-string">&quot;Kamikaze&quot;</span>)</span>] <span class="hljs-keyword">public</span> <span class="hljs-built_in">float</span> explodeRadius = <span class="hljs-number">3f</span>; <span class="hljs-keyword">public</span> <span class="hljs-built_in">int</span> explodeDamage = <span class="hljs-number">50</span>;
+
+    <span class="hljs-function"><span class="hljs-keyword">void</span> <span class="hljs-title">Update</span>()</span>
+    {
+        <span class="hljs-keyword">switch</span> (attackType)
+        {
+            <span class="hljs-keyword">case</span> AttackType.Melee:
+                <span class="hljs-keyword">if</span> (Vector3.Distance(transform.position, target.position) &lt; meleeRange)
+                    target.GetComponent&lt;Health&gt;().TakeDamage(meleeDamage);
+                <span class="hljs-keyword">break</span>;
+
+            <span class="hljs-keyword">case</span> AttackType.Ranged:
+                <span class="hljs-keyword">var</span> bullet = Instantiate(bulletPrefab, transform.position, Quaternion.identity);
+                bullet.GetComponent&lt;Rigidbody&gt;().velocity =
+                    (target.position - transform.position).normalized * bulletSpeed;
+                <span class="hljs-keyword">break</span>;
+
+            <span class="hljs-keyword">case</span> AttackType.Kamikaze:
+                <span class="hljs-keyword">foreach</span> (<span class="hljs-keyword">var</span> hit <span class="hljs-keyword">in</span> Physics.OverlapSphere(transform.position, explodeRadius))
+                    hit.GetComponent&lt;Health&gt;()?.TakeDamage(explodeDamage);
+                Destroy(gameObject);
+                <span class="hljs-keyword">break</span>;
+        }
+    }
+}</code></pre></div>
+<p>Chạy được! Rồi sprint sau designer nói tiếp:</p>
+<ul>
+<li>&quot;Thêm kiểu <strong>Sniper</strong>: ngắm 2 giây rồi bắn một phát đau.&quot;</li>
+<li>&quot;Thêm kiểu <strong>Summoner</strong>: gọi đệ ra đánh.&quot;</li>
+<li>&quot;Boss phase 2 <strong>đổi</strong> từ Melee sang Ranged.&quot;</li>
+<li>&quot;Cho mình chỉnh thông số từng kiểu trong Inspector, nhưng đừng hiện field không liên quan.&quot;</li>
+</ul>
+<p><strong>Code thông thường gãy ở đâu?</strong></p>
+<div class="table-wrap"><table><thead><tr><th>Vấn đề</th><th>Hậu quả thực tế</th></tr></thead><tbody><tr><td><code>switch</code> phình to theo số kiểu tấn công</td><td><code>Enemy.cs</code> lên 800 dòng, mỗi lần thêm kiểu là sửa file mà cả team cùng đụng → conflict khi merge</td></tr><tr><td>Field của mọi kiểu nằm chung một class</td><td>Enemy Melee vẫn mang <code>bulletPrefab</code>, <code>explodeRadius</code>… Inspector rối, dễ gán nhầm</td></tr><tr><td>Không test riêng được từng kiểu</td><td>Muốn test Sniper phải dựng nguyên một Enemy</td></tr><tr><td>Logic bị lặp</td><td>Turret cũng cần &quot;bắn đạn&quot; → copy-paste nhánh <code>Ranged</code> sang <code>Turret.cs</code></td></tr><tr><td>Vi phạm <strong>Open/Closed</strong></td><td>Thêm hành vi mới = <strong>sửa</strong> code cũ đang chạy ổn → dễ gây bug ở kiểu cũ</td></tr></tbody></table></div>
+<div class="callout callout-note"><div class="callout-title">ℹ️ Ghi chú</div><p>Mùi code (code smell) cần nhận ra: <strong>một <code>switch</code>/<code>if-else</code> theo &quot;loại&quot; để chọn cách làm cùng một việc</strong>, và nó còn có xu hướng lặp lại ở nhiều chỗ.</p>
+</div>
+<h3 id="2-solution-intent-y-tuong-giai-quyet"><a class="anchor" href="#2-solution-intent-y-tuong-giai-quyet" aria-hidden="true">#</a>2. Solution &amp; Intent: ý tưởng giải quyết</h3>
+<p>Tách <strong>phần hay thay đổi</strong> (cách tấn công) ra khỏi <strong>phần ổn định</strong> (Enemy di chuyển, có máu, có target):</p>
+<ol>
+<li>Định nghĩa một <strong>interface chung</strong> cho &quot;việc tấn công&quot;: <code>IAttackStrategy.Attack(...)</code>.</li>
+<li>Mỗi cách tấn công là <strong>một class riêng</strong> implement interface đó.</li>
+<li><code>Enemy</code> (context) <strong>giữ một tham chiếu</strong> tới <code>IAttackStrategy</code> và <strong>ủy thác</strong> (delegate) việc tấn công cho nó. Enemy không biết, và không cần biết, đó là Melee hay Ranged.</li>
+<li>Muốn đổi cách tấn công thì <strong>thay object strategy</strong>, kể cả lúc game đang chạy.</li>
+</ol>
+<div class="diagram"><pre class="mermaid" data-src="flowchart LR
+    E[Enemy&lt;br/&gt;Context] -- &quot;attack.Attack()&quot; --&gt; I{{IAttackStrategy}}
+    I -.-&gt; M[MeleeAttack]
+    I -.-&gt; R[RangedAttack]
+    I -.-&gt; K[KamikazeAttack]
+    I -.-&gt; S[SniperAttack&lt;br/&gt;&lt;i&gt;thêm mới, không sửa Enemy&lt;/i&gt;]">flowchart LR
+    E[Enemy&lt;br/&gt;Context] -- &quot;attack.Attack()&quot; --&gt; I{{IAttackStrategy}}
+    I -.-&gt; M[MeleeAttack]
+    I -.-&gt; R[RangedAttack]
+    I -.-&gt; K[KamikazeAttack]
+    I -.-&gt; S[SniperAttack&lt;br/&gt;&lt;i&gt;thêm mới, không sửa Enemy&lt;/i&gt;]</pre></div>
+<p><strong>Bản chất:</strong> Strategy biến một <em>thuật toán</em> thành một <em>object</em>. Đã là object thì có thể truyền đi, lưu lại, thay thế, cấu hình trong Inspector, hay dùng chung cho nhiều context.</p>
+<h3 id="3-applicability-khi-nao-nen-va-khong-nen-dung"><a class="anchor" href="#3-applicability-khi-nao-nen-va-khong-nen-dung" aria-hidden="true">#</a>3. Applicability: khi nào nên và không nên dùng</h3>
+<p><strong>✅ Nên dùng khi:</strong></p>
+<ul>
+<li>Có <strong>nhiều cách làm cùng một việc</strong> và cần <strong>chọn hoặc đổi lúc runtime</strong> (kiểu tấn công, thuật toán tìm đường, công thức tính damage theo độ khó).</li>
+<li>Có một <code>switch</code>/<code>if</code> theo &quot;loại&quot; <strong>lặp lại ở nhiều nơi</strong>, hoặc <strong>thường xuyên được thêm nhánh mới</strong>.</li>
+<li>Muốn <strong>cô lập chi tiết thuật toán</strong> (nhiều tham số, nhiều dữ liệu riêng) khỏi class sử dụng.</li>
+<li>Muốn designer <strong>tự cấu hình và kết hợp</strong> hành vi trong Inspector mà không cần lập trình viên.</li>
+</ul>
+<p><strong>❌ Không nên dùng khi:</strong></p>
+<ul>
+<li>Chỉ có <strong>1–2 cách làm, rất ngắn, gần như không bao giờ đổi</strong>. Một <code>if</code> đơn giản dễ đọc hơn nhiều.</li>
+<li>Thuật toán <strong>không bao giờ đổi lúc runtime</strong> và <strong>không ai cần mở rộng</strong>.</li>
+<li>Các &quot;strategy&quot; cần biết <strong>quá nhiều chi tiết nội bộ</strong> của context, đến mức phải lộ hết state ra ngoài. Lúc đó tách ra chỉ làm code khó theo dõi hơn.</li>
+</ul>
+<div class="callout callout-tip"><div class="callout-title">💡 Mẹo từ senior</div><p><strong>&quot;Chỉ có 1–2 kiểu tấn công thì có cần Strategy không?&quot;</strong> Câu trả lời của mình: <strong>thường là không</strong>. Quy tắc mình hay dùng là <em>Rule of Three</em>: lần đầu cứ viết thẳng, lần thứ hai chấp nhận lặp lại, <strong>tới lần thứ ba mới refactor</strong>. Ngoại lệ là khi bạn <em>biết chắc</em> từ game design document rằng sẽ có nhiều kiểu (VD: GDD liệt kê 12 loại enemy). Khi đó làm Strategy ngay từ đầu rẻ hơn refactor sau.</p>
+</div>
+<hr>
+<h2 id="giai-doan-2-how"><a class="anchor" href="#giai-doan-2-how" aria-hidden="true">#</a>Giai đoạn 2 — How</h2>
+<h3 id="4-structure-cau-truc-tong-quat"><a class="anchor" href="#4-structure-cau-truc-tong-quat" aria-hidden="true">#</a>4. Structure: cấu trúc tổng quát</h3>
+<div class="diagram"><pre class="mermaid" data-src="classDiagram
+    class Context {
+        -IStrategy strategy
+        +SetStrategy(IStrategy s)
+        +DoWork()
+    }
+    class IStrategy {
+        &lt;&lt;interface&gt;&gt;
+        +Execute(data)
+    }
+    class ConcreteStrategyA {
+        +Execute(data)
+    }
+    class ConcreteStrategyB {
+        +Execute(data)
+    }
+    class Client
+    Context o--&gt; IStrategy : delegates to
+    IStrategy &lt;|.. ConcreteStrategyA
+    IStrategy &lt;|.. ConcreteStrategyB
+    Client ..&gt; Context : configures
+    Client ..&gt; ConcreteStrategyA : creates">classDiagram
+    class Context {
+        -IStrategy strategy
+        +SetStrategy(IStrategy s)
+        +DoWork()
+    }
+    class IStrategy {
+        &lt;&lt;interface&gt;&gt;
+        +Execute(data)
+    }
+    class ConcreteStrategyA {
+        +Execute(data)
+    }
+    class ConcreteStrategyB {
+        +Execute(data)
+    }
+    class Client
+    Context o--&gt; IStrategy : delegates to
+    IStrategy &lt;|.. ConcreteStrategyA
+    IStrategy &lt;|.. ConcreteStrategyB
+    Client ..&gt; Context : configures
+    Client ..&gt; ConcreteStrategyA : creates</pre></div>
+<div class="table-wrap"><table><thead><tr><th>Vai trò</th><th>Trách nhiệm</th><th>Trong ví dụ Enemy</th></tr></thead><tbody><tr><td><strong>Context</strong></td><td>Giữ tham chiếu tới strategy, gọi strategy khi cần. Không biết strategy cụ thể là gì</td><td><code>Enemy</code></td></tr><tr><td><strong>Strategy</strong> (interface)</td><td>Khai báo method chung mà mọi thuật toán phải có</td><td><code>IAttackStrategy</code></td></tr><tr><td><strong>Concrete Strategy</strong></td><td>Cài đặt một thuật toán cụ thể</td><td><code>MeleeAttack</code>, <code>RangedAttack</code>, <code>KamikazeAttack</code></td></tr><tr><td><strong>Client</strong></td><td>Chọn strategy cụ thể và gắn vào context</td><td>Spawner, Boss phase controller, hoặc designer qua Inspector</td></tr></tbody></table></div>
+<p><strong>Luồng chạy:</strong> Client tạo một strategy → gắn vào Context → Context gọi <code>strategy.Execute()</code> → strategy chạy thuật toán của nó. Nếu cần dữ liệu từ context, strategy nhận qua tham số.</p>
+<div class="callout callout-important"><div class="callout-title">📌 Quan trọng</div><p>Điểm mấu chốt: <strong>Context chỉ phụ thuộc vào interface</strong>. Mũi tên phụ thuộc đi từ <code>Enemy</code> → <code>IAttackStrategy</code>, <em>không</em> đi tới <code>MeleeAttack</code>. Đây chính là <strong>Dependency Inversion</strong>.</p>
+</div>
+<h3 id="5-implementation-trien-khai-trong-unity"><a class="anchor" href="#5-implementation-trien-khai-trong-unity" aria-hidden="true">#</a>5. Implementation: triển khai trong Unity</h3>
+<p>Trong Unity có 3 cách triển khai phổ biến. Mình đi từ cách &quot;chuẩn sách&quot; tới cách hay dùng nhất trong production.</p>
+<h4 id="cach-a-interface-class-c-thuan-chuan-gof"><a class="anchor" href="#cach-a-interface-class-c-thuan-chuan-gof" aria-hidden="true">#</a>Cách A: Interface + class C# thuần (chuẩn GoF)</h4>
+<div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-comment">// 1) Strategy interface: chỉ mô tả &quot;làm gì&quot;</span>
+<span class="hljs-keyword">public</span> <span class="hljs-keyword">interface</span> <span class="hljs-title">IAttackStrategy</span>
+{
+    <span class="hljs-built_in">float</span> Cooldown { <span class="hljs-keyword">get</span>; }
+    <span class="hljs-function"><span class="hljs-built_in">bool</span> <span class="hljs-title">CanAttack</span>(<span class="hljs-params">Transform self, Transform target</span>)</span>;
+    <span class="hljs-function"><span class="hljs-keyword">void</span> <span class="hljs-title">Attack</span>(<span class="hljs-params">Transform self, Transform target</span>)</span>;
+}
+
+<span class="hljs-comment">// 2) Concrete strategies: mỗi class một cách làm, dữ liệu riêng nằm trong class đó</span>
+<span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title">MeleeAttack</span> : <span class="hljs-title">IAttackStrategy</span>
+{
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">readonly</span> <span class="hljs-built_in">float</span> _range;
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">readonly</span> <span class="hljs-built_in">int</span> _damage;
+    <span class="hljs-keyword">public</span> <span class="hljs-built_in">float</span> Cooldown =&gt; <span class="hljs-number">1f</span>;
+
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-title">MeleeAttack</span>(<span class="hljs-params"><span class="hljs-built_in">float</span> range, <span class="hljs-built_in">int</span> damage</span>)</span> { _range = range; _damage = damage; }
+
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-built_in">bool</span> <span class="hljs-title">CanAttack</span>(<span class="hljs-params">Transform self, Transform target</span>)</span>
+        =&gt; Vector3.Distance(self.position, target.position) &lt;= _range;
+
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">void</span> <span class="hljs-title">Attack</span>(<span class="hljs-params">Transform self, Transform target</span>)</span>
+        =&gt; target.GetComponent&lt;Health&gt;()?.TakeDamage(_damage);
+}
+
+<span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title">RangedAttack</span> : <span class="hljs-title">IAttackStrategy</span>
+{
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">readonly</span> Rigidbody _bulletPrefab;
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">readonly</span> <span class="hljs-built_in">float</span> _speed;
+    <span class="hljs-keyword">public</span> <span class="hljs-built_in">float</span> Cooldown =&gt; <span class="hljs-number">0.5f</span>;
+
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-title">RangedAttack</span>(<span class="hljs-params">Rigidbody bulletPrefab, <span class="hljs-built_in">float</span> speed</span>)</span> { _bulletPrefab = bulletPrefab; _speed = speed; }
+
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-built_in">bool</span> <span class="hljs-title">CanAttack</span>(<span class="hljs-params">Transform self, Transform target</span>)</span> =&gt; <span class="hljs-literal">true</span>;
+
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">void</span> <span class="hljs-title">Attack</span>(<span class="hljs-params">Transform self, Transform target</span>)</span>
+    {
+        <span class="hljs-keyword">var</span> dir = (target.position - self.position).normalized;
+        <span class="hljs-keyword">var</span> bullet = Object.Instantiate(_bulletPrefab, self.position, Quaternion.LookRotation(dir));
+        bullet.velocity = dir * _speed;   <span class="hljs-comment">// Unity 6: rb.linearVelocity</span>
+    }
+}
+
+<span class="hljs-comment">// 3) Context: không còn switch, không còn field của kiểu khác</span>
+<span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title">Enemy</span> : <span class="hljs-title">MonoBehaviour</span>
+{
+    [<span class="hljs-meta">SerializeField</span>] <span class="hljs-keyword">private</span> Transform target;
+    <span class="hljs-keyword">private</span> IAttackStrategy _attack;
+    <span class="hljs-keyword">private</span> <span class="hljs-built_in">float</span> _nextAttackTime;
+
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">void</span> <span class="hljs-title">SetAttack</span>(<span class="hljs-params">IAttackStrategy attack</span>)</span> =&gt; _attack = attack;   <span class="hljs-comment">// đổi lúc runtime</span>
+
+    <span class="hljs-function"><span class="hljs-keyword">void</span> <span class="hljs-title">Update</span>()</span>
+    {
+        <span class="hljs-keyword">if</span> (_attack == <span class="hljs-literal">null</span> || target == <span class="hljs-literal">null</span> || Time.time &lt; _nextAttackTime) <span class="hljs-keyword">return</span>;
+        <span class="hljs-keyword">if</span> (!_attack.CanAttack(transform, target)) <span class="hljs-keyword">return</span>;
+
+        _attack.Attack(transform, target);
+        _nextAttackTime = Time.time + _attack.Cooldown;
+    }
+}</code></pre></div>
+<p><strong>Nhược điểm của cách A trong Unity:</strong> class C# thuần không hiện trong Inspector, nên designer không chỉnh được. Phải có ai đó <code>new</code> strategy và truyền vào (spawner, installer…).</p>
+<h4 id="cach-b-scriptableobject-strategy-cach-minh-dung-nhieu-nhat"><a class="anchor" href="#cach-b-scriptableobject-strategy-cach-minh-dung-nhieu-nhat" aria-hidden="true">#</a>Cách B: ScriptableObject strategy (cách mình dùng nhiều nhất)</h4>
+<div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-comment">// Strategy là một asset → designer tạo, chỉnh số và kéo thả trong Inspector</span>
+<span class="hljs-keyword">public</span> <span class="hljs-keyword">abstract</span> <span class="hljs-keyword">class</span> <span class="hljs-title">AttackStrategySO</span> : <span class="hljs-title">ScriptableObject</span>
+{
+    [<span class="hljs-meta">SerializeField</span>] <span class="hljs-keyword">private</span> <span class="hljs-built_in">float</span> cooldown = <span class="hljs-number">1f</span>;
+    <span class="hljs-keyword">public</span> <span class="hljs-built_in">float</span> Cooldown =&gt; cooldown;
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">abstract</span> <span class="hljs-built_in">bool</span> <span class="hljs-title">CanAttack</span>(<span class="hljs-params">Transform self, Transform target</span>)</span>;
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">abstract</span> <span class="hljs-keyword">void</span> <span class="hljs-title">Attack</span>(<span class="hljs-params">Transform self, Transform target</span>)</span>;
+}
+
+[<span class="hljs-meta">CreateAssetMenu(menuName = <span class="hljs-string">&quot;Enemy/Attack/Melee&quot;</span>)</span>]
+<span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title">MeleeAttackSO</span> : <span class="hljs-title">AttackStrategySO</span>
+{
+    [<span class="hljs-meta">SerializeField</span>] <span class="hljs-keyword">private</span> <span class="hljs-built_in">float</span> range = <span class="hljs-number">1.5f</span>;
+    [<span class="hljs-meta">SerializeField</span>] <span class="hljs-keyword">private</span> <span class="hljs-built_in">int</span> damage = <span class="hljs-number">10</span>;
+
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">override</span> <span class="hljs-built_in">bool</span> <span class="hljs-title">CanAttack</span>(<span class="hljs-params">Transform self, Transform target</span>)</span>
+        =&gt; Vector3.Distance(self.position, target.position) &lt;= range;
+
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">override</span> <span class="hljs-keyword">void</span> <span class="hljs-title">Attack</span>(<span class="hljs-params">Transform self, Transform target</span>)</span>
+        =&gt; target.GetComponent&lt;Health&gt;()?.TakeDamage(damage);
+}
+
+[<span class="hljs-meta">CreateAssetMenu(menuName = <span class="hljs-string">&quot;Enemy/Attack/Kamikaze&quot;</span>)</span>]
+<span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title">KamikazeAttackSO</span> : <span class="hljs-title">AttackStrategySO</span>
+{
+    [<span class="hljs-meta">SerializeField</span>] <span class="hljs-keyword">private</span> <span class="hljs-built_in">float</span> radius = <span class="hljs-number">3f</span>;
+    [<span class="hljs-meta">SerializeField</span>] <span class="hljs-keyword">private</span> <span class="hljs-built_in">int</span> damage = <span class="hljs-number">50</span>;
+
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">override</span> <span class="hljs-built_in">bool</span> <span class="hljs-title">CanAttack</span>(<span class="hljs-params">Transform self, Transform target</span>)</span>
+        =&gt; Vector3.Distance(self.position, target.position) &lt;= radius * <span class="hljs-number">0.5f</span>;
+
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">override</span> <span class="hljs-keyword">void</span> <span class="hljs-title">Attack</span>(<span class="hljs-params">Transform self, Transform target</span>)</span>
+    {
+        <span class="hljs-keyword">foreach</span> (<span class="hljs-keyword">var</span> hit <span class="hljs-keyword">in</span> Physics.OverlapSphere(self.position, radius))
+            hit.GetComponent&lt;Health&gt;()?.TakeDamage(damage);
+        Object.Destroy(self.gameObject);
+    }
+}
+
+<span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title">Enemy</span> : <span class="hljs-title">MonoBehaviour</span>
+{
+    [<span class="hljs-meta">SerializeField</span>] <span class="hljs-keyword">private</span> Transform target;
+    [<span class="hljs-meta">SerializeField</span>] <span class="hljs-keyword">private</span> AttackStrategySO attack;   <span class="hljs-comment">// kéo asset vào đây</span>
+    <span class="hljs-keyword">private</span> <span class="hljs-built_in">float</span> _nextAttackTime;
+
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">void</span> <span class="hljs-title">SetAttack</span>(<span class="hljs-params">AttackStrategySO newAttack</span>)</span> =&gt; attack = newAttack;
+
+    <span class="hljs-function"><span class="hljs-keyword">void</span> <span class="hljs-title">Update</span>()</span>
+    {
+        <span class="hljs-keyword">if</span> (attack == <span class="hljs-literal">null</span> || target == <span class="hljs-literal">null</span> || Time.time &lt; _nextAttackTime) <span class="hljs-keyword">return</span>;
+        <span class="hljs-keyword">if</span> (!attack.CanAttack(transform, target)) <span class="hljs-keyword">return</span>;
+        attack.Attack(transform, target);
+        _nextAttackTime = Time.time + attack.Cooldown;
+    }
+}</code></pre></div>
+<div class="callout callout-warning"><div class="callout-title">⚠️ Cẩn thận</div><p><strong>ScriptableObject là asset dùng chung.</strong> Nếu 50 enemy cùng trỏ tới <code>MeleeAttackSO</code>, cả 50 dùng <strong>một instance duy nhất</strong>. Vì vậy <strong>không lưu state theo từng enemy trong SO</strong> (như <code>_nextAttackTime</code>, số đạn còn lại, target hiện tại). State đó phải nằm trong context (Enemy). Đây là lỗi mình gặp ở intern nhiều nhất khi dùng SO strategy. Nếu strategy bắt buộc phải có state, xem biến thể &quot;SO làm factory&quot; ở mục 11.</p>
+</div>
+<h4 id="cach-c-serializereference-strategy-c-thuan-nhung-van-chinh-duoc-trong-inspector"><a class="anchor" href="#cach-c-serializereference-strategy-c-thuan-nhung-van-chinh-duoc-trong-inspector" aria-hidden="true">#</a>Cách C: <code>[SerializeReference]</code>, strategy C# thuần nhưng vẫn chỉnh được trong Inspector</h4>
+<div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp">[<span class="hljs-meta">System.Serializable</span>]
+<span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title">MeleeAttackData</span> : <span class="hljs-title">IAttackStrategy</span> { <span class="hljs-keyword">public</span> <span class="hljs-built_in">float</span> range = <span class="hljs-number">1.5f</span>; <span class="hljs-keyword">public</span> <span class="hljs-built_in">int</span> damage = <span class="hljs-number">10</span>; <span class="hljs-comment">/* ... */</span> }
+
+<span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title">Enemy</span> : <span class="hljs-title">MonoBehaviour</span>
+{
+    <span class="hljs-comment">// Unity serialize theo kiểu runtime thực tế → mỗi Enemy có instance riêng, giữ state riêng được</span>
+    [<span class="hljs-meta">SerializeReference</span>] <span class="hljs-keyword">private</span> IAttackStrategy attack = <span class="hljs-keyword">new</span> MeleeAttackData();
+}</code></pre></div>
+<p><code>[SerializeReference]</code> (Unity 2019.3+) serialize được field kiểu interface. Nhược điểm: Inspector mặc định <strong>không có dropdown để chọn class</strong>. Bạn cần viết custom drawer hoặc dùng plugin (Odin, hoặc các package &quot;SerializeReference dropdown&quot; open-source).</p>
+<div class="table-wrap"><table><thead><tr><th>Tiêu chí</th><th>A. Class thuần</th><th>B. ScriptableObject</th><th>C. SerializeReference</th></tr></thead><tbody><tr><td>Designer chỉnh trong Inspector</td><td>❌</td><td>✅ (asset)</td><td>⚠️ cần drawer</td></tr><tr><td>Mỗi context có state riêng</td><td>✅</td><td>❌ (dùng chung)</td><td>✅</td></tr><tr><td>Tái sử dụng cấu hình giữa nhiều prefab</td><td>Thủ công</td><td>✅ tuyệt vời</td><td>❌ copy theo prefab</td></tr><tr><td>Dễ unit test</td><td>✅</td><td>✅ (<code>ScriptableObject.CreateInstance</code>)</td><td>✅</td></tr></tbody></table></div>
+<h3 id="6-refactoring-tu-code-chua-co-pattern-sang-co-pattern"><a class="anchor" href="#6-refactoring-tu-code-chua-co-pattern-sang-co-pattern" aria-hidden="true">#</a>6. Refactoring: từ code chưa có pattern sang có pattern</h3>
+<p>Thay vì đập đi viết lại, mình refactor <strong>từng bước nhỏ, mỗi bước game vẫn chạy được</strong>. Đây là cách làm an toàn trong dự án thật.</p>
+<p><strong>Bước 0: nhận diện.</strong> <code>switch (attackType)</code> trong <code>Update()</code>. Mỗi nhánh dùng một nhóm field riêng. Đây là ứng viên Strategy.</p>
+<p><strong>Bước 1: tìm &quot;chữ ký chung&quot;.</strong> Các nhánh đều cần: <em>vị trí bản thân</em>, <em>mục tiêu</em>, và trả lời 2 câu: &quot;đánh được chưa?&quot; và &quot;đánh thế nào?&quot;. Từ đó ra interface:</p>
+<div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-keyword">public</span> <span class="hljs-keyword">interface</span> <span class="hljs-title">IAttackStrategy</span>
+{
+    <span class="hljs-built_in">float</span> Cooldown { <span class="hljs-keyword">get</span>; }
+    <span class="hljs-function"><span class="hljs-built_in">bool</span> <span class="hljs-title">CanAttack</span>(<span class="hljs-params">Transform self, Transform target</span>)</span>;
+    <span class="hljs-function"><span class="hljs-keyword">void</span> <span class="hljs-title">Attack</span>(<span class="hljs-params">Transform self, Transform target</span>)</span>;
+}</code></pre></div>
+<blockquote><p><strong>Vì sao cần interface?</strong> Để <code>Enemy</code> gọi được mọi kiểu tấn công <strong>qua cùng một lời gọi</strong> mà không cần biết kiểu cụ thể. Không có interface thì <code>Enemy</code> lại phải <code>if (x is Melee) ... else if (x is Ranged)</code> và ta quay về điểm xuất phát.</p>
+</blockquote>
+<p><strong>Bước 2: chuyển từng nhánh thành class</strong>, mang theo field của nhánh đó. Làm <strong>một nhánh mỗi lần</strong>, chạy thử, rồi commit:</p>
+<div class="ba">
+<div class="before">
+<div class="ba-title">Before (một nhánh trong switch)</div>
+
+<div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-keyword">case</span> AttackType.Melee:
+    <span class="hljs-keyword">if</span> (Vector3.Distance(transform.position,
+        target.position) &lt; meleeRange)
+        target.GetComponent&lt;Health&gt;()
+              .TakeDamage(meleeDamage);
+    <span class="hljs-keyword">break</span>;</code></pre></div>
+</div>
+<div class="after">
+<div class="ba-title">After (class riêng)</div>
+
+<div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title">MeleeAttack</span> : <span class="hljs-title">IAttackStrategy</span>
+{
+    <span class="hljs-built_in">float</span> _range; <span class="hljs-built_in">int</span> _damage;
+    <span class="hljs-keyword">public</span> <span class="hljs-built_in">float</span> Cooldown =&gt; <span class="hljs-number">1f</span>;
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-built_in">bool</span> <span class="hljs-title">CanAttack</span>(<span class="hljs-params">Transform s, Transform t</span>)</span>
+        =&gt; Vector3.Distance(s.position, t.position) &lt;= _range;
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">void</span> <span class="hljs-title">Attack</span>(<span class="hljs-params">Transform s, Transform t</span>)</span>
+        =&gt; t.GetComponent&lt;Health&gt;()?.TakeDamage(_damage);
+}</code></pre></div>
+</div>
+</div>
+
+<blockquote><p><strong>Vì sao tách sang class riêng?</strong> Vì <em>dữ liệu và logic của Melee</em> luôn thay đổi cùng nhau, nên chúng phải ở cùng chỗ (<strong>cohesion</strong> cao). Còn Enemy không cần đổi khi Melee đổi (<strong>coupling</strong> thấp). Mỗi class bây giờ chỉ có một lý do để thay đổi (<strong>SRP</strong>).</p>
+</blockquote>
+<p><strong>Bước 3: cho Enemy giữ strategy, thay <code>switch</code> bằng một lời gọi.</strong> Trong lúc chuyển đổi, có thể tạm map <code>enum</code> sang strategy để prefab cũ vẫn chạy:</p>
+<div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-comment">// Tạm thời trong lúc migrate: prefab cũ vẫn dùng enum</span>
+<span class="hljs-function"><span class="hljs-keyword">void</span> <span class="hljs-title">Awake</span>()</span>
+{
+    _attack ??= attackType <span class="hljs-keyword">switch</span>
+    {
+        AttackType.Melee    =&gt; <span class="hljs-keyword">new</span> MeleeAttack(meleeRange, meleeDamage),
+        AttackType.Ranged   =&gt; <span class="hljs-keyword">new</span> RangedAttack(bulletPrefab, bulletSpeed),
+        AttackType.Kamikaze =&gt; <span class="hljs-keyword">new</span> KamikazeAttack(explodeRadius, explodeDamage),
+        _ =&gt; <span class="hljs-literal">null</span>
+    };
+}</code></pre></div>
+<p><strong>Bước 4: dọn dẹp.</strong> Khi mọi prefab đã chuyển sang strategy (VD: kéo SO asset vào), xóa <code>enum</code>, xóa các field cũ, xóa đoạn map tạm. <code>Enemy.cs</code> từ ~120 dòng còn ~25 dòng.</p>
+<p><strong>Bước 5: kiểm tra khả năng mở rộng.</strong> Thêm <code>SniperAttack</code>: <strong>tạo 1 file mới, không sửa dòng nào trong <code>Enemy.cs</code></strong>. Đó là Open/Closed.</p>
+<div class="ba">
+<div class="before">
+<div class="ba-title">❌ Before: thêm Sniper</div>
+
+<ul>
+<li>Thêm <code>Sniper</code> vào enum</li>
+<li>Thêm 3 field <code>aimTime</code>, <code>sniperDamage</code>, <code>laserLine</code> vào Enemy</li>
+<li>Thêm <code>case</code> vào <code>switch</code>, kèm biến đếm thời gian ngắm</li>
+<li>Sửa <code>Turret.cs</code> vì nó cũng copy logic bắn</li>
+<li>Test lại <strong>cả 3 kiểu cũ</strong> vì vừa đụng vào file của chúng</li>
+</ul>
+</div>
+<div class="after">
+<div class="ba-title">✅ After: thêm Sniper</div>
+
+<ul>
+<li>Tạo <code>SniperAttackSO.cs</code></li>
+<li>Tạo asset, chỉnh số trong Inspector</li>
+<li>Kéo vào prefab Sniper</li>
+<li>Không đụng vào <code>Enemy.cs</code> hay các kiểu cũ</li>
+<li>Chỉ cần test Sniper</li>
+</ul>
+</div>
+</div>
+
+<p><strong>Việc thay đổi cấu trúc đem lại lợi ích gì?</strong> Tóm lại 4 điều: (1) thêm hành vi mới không đụng code cũ; (2) Inspector gọn, mỗi asset chỉ có field của nó; (3) tái sử dụng: Turret dùng lại <code>RangedAttackSO</code>; (4) đổi hành vi lúc runtime chỉ bằng một dòng <code>enemy.SetAttack(rangedSO)</code>.</p>
+<h3 id="7-examples-vi-du-minh-hoa"><a class="anchor" href="#7-examples-vi-du-minh-hoa" aria-hidden="true">#</a>7. Examples: ví dụ minh họa</h3>
+<h4 id="vi-du-co-ban-boss-doi-chien-thuat-theo-phase"><a class="anchor" href="#vi-du-co-ban-boss-doi-chien-thuat-theo-phase" aria-hidden="true">#</a>Ví dụ cơ bản: Boss đổi chiến thuật theo phase</h4>
+<div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title">BossPhaseController</span> : <span class="hljs-title">MonoBehaviour</span>
+{
+    [<span class="hljs-meta">SerializeField</span>] <span class="hljs-keyword">private</span> Enemy boss;
+    [<span class="hljs-meta">SerializeField</span>] <span class="hljs-keyword">private</span> Health bossHealth;
+    [<span class="hljs-meta">SerializeField</span>] <span class="hljs-keyword">private</span> AttackStrategySO phase1Attack;  <span class="hljs-comment">// Melee</span>
+    [<span class="hljs-meta">SerializeField</span>] <span class="hljs-keyword">private</span> AttackStrategySO phase2Attack;  <span class="hljs-comment">// Ranged</span>
+    <span class="hljs-keyword">private</span> <span class="hljs-built_in">bool</span> _enraged;
+
+    <span class="hljs-function"><span class="hljs-keyword">void</span> <span class="hljs-title">Start</span>()</span> =&gt; boss.SetAttack(phase1Attack);
+
+    <span class="hljs-function"><span class="hljs-keyword">void</span> <span class="hljs-title">Update</span>()</span>
+    {
+        <span class="hljs-keyword">if</span> (!_enraged &amp;&amp; bossHealth.Percent &lt; <span class="hljs-number">0.5f</span>)
+        {
+            _enraged = <span class="hljs-literal">true</span>;
+            boss.SetAttack(phase2Attack);   <span class="hljs-comment">// đổi thuật toán lúc runtime, Enemy không biết gì</span>
+        }
+    }
+}</code></pre></div>
+<h4 id="vi-du-thuc-te-1-chon-muc-tieu-cho-thap-phong-thu-tower-defense"><a class="anchor" href="#vi-du-thuc-te-1-chon-muc-tieu-cho-thap-phong-thu-tower-defense" aria-hidden="true">#</a>Ví dụ thực tế 1: chọn mục tiêu cho tháp phòng thủ (Tower Defense)</h4>
+<p>Một bài toán kinh điển: tháp bắn con <strong>gần nhất</strong>, con <strong>máu thấp nhất</strong>, hay con <strong>đi xa nhất trên đường</strong>? Người chơi đổi chế độ này ngay trong game.</p>
+<div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-keyword">public</span> <span class="hljs-keyword">interface</span> <span class="hljs-title">ITargetingStrategy</span>
+{
+    <span class="hljs-function">Enemy <span class="hljs-title">SelectTarget</span>(<span class="hljs-params">Vector3 towerPos, IReadOnlyList&lt;Enemy&gt; inRange</span>)</span>;
+}
+
+<span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title">NearestTargeting</span> : <span class="hljs-title">ITargetingStrategy</span>
+{
+    <span class="hljs-function"><span class="hljs-keyword">public</span> Enemy <span class="hljs-title">SelectTarget</span>(<span class="hljs-params">Vector3 pos, IReadOnlyList&lt;Enemy&gt; list</span>)</span>
+    {
+        Enemy best = <span class="hljs-literal">null</span>; <span class="hljs-built_in">float</span> bestDist = <span class="hljs-built_in">float</span>.MaxValue;
+        <span class="hljs-keyword">foreach</span> (<span class="hljs-keyword">var</span> e <span class="hljs-keyword">in</span> list)
+        {
+            <span class="hljs-built_in">float</span> d = (e.transform.position - pos).sqrMagnitude;  <span class="hljs-comment">// sqrMagnitude: tránh căn bậc hai</span>
+            <span class="hljs-keyword">if</span> (d &lt; bestDist) { bestDist = d; best = e; }
+        }
+        <span class="hljs-keyword">return</span> best;
+    }
+}
+
+<span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title">LowestHpTargeting</span> : <span class="hljs-title">ITargetingStrategy</span>
+{
+    <span class="hljs-function"><span class="hljs-keyword">public</span> Enemy <span class="hljs-title">SelectTarget</span>(<span class="hljs-params">Vector3 pos, IReadOnlyList&lt;Enemy&gt; list</span>)</span>
+    {
+        Enemy best = <span class="hljs-literal">null</span>;
+        <span class="hljs-keyword">foreach</span> (<span class="hljs-keyword">var</span> e <span class="hljs-keyword">in</span> list)
+            <span class="hljs-keyword">if</span> (best == <span class="hljs-literal">null</span> || e.Hp &lt; best.Hp) best = e;
+        <span class="hljs-keyword">return</span> best;
+    }
+}
+
+<span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title">Tower</span> : <span class="hljs-title">MonoBehaviour</span>
+{
+    <span class="hljs-keyword">private</span> ITargetingStrategy _targeting = <span class="hljs-keyword">new</span> NearestTargeting();
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">void</span> <span class="hljs-title">SetTargeting</span>(<span class="hljs-params">ITargetingStrategy t</span>)</span> =&gt; _targeting = t;   <span class="hljs-comment">// gắn vào nút UI &quot;First / Weakest / Nearest&quot;</span>
+    <span class="hljs-comment">// ... Update(): var target = _targeting.SelectTarget(transform.position, _enemiesInRange);</span>
+}</code></pre></div>
+<h4 id="vi-du-thuc-te-2-cong-thuc-damage-theo-do-kho"><a class="anchor" href="#vi-du-thuc-te-2-cong-thuc-damage-theo-do-kho" aria-hidden="true">#</a>Ví dụ thực tế 2: công thức damage theo độ khó</h4>
+<div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-keyword">public</span> <span class="hljs-keyword">interface</span> <span class="hljs-title">IDamageFormula</span> { <span class="hljs-function"><span class="hljs-built_in">int</span> <span class="hljs-title">Calculate</span>(<span class="hljs-params"><span class="hljs-built_in">int</span> baseDamage, <span class="hljs-built_in">int</span> armor</span>)</span>; }
+
+<span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title">EasyFormula</span>   : <span class="hljs-title">IDamageFormula</span> { <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-built_in">int</span> <span class="hljs-title">Calculate</span>(<span class="hljs-params"><span class="hljs-built_in">int</span> d, <span class="hljs-built_in">int</span> a</span>)</span> =&gt; Mathf.Max(<span class="hljs-number">1</span>, d * <span class="hljs-number">2</span> - a); }
+<span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title">NormalFormula</span> : <span class="hljs-title">IDamageFormula</span> { <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-built_in">int</span> <span class="hljs-title">Calculate</span>(<span class="hljs-params"><span class="hljs-built_in">int</span> d, <span class="hljs-built_in">int</span> a</span>)</span> =&gt; Mathf.Max(<span class="hljs-number">1</span>, d - a); }
+<span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title">HardcoreFormula</span> : <span class="hljs-title">IDamageFormula</span>
+{
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-built_in">int</span> <span class="hljs-title">Calculate</span>(<span class="hljs-params"><span class="hljs-built_in">int</span> d, <span class="hljs-built_in">int</span> a</span>)</span> =&gt; Mathf.Max(<span class="hljs-number">0</span>, Mathf.RoundToInt(d * <span class="hljs-number">100f</span> / (<span class="hljs-number">100</span> + a * <span class="hljs-number">2</span>)));
+}
+<span class="hljs-comment">// GameSettings giữ IDamageFormula hiện tại; đổi độ khó = đổi object, không cần if(difficulty == ...) rải khắp code.</span></code></pre></div>
+<h4 id="strategy-co-san-trong-net-va-unity-ma-ban-da-dung-ma-khong-de-y"><a class="anchor" href="#strategy-co-san-trong-net-va-unity-ma-ban-da-dung-ma-khong-de-y" aria-hidden="true">#</a>Strategy có sẵn trong .NET và Unity mà bạn đã dùng mà không để ý</h4>
+<ul>
+<li><code>List&lt;T&gt;.Sort(IComparer&lt;T&gt;)</code>: <code>IComparer</code> chính là một strategy so sánh.</li>
+<li>LINQ <code>OrderBy(e =&gt; e.Hp)</code>: lambda truyền vào là một strategy dạng hàm.</li>
+<li><code>Physics.Raycast(..., layerMask, QueryTriggerInteraction)</code>: tham số chọn cách xử lý trigger.</li>
+<li><code>NavMeshAgent.obstacleAvoidanceType</code>: chọn thuật toán tránh vật cản, nhưng qua enum (Strategy &quot;đóng&quot;, không mở rộng được).</li>
+</ul>
+<hr>
+<h2 id="giai-doan-3-trade-offs"><a class="anchor" href="#giai-doan-3-trade-offs" aria-hidden="true">#</a>Giai đoạn 3 — Trade-offs</h2>
+<h3 id="8-pros-cons"><a class="anchor" href="#8-pros-cons" aria-hidden="true">#</a>8. Pros &amp; Cons</h3>
+<div class="table-wrap"><table><thead><tr><th>✅ Ưu điểm</th><th>❌ Nhược điểm</th></tr></thead><tbody><tr><td><strong>Open/Closed:</strong> thêm thuật toán mới không sửa context</td><td><strong>Tăng số lượng class/file:</strong> 5 kiểu tấn công = 5 file + 1 interface</td></tr><tr><td><strong>Đổi hành vi lúc runtime</strong> chỉ bằng một phép gán</td><td><strong>Client phải biết có những strategy nào</strong> để chọn đúng</td></tr><tr><td><strong>Tách biệt dữ liệu và logic</strong> của từng thuật toán → Inspector gọn</td><td><strong>Chi phí gián tiếp:</strong> đọc code phải nhảy qua interface mới thấy logic thật</td></tr><tr><td><strong>Dễ test riêng từng strategy</strong></td><td>Nếu strategy cần nhiều dữ liệu từ context → interface phình hoặc phải truyền cả context vào (coupling ngược)</td></tr><tr><td><strong>Thay kế thừa bằng composition:</strong> không cần <code>MeleeEnemy</code>, <code>RangedEnemy</code>, <code>MeleeFlyingEnemy</code>…</td><td>Với 1–2 thuật toán đơn giản: <strong>over-engineering</strong></td></tr></tbody></table></div>
+<p><strong>Sự đánh đổi cốt lõi:</strong> bạn đổi <em>tính đơn giản cục bộ</em> (mọi thứ nằm một chỗ, đọc từ trên xuống) lấy <em>tính linh hoạt khi mở rộng</em> (thêm mới không đụng cũ). Đáng làm khi số lượng biến thể <strong>lớn hoặc đang tăng</strong>. Không đáng khi nó <strong>nhỏ và ổn định</strong>.</p>
+<h3 id="9-common-mistakes-loi-thuong-gap"><a class="anchor" href="#9-common-mistakes-loi-thuong-gap" aria-hidden="true">#</a>9. Common Mistakes: lỗi thường gặp</h3>
+<p><strong>❌ 1. Lưu state theo từng đối tượng trong ScriptableObject strategy</strong></p>
+<div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title">SniperAttackSO</span> : <span class="hljs-title">AttackStrategySO</span>
+{
+    <span class="hljs-keyword">private</span> <span class="hljs-built_in">float</span> _aimTimer;   <span class="hljs-comment">// ❌ 30 sniper dùng chung MỘT _aimTimer!</span>
+}</code></pre></div>
+<p>✅ Đưa state về context, hoặc dùng SO như factory để tạo strategy instance riêng (mục 11).</p>
+<p><strong>❌ 2. Strategy &quot;biết quá nhiều&quot; về context</strong></p>
+<div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">void</span> <span class="hljs-title">Attack</span>(<span class="hljs-params">Enemy enemy</span>)</span>
+{
+    enemy.animator.SetTrigger(<span class="hljs-string">&quot;Attack&quot;</span>);
+    enemy.agent.isStopped = <span class="hljs-literal">true</span>;
+    enemy.hp -= <span class="hljs-number">1</span>;              <span class="hljs-comment">// ❌ strategy sửa thẳng nội tạng của Enemy</span>
+    enemy.ui.healthBar.Refresh();
+}</code></pre></div>
+<p>Lúc này strategy và context dính chặt vào nhau, tách ra chẳng được lợi gì. ✅ Truyền vào <strong>đúng thứ cần</strong> (<code>Transform</code>, <code>IDamageable</code>), hoặc định nghĩa một interface hẹp cho context như <code>IAttacker { Vector3 Position; void PlayAnim(string); }</code>.</p>
+<p><strong>❌ 3. Vẫn giữ <code>switch</code> để tạo strategy, rải ở nhiều nơi</strong></p>
+<p>Bạn xóa <code>switch</code> trong <code>Update</code> nhưng lại có <code>switch (type) { case Melee: new MeleeAttack()... }</code> ở Spawner, ở SaveLoad, ở Editor tool. Nếu buộc phải map từ dữ liệu sang strategy, hãy dồn vào <strong>một chỗ duy nhất</strong> (một Factory, xem bài 07). Tốt hơn nữa là để Inspector/SO lo việc này.</p>
+<p><strong>❌ 4. Interface quá rộng, &quot;strategy tạp hóa&quot;</strong></p>
+<div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-keyword">public</span> <span class="hljs-keyword">interface</span> <span class="hljs-title">IEnemyBehaviour</span> { <span class="hljs-function"><span class="hljs-keyword">void</span> <span class="hljs-title">Attack</span>()</span>; <span class="hljs-function"><span class="hljs-keyword">void</span> <span class="hljs-title">Move</span>()</span>; <span class="hljs-function"><span class="hljs-keyword">void</span> <span class="hljs-title">Flee</span>()</span>; <span class="hljs-function"><span class="hljs-keyword">void</span> <span class="hljs-title">PlayVoice</span>()</span>; <span class="hljs-function"><span class="hljs-keyword">void</span> <span class="hljs-title">Drop</span>()</span>; }</code></pre></div>
+<p>Đây là nhiều strategy bị ghép làm một. ✅ Tách theo <strong>từng trục biến đổi độc lập</strong>: <code>IAttackStrategy</code>, <code>IMovementStrategy</code>… Một enemy có thể kết hợp Melee + Flying tùy ý (đúng tinh thần <strong>Interface Segregation</strong>).</p>
+<p><strong>❌ 5. Over-engineering: Strategy cho thứ không bao giờ đổi</strong></p>
+<div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-keyword">public</span> <span class="hljs-keyword">interface</span> <span class="hljs-title">IJumpStrategy</span> { <span class="hljs-function"><span class="hljs-keyword">void</span> <span class="hljs-title">Jump</span>(<span class="hljs-params">Rigidbody rb</span>)</span>; }
+<span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title">DefaultJump</span> : <span class="hljs-title">IJumpStrategy</span> { ... }   <span class="hljs-comment">// và chỉ có đúng một class này... trong 2 năm</span></code></pre></div>
+<p>YAGNI. Khi có kiểu nhảy thứ hai (hoặc thứ ba), lúc đó tách ra cũng chỉ mất 15 phút.</p>
+<p><strong>❌ 6. Nhầm Strategy với State.</strong> Nếu &quot;strategy&quot; tự quyết định chuyển sang &quot;strategy&quot; khác (Melee tự đổi Enemy sang Ranged khi target ở xa), bạn đang làm <strong>State pattern</strong> (xem mục 12 và bài 02).</p>
+<h3 id="10-design-principles-nguyen-ly-thiet-ke-lien-quan"><a class="anchor" href="#10-design-principles-nguyen-ly-thiet-ke-lien-quan" aria-hidden="true">#</a>10. Design Principles: nguyên lý thiết kế liên quan</h3>
+<div class="table-wrap"><table><thead><tr><th>Nguyên lý</th><th>Strategy thể hiện nó thế nào</th></tr></thead><tbody><tr><td><strong>Encapsulate what varies</strong></td><td>Cách tấn công là phần hay đổi → đóng gói vào strategy. Enemy là phần ổn định</td></tr><tr><td><strong>Open/Closed (O)</strong></td><td>Thêm <code>SniperAttack</code> mà không sửa <code>Enemy</code></td></tr><tr><td><strong>Single Responsibility (S)</strong></td><td>Enemy lo vòng đời và cooldown; mỗi strategy lo một cách tấn công</td></tr><tr><td><strong>Dependency Inversion (D)</strong></td><td>Enemy phụ thuộc <code>IAttackStrategy</code>, không phụ thuộc <code>MeleeAttack</code></td></tr><tr><td><strong>Liskov Substitution (L)</strong></td><td>Mọi strategy phải thay thế được cho nhau. Strategy nào ném exception hoặc bỏ qua <code>Attack()</code> là vi phạm</td></tr><tr><td><strong>Composition over inheritance</strong></td><td>Thay vì cây kế thừa <code>MeleeEnemy</code>/<code>RangedEnemy</code>, Enemy <em>có</em> một strategy</td></tr></tbody></table></div>
+<hr>
+<h2 id="giai-doan-4-advanced"><a class="anchor" href="#giai-doan-4-advanced" aria-hidden="true">#</a>Giai đoạn 4 — Advanced</h2>
+<h3 id="11-variations-cac-bien-the"><a class="anchor" href="#11-variations-cac-bien-the" aria-hidden="true">#</a>11. Variations: các biến thể</h3>
+<p><strong>a) Strategy dạng delegate (<code>Func&lt;&gt;</code>/<code>Action&lt;&gt;</code>).</strong> Khi strategy chỉ có <strong>một method và không có state</strong>, dùng hàm là đủ, không cần class:</p>
+<div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title">DamageCalculator</span>
+{
+    <span class="hljs-keyword">private</span> Func&lt;<span class="hljs-built_in">int</span>, <span class="hljs-built_in">int</span>, <span class="hljs-built_in">int</span>&gt; _formula = (dmg, armor) =&gt; Mathf.Max(<span class="hljs-number">1</span>, dmg - armor);
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">void</span> <span class="hljs-title">SetFormula</span>(<span class="hljs-params">Func&lt;<span class="hljs-built_in">int</span>, <span class="hljs-built_in">int</span>, <span class="hljs-built_in">int</span>&gt; f</span>)</span> =&gt; _formula = f;
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-built_in">int</span> <span class="hljs-title">Calc</span>(<span class="hljs-params"><span class="hljs-built_in">int</span> d, <span class="hljs-built_in">int</span> a</span>)</span> =&gt; _formula(d, a);
+}
+<span class="hljs-comment">// calc.SetFormula((d, a) =&gt; d * 2);</span></code></pre></div>
+<p>Nhẹ và gọn. Nhưng không serialize được, không hiện trong Inspector, và không có tên rõ ràng khi debug.</p>
+<p><strong>b) ScriptableObject làm &quot;factory&quot; của strategy có state.</strong> SO giữ <em>cấu hình</em> (dùng chung), còn mỗi context nhận một <em>runtime instance</em> riêng để giữ state:</p>
+<div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-keyword">public</span> <span class="hljs-keyword">abstract</span> <span class="hljs-keyword">class</span> <span class="hljs-title">AttackDefinitionSO</span> : <span class="hljs-title">ScriptableObject</span>
+{
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">abstract</span> IAttackStrategy <span class="hljs-title">CreateRuntime</span>()</span>;     <span class="hljs-comment">// mỗi Enemy gọi 1 lần trong Awake</span>
+}
+
+[<span class="hljs-meta">CreateAssetMenu(menuName = <span class="hljs-string">&quot;Enemy/Attack/Sniper&quot;</span>)</span>]
+<span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title">SniperDefinitionSO</span> : <span class="hljs-title">AttackDefinitionSO</span>
+{
+    <span class="hljs-keyword">public</span> <span class="hljs-built_in">float</span> aimTime = <span class="hljs-number">2f</span>; <span class="hljs-keyword">public</span> <span class="hljs-built_in">int</span> damage = <span class="hljs-number">80</span>;
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">override</span> IAttackStrategy <span class="hljs-title">CreateRuntime</span>()</span> =&gt; <span class="hljs-keyword">new</span> SniperAttack(aimTime, damage); <span class="hljs-comment">// có _aimTimer riêng</span>
+}</code></pre></div>
+<p><strong>c) Strategy có giá trị mặc định (Null Object).</strong> Thay vì <code>if (_attack != null)</code> khắp nơi, gán <code>NoAttack</code> (một strategy không làm gì). Code context sạch hơn và tránh <code>NullReferenceException</code>.</p>
+<p><strong>d) Strategy &quot;đóng&quot; bằng enum + bảng tra.</strong> Khi số thuật toán cố định và nhỏ, dùng <code>Dictionary&lt;AttackType, Action&gt;</code> là một bước trung gian giữa <code>switch</code> và Strategy đầy đủ.</p>
+<p><strong>e) Kết hợp nhiều strategy (multi-axis).</strong> Một Enemy có <code>IMovementStrategy</code> + <code>IAttackStrategy</code> + <code>ITargetingStrategy</code>. 4 × 4 × 3 = 48 kiểu enemy từ 11 class, thay vì 48 class con.</p>
+<h3 id="12-related-patterns-phan-biet-theo-intent"><a class="anchor" href="#12-related-patterns-phan-biet-theo-intent" aria-hidden="true">#</a>12. Related Patterns: phân biệt theo Intent</h3>
+<h4 id="strategy-vs-state-cap-de-nham-nhat"><a class="anchor" href="#strategy-vs-state-cap-de-nham-nhat" aria-hidden="true">#</a>Strategy vs State: cặp dễ nhầm nhất</h4>
+<p>Hai pattern này có <strong>UML gần như giống hệt nhau</strong>: một context giữ tham chiếu tới interface và ủy thác cho nó. Khác biệt nằm ở <strong>Intent</strong> và ở <strong>ai quyết định thay đổi</strong>.</p>
+<div class="table-wrap"><table><thead><tr><th>Tiêu chí</th><th>Strategy</th><th>State</th></tr></thead><tbody><tr><td><strong>Intent</strong></td><td>Chọn <strong>cách làm</strong> một việc (thuật toán)</td><td>Thay đổi <strong>hành vi theo trạng thái nội tại</strong> của object</td></tr><tr><td><strong>Ai đổi?</strong></td><td><strong>Bên ngoài</strong> (client) chọn và gắn vào</td><td><strong>Thường là chính các state</strong> (hoặc context) tự chuyển khi có điều kiện</td></tr><tr><td><strong>Các implementation có biết nhau không?</strong></td><td><strong>Không.</strong> <code>Melee</code> không biết <code>Ranged</code> tồn tại</td><td><strong>Thường có.</strong> <code>IdleState</code> biết khi nào chuyển sang <code>ChaseState</code></td></tr><tr><td><strong>Tần suất đổi</strong></td><td>Ít: cấu hình lúc đầu hoặc thỉnh thoảng</td><td>Thường xuyên, là một phần của logic game</td></tr><tr><td><strong>Câu hỏi để phân biệt</strong></td><td>&quot;Làm việc X <strong>bằng cách nào</strong>?&quot;</td><td>&quot;Object <strong>đang ở trạng thái nào</strong>, và ở trạng thái đó nó cư xử ra sao?&quot;</td></tr><tr><td><strong>Ví dụ Unity</strong></td><td>Thuật toán chọn mục tiêu của Tower</td><td>Enemy: Idle → Patrol → Chase → Attack → Dead</td></tr></tbody></table></div>
+<div class="callout callout-tip"><div class="callout-title">💡 Mẹo từ senior</div><p>Mẹo nhận biết nhanh: nếu bạn vẽ được <strong>sơ đồ chuyển trạng thái</strong> (mũi tên từ A sang B kèm điều kiện), đó là State. Nếu chỉ là <strong>danh sách các lựa chọn ngang hàng</strong>, đó là Strategy.</p>
+</div>
+<h4 id="strategy-vs-template-method"><a class="anchor" href="#strategy-vs-template-method" aria-hidden="true">#</a>Strategy vs Template Method</h4>
+<div class="table-wrap"><table><thead><tr><th>Tiêu chí</th><th>Strategy</th><th>Template Method</th></tr></thead><tbody><tr><td>Cơ chế</td><td><strong>Composition:</strong> context <em>có</em> một strategy</td><td><strong>Inheritance:</strong> class con <em>override</em> các bước</td></tr><tr><td>Thay đổi phần nào</td><td><strong>Toàn bộ</strong> thuật toán</td><td><strong>Một vài bước</strong> trong một khung cố định</td></tr><tr><td>Đổi lúc runtime</td><td>✅ Được</td><td>❌ Không (class được chọn lúc compile)</td></tr><tr><td>Ví dụ</td><td>Đổi cả cách tấn công</td><td>Khung <code>Attack()</code> = <code>Windup → Hit → Recover</code>, class con chỉ đổi <code>Hit</code></td></tr></tbody></table></div>
+<h4 id="strategy-vs-command"><a class="anchor" href="#strategy-vs-command" aria-hidden="true">#</a>Strategy vs Command</h4>
+<p>Cả hai đều &quot;đóng gói hành vi thành object&quot;. <strong>Strategy</strong> trả lời <em>&quot;làm việc này bằng cách nào&quot;</em> (nhiều cách cho <strong>cùng một việc</strong>). <strong>Command</strong> trả lời <em>&quot;việc gì cần làm&quot;</em> (mỗi command là <strong>một việc khác nhau</strong>, có thể xếp hàng, undo, ghi lại). Hãy so sánh: <code>IAttackStrategy</code> là các cách để tấn công, còn <code>JumpCommand</code>, <code>FireCommand</code>, <code>UndoMoveCommand</code> là các việc riêng biệt.</p>
+<h4 id="strategy-vs-decorator"><a class="anchor" href="#strategy-vs-decorator" aria-hidden="true">#</a>Strategy vs Decorator</h4>
+<p><strong>Strategy</strong> thay <strong>ruột</strong> của object (đổi thuật toán bên trong). <strong>Decorator</strong> thay <strong>vỏ</strong> (bọc thêm hành vi bên ngoài mà không đổi ruột). Muốn &quot;đổi cách bắn&quot; thì dùng Strategy. Muốn &quot;bắn như cũ nhưng thêm hiệu ứng lửa&quot; thì dùng Decorator.</p>
+<h4 id="strategy-vs-bridge"><a class="anchor" href="#strategy-vs-bridge" aria-hidden="true">#</a>Strategy vs Bridge</h4>
+<p>Cấu trúc giống nhau (composition qua interface), nhưng <strong>Bridge</strong> là quyết định kiến trúc <em>từ đầu</em> để tách hai <em>trục phân cấp</em> phát triển độc lập (VD: <code>Weapon</code> × <code>Element</code>). <strong>Strategy</strong> là thay thuật toán cho <em>một</em> hành vi.</p>
+<h3 id="13-pattern-combination-ket-hop-voi-pattern-khac"><a class="anchor" href="#13-pattern-combination-ket-hop-voi-pattern-khac" aria-hidden="true">#</a>13. Pattern Combination: kết hợp với pattern khác</h3>
+<ul>
+<li><strong>Strategy + Factory Method / Abstract Factory:</strong> factory tạo strategy phù hợp từ dữ liệu (đọc từ JSON config, hoặc theo level). Đây là cách gom mọi <code>switch</code> tạo strategy về một chỗ.</li>
+<li><strong>Strategy + State:</strong> mỗi State có thể dùng một Strategy khác nhau. <code>AttackState</code> của Enemy gọi <code>IAttackStrategy</code>. State quyết định <strong>khi nào</strong> tấn công, Strategy quyết định <strong>tấn công thế nào</strong>. Đây là combo mình dùng trong hầu hết các AI enemy.</li>
+<li><strong>Strategy + Flyweight:</strong> strategy không có state (như SO strategy) chính là flyweight. 1000 enemy dùng chung 1 instance.</li>
+<li><strong>Strategy + Decorator:</strong> bọc một strategy bằng decorator để thêm hiệu ứng: <code>new BurningAttack(new MeleeAttack())</code>, kiểu &quot;Melee kèm gây cháy&quot;.</li>
+<li><strong>Strategy + Composite:</strong> một <code>CompositeAttack</code> chứa nhiều strategy con và chạy lần lượt (bắn rồi lùi lại).</li>
+<li><strong>Strategy + Null Object:</strong> <code>NoAttack</code> làm giá trị mặc định an toàn.</li>
+</ul>
+<div class="diagram"><pre class="mermaid" data-src="flowchart LR
+    SM[State Machine&lt;br/&gt;quyết định KHI NÀO] --&gt; AS[AttackState]
+    AS -- dùng --&gt; ST{{IAttackStrategy&lt;br/&gt;quyết định THẾ NÀO}}
+    F[AttackFactory&lt;br/&gt;đọc config] -. tạo .-&gt; ST
+    ST -.-&gt; D[BurningDecorator] -.-&gt; M[MeleeAttack]">flowchart LR
+    SM[State Machine&lt;br/&gt;quyết định KHI NÀO] --&gt; AS[AttackState]
+    AS -- dùng --&gt; ST{{IAttackStrategy&lt;br/&gt;quyết định THẾ NÀO}}
+    F[AttackFactory&lt;br/&gt;đọc config] -. tạo .-&gt; ST
+    ST -.-&gt; D[BurningDecorator] -.-&gt; M[MeleeAttack]</pre></div>
+<hr>
+<h2 id="bai-tap-thuc-hanh"><a class="anchor" href="#bai-tap-thuc-hanh" aria-hidden="true">#</a>Bài tập thực hành</h2>
+<p><strong>Bài 1: tự triển khai (không nhìn code mẫu).</strong> Viết hệ thống di chuyển cho Enemy với <code>IMovementStrategy</code>: <code>Walk</code> (đi thẳng tới target), <code>Zigzag</code> (đi lượn sóng bằng <code>Mathf.Sin</code>), <code>Teleport</code> (cứ 3 giây dịch chuyển tới gần target). Enemy đổi kiểu di chuyển qua phím 1/2/3.</p>
+<details>
+<summary>Xem gợi ý</summary>
+
+<ul>
+<li>Interface: <code>Vector3 GetNextPosition(Vector3 current, Vector3 target, float deltaTime)</code>. Trả về vị trí, không tự set <code>transform</code>, để dễ test.</li>
+<li><code>Teleport</code> cần bộ đếm thời gian. Nếu làm bằng SO thì đừng để timer trong SO (nhớ lỗi số 1).</li>
+<li>Zigzag: lấy hướng tới target, cộng thêm <code>Vector3.Cross(dir, Vector3.up) * Mathf.Sin(Time.time * freq) * amp</code>.</li>
+</ul>
+</details>
+
+<p><strong>Bài 2: refactor.</strong> Đoạn code sau tính giá vật phẩm trong shop. Hãy refactor bằng Strategy:</p>
+<div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-built_in">int</span> <span class="hljs-title">GetPrice</span>(<span class="hljs-params">Item item, <span class="hljs-built_in">string</span> eventType</span>)</span>
+{
+    <span class="hljs-keyword">if</span> (eventType == <span class="hljs-string">&quot;BlackFriday&quot;</span>) <span class="hljs-keyword">return</span> item.basePrice / <span class="hljs-number">2</span>;
+    <span class="hljs-keyword">else</span> <span class="hljs-keyword">if</span> (eventType == <span class="hljs-string">&quot;VIP&quot;</span>) <span class="hljs-keyword">return</span> (<span class="hljs-built_in">int</span>)(item.basePrice * <span class="hljs-number">0.8f</span>);
+    <span class="hljs-keyword">else</span> <span class="hljs-keyword">if</span> (eventType == <span class="hljs-string">&quot;Tet&quot;</span>) <span class="hljs-keyword">return</span> item.rarity &gt;= <span class="hljs-number">3</span> ? item.basePrice - <span class="hljs-number">100</span> : item.basePrice;
+    <span class="hljs-keyword">return</span> item.basePrice;
+}</code></pre></div>
+<details>
+<summary>Xem gợi ý</summary>
+
+<p><code>IPricingStrategy { int GetPrice(Item item); }</code> cùng <code>RegularPricing</code>, <code>BlackFridayPricing</code>, <code>VipPricing</code>, <code>TetPricing</code>. Câu hỏi phụ: chuỗi <code>eventType</code> đến từ server, vậy <em>chỗ duy nhất</em> map string sang strategy nên nằm ở đâu? (Gợi ý: một <code>Dictionary&lt;string, IPricingStrategy&gt;</code> trong một factory.) Câu hỏi thảo luận: nếu event VIP và Tết <strong>cùng lúc</strong> thì sao? Strategy đơn có đủ không, hay cần Decorator/Composite?</p>
+</details>
+
+<p><strong>Bài 3: kiểm tra khả năng mở rộng.</strong> Từ hệ thống Enemy trong bài, thêm kiểu tấn công <strong>Summoner</strong>: mỗi 5 giây gọi 2 con minion, tối đa 6 con. Kiểm tra: bạn có phải sửa <code>Enemy.cs</code> không? Nếu có, thiết kế của bạn đang hở ở đâu?</p>
+<p><strong>Bài 4: giải bằng pattern khác và so sánh.</strong> Làm lại bài 1 bằng <strong>kế thừa</strong> (<code>WalkingEnemy</code>, <code>ZigzagEnemy</code>, <code>TeleportEnemy</code> kế thừa <code>Enemy</code>). Sau đó thêm yêu cầu &quot;enemy có thể <em>vừa</em> zigzag <em>vừa</em> bắn đạn hoặc cận chiến&quot;. Đếm số class cần tạo ở mỗi cách. Bạn rút ra điều gì về <em>composition vs inheritance</em>?</p>
+<p><strong>Bài 5: tìm trong dự án của bạn.</strong> Mở project Unity bạn đang làm, tìm (Ctrl+Shift+F) các <code>switch</code> theo <code>enum</code>. Với mỗi <code>switch</code>, tự hỏi: (1) nó có lặp ở nơi khác không, (2) có hay bị thêm <code>case</code> không, (3) mỗi <code>case</code> có dữ liệu riêng không. Đúng 2/3 là ứng viên Strategy. Đúng 0–1/3 thì giữ nguyên.</p>
+<hr>
+<h2 id="tom-tat-5-cau-hoi-cot-loi"><a class="anchor" href="#tom-tat-5-cau-hoi-cot-loi" aria-hidden="true">#</a>Tóm tắt: 5 câu hỏi cốt lõi</h2>
+<div class="table-wrap"><table><thead><tr><th>Câu hỏi</th><th>Trả lời</th></tr></thead><tbody><tr><td><strong>Why</strong></td><td>Vì <code>switch</code> theo &quot;loại&quot; làm class phình to, khó mở rộng, vi phạm Open/Closed mỗi khi thêm cách làm mới</td></tr><tr><td><strong>What</strong></td><td>Đóng gói mỗi thuật toán vào một object có chung interface, để hoán đổi được cho nhau</td></tr><tr><td><strong>How</strong></td><td>Context giữ tham chiếu <code>IStrategy</code> và ủy thác công việc. Client chọn concrete strategy và gắn vào</td></tr><tr><td><strong>When</strong></td><td>Nhiều cách làm cùng một việc, cần đổi lúc runtime hoặc hay thêm mới. <strong>Không</strong> dùng khi chỉ có 1–2 cách đơn giản và ổn định</td></tr><tr><td><strong>Trade-off</strong></td><td>Được: linh hoạt, mở rộng không sửa code cũ, dễ test. Mất: thêm class, thêm tầng gián tiếp, client phải biết các lựa chọn</td></tr></tbody></table></div>
+</article><nav class="pager"><a class="pager-prev" href="cach-hoc.html"><span class="pager-label">← Bài trước</span><span class="pager-title">Cách học Design Pattern</span></a><span></span></nav>
+  <footer class="page-foot">Nguồn markdown: <code>content/01-strategy.md</code></footer></main>
+  <aside class="toc" aria-label="Mục lục"><div class="toc-title">Trong bài này</div><ul><li class="toc-d2"><a href="#giai-doan-1-why-what">Giai đoạn 1 — Why &amp; What</a></li><li class="toc-d3"><a href="#1-problem-van-de-dat-ra">1. Problem: vấn đề đặt ra</a></li><li class="toc-d3"><a href="#2-solution-intent-y-tuong-giai-quyet">2. Solution &amp; Intent: ý tưởng giải quyết</a></li><li class="toc-d3"><a href="#3-applicability-khi-nao-nen-va-khong-nen-dung">3. Applicability: khi nào nên và không nên dùng</a></li><li class="toc-d2"><a href="#giai-doan-2-how">Giai đoạn 2 — How</a></li><li class="toc-d3"><a href="#4-structure-cau-truc-tong-quat">4. Structure: cấu trúc tổng quát</a></li><li class="toc-d3"><a href="#5-implementation-trien-khai-trong-unity">5. Implementation: triển khai trong Unity</a></li><li class="toc-d3"><a href="#6-refactoring-tu-code-chua-co-pattern-sang-co-pattern">6. Refactoring: từ code chưa có pattern sang có pattern</a></li><li class="toc-d3"><a href="#7-examples-vi-du-minh-hoa">7. Examples: ví dụ minh họa</a></li><li class="toc-d2"><a href="#giai-doan-3-trade-offs">Giai đoạn 3 — Trade-offs</a></li><li class="toc-d3"><a href="#8-pros-cons">8. Pros &amp; Cons</a></li><li class="toc-d3"><a href="#9-common-mistakes-loi-thuong-gap">9. Common Mistakes: lỗi thường gặp</a></li><li class="toc-d3"><a href="#10-design-principles-nguyen-ly-thiet-ke-lien-quan">10. Design Principles: nguyên lý thiết kế liên quan</a></li><li class="toc-d2"><a href="#giai-doan-4-advanced">Giai đoạn 4 — Advanced</a></li><li class="toc-d3"><a href="#11-variations-cac-bien-the">11. Variations: các biến thể</a></li><li class="toc-d3"><a href="#12-related-patterns-phan-biet-theo-intent">12. Related Patterns: phân biệt theo Intent</a></li><li class="toc-d3"><a href="#13-pattern-combination-ket-hop-voi-pattern-khac">13. Pattern Combination: kết hợp với pattern khác</a></li><li class="toc-d2"><a href="#bai-tap-thuc-hanh">Bài tập thực hành</a></li><li class="toc-d2"><a href="#tom-tat-5-cau-hoi-cot-loi">Tóm tắt: 5 câu hỏi cốt lõi</a></li></ul></aside>
+</div>
+<div class="scrim" hidden></div>
+<script src="assets/vendor/mermaid.min.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Design Patterns cho Unity Dev</title>
+<meta name="description" content="Học Design Pattern cho Unity developer qua Before &amp; After">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧩</text></svg>">
+<script>try{var t=localStorage.getItem('dp-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.dataset.theme=t;}catch(e){}</script>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body class="">
+<a class="skip" href="#main">Bỏ qua tới nội dung</a>
+<header class="topbar">
+  <button class="menu-btn" type="button" aria-label="Mở menu" aria-expanded="false">☰</button>
+  <a class="brand" href="index.html"><span class="logo">🧩</span><span>Design Patterns cho Unity Dev</span></a>
+  <div class="search">
+    <input id="search-input" type="search" placeholder="Tìm pattern, khái niệm…  ( / )" autocomplete="off" aria-label="Tìm kiếm">
+    <div id="search-results" class="search-results" hidden></div>
+  </div>
+  <button class="theme-btn" type="button" aria-label="Đổi giao diện sáng/tối">🌓</button>
+</header>
+<div class="layout">
+  <aside class="sidebar"><nav class="sidebar-nav" aria-label="Danh sách bài học"><div class="nav-group"><div class="nav-group-title">Bắt đầu</div><ul><li><a href="index.html" class="active">🏠 Trang chủ</a></li><li><a href="cach-hoc.html" class="">📖 Cách học &amp; kiến thức nền</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Chặng 1 — Gameplay hằng ngày</div><ul><li><a href="strategy.html" class=""><span class="num">01</span>Strategy</a></li></ul></div></nav></aside>
+  <main id="main" class="content"><section class="hero">
+    <div class="hero-kicker">Từ senior Unity dev cho intern</div>
+    <h1>Học Design Pattern bằng <span class="hl">Before &amp; After</span></h1>
+    <p class="hero-sub">1 pattern, mỗi bài đi qua đủ 4 giai đoạn: hiểu <b>vì sao</b> pattern tồn tại, <b>triển khai</b> trong Unity bằng C#, <b>đánh giá đánh đổi</b>, rồi <b>mở rộng</b> và so sánh với các pattern dễ nhầm.</p>
+    <div class="hero-cta">
+      <a class="btn primary" href="cach-hoc.html">Đọc cách học trước →</a>
+      <a class="btn" href="strategy.html">Vào thẳng bài 01: Strategy</a>
+    </div>
+  </section>
+  <section class="framework">
+    <h2 id="khung-moi-bai">Khung của mỗi bài</h2>
+    <div class="phases">
+      <div class="phase"><div class="phase-no">1</div><div class="phase-name">Why &amp; What</div><ol start="1"><li>Problem</li><li>Solution &amp; Intent</li><li>Applicability</li></ol></div>
+      <div class="phase"><div class="phase-no">2</div><div class="phase-name">How</div><ol start="4"><li>Structure (UML)</li><li>Implementation</li><li>Refactoring (Before → After)</li><li>Examples</li></ol></div>
+      <div class="phase"><div class="phase-no">3</div><div class="phase-name">Trade-offs</div><ol start="8"><li>Pros &amp; Cons</li><li>Common Mistakes</li><li>Design Principles</li></ol></div>
+      <div class="phase optional"><div class="phase-no">4</div><div class="phase-name">Advanced</div><ol start="11"><li>Variations</li><li>Related Patterns</li><li>Pattern Combination</li></ol></div>
+    </div>
+    <p class="framework-note">Mỗi bài kết thúc bằng <b>bài tập thực hành</b> và <b>5 câu hỏi cốt lõi</b>: Why · What · How · When · Trade-off.</p>
+  </section>
+  <section class="stage"><h2 id="chang-1-gameplay-hang-ngay"><span class="stage-no">Chặng 1</span> Gameplay hằng ngày</h2><p class="stage-note">Bộ ba bạn sẽ gặp ngay tuần đầu làm gameplay, và cũng là bộ ba hay bị nhầm với nhau nhất.</p><div class="cards"><a class="card" href="strategy.html">
+        <div class="card-top"><span class="num">01</span><span class="badge cat-behavioral" title="Behavioral">Hành vi</span></div>
+        <div class="card-title">Strategy</div>
+        <div class="card-intent">Đóng gói từng thuật toán vào class riêng để có thể hoán đổi chúng lúc chạy mà không sửa code nơi dùng.</div>
+        <div class="card-unity">🎮 Kiểu tấn công của Enemy, AI targeting, công thức tính damage</div>
+      </a></div></section></main>
+  
+</div>
+<div class="scrim" hidden></div>
+
+<script src="assets/app.js"></script>
+</body>
+</html>
