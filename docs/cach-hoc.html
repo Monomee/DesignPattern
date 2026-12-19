@@ -22,94 +22,106 @@
 </header>
 <div class="layout">
   <aside class="sidebar"><nav class="sidebar-nav" aria-label="Danh sách bài học"><div class="nav-group"><div class="nav-group-title">Bắt đầu</div><ul><li><a href="index.html" class="">🏠 Trang chủ</a></li><li><a href="cach-hoc.html" class="active">📖 Cách học &amp; kiến thức nền</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Chặng 1 — Gameplay hằng ngày</div><ul><li><a href="strategy.html" data-slug="strategy" class=""><span class="num">01</span>Strategy</a></li><li><a href="state.html" data-slug="state" class=""><span class="num">02</span>State</a></li><li><a href="observer.html" data-slug="observer" class=""><span class="num">03</span>Observer</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Chặng 2 — Xương sống của game</div><ul><li><a href="command.html" data-slug="command" class=""><span class="num">04</span>Command</a></li><li><a href="object-pool.html" data-slug="object-pool" class=""><span class="num">05</span>Object Pool</a></li><li><a href="singleton.html" data-slug="singleton" class=""><span class="num">06</span>Singleton</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Chặng 3 — Tạo và bọc object</div><ul><li><a href="factory-method.html" data-slug="factory-method" class=""><span class="num">07</span>Factory Method</a></li><li><a href="abstract-factory.html" data-slug="abstract-factory" class=""><span class="num">08</span>Abstract Factory</a></li><li><a href="decorator.html" data-slug="decorator" class=""><span class="num">09</span>Decorator</a></li><li><a href="adapter.html" data-slug="adapter" class=""><span class="num">10</span>Adapter</a></li><li><a href="facade.html" data-slug="facade" class=""><span class="num">11</span>Facade</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Chặng 4 — Tổ chức hệ thống lớn</div><ul><li><a href="mediator.html" data-slug="mediator" class=""><span class="num">12</span>Mediator</a></li><li><a href="composite.html" data-slug="composite" class=""><span class="num">13</span>Composite</a></li><li><a href="template-method.html" data-slug="template-method" class=""><span class="num">14</span>Template Method</a></li><li><a href="builder.html" data-slug="builder" class=""><span class="num">15</span>Builder</a></li><li><a href="prototype.html" data-slug="prototype" class=""><span class="num">16</span>Prototype</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Chặng 5 — Bộ GoF còn lại</div><ul><li><a href="proxy.html" data-slug="proxy" class=""><span class="num">17</span>Proxy</a></li><li><a href="bridge.html" data-slug="bridge" class=""><span class="num">18</span>Bridge</a></li><li><a href="flyweight.html" data-slug="flyweight" class=""><span class="num">19</span>Flyweight</a></li><li><a href="chain-of-responsibility.html" data-slug="chain-of-responsibility" class=""><span class="num">20</span>Chain of Responsibility</a></li><li><a href="iterator.html" data-slug="iterator" class=""><span class="num">21</span>Iterator</a></li><li><a href="memento.html" data-slug="memento" class=""><span class="num">22</span>Memento</a></li><li><a href="visitor.html" data-slug="visitor" class=""><span class="num">23</span>Visitor</a></li><li><a href="interpreter.html" data-slug="interpreter" class=""><span class="num">24</span>Interpreter</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Tổng hợp</div><ul><li><a href="so-sanh.html" class="">📊 Bảng so sánh tổng hợp</a></li></ul></div></nav></aside>
-  <main id="main" class="content"><article class="prose"><h1 id="cach-hoc-design-pattern-doc-truoc-khi-vao-bai-01">Cách học Design Pattern (đọc trước khi vào bài 01)</h1>
-<p>Chào bạn. Mình đã làm Unity khoảng 10 năm, đi từ game mobile hyper-casual tới game có live-ops và hàng trăm nghìn dòng code. Điều mình thấy nhiều nhất ở intern không phải là <em>không biết pattern</em>. Lỗi hay gặp hơn là <strong>biết tên pattern nhưng không biết vì sao nó có hình dạng như vậy</strong>. Kết quả là pattern bị nhét vào chỗ không cần, hoặc thiếu ở đúng chỗ đang cần.</p>
-<p>Bộ tài liệu này giải quyết đúng vấn đề đó. Mỗi bài bắt đầu từ <strong>một đoạn code &quot;ngây thơ&quot;</strong> mà ai cũng từng viết, cho nó gãy khi yêu cầu thay đổi, rồi refactor từng bước cho tới khi cấu trúc của pattern tự hiện ra.</p>
-<div class="callout callout-important"><div class="callout-title">📌 Quan trọng</div><p>Học Design Pattern <strong>không</strong> phải để đưa nhiều pattern nhất có thể vào code. Mục tiêu là có <strong>nhiều phương án thiết kế hơn</strong>, và biết chọn phương án vừa đủ cho từng vấn đề. Nhiều khi phương án tốt nhất là một câu <code>if</code>.</p>
+  <main id="main" class="content"><article class="prose"><h1 id="cach-hoc-design-pattern">Cách học Design Pattern</h1>
+<p>Nhớ tên pattern thì dễ. Khó hơn là hiểu <strong>vì sao nó có hình dạng như vậy</strong>, để không nhét vào chỗ thừa và nhận ra chỗ đang cần.</p>
+<p>Vì thế, mỗi bài ở đây bắt đầu từ một đoạn code đơn giản mà hầu như ai cũng từng viết. Ta xem nó gãy ở đâu khi yêu cầu thay đổi, rồi sửa từng bước cho tới khi pattern tự hiện ra.</p>
+<div class="callout callout-important"><div class="callout-title">📌 Quan trọng</div><p>Học pattern để có <strong>thêm lựa chọn thiết kế</strong>, không phải để đưa thật nhiều pattern vào code. Nhiều khi lựa chọn tốt nhất chỉ là một câu <code>if</code>.</p>
 </div>
-<h2 id="pattern-la-gi-va-khong-phai-la-gi"><a class="anchor" href="#pattern-la-gi-va-khong-phai-la-gi" aria-hidden="true">#</a>Pattern là gì, và không phải là gì?</h2>
+<h2 id="pattern-la-gi"><a class="anchor" href="#pattern-la-gi" aria-hidden="true">#</a>Pattern là gì?</h2>
+<div class="cols">
+<div>
+
+<p><strong>✅ Pattern là</strong></p>
 <ul>
-<li><strong>Là:</strong> một <em>giải pháp đã được đặt tên</em> cho một <em>vấn đề thiết kế lặp đi lặp lại</em>. Cái tên giúp team giao tiếp nhanh: nói &quot;chỗ này dùng Observer&quot; là cả team hiểu ngay ai nghe, ai phát.</li>
-<li><strong>Không phải:</strong> một đoạn code để copy-paste. Pattern là một <em>ý tưởng</em>. Cùng là Strategy nhưng có thể viết bằng interface, bằng <code>ScriptableObject</code>, hoặc chỉ bằng <code>Func&lt;&gt;</code>.</li>
-<li><strong>Không phải:</strong> thước đo trình độ. Code có 10 pattern không giỏi hơn code có 0 pattern. Code tốt là code <strong>dễ đọc, dễ sửa, dễ mở rộng ở đúng chỗ cần mở rộng</strong>.</li>
+<li><strong>Giải pháp đã được đặt tên</strong> cho một vấn đề thiết kế hay lặp lại</li>
+<li>Từ vựng chung: nói &quot;dùng Observer&quot; là cả team hiểu ai phát, ai nghe</li>
 </ul>
-<p>Bộ tài liệu bám theo 23 pattern kinh điển của nhóm <strong>GoF</strong> (Gang of Four, sách <em>Design Patterns</em>, 1994), cộng thêm <strong>Object Pool</strong>, một pattern gần như bắt buộc trong game. Ba nhóm chính:</p>
-<div class="table-wrap"><table><thead><tr><th>Nhóm</th><th>Câu hỏi nhóm này trả lời</th><th>Ví dụ</th></tr></thead><tbody><tr><td><strong>Creational</strong> (Khởi tạo)</td><td>Tạo object <em>như thế nào</em> để code không phụ thuộc vào class cụ thể?</td><td>Factory Method, Abstract Factory, Builder, Prototype, Singleton</td></tr><tr><td><strong>Structural</strong> (Cấu trúc)</td><td><em>Ghép</em> các class/object với nhau thế nào để được cấu trúc lớn hơn mà vẫn linh hoạt?</td><td>Adapter, Decorator, Facade, Composite, Proxy, Bridge, Flyweight</td></tr><tr><td><strong>Behavioral</strong> (Hành vi)</td><td>Các object <em>giao tiếp và chia trách nhiệm</em> với nhau thế nào?</td><td>Strategy, State, Observer, Command, Mediator, Template Method…</td></tr></tbody></table></div>
-<h2 id="framework-4-giai-doan-cua-moi-bai"><a class="anchor" href="#framework-4-giai-doan-cua-moi-bai" aria-hidden="true">#</a>Framework 4 giai đoạn của mỗi bài</h2>
-<div class="table-wrap"><table><thead><tr><th>Giai đoạn</th><th>Mục</th><th>Câu hỏi bạn phải trả lời được</th></tr></thead><tbody><tr><td><strong>1. Why &amp; What</strong></td><td>1. Problem · 2. Solution &amp; Intent · 3. Applicability</td><td>Vấn đề là gì? Code thông thường gãy ở đâu? Pattern sinh ra để làm gì? Khi nào <strong>không</strong> nên dùng?</td></tr><tr><td><strong>2. How</strong></td><td>4. Structure · 5. Implementation · 6. Refactoring · 7. Examples</td><td>Các vai trò là gì? Viết trong Unity thế nào? Chuyển từ code cũ sang code mới ra sao?</td></tr><tr><td><strong>3. Trade-offs</strong></td><td>8. Pros &amp; Cons · 9. Common Mistakes · 10. Design Principles</td><td>Được gì, mất gì? Intern hay sai chỗ nào? Pattern đang áp dụng nguyên lý nào?</td></tr><tr><td><strong>4. Advanced</strong> <em>(học sau)</em></td><td>11. Variations · 12. Related Patterns · 13. Pattern Combination</td><td>Có những cách viết nào khác? Phân biệt với pattern &quot;trông giống&quot; ra sao? Kết hợp thế nào?</td></tr></tbody></table></div>
-<p>Giai đoạn 1–3 là phần cốt lõi. Giai đoạn 4 nên đọc khi bạn đã tự viết được pattern mà không cần nhìn code mẫu.</p>
-<h2 id="vi-sao-before-after-la-cach-hoc-tot-nhat"><a class="anchor" href="#vi-sao-before-after-la-cach-hoc-tot-nhat" aria-hidden="true">#</a>Vì sao Before &amp; After là cách học tốt nhất?</h2>
-<p>Nếu chỉ nhìn UML, bạn sẽ thuộc <em>hình dạng</em> của pattern. Còn khi tự trải qua quá trình refactor, bạn sẽ hiểu <strong>vì sao từng mảnh trong hình dạng đó tồn tại</strong>:</p>
+</div>
+<div>
+
+<p><strong>❌ Pattern không phải là</strong></p>
+<ul>
+<li>Code để copy-paste. Cùng là Strategy nhưng có thể viết bằng interface, <code>ScriptableObject</code> hoặc <code>Func&lt;&gt;</code></li>
+<li>Thước đo trình độ. Code tốt là code <strong>dễ đọc, dễ sửa, dễ mở rộng đúng chỗ</strong></li>
+</ul>
+</div>
+</div>
+
+<p>Tài liệu gồm 23 pattern của <strong>GoF</strong> (<em>Design Patterns</em>, 1994) và <strong>Object Pool</strong>, rất hay gặp trong game:</p>
+<div class="table-wrap"><table><thead><tr><th>Nhóm</th><th>Trả lời câu hỏi</th><th>Ví dụ</th></tr></thead><tbody><tr><td><strong>Creational</strong> (Khởi tạo)</td><td><em>Tạo</em> object thế nào để không phụ thuộc class cụ thể?</td><td>Factory Method, Builder, Singleton</td></tr><tr><td><strong>Structural</strong> (Cấu trúc)</td><td><em>Ghép</em> class và object thế nào cho linh hoạt?</td><td>Adapter, Decorator, Facade</td></tr><tr><td><strong>Behavioral</strong> (Hành vi)</td><td>Các object <em>giao tiếp, chia việc</em> thế nào?</td><td>Strategy, State, Observer</td></tr></tbody></table></div>
+<h2 id="moi-bai-co-gi"><a class="anchor" href="#moi-bai-co-gi" aria-hidden="true">#</a>Mỗi bài có gì?</h2>
+<p>Đầu bài có một <strong>demo bấm thử</strong>. Phần còn lại chia thành 5 tab:</p>
+<div class="table-wrap"><table><thead><tr><th>Tab</th><th>Nội dung</th><th>Đọc xong, bạn trả lời được</th></tr></thead><tbody><tr><td><strong>Vì sao</strong></td><td>Problem, Solution, Applicability</td><td>Code cũ gãy ở đâu? Khi nào <strong>không</strong> nên dùng?</td></tr><tr><td><strong>Cách làm</strong></td><td>Structure, Implementation, Refactoring, Examples</td><td>Viết trong Unity thế nào? Chuyển từ code cũ sang ra sao?</td></tr><tr><td><strong>Đánh đổi</strong></td><td>Pros &amp; Cons, Common Mistakes, Design Principles</td><td>Được gì, mất gì? Hay sai ở đâu?</td></tr><tr><td><strong>Nâng cao</strong></td><td>Variations, Related Patterns, Pattern Combination</td><td>Khác pattern &quot;trông giống&quot; ở đâu? Kết hợp với gì?</td></tr><tr><td><strong>Luyện tập</strong></td><td>5 câu hỏi cốt lõi, 5 bài tập</td><td>Mình đã thật sự hiểu chưa?</td></tr></tbody></table></div>
+<p>Ba tab đầu là phần cốt lõi. Tab <strong>Nâng cao</strong> có thể để sau, khi bạn đã tự viết được pattern mà không cần nhìn code mẫu.</p>
+<h2 id="vi-sao-hoc-bang-before-after"><a class="anchor" href="#vi-sao-hoc-bang-before-after" aria-hidden="true">#</a>Vì sao học bằng Before &amp; After?</h2>
 <div class="ba">
 <div class="before">
 <div class="ba-title">❌ Học thuộc</div>
 
 <ul>
 <li>&quot;Strategy có một interface và nhiều class implement.&quot;</li>
-<li>Gặp bài toán mới thì không nhận ra đây là chỗ dùng Strategy.</li>
-<li>Dùng Strategy cho cả chỗ chỉ có 2 nhánh <code>if</code>.</li>
+<li>Gặp bài toán mới thì không nhận ra chỗ cần dùng.</li>
+<li>Dùng cả khi chỉ có 2 nhánh <code>if</code>.</li>
 </ul>
 </div>
 <div class="after">
 <div class="ba-title">✅ Hiểu từ Before & After</div>
 
 <ul>
-<li>&quot;Enemy phình to vì chứa mọi kiểu tấn công. Tách ra thì Enemy không cần biết chi tiết, và thêm kiểu mới không phải sửa Enemy.&quot;</li>
-<li>Nhận ra mùi code: một <code>switch</code> lặp đi lặp lại ở nhiều chỗ.</li>
+<li>&quot;Enemy phình to vì chứa mọi kiểu tấn công. Tách ra thì thêm kiểu mới không phải sửa Enemy.&quot;</li>
+<li>Nhận ra mùi code: một <code>switch</code> lặp lại ở nhiều chỗ.</li>
 <li>Biết dừng: 2 nhánh không đổi thì để nguyên <code>if</code>.</li>
 </ul>
 </div>
 </div>
 
-<p>Trong mỗi bài, phần <strong>6. Refactoring</strong> luôn trả lời các câu:</p>
+<p>Khi đọc phần <strong>Refactoring</strong>, thử tự hỏi:</p>
 <ol>
-<li>Code ban đầu có vấn đề gì khi mở rộng?</li>
-<li>Vì sao cần interface / abstract class?</li>
+<li>Code ban đầu khó mở rộng ở đâu?</li>
+<li>Vì sao cần interface hoặc abstract class?</li>
 <li>Vì sao tách logic sang class riêng?</li>
-<li>Thay đổi cấu trúc đem lại lợi ích cụ thể gì?</li>
+<li>Cấu trúc mới đem lại lợi ích cụ thể gì?</li>
 <li><strong>Nếu chỉ có 1–2 trường hợp đơn giản thì có cần pattern không?</strong></li>
 </ol>
-<h2 id="kien-thuc-nen-nhung-gi-can-biet-truoc"><a class="anchor" href="#kien-thuc-nen-nhung-gi-can-biet-truoc" aria-hidden="true">#</a>Kiến thức nền: những gì cần biết trước</h2>
-<h3 id="oop-trong-c-on-nhanh"><a class="anchor" href="#oop-trong-c-on-nhanh" aria-hidden="true">#</a>OOP trong C# (ôn nhanh)</h3>
-<div class="table-wrap"><table><thead><tr><th>Khái niệm</th><th>Hiểu ngắn gọn</th><th>Ví dụ Unity</th></tr></thead><tbody><tr><td><strong>Encapsulation</strong></td><td>Giấu dữ liệu, chỉ lộ ra hành vi</td><td><code>private int hp;</code> và <code>public void TakeDamage(int)</code></td></tr><tr><td><strong>Abstraction</strong></td><td>Làm việc với &quot;cái gì&quot; thay vì &quot;làm thế nào&quot;</td><td><code>IDamageable</code> thay vì <code>Enemy</code>, <code>Player</code>, <code>Crate</code></td></tr><tr><td><strong>Inheritance</strong></td><td>Class con kế thừa class cha</td><td><code>class Boss : Enemy</code></td></tr><tr><td><strong>Polymorphism</strong></td><td>Cùng lời gọi, mỗi object phản ứng khác nhau</td><td><code>damageable.TakeDamage(10)</code></td></tr><tr><td><strong>Composition</strong></td><td>Object <em>chứa</em> object khác để có hành vi</td><td><code>GameObject</code> chứa nhiều <code>Component</code>. Unity được xây trên ý tưởng này</td></tr></tbody></table></div>
-<div class="callout callout-tip"><div class="callout-title">💡 Mẹo từ senior</div><p>Unity là một engine <strong>composition-first</strong>: một <code>GameObject</code> chỉ là một cái túi chứa <code>Component</code>. Phần lớn pattern trong bộ tài liệu này đều đi theo nguyên lý <em>&quot;Favor composition over inheritance&quot;</em>, đúng tinh thần của Unity.</p>
-</div>
-<h3 id="solid-5-nguyen-ly-xuat-hien-o-moi-bai"><a class="anchor" href="#solid-5-nguyen-ly-xuat-hien-o-moi-bai" aria-hidden="true">#</a>SOLID: 5 nguyên lý xuất hiện ở mọi bài</h3>
-<div class="table-wrap"><table><thead><tr><th>Nguyên lý</th><th>Phát biểu</th><th>Dấu hiệu vi phạm trong Unity</th></tr></thead><tbody><tr><td><strong>S</strong> – Single Responsibility</td><td>Mỗi class chỉ có <strong>một lý do để thay đổi</strong></td><td><code>PlayerController</code> 2000 dòng lo cả input, di chuyển, UI, âm thanh, save</td></tr><tr><td><strong>O</strong> – Open/Closed</td><td><strong>Mở</strong> để mở rộng, <strong>đóng</strong> với sửa đổi</td><td>Thêm 1 loại vũ khí phải sửa <code>switch</code> ở 5 file</td></tr><tr><td><strong>L</strong> – Liskov Substitution</td><td>Class con thay được class cha mà không làm sai chương trình</td><td><code>FlyingEnemy : Enemy</code> override <code>Move()</code> rồi ném <code>NotSupportedException</code></td></tr><tr><td><strong>I</strong> – Interface Segregation</td><td>Không bắt class phụ thuộc vào method nó không dùng</td><td><code>IEntity</code> có 20 method, <code>Crate</code> phải để trống 18 cái</td></tr><tr><td><strong>D</strong> – Dependency Inversion</td><td>Phụ thuộc vào <strong>abstraction</strong>, không phụ thuộc vào <strong>chi tiết</strong></td><td><code>Enemy</code> gọi trực tiếp <code>FindObjectOfType&lt;AudioManager&gt;()</code></td></tr></tbody></table></div>
-<p>Thêm vài nguyên lý khác hay được nhắc:</p>
+<h2 id="kien-thuc-nen"><a class="anchor" href="#kien-thuc-nen" aria-hidden="true">#</a>Kiến thức nền</h2>
+<h3 id="oop-trong-c"><a class="anchor" href="#oop-trong-c" aria-hidden="true">#</a>OOP trong C#</h3>
+<div class="table-wrap"><table><thead><tr><th>Khái niệm</th><th>Hiểu ngắn gọn</th><th>Ví dụ Unity</th></tr></thead><tbody><tr><td><strong>Encapsulation</strong></td><td>Giấu dữ liệu, chỉ lộ hành vi</td><td><code>private int hp;</code> và <code>public void TakeDamage(int)</code></td></tr><tr><td><strong>Abstraction</strong></td><td>Quan tâm &quot;cái gì&quot;, không phải &quot;làm thế nào&quot;</td><td><code>IDamageable</code> thay vì <code>Enemy</code>, <code>Player</code>, <code>Crate</code></td></tr><tr><td><strong>Inheritance</strong></td><td>Class con kế thừa class cha</td><td><code>class Boss : Enemy</code></td></tr><tr><td><strong>Polymorphism</strong></td><td>Cùng lời gọi, mỗi object phản ứng một kiểu</td><td><code>damageable.TakeDamage(10)</code></td></tr><tr><td><strong>Composition</strong></td><td>Object <em>chứa</em> object khác để có hành vi</td><td><code>GameObject</code> chứa nhiều <code>Component</code></td></tr></tbody></table></div>
+<h3 id="solid"><a class="anchor" href="#solid" aria-hidden="true">#</a>SOLID</h3>
+<div class="table-wrap"><table><thead><tr><th>Nguyên lý</th><th>Phát biểu</th><th>Dấu hiệu vi phạm trong Unity</th></tr></thead><tbody><tr><td><strong>S</strong> – Single Responsibility</td><td>Mỗi class chỉ có <strong>một lý do để thay đổi</strong></td><td><code>PlayerController</code> 2000 dòng lo cả input, UI, âm thanh, save</td></tr><tr><td><strong>O</strong> – Open/Closed</td><td><strong>Mở</strong> để mở rộng, <strong>đóng</strong> với sửa đổi</td><td>Thêm 1 vũ khí phải sửa <code>switch</code> ở 5 file</td></tr><tr><td><strong>L</strong> – Liskov Substitution</td><td>Class con thay được class cha mà chương trình vẫn đúng</td><td><code>FlyingEnemy</code> override <code>Move()</code> rồi ném <code>NotSupportedException</code></td></tr><tr><td><strong>I</strong> – Interface Segregation</td><td>Không bắt class phụ thuộc method nó không dùng</td><td><code>IEntity</code> có 20 method, <code>Crate</code> để trống 18 cái</td></tr><tr><td><strong>D</strong> – Dependency Inversion</td><td>Phụ thuộc <strong>abstraction</strong>, không phụ thuộc <strong>chi tiết</strong></td><td><code>Enemy</code> gọi thẳng <code>FindObjectOfType&lt;AudioManager&gt;()</code></td></tr></tbody></table></div>
+<h3 id="vai-nguyen-ly-hay-gap-khac"><a class="anchor" href="#vai-nguyen-ly-hay-gap-khac" aria-hidden="true">#</a>Vài nguyên lý hay gặp khác</h3>
 <ul>
-<li><strong>Encapsulate what varies:</strong> tìm phần hay thay đổi và tách nó ra khỏi phần ổn định.</li>
-<li><strong>Program to an interface, not an implementation.</strong></li>
-<li><strong>Favor composition over inheritance.</strong></li>
+<li><strong>Encapsulate what varies:</strong> tách phần hay thay đổi khỏi phần ổn định.</li>
+<li><strong>Program to an interface, not an implementation:</strong> dựa vào interface, không dựa vào class cụ thể.</li>
+<li><strong>Favor composition over inheritance:</strong> ưu tiên ghép object hơn kế thừa. Unity cũng đi theo hướng này: <code>GameObject</code> là cái túi chứa <code>Component</code>.</li>
 <li><strong>Loose coupling:</strong> các object biết về nhau càng ít càng tốt.</li>
-<li><strong>KISS / YAGNI:</strong> giữ đơn giản; đừng làm thứ &quot;có thể sau này cần&quot;.</li>
+<li><strong>KISS / YAGNI:</strong> giữ đơn giản, đừng làm thứ &quot;có thể sau này cần&quot;.</li>
 </ul>
 <h2 id="lo-trinh-hoc"><a class="anchor" href="#lo-trinh-hoc" aria-hidden="true">#</a>Lộ trình học</h2>
-<p>Thứ tự bài được sắp theo <strong>mức độ bạn sẽ gặp pattern đó trong công việc Unity</strong>, chứ không theo nhóm GoF:</p>
-<div class="table-wrap"><table><thead><tr><th>Chặng</th><th>Pattern</th><th>Vì sao học ở chặng này</th></tr></thead><tbody><tr><td><strong>1. Gameplay hằng ngày</strong></td><td>Strategy, State, Observer</td><td>Ngày nào làm gameplay cũng đụng. Đây cũng là bộ ba hay bị nhầm với nhau nhất</td></tr><tr><td><strong>2. Xương sống của game</strong></td><td>Command, Object Pool, Singleton</td><td>Input/undo/replay, hiệu năng, và &quot;manager toàn cục&quot; (cùng cái giá của nó)</td></tr><tr><td><strong>3. Tạo và bọc object</strong></td><td>Factory Method, Abstract Factory, Decorator, Adapter, Facade</td><td>Tạo enemy/item, bọc buff, bọc SDK bên thứ ba, đơn giản hóa hệ thống con</td></tr><tr><td><strong>4. Tổ chức hệ thống lớn</strong></td><td>Mediator, Composite, Template Method, Builder, Prototype</td><td>Khi project lớn lên: UI phức tạp, cây skill, pipeline khởi tạo</td></tr><tr><td><strong>5. Bộ GoF còn lại</strong></td><td>Proxy, Bridge, Flyweight, Chain of Responsibility, Iterator, Memento, Visitor, Interpreter</td><td>Ít gặp hơn hoặc hơi chuyên biệt, nhưng khi gặp đúng bài toán thì rất đáng giá</td></tr></tbody></table></div>
-<p>Sau khi học xong, trang <strong><a href="so-sanh.html">Bảng so sánh tổng hợp</a></strong> gom lại các cặp pattern dễ nhầm theo <strong>Intent</strong>.</p>
-<h2 id="cach-doc-code-trong-tai-lieu"><a class="anchor" href="#cach-doc-code-trong-tai-lieu" aria-hidden="true">#</a>Cách đọc code trong tài liệu</h2>
+<p>Thứ tự bài đi theo <strong>mức độ hay gặp khi làm Unity</strong>, không theo nhóm GoF:</p>
+<div class="table-wrap"><table><thead><tr><th>Chặng</th><th>Pattern</th><th>Vì sao ở chặng này</th></tr></thead><tbody><tr><td><strong>1. Gameplay hằng ngày</strong></td><td>Strategy, State, Observer</td><td>Gặp thường xuyên nhất, cũng hay bị nhầm với nhau</td></tr><tr><td><strong>2. Xương sống của game</strong></td><td>Command, Object Pool, Singleton</td><td>Input, undo, hiệu năng, manager toàn cục (và cái giá của nó)</td></tr><tr><td><strong>3. Tạo và bọc object</strong></td><td>Factory Method, Abstract Factory, Decorator, Adapter, Facade</td><td>Tạo enemy, item, bọc buff, bọc SDK, đơn giản hóa hệ thống con</td></tr><tr><td><strong>4. Tổ chức hệ thống lớn</strong></td><td>Mediator, Composite, Template Method, Builder, Prototype</td><td>UI phức tạp, cây skill, quy trình khởi tạo</td></tr><tr><td><strong>5. Bộ GoF còn lại</strong></td><td>Proxy, Bridge, Flyweight, Chain of Responsibility, Iterator, Memento, Visitor, Interpreter</td><td>Chuyên biệt hơn, nhưng rất đáng giá khi gặp đúng bài toán</td></tr></tbody></table></div>
+<p>Đang có sẵn một vấn đề cần giải quyết? Tra theo triệu chứng ở <a href="so-sanh.html">Bảng so sánh tổng hợp</a>.</p>
+<h2 id="cach-doc-code"><a class="anchor" href="#cach-doc-code" aria-hidden="true">#</a>Cách đọc code</h2>
 <ul>
-<li>Code dùng <strong>C# cho Unity 2021.3 LTS trở lên</strong> (dùng được <code>UnityEngine.Pool</code>, <code>[SerializeReference]</code>).</li>
-<li>Code minh họa ưu tiên <strong>dễ đọc</strong>. Một số chỗ cố ý lược bớt null-check hoặc tối ưu để không làm loãng ý chính. Những chỗ đó đều có ghi chú.</li>
-<li>Khung <em>Before</em> (đỏ) là code có vấn đề, khung <em>After</em> (xanh) là code sau refactor.</li>
-<li>Phần <strong>Bài tập</strong> có gợi ý ẩn trong khối &quot;Xem gợi ý&quot;. Hãy tự làm trước khi mở.</li>
+<li>Code viết cho <strong>Unity 2021.3 LTS trở lên</strong> (có <code>UnityEngine.Pool</code>, <code>[SerializeReference]</code>).</li>
+<li>Code ưu tiên <strong>dễ đọc</strong>: vài chỗ lược bớt null-check hoặc tối ưu, và có ghi chú.</li>
+<li>Khung <em>Before</em> (đỏ) là code có vấn đề, <em>After</em> (xanh) là code sau khi sửa.</li>
+<li>Bài tập có gợi ý ẩn. Thử tự làm trước khi mở.</li>
 </ul>
-<div class="callout callout-note"><div class="callout-title">ℹ️ Ghi chú</div><p>Bộ tài liệu tham khảo cấu trúc giảng dạy của <a href="https://refactoring.guru/design-patterns">refactoring.guru</a>, sách <em>Design Patterns</em> (GoF) và <em>Game Programming Patterns</em> (Robert Nystrom). Phần ví dụ và kinh nghiệm thực chiến trong Unity được viết riêng cho bộ tài liệu này.</p>
-</div>
 <h2 id="5-cau-hoi-cot-loi-sau-moi-bai"><a class="anchor" href="#5-cau-hoi-cot-loi-sau-moi-bai" aria-hidden="true">#</a>5 câu hỏi cốt lõi sau mỗi bài</h2>
-<p>Học xong một pattern, hãy gập tài liệu lại và tự trả lời:</p>
+<p>Học xong, thử trả lời mà không nhìn lại bài:</p>
 <ol>
-<li><strong>Why:</strong> Tại sao pattern này tồn tại? Không có nó thì code đau ở đâu?</li>
-<li><strong>What:</strong> Bản chất và <em>Intent</em> của nó, nói trong 1 câu.</li>
-<li><strong>How:</strong> Nó giải quyết vấn đề như thế nào? Các vai trò là gì?</li>
-<li><strong>When:</strong> Khi nào nên dùng? Quan trọng hơn: khi nào <strong>không</strong> nên?</li>
-<li><strong>Trade-off:</strong> Mình được gì và phải trả giá gì?</li>
+<li><strong>Why:</strong> Không có pattern này thì code khổ ở đâu?</li>
+<li><strong>What:</strong> <em>Intent</em> của nó, nói trong một câu.</li>
+<li><strong>How:</strong> Nó giải quyết thế nào? Có những vai trò nào?</li>
+<li><strong>When:</strong> Khi nào nên dùng, và khi nào <strong>không</strong>?</li>
+<li><strong>Trade-off:</strong> Được gì và phải trả giá gì?</li>
 </ol>
-<p>Trả lời trôi chảy được cả 5 câu thì bạn đã thực sự hiểu pattern đó. Bắt đầu với <a href="strategy.html">Bài 01: Strategy</a> nhé.</p>
+<p>Trả lời trôi chảy cả 5 câu là bạn đã nắm được pattern đó. Bắt đầu với <a href="strategy.html">bài 01: Strategy</a> nhé.</p>
+<div class="callout callout-note"><div class="callout-title">ℹ️ Ghi chú</div><p>Nguồn tham khảo: <a href="https://refactoring.guru/design-patterns">refactoring.guru</a>, <em>Design Patterns</em> (GoF) và <em>Game Programming Patterns</em> (Robert Nystrom). Ví dụ Unity được viết riêng cho tài liệu này.</p>
+</div>
 </article><nav class="pager"><span></span><a class="pager-next" href="strategy.html"><span class="pager-label">Bài tiếp →</span><span class="pager-title">Strategy</span></a></nav>
   <footer class="page-foot">Nguồn markdown: <code>content/00-cach-hoc.md</code></footer></main>
-  <aside class="toc" aria-label="Mục lục"><div class="toc-title">Trong bài này</div><ul><li class="toc-d2"><a href="#pattern-la-gi-va-khong-phai-la-gi">Pattern là gì, và không phải là gì?</a></li><li class="toc-d2"><a href="#framework-4-giai-doan-cua-moi-bai">Framework 4 giai đoạn của mỗi bài</a></li><li class="toc-d2"><a href="#vi-sao-before-after-la-cach-hoc-tot-nhat">Vì sao Before &amp; After là cách học tốt nhất?</a></li><li class="toc-d2"><a href="#kien-thuc-nen-nhung-gi-can-biet-truoc">Kiến thức nền: những gì cần biết trước</a></li><li class="toc-d3"><a href="#oop-trong-c-on-nhanh">OOP trong C# (ôn nhanh)</a></li><li class="toc-d3"><a href="#solid-5-nguyen-ly-xuat-hien-o-moi-bai">SOLID: 5 nguyên lý xuất hiện ở mọi bài</a></li><li class="toc-d2"><a href="#lo-trinh-hoc">Lộ trình học</a></li><li class="toc-d2"><a href="#cach-doc-code-trong-tai-lieu">Cách đọc code trong tài liệu</a></li><li class="toc-d2"><a href="#5-cau-hoi-cot-loi-sau-moi-bai">5 câu hỏi cốt lõi sau mỗi bài</a></li></ul></aside>
+  <aside class="toc" aria-label="Mục lục"><div class="toc-title">Trong bài này</div><ul><li class="toc-d2"><a href="#pattern-la-gi">Pattern là gì?</a></li><li class="toc-d2"><a href="#moi-bai-co-gi">Mỗi bài có gì?</a></li><li class="toc-d2"><a href="#vi-sao-hoc-bang-before-after">Vì sao học bằng Before &amp; After?</a></li><li class="toc-d2"><a href="#kien-thuc-nen">Kiến thức nền</a></li><li class="toc-d3"><a href="#oop-trong-c">OOP trong C#</a></li><li class="toc-d3"><a href="#solid">SOLID</a></li><li class="toc-d3"><a href="#vai-nguyen-ly-hay-gap-khac">Vài nguyên lý hay gặp khác</a></li><li class="toc-d2"><a href="#lo-trinh-hoc">Lộ trình học</a></li><li class="toc-d2"><a href="#cach-doc-code">Cách đọc code</a></li><li class="toc-d2"><a href="#5-cau-hoi-cot-loi-sau-moi-bai">5 câu hỏi cốt lõi sau mỗi bài</a></li></ul></aside>
 </div>
 <div class="scrim" hidden></div>
 

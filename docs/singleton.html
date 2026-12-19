@@ -103,7 +103,7 @@
 </div>
 </div>
 
-<div class="callout callout-tip"><div class="callout-title">💡 Mẹo từ senior</div><p>Game nhỏ 1–2 manager thì <strong>dùng được</strong>. Vấn đề là <em>bao nhiêu</em> class phụ thuộc và nó <em>giữ gì</em>. <code>AudioManager.Instance.Play()</code> ở 50 chỗ thì ổn; <code>GameManager.Instance</code> 40 field cho 200 class đọc ghi là ác mộng.</p>
+<div class="callout callout-tip"><div class="callout-title">💡 Mẹo</div><p>Game nhỏ 1–2 manager thì <strong>dùng được</strong>. Vấn đề là <em>bao nhiêu</em> class phụ thuộc và nó <em>giữ gì</em>. <code>AudioManager.Instance.Play()</code> ở 50 chỗ thì ổn; <code>GameManager.Instance</code> 40 field cho 200 class đọc ghi là ác mộng.</p>
 </div>
 <button type="button" class="btn next-tab" data-tab="1">Tiếp theo: Cách làm</button></section>
 <section class="panel" role="tabpanel" id="panel-1" aria-labelledby="tab-1"><h2 id="giai-doan-2-how"><a class="anchor" href="#giai-doan-2-how" aria-hidden="true">#</a>Giai đoạn 2 — How</h2>
@@ -317,7 +317,7 @@ AudioManager.Instance.PlaySfx(coinClip);</code></pre></div>
         UnityEngine.SceneManagement.SceneManager.LoadScene(<span class="hljs-string">&quot;MainMenu&quot;</span>);
     }
 }</code></pre></div>
-<div class="callout callout-tip"><div class="callout-title">💡 Mẹo từ senior</div><p>Muốn Play từ scene bất kỳ mà vẫn có service: dùng <code>[RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]</code> để Instantiate prefab &quot;Systems&quot; từ <code>Resources</code>.</p>
+<div class="callout callout-tip"><div class="callout-title">💡 Mẹo</div><p>Muốn Play từ scene bất kỳ mà vẫn có service: dùng <code>[RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]</code> để Instantiate prefab &quot;Systems&quot; từ <code>Resources</code>.</p>
 </div>
 <h4 id="vi-du-thuc-te-2-thay-bang-scriptableobject"><a class="anchor" href="#vi-du-thuc-te-2-thay-bang-scriptableobject" aria-hidden="true">#</a>Ví dụ thực tế 2: thay bằng ScriptableObject</h4>
 <div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp">[<span class="hljs-meta">CreateAssetMenu(menuName = <span class="hljs-string">&quot;Services/Audio Service&quot;</span>)</span>]

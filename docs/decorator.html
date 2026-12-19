@@ -119,7 +119,7 @@
 </div>
 </div>
 
-<div class="callout callout-tip"><div class="callout-title">💡 Mẹo từ senior</div><p>1–2 nâng cấp thì <code>bool hasFire</code> là đủ. Decorator đáng giá khi có ≥ 3–4 tính năng kết hợp tự do, hoặc khi bọc <strong>thứ bạn không được sửa</strong>.</p>
+<div class="callout callout-tip"><div class="callout-title">💡 Mẹo</div><p>1–2 nâng cấp thì <code>bool hasFire</code> là đủ. Decorator đáng giá khi có ≥ 3–4 tính năng kết hợp tự do, hoặc khi bọc <strong>thứ bạn không được sửa</strong>.</p>
 </div>
 <button type="button" class="btn next-tab" data-tab="1">Tiếp theo: Cách làm</button></section>
 <section class="panel" role="tabpanel" id="panel-1" aria-labelledby="tab-1"><h2 id="giai-doan-2-how"><a class="anchor" href="#giai-doan-2-how" aria-hidden="true">#</a>Giai đoạn 2 — How</h2>
@@ -498,7 +498,7 @@ _weapon = <span class="hljs-keyword">new</span> FireRoundsDecorator(
 <h4 id="decorator-vs-proxy-cap-de-nham-nhat"><a class="anchor" href="#decorator-vs-proxy-cap-de-nham-nhat" aria-hidden="true">#</a>Decorator vs Proxy: cặp dễ nhầm nhất</h4>
 <p>Cấu trúc gần như giống hệt, khác ở <strong>Intent</strong>:</p>
 <div class="table-wrap"><table><thead><tr><th></th><th>Decorator</th><th>Proxy</th></tr></thead><tbody><tr><td><strong>Intent</strong></td><td><strong>Bổ sung hành vi</strong></td><td><strong>Kiểm soát truy cập</strong></td></tr><tr><td><strong>Ai gắn?</strong></td><td><strong>Client</strong> tự bọc, thường lúc runtime</td><td>Được <strong>trao sẵn</strong> cho client, client không biết</td></tr><tr><td><strong>Số lớp</strong></td><td>Thường <strong>nhiều</strong></td><td>Thường <strong>một</strong></td></tr><tr><td><strong>Object thật</strong></td><td>Client tạo rồi mới bọc</td><td>Proxy có thể <strong>tự tạo</strong> khi cần, hoặc object ở xa</td></tr><tr><td><strong>Ví dụ</strong></td><td>Đạn lửa, giáp, khiên</td><td>Lazy load asset, kiểm tra quyền, cache server</td></tr></tbody></table></div>
-<div class="callout callout-tip"><div class="callout-title">💡 Mẹo từ senior</div><p><strong>Bỏ lớp vỏ đi thì chương trình còn đúng không?</strong> Bỏ decorator vẫn đúng, chỉ mất tính năng. Bỏ proxy thì có thể sai: asset chưa load, không check quyền.</p>
+<div class="callout callout-tip"><div class="callout-title">💡 Mẹo</div><p><strong>Bỏ lớp vỏ đi thì chương trình còn đúng không?</strong> Bỏ decorator vẫn đúng, chỉ mất tính năng. Bỏ proxy thì có thể sai: asset chưa load, không check quyền.</p>
 </div>
 <h4 id="cac-pattern-khac"><a class="anchor" href="#cac-pattern-khac" aria-hidden="true">#</a>Các pattern khác</h4>
 <div class="table-wrap"><table><thead><tr><th>Pattern</th><th>Khác Decorator ở đâu</th></tr></thead><tbody><tr><td><strong>Strategy</strong></td><td>Đổi <strong>ruột</strong> (bắn thẳng thành bắn vòng cung). Decorator đổi <strong>vỏ</strong> (bắn như cũ, thêm lửa)</td></tr><tr><td><strong>Composite</strong></td><td>Có <strong>nhiều</strong> con và gom kết quả. Decorator có <strong>một</strong> con và thêm hành vi</td></tr><tr><td><strong>Adapter</strong></td><td><strong>Đổi interface</strong>. Decorator <strong>giữ nguyên</strong></td></tr><tr><td><strong>Chain of Responsibility</strong></td><td>Mỗi handler chọn <strong>xử lý hay chuyển tiếp</strong>, thường chỉ một cái xử lý. Decorator thì <strong>mọi</strong> lớp đều làm phần mình</td></tr></tbody></table></div>

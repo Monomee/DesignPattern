@@ -126,7 +126,7 @@
 </div>
 </div>
 
-<div class="callout callout-tip"><div class="callout-title">💡 Mẹo từ senior</div><p><strong>Rule of Three:</strong> lần đầu viết thẳng, lần hai chấp nhận lặp, <strong>lần ba mới refactor</strong>. Ngoại lệ: GDD đã ghi rõ sẽ có nhiều kiểu (ví dụ 12 loại enemy).</p>
+<div class="callout callout-tip"><div class="callout-title">💡 Mẹo</div><p><strong>Rule of Three:</strong> lần đầu viết thẳng, lần hai chấp nhận lặp, <strong>lần ba mới refactor</strong>. Ngoại lệ: GDD đã ghi rõ sẽ có nhiều kiểu (ví dụ 12 loại enemy).</p>
 </div>
 <button type="button" class="btn next-tab" data-tab="1">Tiếp theo: Cách làm</button></section>
 <section class="panel" role="tabpanel" id="panel-1" aria-labelledby="tab-1"><h2 id="giai-doan-2-how"><a class="anchor" href="#giai-doan-2-how" aria-hidden="true">#</a>Giai đoạn 2 — How</h2>
@@ -586,7 +586,7 @@
 <h4 id="strategy-vs-state-cap-de-nham-nhat"><a class="anchor" href="#strategy-vs-state-cap-de-nham-nhat" aria-hidden="true">#</a>Strategy vs State: cặp dễ nhầm nhất</h4>
 <p>UML gần như giống hệt. Khác ở <strong>Intent</strong> và <strong>ai quyết định đổi</strong>.</p>
 <div class="table-wrap"><table><thead><tr><th></th><th>Strategy</th><th>State</th></tr></thead><tbody><tr><td><strong>Câu hỏi</strong></td><td>Làm việc X <strong>bằng cách nào</strong>?</td><td>Object <strong>đang ở trạng thái nào</strong>?</td></tr><tr><td><strong>Ai đổi</strong></td><td>Client bên ngoài</td><td>Thường chính các state tự chuyển</td></tr><tr><td><strong>Biết nhau?</strong></td><td>Không</td><td>Thường có</td></tr><tr><td><strong>Tần suất đổi</strong></td><td>Ít</td><td>Thường xuyên, là logic game</td></tr><tr><td><strong>Ví dụ</strong></td><td>Cách chọn mục tiêu của Tower</td><td>Idle → Patrol → Chase → Attack</td></tr></tbody></table></div>
-<div class="callout callout-tip"><div class="callout-title">💡 Mẹo từ senior</div><p>Vẽ được <strong>sơ đồ chuyển trạng thái</strong> thì là State. Chỉ là <strong>danh sách lựa chọn ngang hàng</strong> thì là Strategy.</p>
+<div class="callout callout-tip"><div class="callout-title">💡 Mẹo</div><p>Vẽ được <strong>sơ đồ chuyển trạng thái</strong> thì là State. Chỉ là <strong>danh sách lựa chọn ngang hàng</strong> thì là Strategy.</p>
 </div>
 <h4 id="cac-pattern-khac"><a class="anchor" href="#cac-pattern-khac" aria-hidden="true">#</a>Các pattern khác</h4>
 <div class="table-wrap"><table><thead><tr><th>Pattern</th><th>Khác Strategy ở đâu</th></tr></thead><tbody><tr><td><strong>Template Method</strong></td><td>Dùng <strong>kế thừa</strong>, chỉ đổi <strong>vài bước</strong> trong khung cố định, không đổi được lúc runtime. Strategy dùng composition, đổi toàn bộ thuật toán</td></tr><tr><td><strong>Command</strong></td><td>Trả lời &quot;<strong>việc gì</strong> cần làm&quot;: mỗi command một việc khác nhau, xếp hàng và undo được</td></tr><tr><td><strong>Decorator</strong></td><td>Thay <strong>vỏ</strong> (bắn như cũ, thêm lửa). Strategy thay <strong>ruột</strong> (đổi cách bắn)</td></tr><tr><td><strong>Bridge</strong></td><td>Quyết định kiến trúc <em>từ đầu</em>, tách hai <em>trục phân cấp</em> (<code>Weapon</code> × <code>Element</code>). Strategy thay thuật toán cho <em>một</em> hành vi</td></tr></tbody></table></div>

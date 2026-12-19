@@ -102,7 +102,7 @@
 </div>
 </div>
 
-<div class="callout callout-tip"><div class="callout-title">💡 Mẹo từ senior</div><p>Bắn 1–2 viên/giây thì <strong>không cần pool</strong>: đo trước, tối ưu sau. Với thứ <em>chắc chắn</em> sinh ra nhiều (đạn trong shooter), làm ngay cũng hợp lý vì chỉ tốn vài dòng.</p>
+<div class="callout callout-tip"><div class="callout-title">💡 Mẹo</div><p>Bắn 1–2 viên/giây thì <strong>không cần pool</strong>: đo trước, tối ưu sau. Với thứ <em>chắc chắn</em> sinh ra nhiều (đạn trong shooter), làm ngay cũng hợp lý vì chỉ tốn vài dòng.</p>
 </div>
 <button type="button" class="btn next-tab" data-tab="1">Tiếp theo: Cách làm</button></section>
 <section class="panel" role="tabpanel" id="panel-1" aria-labelledby="tab-1"><h2 id="giai-doan-2-how"><a class="anchor" href="#giai-doan-2-how" aria-hidden="true">#</a>Giai đoạn 2 — How</h2>
@@ -379,7 +379,7 @@
 }</code></pre></div>
 <h4 id="vi-du-thuc-te-2-damage-number-trong-rpg"><a class="anchor" href="#vi-du-thuc-te-2-damage-number-trong-rpg" aria-hidden="true">#</a>Ví dụ thực tế 2: damage number trong RPG</h4>
 <p>Đòn AoE trúng 30 enemy là 30 text <code>TextMeshPro</code> cùng lúc, khởi tạo mesh và material nên spike rất rõ. Dùng lại từ pool 50 text thì frame mượt.</p>
-<div class="callout callout-tip"><div class="callout-title">💡 Mẹo từ senior</div><p>Dùng <code>tmp.SetText(&quot;{0}&quot;, damage)</code> thay cho <code>tmp.text = damage.ToString()</code> để không tạo string mới.</p>
+<div class="callout callout-tip"><div class="callout-title">💡 Mẹo</div><p>Dùng <code>tmp.SetText(&quot;{0}&quot;, damage)</code> thay cho <code>tmp.text = damage.ToString()</code> để không tạo string mới.</p>
 </div>
 <h4 id="vi-du-thuc-te-3-listpool-cho-truy-van-moi-frame"><a class="anchor" href="#vi-du-thuc-te-3-listpool-cho-truy-van-moi-frame" aria-hidden="true">#</a>Ví dụ thực tế 3: <code>ListPool</code> cho truy vấn mỗi frame</h4>
 <div class="code-block"><div class="code-head"><span>C#</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-csharp"><span class="hljs-function"><span class="hljs-keyword">void</span> <span class="hljs-title">Update</span>()</span>
